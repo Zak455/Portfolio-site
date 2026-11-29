@@ -1,0 +1,29 @@
+{
+  "enabledMcpjsonServers": ["code-review-graph"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat >/dev/null || true; command -v uvx >/dev/null 2>&1 || exit 0; cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 0; if [ -f .code-review-graph/graph.db ]; then uvx code-review-graph update --quiet >/dev/null 2>&1; else uvx code-review-graph build >/dev/null 2>&1; fi; uvx code-review-graph status 2>/dev/null | head -4 || true",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat >/dev/null || true; command -v uvx >/dev/null 2>&1 || exit 0; cd \"${CLAUDE_PROJECT_DIR:-.}\" && uvx code-review-graph update --quiet >/dev/null 2>&1 || true",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
