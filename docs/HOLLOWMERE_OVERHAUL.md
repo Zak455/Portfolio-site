@@ -34,11 +34,11 @@ Voice directory: `src/public/play/hollowmere/voice/`
   - [x] Build interactive Black Archive Interlude (`BA`) + `BLACK_ARCHIVE_SCENES`
   - [x] Restructure `xi`, `f2`, `BF`, `XF`, `qF`, `y2`, `zF` (`hm-progress-v3`) to 6 chapters & 5 seals
   - [x] Build & syntax verification + Phase 1 commit
-- [ ] **Phase 2: Full 7-Chapter Script Rewrite**
+- [x] **Phase 2: Full 7-Chapter Script Rewrite**
   - [x] Case 01 seeding + Black Archive `post-c1` & all 7 `BLACK_ARCHIVE_SCENES`
   - [x] Case 02 Ch 1 (`f1`) & Ch 2 (`f5`) & Ch 3 (`f4`)
-  - [ ] Case 02 Ch 4 (`f7`) & Ch 5 (`f9`) & Ch 6 (`f10`)
-  - [ ] Build & full continuity check + Phase 2 commit
+  - [x] Case 02 Ch 4 (`f7`) & Ch 5 (`f9`) & Ch 6 (`f10`)
+  - [x] Build & full continuity check + Phase 2 commit
 - [ ] **Phase 3: Full Voicebox Production & Audio QA**
   - Case 01 edited lines to re-record:
     - `marsh-p-recorder`: `"\"Look up.\" That's her. No, it's too small for the Widow. It's a child's voice. Oh God, it's real. She was real all along."`
