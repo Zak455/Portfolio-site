@@ -35,12 +35,13 @@ Voice directory: `src/public/play/hollowmere/voice/`
   - [x] Restructure `xi`, `f2`, `BF`, `XF`, `qF`, `y2`, `zF` (`hm-progress-v3`) to 6 chapters & 5 seals
   - [x] Build & syntax verification + Phase 1 commit
 - [ ] **Phase 2: Full 7-Chapter Script Rewrite**
-  - [ ] Case 01 seeding + Black Archive `post-c1` scene
-  - [ ] Case 02 Ch 1 (`f1`) & Ch 2 (`f5`) + `pre-f1` / `pre-f5` Archive scenes
-  - [ ] Case 02 Ch 3 (`f4`) & Ch 4 (`f7`) + `pre-f4` / `pre-f7` Archive scenes
-  - [ ] Case 02 Ch 5 (`f9`) & Ch 6 (`f10`) + `pre-f9` / `pre-f10` Archive scenes
+  - [x] Case 01 seeding + Black Archive `post-c1` & all 7 `BLACK_ARCHIVE_SCENES`
+  - [ ] Case 02 Ch 1 (`f1`) & Ch 2 (`f5`) & Ch 3 (`f4`)
+  - [ ] Case 02 Ch 4 (`f7`) & Ch 5 (`f9`) & Ch 6 (`f10`)
   - [ ] Build & full continuity check + Phase 2 commit
 - [ ] **Phase 3: Full Voicebox Production & Audio QA**
+  - Case 01 edited lines to re-record:
+    - `marsh-p-recorder`: `"\"Look up.\" That's her. No, it's too small for the Widow. It's a child's voice. Oh God, it's real. She was real all along."`
   - [ ] Cast Elliot Quill, Commander Hale, and Case 02 suspects/witnesses
   - [ ] Generate all Case 02 + Archive + edited Case 01 voice clips (64 kbps mono MP3, skip-existing resumable)
   - [ ] Wire voice keys & audio QA across every scene

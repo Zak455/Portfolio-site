@@ -11032,28 +11032,28 @@ var BLACK_ARCHIVE_SCENES = {
         speaker: "narr",
         name: "Black Archive",
         role: "Occult Crimes Unit",
-        text: "Two flights beneath the Unit, the tea always tastes faintly of damp paper. Elliot Quill sits at his lamp-lit table with his right hand wrapped round a chipped mug and his left sleeve tugged carefully down over his wrist.",
+        text: "Two flights beneath the Unit, the tea always tastes faintly of damp paper and coal smoke. Elliot Quill sits under a brass banker's lamp with his right hand wrapped round a chipped mug and his left sleeve tugged down past his knuckles.",
       },
       {
         speaker: "quill",
         name: "Elliot Quill",
         role: "Archivist, 11 years",
-        text: "You look like someone who hasn't slept since Hollowmere Manor. Tea's fresh. Sit down before Commander Hale sends you back up to file forms.",
+        text: "You look like someone who still has salt in their boots from Hollowmere Manor. Kettle's hot. Sit down before Commander Hale spots you and buries us both in forms.",
         choices: [
           {
-            label: '"Why did Vane have a letter addressed to a boy on the ice?"',
-            say: 'You set the evidence bag beside his desk lamp. "Why did Ambrose Vane die before he could post this?"',
+            label: '"Why did Vane die before he could post this letter?"',
+            say: 'I lay the evidence bag beside his ledger. "Seven names at a millpond in ninety-eight. A child drowned. Why wait twenty-six years?"',
             reply:
-              'Quill sets his mug down slowly. For a second the warm archive mask goes very still. "Because old men wait until the snow is deep to grow a conscience, Detective. And cowardice keeps good company."',
+              'Quill sets his mug down slowly. For one beat the cellar warmth drains out of his face. "Because old men wait until the snow is deep to grow a conscience, Detective. Cowardice keeps comfortable company until someone threatens to turn the lamp on."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "asked_vane_letter",
           },
           {
-            label: '"You pulled the 1887 Hollowmere file for me in twenty minutes."',
-            say: '"You knew which shelf Vane\'s old journal was on before I even finished asking."',
+            label: '"You knew which shelf Vane\'s 1887 file was on before I finished asking."',
+            say: '"Twenty minutes flat. Most archivists need a ladder and a week."',
             reply:
-              'A small, tired smile. "Eleven years in a cellar teaches you where the ghosts are shelved. If you need anything else on St. Brigid\'s, ask me first."',
+              'A small, tired smile touches his mouth. "Eleven years in a basement teaches you where the dead are shelved. If you pull anything else on St. Brigid\'s Home, come to me first."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "noticed_speed",
@@ -11064,7 +11064,13 @@ var BLACK_ARCHIVE_SCENES = {
         speaker: "hale",
         name: "Commander Hale",
         role: "Occult Crimes Unit",
-        text: "Door's open, both of you. HMP Blackwater just rang in. Lionel Crane is dead in Cell 14, and every inmate on C-Wing says a woman keened outside his door for two hours.",
+        text: "Put the kettle off, Elliot. HMP Blackwater just rang in. Lionel Crane is dead on his bunk in Cell 14, hands torn into his own ears. Every man on C-Wing swears a woman keened outside his door for two hours.",
+      },
+      {
+        speaker: "quill",
+        name: "Elliot Quill",
+        role: "Archivist, 11 years",
+        text: "One of the seven, then. Go up to the car, Detective. I'll pull the Irish folklore plates from the 1891 bestiary and have them on your desk before daylight.",
       },
     ],
   },
@@ -11075,25 +11081,37 @@ var BLACK_ARCHIVE_SCENES = {
     date: "13 JANUARY \xB7 06:40",
     beats: [
       {
+        speaker: "narr",
+        name: "Black Archive",
+        role: "Occult Crimes Unit",
+        text: "Frost has feathered the high basement grate. On Quill's blotter lies a leather-bound 1891 bestiary, its ribbon bookmark resting on a woodcut of a grey-haired woman weeping beside a stone wall.",
+      },
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "You're down here before the boiler's even lit again, Elliot. At least wear a coat if you're going to live with dead paper.",
+      },
+      {
         speaker: "quill",
         name: "Elliot Quill",
         role: "Archivist, 11 years",
-        text: "I pulled the 1891 bestiary before the kettle even boiled. Look at the margin note on the Banshee: she weeps, she combs, she foretells. She never touches the lock.",
+        text: "Heating makes the bindings brittle, Ma'am. Look at the margin note on the Banshee, Detective: she keens, she combs her hair, she foretells the grave. She never touches the lock.",
         choices: [
           {
-            label: '"You think whoever killed Crane is working down Vane\'s list."',
-            say: '"Crane was one of the seven on that Millpond in 1998. Somebody\'s keeping score."',
+            label: '"Whoever killed Crane is working straight down Vane\'s 1998 list."',
+            say: '"Seven of them stood on that millpond. Crane was just first through the door."',
             reply:
-              'Quill traces the binding with his right index finger. "Folklore is older than the law, Detective. When the law writes down the word accident, someone eventually edits the page."',
+              'Quill traces the woodcut softly with his right index finger. "Folklore is older than our courts, Detective. When a coroner writes down the word accident to save seven reputations, somebody eventually comes back with a pen."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f1_folklore",
           },
           {
-            label: '"Hale says you\'ve been here eleven years. Ever seen a copycat like this?"',
-            say: '"Eleven years on the basement desk. Anything in the restricted cage match this?"',
+            label: '"Anything else in the restricted cage tie back to St. Brigid\'s?"',
+            say: '"You\'ve kept this cellar eleven years. Surely St. Brigid\'s isn\'t news to the Unit."',
             reply:
-              '"Nothing with a lantern seal," Quill says quietly. "Watch your tape loops at Blackwater. A scream that repeats on the exact beat isn\'t grief."',
+              '"The restricted cage has keys above my pay grade," Quill says mildly, closing the ledger with his right hand. "Watch your tape loops at Blackwater. Real grief doesn\'t repeat on the exact beat."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f1_cage",
@@ -11106,34 +11124,40 @@ var BLACK_ARCHIVE_SCENES = {
     id: "pre-f5",
     kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 2 BRIEFING",
     title: "Behind the Glass",
-    date: "22 MARCH \xB7 21:10",
+    date: "18 FEBRUARY \xB7 21:10",
     beats: [
+      {
+        speaker: "narr",
+        name: "Black Archive",
+        role: "Occult Crimes Unit",
+        text: "Since Father Lucan Gray walked out of Blackwater during shift change, the cellar smells of damp wool and wet ink. Quill's desk lamp catches a faint grey smear along the side of his left cuff.",
+      },
       {
         speaker: "hale",
         name: "Commander Hale",
         role: "Occult Crimes Unit",
-        text: "Margot Kestle. Produced Christmas specials in the nineties before she went independent. Found dead in front of a bathroom mirror at the Old Vestry, with MARY scratched into the frost.",
+        text: "Margot Kestle. Produced Christmas specials in the nineties before she went quiet. Found dead on the wet tiles of her bathroom in Wexcombe, MARY written three times across the glass.",
       },
       {
         speaker: "quill",
         name: "Elliot Quill",
         role: "Archivist, 11 years",
-        text: "Every mirror legend is really about who stands behind you in the dark. Look at what she filmed at St. Brigid's before she deleted it.",
+        text: "People forget the oldest mirror games used black standing water before silvered glass was ever poured. Look for whoever Kestle kept in the dark behind her lens at St. Brigid's.",
         choices: [
           {
-            label: '"What happened to your hand, Elliot?"',
-            say: 'You glance at the ink smudge on his cuff. "You\'re writing everything with your left hand while your right sits in your lap."',
+            label: '"You\'re writing margin notes left-handed, Elliot. What happened to your wrist?"',
+            say: '"I\'ve watched you sign three dockets with your right, yet your archive notes smudge left to right."',
             reply:
-              'He tucks his left hand cleanly under the ledger. "Old frostbite from childhood. Ache comes back whenever the heating packs in down here."',
+              'He tucks his left hand cleanly beneath the blotter. "Childhood frostbite in the winter of ninety-eight. Aches whenever the damp settles in. Stick to the glass in Wexcombe, Detective."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f5_frostbite",
           },
           {
-            label: '"Stay off the restricted floor until I call in."',
-            say: '"Whoever took Gray out of Blackwater knows our roster. Keep the cage locked tonight."',
+            label: '"Whoever forged that diocese letter knew how our Unit works."',
+            say: '"Gray vanished before the cuffs even came out. Keep the cage double-bolted tonight."',
             reply:
-              '"Locked and double-bolted," Quill murmurs. "Mind the two-way glass at the vestry."',
+              '"Locked tight," Quill murmurs, eyes dropping back to the bestiary. "Mind the cavity behind the wall at the Old Vestry. A mirror only hides what you refuse to look behind."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f5_warning",
@@ -11146,28 +11170,34 @@ var BLACK_ARCHIVE_SCENES = {
     id: "pre-f4",
     kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 3 BRIEFING",
     title: "Standing Water",
-    date: "01 MARCH \xB7 23:05",
+    date: "29 MARCH \xB7 23:05",
     beats: [
+      {
+        speaker: "narr",
+        name: "Black Archive",
+        role: "Occult Crimes Unit",
+        text: "Rowan Lowe's confession tape sits in a steel tray between you. On the wall behind Quill, a parish map of Lowmoor Reservoir has already been pinned with two brass tacks.",
+      },
       {
         speaker: "quill",
         name: "Elliot Quill",
         role: "Archivist, 11 years",
-        text: "Lowmoor Reservoir. The church spire still pokes out above the drowned village. Check the water in her lungs before you trust the lake. La Llorona never uses river water.",
+        text: "Ines Calloway. Lowmoor Reservoir. Check the water inside her lungs before you look at the drowned spire. La Llorona never uses river water, and the old women of Lowmoor used to scent their baths with lavender.",
         choices: [
           {
-            label: '"How do you keep beating forensics to the scene?"',
-            say: '"You haven\'t left this cellar all evening, yet your margin note already mentions Lowmoor lavender."',
+            label: '"How do you keep beating forensics to the cause of death, Elliot?"',
+            say: '"Forensics hasn\'t even filed the bathwater report yet. Your margin note already smells of lavender."',
             reply:
-              'Quill taps an 1894 parish map. "It\'s in the county gazetteer, page forty-two. People only think the archive is magic because nobody reads past the index."',
+              'Quill taps the 1894 county gazetteer without blinking. "Page forty-two. People mistake reading for prophecy because nobody in this building reads past the first paragraph."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f4_map",
           },
           {
-            label: '"Commander Hale says you barely slept after Kestle\'s tape turned up."',
-            say: '"Hale noticed the lamp burning down here at four in the morning."',
+            label: '"Lowe swore the man behind the mirror wore a brass lantern pin."',
+            say: '"Tall. Left-handed. Paid cash. Same quiet voice as Blackwater."',
             reply:
-              '"I hate unfinished files," Quill says softly. "Don\'t look down too long from that jetty."',
+              '"Then he knows every guilt-ridden coward from that night by name," Quill says softly. "Don\'t stand too long on the Lowmoor jetty. Still water lies about how deep it is."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f4_sleep",
@@ -11186,28 +11216,28 @@ var BLACK_ARCHIVE_SCENES = {
         speaker: "narr",
         name: "Black Archive",
         role: "Occult Crimes Unit",
-        text: "A strip of clean white linen is wound tight round the fourth and fifth fingers of Elliot Quill's left hand. When he reaches for the Dunsmere file, he stops halfway and uses his right instead.",
+        text: "A clean strip of white linen is wound tight round the fourth and fifth fingers of Elliot Quill's left hand. When he reaches for the Dunsmere file, he stops halfway and slides it across with his right.",
       },
       {
         speaker: "quill",
         name: "Elliot Quill",
         role: "Archivist, 11 years",
-        text: "Gideon Marlowe ran St. Brigid's Home until it closed in 2001. Look closely at his churchwarden's ledger at Dunsmere. The Black Dog comes for men who lock doors from the outside.",
+        text: "Gideon Marlowe. Warden of St. Brigid's until the shutters went up in 2001. Look inside his cottage ledger at Dunsmere. The Black Dog comes for men who lock doors from the outside while a child is running.",
         choices: [
           {
-            label: '"Wait. Let me see your left hand."',
-            say: '"That\'s not a paper cut, Elliot. Unwrap it."',
+            label: '"Wait. Unwrap your left hand, Elliot."',
+            say: '"That\'s fresh linen, and that bestiary page from Lowmoor had our basement stamp on the corner."',
             reply:
-              'His eyes stay remarkably calm. "Caught it in the rolling stacks this afternoon. Nothing to slow down a hunt for, Detective. Go to Dunsmere before the tide takes the wall."',
+              'His gaze holds steady beneath the brass lamp. "Caught my knuckles in the rolling stacks this afternoon. And anyone with a spare key can reach the stamp tray. Get to Dunsmere before the sea takes the shingle."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f7_hand",
           },
           {
-            label: '"That OCU-stamped page at Lowmoor came from this cellar."',
-            say: '"Someone in this building tore page ninety-one out of your bestiary."',
+            label: '"Why didn\'t you tell me you knew St. Brigid\'s closed in 2001?"',
+            say: '"The file just came across the wire. You didn\'t even open the folder."',
             reply:
-              '"Then someone in this building knows the whole story," Quill replies, voice barely above the hum of the strip light. "Ask Marlowe\'s witness who else was at the sea wall."',
+              '"I read the orphanage closures ten years ago," Quill says quietly, his voice barely louder than the strip light. "Ask Marlowe\'s witness who walked behind the dog."',
             replySpeaker: "quill",
             replyName: "Elliot Quill",
             flag: "f7_stamp",
@@ -11223,31 +11253,37 @@ var BLACK_ARCHIVE_SCENES = {
     date: "20 DECEMBER \xB7 02:15",
     beats: [
       {
-        speaker: "hale",
-        name: "Commander Hale",
+        speaker: "narr",
+        name: "Black Archive",
         role: "Occult Crimes Unit",
-        text: "Elliot's desk is cleared. Just his lamp left on and the 1891 bestiary checked out in his own name. Under reason for loan he wrote: To finish reading.",
+        text: "The basement is freezing. Elliot Quill's desk has been stripped bare except for his brass lamp, left switched on, and the 1891 bestiary loan card signed out to E. S. QUILL. Under reason for loan: To finish reading.",
       },
       {
         speaker: "hale",
         name: "Commander Hale",
         role: "Occult Crimes Unit",
-        text: "I pulled him off that ice in ninety-nine, gave him a safe name, put him somewhere warm where nobody would ask about a missing fingertip. Tell me I didn't put a killer in my own cellar.",
+        text: "Twenty-six years ago I pulled a twelve-year-old boy off the edge of St. Brigid's millpond with frostbite in his left hand. I gave him a safe surname, a basement room out of the wind, and a job where nobody would stare at his missing fingertip.",
+      },
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "He poured me tea every Tuesday for eleven years. Tell me straight, Detective - is Silas Ashdown waiting for Dr. Sallow at St. Jude's Hospice?",
         choices: [
           {
-            label: '"He\'s at St. Jude\'s Hospice. Dr. Sallow signed Ivy\'s death certificate."',
-            say: '"Sallow is the last inner-circle member left before Cordelia. Get a car ready."',
+            label: '"Sallow signed Ivy\'s death certificate as an accident. We go now."',
+            say: '"There are only two left from the Polaroid: Sallow and Cordelia Marsh. Get the car."',
             reply:
-              '"I\'m coming with you," Hale says, her voice cracking once before it hardens back into steel. "If Silas Ashdown is in Room 9, I bring him out myself."',
+              '"I\'m driving," Hale says, her voice cracking once before it hardens back into iron. "If Silas Ashdown is in Room 9, I put the cuffs on him myself."',
             replySpeaker: "hale",
             replyName: "Commander Hale",
             flag: "f9_hale_car",
           },
           {
-            label: '"Look in the restricted cage when we get back, Commander."',
-            say: '"Someone higher than us let a secret society bury St. Brigid\'s in ninety-eight."',
+            label: '"And when we get back, we break open that restricted drawer."',
+            say: '"Marlowe\'s ledger named an inner circle from 1891. Someone above us let St. Brigid\'s burn."',
             reply:
-              '"One night at a time," Hale says grimly. "Let\'s stop the clocks at St. Jude\'s first."',
+              '"One dead man\'s room at a time," Hale says grimly. "Let\'s stop the clocks at St. Jude\'s first."',
             replySpeaker: "hale",
             replyName: "Commander Hale",
             flag: "f9_cage",
@@ -11263,25 +11299,31 @@ var BLACK_ARCHIVE_SCENES = {
     date: "23 DECEMBER \xB7 23:32",
     beats: [
       {
+        speaker: "narr",
+        name: "Patrol Car",
+        role: "Wexcombe Road",
+        text: "The locked handcuffs still lie closed on the empty back seat beside your coat. Ahead through the windscreen snow, the derelict gable of St. Brigid's Home rises black against the cloud.",
+      },
+      {
         speaker: "hale",
         name: "Commander Hale",
         role: "Occult Crimes Unit",
-        text: "Patrol spotted ten lanterns lit on the millpond at St. Brigid's. Cordelia Marsh is kneeling in a grey veil by a hole cut through the ice, and Silas is standing right behind her with Ambrose Vane's lamp.",
+        text: "Patrol spotted seven lanterns burning in a ring out on the frozen millpond. Cordelia Marsh is kneeling in a grey veil beside a hole cut through the ice, and Silas is standing right behind her holding Ambrose Vane's lamp.",
         choices: [
           {
-            label: '"Hold armed response back at the gate. He\'ll drop her in if they rush."',
-            say: '"Tell tactical to wait by the road. I\'m going onto the ice alone."',
+            label: '"Hold armed response at the gate. He\'ll drop her in if they rush the bank."',
+            say: '"Keep tactical by the road, Ma\'am. I\'m walking onto the ice alone."',
             reply:
-              '"Copy," Hale breathes over the static. "You\'ve walked every mile of his file. Don\'t let the boy we missed in ninety-eight drown twice tonight."',
+              '"Copy," Hale breathes through the radio static. "You read every margin note he wrote. Don\'t let the boy we missed in ninety-eight drown twice tonight."',
             replySpeaker: "hale",
             replyName: "Commander Hale",
             flag: "f10_alone",
           },
           {
-            label: '"Tell them to bring blankets, not rifles."',
-            say: '"He left us every clue on purpose, Commander. He wants someone to hear the end."',
+            label: '"Tell them to bring foil blankets, not rifles."',
+            say: '"He left us every clue on purpose, Commander. He waited eleven years for someone to read to the end."',
             reply:
-              '"Then make him listen back," Hale says. "The ice won\'t hold twenty minutes."',
+              '"Then make him listen back," Hale says softly. "The ice won\'t hold twenty minutes."',
             replySpeaker: "hale",
             replyName: "Commander Hale",
             flag: "f10_listen",
@@ -15296,7 +15338,7 @@ var Ee = lt(Rt()),
       scan: "emf",
       method: "EMF spike scan",
       result:
-        "A 6\u20139 mG field with no wiring beneath the floor, pulsing irregularly and centred on the EMPTY chair. It does not behave like any electrical source. The salt ring is unbroken: no footprints, no scattered grains, no sign of a struggle. Nothing physical crossed it.",
+        "A 6 to 9 mG field with no wiring beneath the floor, pulsing irregularly and centred on the EMPTY chair. It does not behave like any electrical source. The salt ring is unbroken: no footprints, no scattered grains, no sign of a struggle. Nothing physical crossed it.",
       fact: "Genuine anomaly: an unexplained field lingers by the empty chair. But the circle is unbroken. No one, living or dead, laid a hand on Vane.",
       anomaly: !0,
     },
@@ -15311,9 +15353,9 @@ var Ee = lt(Rt()),
         "A digital voice recorder on the side table, still running, its red light blinking. Vane recorded every solstice vigil, hoping to catch the Widow. Six hours and forty minutes of audio.",
       scan: "evp",
       method: "EVP audio analysis",
-      result: `01:31\u201301:39 Scraping inside the chimney breast.
+      result: `01:31 to 01:39 Scraping inside the chimney breast.
 01:35 Knocking. A man: "Uncle? It's Julian. Please, I only want to talk." An older woman: "Come away, Master Julian. He won't open."
-02:14 Vane, slurred: "Who's there? Eleanor? My head\u2026"
+02:14 Vane, slurred: "Who's there? Eleanor? My head..."
 02:20 Glass shatters.
 02:26 A woman's whisper, not Vane's. No living woman was in the room: "Look up. He has stopped the throat of the house."
 04:41 Scraping in the chimney again. A soft fall of soot.`,
@@ -15330,8 +15372,8 @@ var Ee = lt(Rt()),
         "A calfskin journal lies open on the desk under a guttered candle. Today's page is torn out. The page below holds only the faint grooves of pressed handwriting.",
       scan: "trace",
       method: "Indentation lift (oblique light)",
-      result: `Recovered from the torn page: "Dec 21. The 1998 Hollowmere Recordings are spliced. The Widow's voice is Lionel's sister reading lines. Told L. after dinner. He wept, begged me. No. Society, noon tomorrow. The truth matters more than either of us."`,
-      fact: "Vane discovered that Dr. Crane faked the famous Hollowmere Recordings, told him after dinner, and planned to expose him at noon.",
+      result: `Recovered from the torn page: "Dec 21. The 1998 Hollowmere Recordings are spliced. The Widow's voice is Lionel's sister reading lines. Told L. after dinner. He wept, begged me. No. Not only the tapes - all seven of us at the millpond. Society, noon tomorrow. The truth matters more than either of us."`,
+      fact: "Vane discovered that Dr. Crane faked the famous Hollowmere Recordings, told him after dinner, and meant to expose both the tapes and all seven of them at noon.",
     },
     mirror: {
       name: "Shattered mirror",
@@ -15432,7 +15474,7 @@ var Ee = lt(Rt()),
         },
         recorder: {
           needsLab: !0,
-          text: `"Look up." That's her. That is the same voice from the s\xE9ance. Oh God, it's real. She was real all along.`,
+          text: `"Look up." That's her. No, it's too small for the Widow. It's a child's voice. Oh God, it's real. She was real all along.`,
         },
       },
       dismiss: [
@@ -16202,22 +16244,26 @@ var Q6 = {
       }),
       (0, Ee.jsxs)(Ee.Fragment, {
         children: [
-          "In 1887 Lord Hollowmere died in the same room, the same way. The household says the ",
+          "In 1887 Lord Hollowmere died in the same study, the same way. The moor says the ",
           (0, Ee.jsx)("span", {
             className: "text-emerald-400 hm-glitch",
             children: "Grey Widow",
           }),
-          " has claimed another master. Something in this house is genuinely wrong. But four living people also had reason to want Vane silent.",
+          " has claimed another master. Something in this house is genuinely cold and wrong, yet four living people stood beneath its roof with reason to silence Ambrose Vane before noon.",
         ],
       }),
     ],
+    archive: {
+      from: "E. QUILL, ARCHIVIST",
+      text: "Every great house on the moor keeps one winter ghost to blame for its draughts, Detective. Salt holds nothing out that was already inside the room. Check the chimney breast before you trust the folklore, and ask what Ambrose Vane meant to confess at noon.",
+    },
     verdict: (0, Ee.jsxs)(Ee.Fragment, {
       children: [
         (0, Ee.jsx)("b", {
           className: "text-white",
           children: "Dr. Lionel Crane",
         }),
-        " is charged with the murder of Professor Ambrose Vane. He blocked the study chimney with his own pillowcase so carbon monoxide would fill the locked room, then dressed the death up as the Grey Widow's curse to stop Vane exposing his forged recordings at noon.",
+        " is charged with the murder of Professor Ambrose Vane. He shut off the study's CO alarm, stuffed his own guest pillowcase down the chimney flue, and left his friend to suffocate inside the salt ring so Vane could never expose his forged recordings - or the rest of 1998 - at noon.",
       ],
     }),
     herrings: [
@@ -16227,7 +16273,7 @@ var Q6 = {
             className: "text-white",
             children: "Cordelia Marsh",
           }),
-          " faked the s\xE9ance from the sealed closet. A fraud, gone by 23:30.",
+          " faked the s\xE9ance from the sealed closet. A desperate fraud, out of the room by 23:30.",
         ],
       }),
       (0, Ee.jsxs)(Ee.Fragment, {
@@ -16236,20 +16282,20 @@ var Q6 = {
             className: "text-white",
             children: "Julian Vane",
           }),
-          " sneaked back for money and only knocked. He saw the killer on the stairs.",
+          " came back broke for money and only knocked. He passed Crane on the back stairs in the dark.",
         ],
       }),
       (0, Ee.jsxs)(Ee.Fragment, {
         children: [
           (0, Ee.jsx)("b", { className: "text-white", children: "Agnes Pell" }),
-          " heaped the fire and believed she'd killed him. A fire can't kill through an open flue.",
+          " heaped the coal at Vane's own bidding and spent dawn believing she had murdered her master.",
         ],
       }),
     ],
     real: [
-      "The cold, unexplained field by the empty chair, which never crossed the salt.",
-      'The whisper nobody made, twice: "Look up." The Widow was pointing at the chimney all along.',
-      "Once Crane was named, the EMF reading in the study fell to zero. It has not returned.",
+      "The stagnant pocket of cold air by the empty chair, never once crossing the ring of salt.",
+      'The small voice caught twice on tape: "Look up." Not the Widow. A child warning him about the chimney.',
+      "When Crane's name went into the arrest log, the study EMF meter dropped flat to zero.",
     ],
   },
   h2 = Q6;
@@ -25150,11 +25196,11 @@ var xi = [
   Cc = {
     lines: [
       "HOLLOWMERE MANOR \xB7 ONE WEEK LATER",
-      "Clearing Ambrose Vane's study, the Occult Crimes Unit finds a letter he never sent.",
-      "\u2709 To the boy who was on the ice. Noon tomorrow I tell them everything. Not only Lionel's tapes. Lantern Night. The millpond. Your sister deserved better from all ten of us. Forgive me, if you can. A.V.",
-      "Lionel Crane is held at HMP Blackwater, awaiting trial.",
-      "On the night of 12 January, every prisoner on his wing hears a woman keening.",
-      "There are no women on that wing.",
+      "Sorting Ambrose Vane's desk, the Occult Crimes Unit finds a stamped envelope he never lived to post.",
+      "\u2709 To the boy who stood on the bank. Tomorrow at noon I name all of it. Not only Lionel's spliced tapes. Lantern Night. The millpond. Your sister deserved better from all seven of us. Forgive me, if you can. A.V.",
+      "Dr. Lionel Crane sits on remand at HMP Blackwater, waiting for trial.",
+      "On the night of 12 January, every man on C-Wing wakes to a woman keening outside the iron.",
+      "There are no women on C-Wing.",
     ],
     hook: "Some letters are never *sent*.",
     kicker: "CASE 01 WAS ONLY THE FIRST PAGE",
