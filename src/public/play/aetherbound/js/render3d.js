@@ -8,11 +8,13 @@
   let S = null, cv = null, building = false, lastAspect = 0;
   let waterU = null, bridgeAt = null;
   // height of the walking surface under a game-pixel position: the arched bridge deck, else the ground
+  // underside of the arched bridge deck at x offset dx from its centre (high enough for a duck to pass under)
+  function arcY(dx) { return 0.1 + 0.5 * (1 - (dx / 1.62) * (dx / 1.62)); }
   function deckY(px, py) {
     if (!bridgeAt) return 0;
     const dx = wx(px) - bridgeAt[0], dz = wz(py) - bridgeAt[1];
     if (Math.abs(dz) > 0.8 || Math.abs(dx) > 1.8) return 0;
-    const top = 0.2 + 0.1 * Math.cos(Math.max(-1, Math.min(1, dx / 1.5)) * 1.4);
+    const top = arcY(Math.max(-1.5, Math.min(1.5, dx))) + 0.08;
     return Math.abs(dx) <= 1.5 ? top : top * (1 - (Math.abs(dx) - 1.5) / 0.3);
   }
   const waterMirror = { tMirror: { value: null }, uMirrorMatrix: { value: null } }; // matrix is created once THREE is loaded
@@ -104,8 +106,17 @@
       S.mirrors.push({ mesh: water, rt, u: waterMirror, y: wy, rough: 0, cam: new THREE.PerspectiveCamera() }); }
     // bridge
     const bridge = new THREE.Group(); bridge.position.set(wx(Wd.riverX(21) * T), 0, wz(21.5 * T)); land.add(bridge); bridgeAt = [bridge.position.x, bridge.position.z];
-    for (let i = -6; i <= 6; i++) H.box(bridge, 0.24, 0.08, 1.45, i % 2 ? PAL.kraft : '#b88a5a', [i * 0.25, 0.16 + 0.1 * Math.cos(i / 6 * 1.4), 0], 0.02);
-    for (const s of [-1, 1]) { for (let i = -3; i <= 3; i++) H.box(bridge, 0.07, 0.42, 0.07, PAL.timber, [i * 0.5, 0.35 + 0.1 * Math.cos(i / 3 * 1.4), s * 0.68], 0.02); H.box(bridge, 3.3, 0.06, 0.06, PAL.timber, [0, 0.58, s * 0.68], 0.02); }
+    // an arched footbridge: planks follow the curve, timber stringers underneath, rails segment by segment
+    const slope = x => Math.atan(-1.0 * x / (1.62 * 1.62));
+    for (let i = -6; i <= 6; i++) { const x = i * 0.25;
+      H.box(bridge, 0.25, 0.08, 1.45, i % 2 ? PAL.kraft : '#b88a5a', [x, arcY(x) + 0.04, 0], 0.02, [0, 0, slope(x)]);
+      for (const s of [-1, 1]) H.box(bridge, 0.27, 0.1, 0.08, '#6b4a2e', [x, arcY(x) - 0.04, s * 0.6], 0.01, [0, 0, slope(x)]); }
+    for (const s of [-1, 1]) {
+      const top = x => arcY(x) + 0.08 + 0.38;
+      for (let i = -3; i <= 3; i++) { const x = i * 0.5; H.box(bridge, 0.07, 0.42, 0.07, PAL.timber, [x, arcY(x) + 0.08 + 0.21, s * 0.68], 0.02); }
+      for (let i = -3; i < 3; i++) { const a = i * 0.5, b = a + 0.5, ya = top(a), yb = top(b);
+        H.box(bridge, Math.hypot(0.5, yb - ya) + 0.04, 0.06, 0.06, PAL.timber, [(a + b) / 2, (ya + yb) / 2, s * 0.68], 0.02, [0, 0, Math.atan2(yb - ya, 0.5)]); }
+    }
 
     // village and props
     const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng));
@@ -231,8 +242,11 @@
       const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(t * 8) % 4 : Math.floor(t * 1.6) % 2 }, e.stateFn ? e.stateFn(moving, t, a, yaw) : {});
       if (st.pose === 'atk' || st.pose === 'crouch') st.frame = 0;
       e.spr.set(st);
-      m.position.set(pos.x, pos.y, pos.z); m.rotation.set(-0.28, yaw, 0);
-      const sy = st.sy || 1; m.scale.set(1 / Math.sqrt(sy), sy, 1);
+      // the card leans back towards the scenery; slide it forward by about half that lean so its upper body
+      // never sinks into a wall or door the actor is standing against
+      const sy = st.sy || 1, lean = m.geometry.parameters.height * sy * 0.276 * 0.6;
+      m.position.set(pos.x + Math.sin(yaw) * lean, pos.y, pos.z + Math.cos(yaw) * lean); m.rotation.set(-0.28, yaw, 0);
+      m.scale.set(1 / Math.sqrt(sy), sy, 1);
     });
   }
 
@@ -354,7 +368,7 @@
         if (dist < 0.03) {
           d.spd = 0.22; const r = Math.random();
           if (Math.abs(d.s) > 0.9) { d.ts = Math.sign(d.s) * 0.55; d.tty = d.ty + rnd(-0.6, 0.6); }
-          else if (r < 0.22) { d.ts = (Math.random() < 0.5 ? -1 : 1) * rnd(1.0, 1.12); d.tty = d.ty + rnd(-0.5, 0.5); }
+          else if (r < 0.22 && Math.abs(d.ty - 21.5) > 1.6) { d.ts = (Math.random() < 0.5 ? -1 : 1) * rnd(1.0, 1.12); d.tty = d.ty + rnd(-0.5, 0.5); }
           else { d.ts = rnd(-0.6, 0.6); d.tty = d.home + rnd(-2.5, 2.5); }
           d.rest = Math.abs(d.s) > 0.9 ? rnd(4, 9) : rnd(0.5, 3);
         } else {
