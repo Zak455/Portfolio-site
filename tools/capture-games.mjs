@@ -23,6 +23,8 @@ const EDGE = process.env.BROWSER || process.env.EDGE
 const W = 1440, H = 900, PORT = 9333;
 // SLOW multiplies every wait (CI renders WebGL in software, so it sets SLOW=2).
 const SLOW = Number(process.env.SLOW) || 1;
+// SCALE is the pixel density (2 = sharpest). CI uses 1 so software WebGL keeps up; output is 1440px either way.
+const SCALE = Number(process.env.SCALE) || 2;
 
 // Steps: { wait: ms } · { key: 'KeyL' } · { click: [x, y] } (CSS px) · { eval: 'js' } · { clickText: 'Start' }
 //        { waitFor: 'js condition', timeout: ms }: poll until the page says it is ready (better than a fixed wait).
@@ -67,7 +69,7 @@ async function cdp() {
   const proc = spawn(EDGE, [
     '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`,
     ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
-    `--window-size=${W},${H}`, '--force-device-scale-factor=2', '--hide-scrollbars',
+    `--window-size=${W},${H}`, `--force-device-scale-factor=${SCALE}`, '--hide-scrollbars',
     '--autoplay-policy=no-user-gesture-required', '--mute-audio',
     '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', 'about:blank',
   ], { stdio: 'ignore' });
@@ -86,7 +88,7 @@ async function cdp() {
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
   await s('Page.enable'); await s('Runtime.enable');
-  await s('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: false });
+  await s('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: false });
   const close = () => { try { ws.close(); } catch {} proc.kill(); setTimeout(() => { try { rmSync(dir, { recursive: true, force: true }); } catch {} }, 1500); };
   return { s, close };
 }
@@ -157,7 +159,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       for (const shot of shots) {
         if (only.some((o) => o.includes('/')) && !only.includes(`${slug}/${shot.name}`)) continue;
         // A shot that fails keeps its previous image; the others still refresh.
-        try { await shoot(c, slug, shot); } catch (e) { failed.push(`${slug}/${shot.name}`); console.error(`FAILED ${slug}/${shot.name}: ${e.message}`); }
+        try { await shoot(c, slug, shot); } catch (e) { failed.push(`${slug}/${shot.name}`); console.error(`FAILED ${slug}/${shot.name}: ${e.message}`); if (process.env.GITHUB_ACTIONS) console.log(`::error title=Screenshot not refreshed::${slug}/${shot.name}: ${e.message}`); }
       }
     }
   } finally { c.close(); }

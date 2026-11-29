@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -81,7 +81,7 @@ jobs:
           echo "pdfs=$P" >> "$GITHUB_OUTPUT"
           echo "Games to recapture: ${G:-none}; reprint PDFs: $P"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.plan.outputs.games != '' || steps.plan.outputs.pdfs == 'true'
         with:
           node-version: 22
@@ -96,14 +96,17 @@ jobs:
           curl -sf http://localhost:4173/ > /dev/null
 
       - name: Recapture game screenshots
+        id: capture
         if: steps.plan.outputs.games != ''
         continue-on-error: true
         env:
           BROWSER: google-chrome
-          SLOW: 2
+          SLOW: 3
+          SCALE: 1
         run: node tools/capture-games.mjs ${{ steps.plan.outputs.games }}
 
       - name: Reprint PDFs
+        id: pdfs
         if: steps.plan.outputs.pdfs == 'true'
         continue-on-error: true
         env:
@@ -122,4 +125,13 @@ jobs:
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep $((i * 10))
           done
+          exit 1
+
+      # Make problems visible: the job goes red (GitHub emails the repo owner) and the
+      # failed shots are listed as annotations on the run. Shots that worked were
+      # still committed above; the ones that failed keep their previous image.
+      - name: Report failures
+        if: steps.capture.outcome == 'failure' || steps.pdfs.outcome == 'failure'
+        run: |
+          echo "::error::Some screenshots or PDFs could not be regenerated (see the annotations). Their previous versions were kept."
           exit 1
