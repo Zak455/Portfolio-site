@@ -184,39 +184,7 @@
 
   // pixel-art surfaces: every lit material is shaded in a short brightness ramp, picked through a 4x4 Bayer
   // dither on a world-space texel grid (about 22 texels a metre), plus a faint per-texel grain
-  function pixelize(root) {
-    const seen = new Set();
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
-        if (!m || seen.has(m) || !(m.isMeshStandardMaterial) || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.transparent) return;
-        seen.add(m);
-        m.onBeforeCompile = (sh) => {
-          sh.vertexShader = 'varying vec3 vAbW, vAbN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
-            vec4 abW = vec4(transformed, 1.0); vec3 abN = objectNormal;
-            #ifdef USE_INSTANCING
-              abW = instanceMatrix * abW; abN = mat3(instanceMatrix) * abN;
-            #endif
-            vAbW = (modelMatrix * abW).xyz; vAbN = normalize(mat3(modelMatrix) * abN);`);
-          sh.fragmentShader = 'varying vec3 vAbW, vAbN;\nfloat abB2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }\nfloat abB4(vec2 a){ return abB2(0.5 * a) * 0.25 + abB2(a); }\n' +
-            sh.fragmentShader.replace('#include <opaque_fragment>', `{
-              vec3 an = abs(vAbN);
-              vec2 q = an.y > max(an.x, an.z) ? vAbW.xz : (an.x > an.z ? vAbW.zy : vAbW.xy);
-              vec2 cell = floor(q * 22.0);
-              float b = abB4(cell);
-              float l = max(dot(outgoingLight, vec3(0.299, 0.587, 0.114)), 1e-4);
-              float sl = sqrt(l) * 8.0;
-              float lq = floor(sl + (b - 0.5) * 0.34 + 0.5) / 8.0;
-              float grain = 0.965 + 0.07 * fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-              outgoingLight *= clamp(lq * lq / l, 0.0, 3.0) * grain;
-            }
-            #include <opaque_fragment>`);
-        };
-        m.customProgramCacheKey = () => 'ab-px';
-        m.needsUpdate = true;
-      });
-    });
-  }
+  const pixelize = (root) => AB.Sprites.pixelize(THREE, root);
 
   // pixel sprites ----------------------------------------------------------
   // every character is drawn as a stepped pixel sprite on a camera-facing card (js/sprites.js); the old
