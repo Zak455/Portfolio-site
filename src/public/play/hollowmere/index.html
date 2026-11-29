@@ -10168,6 +10168,63 @@ var C1_OPENING_SHOTS = [
       dur: 6000,
     },
   ];
+function buildOpeningShots(cfg) {
+  if (!cfg) return [];
+  if (cfg.openingShots) return cfg.openingShots;
+  let cold = cfg.cold || [];
+  if (!cold.length) return [];
+  let fxMap = {
+      pond: "blizzard",
+      snow: "blizzard",
+      mirror: "horror",
+      water: "mist",
+      coast: "mist",
+      prison: "mist",
+      hospice: "mist",
+    },
+    fx = fxMap[cfg.ambience] || "candle",
+    motions = ["hm-shot-zoom-in", "hm-shot-pan-r", "hm-shot-tilt"],
+    voices = cfg.openVoices || [],
+    posterImg = `posters/${cfg.posterId || cfg.id}.jpg`,
+    creatureImg = `creatures/${cfg.monster || "widow"}.jpg`,
+    shots = [];
+  if (cfg.hook)
+    shots.push({
+      k: "hook",
+      tag: `OCCULT CRIMES UNIT \xB7 ${cfg.levelNo || cfg.caseNo || "ACTIVE"}`,
+      t: cfg.hook,
+      img: posterImg,
+      fx: cfg.ambience === "pond" || cfg.ambience === "snow" ? "blizzard" : "mist",
+      motion: "hm-shot-zoom-in",
+      sfx: "hook",
+      voice: voices[0],
+      dur: 3400,
+    });
+  cold.slice(1).forEach((line, idx) => {
+    shots.push({
+      k: "shot",
+      loc: cold[0],
+      t: line,
+      img: idx % 2 === 0 ? posterImg : creatureImg,
+      fx,
+      motion: motions[idx % motions.length],
+      sfx: idx === 0 ? "riser" : "page",
+      voice: voices[idx + (cfg.hook ? 1 : 0)],
+      dur: Math.min(5800, 3400 + line.length * 36),
+    });
+  });
+  return (
+    shots.push({ k: "vac", sfx: "vacuum", dur: 700 }),
+    shots.push({
+      k: "title",
+      img: posterImg,
+      fx: "mist",
+      sfx: "titleHit",
+      dur: 5200,
+    }),
+    shots
+  );
+}
 function CinDirector({
   shots: a,
   kicker: e,
@@ -10700,9 +10757,9 @@ function Rp({
   tint: l = "#10B981",
   hook: d,
 }) {
-  if (a && a.id === "c1" && !e)
+  if (a && !e && (a.id === "c1" || a.openingShots || a.useCin))
     return (0, we.jsx)(CinDirector, {
-      shots: C1_OPENING_SHOTS,
+      shots: a.id === "c1" ? C1_OPENING_SHOTS : buildOpeningShots(a),
       kicker: t,
       title: n,
       sub: i,
@@ -10960,6 +11017,555 @@ function Rp({
           "absolute left-4 z-[95] text-[10px] tracking-widest text-slate-500",
         style: { bottom: "calc(11vh + 18px)" },
         children: "CLICK TO CONTINUE",
+      }),
+    ],
+  });
+}
+var BLACK_ARCHIVE_SCENES = {
+  "post-c1": {
+    id: "post-c1",
+    kicker: "THE BLACK ARCHIVE \xB7 BASEMENT LEVEL 2",
+    title: "The Unsent Letter",
+    date: "28 DECEMBER \xB7 22:15",
+    beats: [
+      {
+        speaker: "narr",
+        name: "Black Archive",
+        role: "Occult Crimes Unit",
+        text: "Two flights beneath the Unit, the tea always tastes faintly of damp paper. Elliot Quill sits at his lamp-lit table with his right hand wrapped round a chipped mug and his left sleeve tugged carefully down over his wrist.",
+      },
+      {
+        speaker: "quill",
+        name: "Elliot Quill",
+        role: "Archivist, 11 years",
+        text: "You look like someone who hasn't slept since Hollowmere Manor. Tea's fresh. Sit down before Commander Hale sends you back up to file forms.",
+        choices: [
+          {
+            label: '"Why did Vane have a letter addressed to a boy on the ice?"',
+            say: 'You set the evidence bag beside his desk lamp. "Why did Ambrose Vane die before he could post this?"',
+            reply:
+              'Quill sets his mug down slowly. For a second the warm archive mask goes very still. "Because old men wait until the snow is deep to grow a conscience, Detective. And cowardice keeps good company."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "asked_vane_letter",
+          },
+          {
+            label: '"You pulled the 1887 Hollowmere file for me in twenty minutes."',
+            say: '"You knew which shelf Vane\'s old journal was on before I even finished asking."',
+            reply:
+              'A small, tired smile. "Eleven years in a cellar teaches you where the ghosts are shelved. If you need anything else on St. Brigid\'s, ask me first."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "noticed_speed",
+          },
+        ],
+      },
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "Door's open, both of you. HMP Blackwater just rang in. Lionel Crane is dead in Cell 14, and every inmate on C-Wing says a woman keened outside his door for two hours.",
+      },
+    ],
+  },
+  "pre-f1": {
+    id: "pre-f1",
+    kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 1 BRIEFING",
+    title: "The Fairy Mound",
+    date: "13 JANUARY \xB7 06:40",
+    beats: [
+      {
+        speaker: "quill",
+        name: "Elliot Quill",
+        role: "Archivist, 11 years",
+        text: "I pulled the 1891 bestiary before the kettle even boiled. Look at the margin note on the Banshee: she weeps, she combs, she foretells. She never touches the lock.",
+        choices: [
+          {
+            label: '"You think whoever killed Crane is working down Vane\'s list."',
+            say: '"Crane was one of the seven on that Millpond in 1998. Somebody\'s keeping score."',
+            reply:
+              'Quill traces the binding with his right index finger. "Folklore is older than the law, Detective. When the law writes down the word accident, someone eventually edits the page."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f1_folklore",
+          },
+          {
+            label: '"Hale says you\'ve been here eleven years. Ever seen a copycat like this?"',
+            say: '"Eleven years on the basement desk. Anything in the restricted cage match this?"',
+            reply:
+              '"Nothing with a lantern seal," Quill says quietly. "Watch your tape loops at Blackwater. A scream that repeats on the exact beat isn\'t grief."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f1_cage",
+          },
+        ],
+      },
+    ],
+  },
+  "pre-f5": {
+    id: "pre-f5",
+    kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 2 BRIEFING",
+    title: "Behind the Glass",
+    date: "22 MARCH \xB7 21:10",
+    beats: [
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "Margot Kestle. Produced Christmas specials in the nineties before she went independent. Found dead in front of a bathroom mirror at the Old Vestry, with MARY scratched into the frost.",
+      },
+      {
+        speaker: "quill",
+        name: "Elliot Quill",
+        role: "Archivist, 11 years",
+        text: "Every mirror legend is really about who stands behind you in the dark. Look at what she filmed at St. Brigid's before she deleted it.",
+        choices: [
+          {
+            label: '"What happened to your hand, Elliot?"',
+            say: 'You glance at the ink smudge on his cuff. "You\'re writing everything with your left hand while your right sits in your lap."',
+            reply:
+              'He tucks his left hand cleanly under the ledger. "Old frostbite from childhood. Ache comes back whenever the heating packs in down here."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f5_frostbite",
+          },
+          {
+            label: '"Stay off the restricted floor until I call in."',
+            say: '"Whoever took Gray out of Blackwater knows our roster. Keep the cage locked tonight."',
+            reply:
+              '"Locked and double-bolted," Quill murmurs. "Mind the two-way glass at the vestry."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f5_warning",
+          },
+        ],
+      },
+    ],
+  },
+  "pre-f4": {
+    id: "pre-f4",
+    kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 3 BRIEFING",
+    title: "Standing Water",
+    date: "01 MARCH \xB7 23:05",
+    beats: [
+      {
+        speaker: "quill",
+        name: "Elliot Quill",
+        role: "Archivist, 11 years",
+        text: "Lowmoor Reservoir. The church spire still pokes out above the drowned village. Check the water in her lungs before you trust the lake. La Llorona never uses river water.",
+        choices: [
+          {
+            label: '"How do you keep beating forensics to the scene?"',
+            say: '"You haven\'t left this cellar all evening, yet your margin note already mentions Lowmoor lavender."',
+            reply:
+              'Quill taps an 1894 parish map. "It\'s in the county gazetteer, page forty-two. People only think the archive is magic because nobody reads past the index."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f4_map",
+          },
+          {
+            label: '"Commander Hale says you barely slept after Kestle\'s tape turned up."',
+            say: '"Hale noticed the lamp burning down here at four in the morning."',
+            reply:
+              '"I hate unfinished files," Quill says softly. "Don\'t look down too long from that jetty."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f4_sleep",
+          },
+        ],
+      },
+    ],
+  },
+  "pre-f7": {
+    id: "pre-f7",
+    kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 4 BRIEFING",
+    title: "The Bandaged Hand",
+    date: "04 AUGUST \xB7 22:40",
+    beats: [
+      {
+        speaker: "narr",
+        name: "Black Archive",
+        role: "Occult Crimes Unit",
+        text: "A strip of clean white linen is wound tight round the fourth and fifth fingers of Elliot Quill's left hand. When he reaches for the Dunsmere file, he stops halfway and uses his right instead.",
+      },
+      {
+        speaker: "quill",
+        name: "Elliot Quill",
+        role: "Archivist, 11 years",
+        text: "Gideon Marlowe ran St. Brigid's Home until it closed in 2001. Look closely at his churchwarden's ledger at Dunsmere. The Black Dog comes for men who lock doors from the outside.",
+        choices: [
+          {
+            label: '"Wait. Let me see your left hand."',
+            say: '"That\'s not a paper cut, Elliot. Unwrap it."',
+            reply:
+              'His eyes stay remarkably calm. "Caught it in the rolling stacks this afternoon. Nothing to slow down a hunt for, Detective. Go to Dunsmere before the tide takes the wall."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f7_hand",
+          },
+          {
+            label: '"That OCU-stamped page at Lowmoor came from this cellar."',
+            say: '"Someone in this building tore page ninety-one out of your bestiary."',
+            reply:
+              '"Then someone in this building knows the whole story," Quill replies, voice barely above the hum of the strip light. "Ask Marlowe\'s witness who else was at the sea wall."',
+            replySpeaker: "quill",
+            replyName: "Elliot Quill",
+            flag: "f7_stamp",
+          },
+        ],
+      },
+    ],
+  },
+  "pre-f9": {
+    id: "pre-f9",
+    kicker: "THE BLACK ARCHIVE \xB7 CHAPTER 5 BRIEFING",
+    title: "An Empty Chair",
+    date: "20 DECEMBER \xB7 02:15",
+    beats: [
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "Elliot's desk is cleared. Just his lamp left on and the 1891 bestiary checked out in his own name. Under reason for loan he wrote: To finish reading.",
+      },
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "I pulled him off that ice in ninety-nine, gave him a safe name, put him somewhere warm where nobody would ask about a missing fingertip. Tell me I didn't put a killer in my own cellar.",
+        choices: [
+          {
+            label: '"He\'s at St. Jude\'s Hospice. Dr. Sallow signed Ivy\'s death certificate."',
+            say: '"Sallow is the last inner-circle member left before Cordelia. Get a car ready."',
+            reply:
+              '"I\'m coming with you," Hale says, her voice cracking once before it hardens back into steel. "If Silas Ashdown is in Room 9, I bring him out myself."',
+            replySpeaker: "hale",
+            replyName: "Commander Hale",
+            flag: "f9_hale_car",
+          },
+          {
+            label: '"Look in the restricted cage when we get back, Commander."',
+            say: '"Someone higher than us let a secret society bury St. Brigid\'s in ninety-eight."',
+            reply:
+              '"One night at a time," Hale says grimly. "Let\'s stop the clocks at St. Jude\'s first."',
+            replySpeaker: "hale",
+            replyName: "Commander Hale",
+            flag: "f9_cage",
+          },
+        ],
+      },
+    ],
+  },
+  "pre-f10": {
+    id: "pre-f10",
+    kicker: "RADIO CHANNEL 4 \xB7 EN ROUTE TO ST. BRIGID'S",
+    title: "The Thin Ice",
+    date: "23 DECEMBER \xB7 23:32",
+    beats: [
+      {
+        speaker: "hale",
+        name: "Commander Hale",
+        role: "Occult Crimes Unit",
+        text: "Patrol spotted ten lanterns lit on the millpond at St. Brigid's. Cordelia Marsh is kneeling in a grey veil by a hole cut through the ice, and Silas is standing right behind her with Ambrose Vane's lamp.",
+        choices: [
+          {
+            label: '"Hold armed response back at the gate. He\'ll drop her in if they rush."',
+            say: '"Tell tactical to wait by the road. I\'m going onto the ice alone."',
+            reply:
+              '"Copy," Hale breathes over the static. "You\'ve walked every mile of his file. Don\'t let the boy we missed in ninety-eight drown twice tonight."',
+            replySpeaker: "hale",
+            replyName: "Commander Hale",
+            flag: "f10_alone",
+          },
+          {
+            label: '"Tell them to bring blankets, not rifles."',
+            say: '"He left us every clue on purpose, Commander. He wants someone to hear the end."',
+            reply:
+              '"Then make him listen back," Hale says. "The ice won\'t hold twenty minutes."',
+            replySpeaker: "hale",
+            replyName: "Commander Hale",
+            flag: "f10_listen",
+          },
+        ],
+      },
+    ],
+  },
+};
+function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
+  let [idx, setIdx] = (0, pr.useState)(0),
+    [chosen, setChosen] = (0, pr.useState)(null),
+    [flags, setFlags] = (0, pr.useState)({}),
+    vRef = (0, pr.useRef)(null),
+    doneRef = (0, pr.useRef)(!1),
+    muRef = (0, pr.useRef)(mu),
+    flagsRef = (0, pr.useRef)(flags);
+  ((muRef.current = mu), (flagsRef.current = flags));
+  let stopVoice = (0, pr.useCallback)(
+      (unduck = !0) => {
+        if (vRef.current) {
+          try {
+            vRef.current.stop();
+          } catch {}
+          vRef.current = null;
+        }
+        unduck && au && au.current && au.current.unduck && au.current.unduck();
+      },
+      [au],
+    ),
+    playKey = (0, pr.useCallback)(
+      (key) => {
+        if ((stopVoice(!0), !key || muRef.current || !au || !au.current)) return;
+        let onEnd = () => {
+          ((vRef.current = null),
+            au.current && au.current.unduck && au.current.unduck());
+        };
+        try {
+          let h = au.current.voice(key, onEnd);
+          h && (vRef.current = h);
+        } catch {}
+      },
+      [au, stopVoice],
+    ),
+    finish = (0, pr.useCallback)(() => {
+      if (doneRef.current) return;
+      ((doneRef.current = !0), stopVoice(!0), o(flagsRef.current));
+    }, [stopVoice, o]),
+    beat = (a && a.beats && a.beats[idx]) || null;
+  ((0, pr.useEffect)(() => {
+    if (mu) stopVoice(!0);
+  }, [mu, stopVoice]),
+    (0, pr.useEffect)(() => {
+      if (!beat) {
+        finish();
+        return;
+      }
+      playKey(chosen ? chosen.replyVoice : beat.voice);
+      return () => stopVoice(!0);
+    }, [idx, chosen, beat, playKey, stopVoice, finish]));
+  let pick = (0, pr.useCallback)(
+      (c) => {
+        if (chosen || !c) return;
+        (s && s("blip"),
+          c.flag && setFlags((f) => ({ ...f, [c.flag]: !0 })),
+          setChosen(c));
+      },
+      [chosen, s],
+    ),
+    advance = (0, pr.useCallback)(() => {
+      if (!beat) return;
+      if (beat.choices && beat.choices.length && !chosen) return;
+      (s && s("page"),
+        stopVoice(!0),
+        setChosen(null),
+        idx + 1 >= a.beats.length ? finish() : setIdx((x) => x + 1));
+    }, [beat, chosen, a, idx, s, stopVoice, finish]);
+  (0, pr.useEffect)(() => {
+    let onKey = (e) => {
+      if (doneRef.current || !beat) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        finish();
+        return;
+      }
+      if (beat.choices && beat.choices.length && !chosen) {
+        let n = parseInt(e.key, 10);
+        if (n >= 1 && n <= beat.choices.length) {
+          e.preventDefault();
+          pick(beat.choices[n - 1]);
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        advance();
+      }
+    };
+    return (
+      window.addEventListener("keydown", onKey),
+      () => window.removeEventListener("keydown", onKey)
+    );
+  }, [beat, chosen, pick, advance, finish]);
+  if (!a || !beat) return null;
+  let spk = chosen ? chosen.replySpeaker || beat.speaker : beat.speaker,
+    spkName = chosen ? chosen.replyName || beat.name : beat.name,
+    spkRole = beat.role;
+  return (0, we.jsxs)("div", {
+    className:
+      "relative z-10 min-h-screen flex flex-col justify-center max-w-4xl mx-auto px-4 py-10 hm-fadein",
+    children: [
+      (0, we.jsxs)("div", {
+        className: "flex items-center justify-between gap-3 mb-4",
+        children: [
+          (0, we.jsx)(Ye, {
+            className: "text-[11px] tracking-[.3em] text-amber-400",
+            children: a.kicker,
+          }),
+          (0, we.jsxs)("button", {
+            onClick: finish,
+            className:
+              "inline-flex items-center gap-1.5 rounded border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-mono tracking-widest text-slate-400 hover:text-white",
+            children: [(0, we.jsx)(of, { size: 13 }), " SKIP"],
+          }),
+        ],
+      }),
+      (0, we.jsxs)("div", {
+        className:
+          "rounded-2xl border border-[#1C2333] hm-panel p-6 sm:p-8 shadow-[0_24px_80px_#000]",
+        children: [
+          (0, we.jsxs)("div", {
+            className:
+              "flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-4",
+            children: [
+              (0, we.jsx)("h1", {
+                className: "text-2xl sm:text-3xl font-black text-white",
+                children: a.title,
+              }),
+              (0, we.jsx)(Ye, {
+                className: "text-[11px] tracking-widest text-slate-500",
+                children: a.date,
+              }),
+            ],
+          }),
+          (0, we.jsxs)("div", {
+            className: "mt-6 grid sm:grid-cols-[140px_1fr] gap-5 items-start",
+            children: [
+              (0, we.jsxs)("div", {
+                className: "flex sm:block items-center gap-3",
+                children: [
+                  spk === "quill"
+                    ? (0, we.jsx)(_o, {
+                        look: { id: "quill" },
+                        className:
+                          "w-20 sm:w-full aspect-[6/7] rounded-lg overflow-hidden ring-1 ring-amber-500/30 shrink-0",
+                      })
+                    : spk === "hale"
+                      ? (0, we.jsx)("div", {
+                          className:
+                            "w-20 sm:w-full aspect-[6/7] rounded-lg border border-emerald-500/30 bg-[#070B12] flex flex-col items-center justify-center p-2 text-center shrink-0",
+                          children: (0, we.jsx)(Ye, {
+                            className:
+                              "text-[11px] tracking-[.28em] text-emerald-400 leading-relaxed",
+                            children: "OCU CMD",
+                          }),
+                        })
+                      : (0, we.jsx)("div", {
+                          className:
+                            "w-20 sm:w-full aspect-[6/7] rounded-lg border border-amber-800/40 bg-[#0A0806] flex flex-col items-center justify-center p-2 text-center shrink-0",
+                          children: (0, we.jsx)(Ye, {
+                            className:
+                              "text-[10px] tracking-[.25em] text-amber-400/80 leading-relaxed",
+                            children: "BLACK ARCHIVE",
+                          }),
+                        }),
+                  (0, we.jsxs)("div", {
+                    className: "sm:mt-2 sm:text-center",
+                    children: [
+                      (0, we.jsx)("div", {
+                        className: "text-sm font-semibold text-white",
+                        children: spkName,
+                      }),
+                      spkRole &&
+                        (0, we.jsx)("div", {
+                          className: "text-[11px] text-slate-500",
+                          children: spkRole,
+                        }),
+                    ],
+                  }),
+                ],
+              }),
+              (0, we.jsxs)("div", {
+                className: "min-w-0",
+                children: [
+                  chosen
+                    ? (0, we.jsxs)(
+                        "div",
+                        {
+                          className: "hm-fadein",
+                          children: [
+                            chosen.say &&
+                              (0, we.jsx)("p", {
+                                className:
+                                  "text-sm text-emerald-300 leading-relaxed",
+                                children: chosen.say,
+                              }),
+                            (0, we.jsx)("p", {
+                              className:
+                                "mt-3 hm-serif text-lg sm:text-xl leading-relaxed text-slate-100",
+                              children: chosen.reply,
+                            }),
+                          ],
+                        },
+                        `rep-${idx}`,
+                      )
+                    : (0, we.jsxs)(
+                        "div",
+                        {
+                          className: "hm-fadein",
+                          children: [
+                            (0, we.jsx)("p", {
+                              className: `hm-serif text-lg sm:text-xl leading-relaxed ${spk === "narr" ? "italic text-slate-300" : "text-slate-100"}`,
+                              children: beat.text,
+                            }),
+                            beat.choices &&
+                              beat.choices.length > 0 &&
+                              (0, we.jsx)("div", {
+                                className: "mt-5 grid gap-2.5",
+                                children: beat.choices.map((c, ci) =>
+                                  (0, we.jsxs)(
+                                    "button",
+                                    {
+                                      onClick: () => pick(c),
+                                      className:
+                                        "text-left rounded-lg border border-[#2A3346] bg-[#0B1018] px-4 py-3 text-sm text-slate-100 hover:border-amber-500/70 hover:bg-[#111827] transition",
+                                      children: [
+                                        (0, we.jsx)(Ye, {
+                                          className:
+                                            "mr-2.5 text-[11px] text-amber-400",
+                                          children: ci + 1,
+                                        }),
+                                        c.label,
+                                      ],
+                                    },
+                                    ci,
+                                  ),
+                                ),
+                              }),
+                          ],
+                        },
+                        `beat-${idx}`,
+                      ),
+                  (!beat.choices || !beat.choices.length || chosen) &&
+                    (0, we.jsxs)("button", {
+                      autoFocus: !0,
+                      onClick: advance,
+                      className:
+                        "mt-6 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-bold text-[#06080D] hover:bg-emerald-400 shadow-[0_0_25px_#10B98144]",
+                      children: [
+                        idx + 1 >= a.beats.length ? "Proceed" : "Continue",
+                        " ",
+                        (0, we.jsx)(zn, { size: 16 }),
+                      ],
+                    }),
+                ],
+              }),
+            ],
+          }),
+          (0, we.jsxs)("div", {
+            className:
+              "mt-6 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] font-mono tracking-widest text-slate-500",
+            children: [
+              (0, we.jsx)("span", {
+                children:
+                  beat.choices && beat.choices.length && !chosen
+                    ? "PRESS 1-2 OR CLICK TO RESPOND"
+                    : "PRESS ENTER OR SPACE TO CONTINUE",
+              }),
+              (0, we.jsxs)("span", {
+                children: [idx + 1, "/", a.beats.length],
+              }),
+            ],
+          }),
+        ],
       }),
     ],
   });
@@ -14088,7 +14694,8 @@ function f2({
     [L, F] = (0, qt.useState)(null),
     [O, K] = (0, qt.useState)(0),
     [R, X] = (0, qt.useState)(!1),
-    Z = (0, qt.useRef)(t);
+    Z = (0, qt.useRef)(t),
+    vRef = (0, qt.useRef)(null);
   Z.current = t;
   let $ = (0, qt.useCallback)(
       (ye, ...Ie) => {
@@ -14099,10 +14706,47 @@ function f2({
       },
       [e],
     ),
+    stopVoice = (0, qt.useCallback)(
+      (unduck = !0) => {
+        if (vRef.current) {
+          try {
+            vRef.current.stop();
+          } catch {}
+          vRef.current = null;
+        }
+        unduck && e.current && e.current.unduck && e.current.unduck();
+      },
+      [e],
+    ),
+    playVoice = (0, qt.useCallback)(
+      (key) => {
+        if ((stopVoice(!0), !key || Z.current || !e.current)) return;
+        let onEnd = () => {
+          ((vRef.current = null),
+            e.current && e.current.unduck && e.current.unduck());
+        };
+        try {
+          let hdl = e.current.voice(key, onEnd);
+          hdl && (vRef.current = hdl);
+        } catch {}
+      },
+      [e, stopVoice],
+    ),
     ue = a.beats[u],
     q = u === a.beats.length - 1,
     te = { ice: c, resolve: p, gun: y, seals: o };
   ((0, qt.useEffect)(() => {
+    if (t) stopVoice(!0);
+  }, [t, stopVoice]),
+    (0, qt.useEffect)(() => {
+      if (M) {
+        stopVoice(!0);
+        return;
+      }
+      playVoice(g ? g.voice : ue && ue.voice);
+      return () => stopVoice(!0);
+    }, [u, g, M, ue, playVoice, stopVoice]),
+    (0, qt.useEffect)(() => {
     e.current &&
       (e.current.setProfile(a.ambience || "pond"), e.current.setAmbience(!0));
   }, [e, a.ambience]),
@@ -14190,7 +14834,7 @@ function f2({
           ye.resolve && x((Ie) => Pp(Ie + ye.resolve)),
           ye.gun && (m(!0), $("cock")),
           ye.resolve <= -15 && $("chime"),
-          v({ say: ye.say || ye.label, text: ye.reply }));
+          v({ say: ye.say || ye.label, text: ye.reply, voice: ye.replyVoice }));
       }
     },
     ie = () => {
@@ -14239,11 +14883,13 @@ function f2({
         (0, Oe.jsx)("style", { children: $o(100) }),
         (0, Oe.jsx)(Rp, {
           lines: le.lines,
-          kicker: `CASE 02 \xB7 LEVEL 10/10 \xB7 ${le.fail ? "NOT YET" : "ENDING"}`,
+          kicker: `CASE 02 \xB7 CHAPTER 6/6 \xB7 ${le.fail ? "NOT YET" : "ENDING"}`,
           title: le.title,
           sub: le.sub,
           Art: ht,
           sfx: $,
+          audio: e,
+          muted: t,
           tint: le.tint,
           onDone: () => {
             (D(!0), le.fail || (l && l({ ending: M, seals: o })));
@@ -14305,9 +14951,9 @@ function f2({
                                     className:
                                       "block text-[11px] text-violet-400/80",
                                     children: [
-                                      "Needs all nine Lantern seals (",
+                                      "Needs all five Lantern seals (",
                                       o,
-                                      "/9)",
+                                      "/5)",
                                     ],
                                   }),
                               ],
@@ -14396,7 +15042,7 @@ function f2({
                 (0, Oe.jsxs)(Ye, {
                   className: "text-[11px] tracking-[.3em] text-red-400",
                   children: [
-                    "CASE 02 \xB7 LEVEL 10/10 \xB7 ",
+                    "CASE 02 \xB7 CHAPTER 6/6 \xB7 ",
                     a.code,
                     " \xB7 ",
                     a.title.toUpperCase(),
@@ -14475,7 +15121,7 @@ function f2({
                   children: [
                     "LANTERN SEALS ",
                     o,
-                    "/9",
+                    "/5",
                     y ? " \xB7 WEAPON DRAWN" : "",
                   ],
                 }),
@@ -16443,7 +17089,8 @@ var nF = {
     n: 1,
     code: "OC-0113",
     caseNo: "CASE 02",
-    levelNo: "LEVEL 1/10",
+    levelNo: "CHAPTER 1/6",
+    useCin: !0,
     title: "The Keening",
     legend: "The Banshee",
     place: "HMP Blackwater \xB7 C-Wing",
@@ -19166,10 +19813,11 @@ function pF() {
 }
 var mF = {
     id: "f4",
-    n: 4,
+    n: 3,
     code: "OC-0301",
     caseNo: "CASE 02",
-    levelNo: "LEVEL 4/10",
+    levelNo: "CHAPTER 3/6",
+    useCin: !0,
     title: "The Weeping Woman",
     legend: "La Llorona",
     place: "Lowmoor Reservoir \xB7 The drowned spire",
@@ -20090,10 +20738,11 @@ function yF() {
 }
 var vF = {
     id: "f5",
-    n: 5,
+    n: 2,
     code: "OC-0322",
     caseNo: "CASE 02",
-    levelNo: "LEVEL 5/10",
+    levelNo: "CHAPTER 2/6",
+    useCin: !0,
     title: "Three Times in the Glass",
     legend: "Bloody Mary",
     place: "The Old Vestry, Wexcombe",
@@ -21755,10 +22404,11 @@ function _F() {
 }
 var LF = {
     id: "f7",
-    n: 7,
+    n: 4,
     code: "OC-0804",
     caseNo: "CASE 02",
-    levelNo: "LEVEL 7/10",
+    levelNo: "CHAPTER 4/6",
+    useCin: !0,
     title: "Black Dog",
     legend: "Black Shuck",
     place: "Dunsmere \xB7 the sea wall",
@@ -23506,10 +24156,11 @@ function DF() {
 }
 var FF = {
     id: "f9",
-    n: 9,
+    n: 5,
     code: "OC-1220",
     caseNo: "CASE 02",
-    levelNo: "LEVEL 9/10",
+    levelNo: "CHAPTER 5/6",
+    useCin: !0,
     title: "The Reaper's Hour",
     legend: "The Grim Reaper",
     place: "St. Jude's Hospice \xB7 Room 9",
@@ -24116,11 +24767,12 @@ function NF({
 }
 var BF = {
     id: "f10",
-    n: 10,
+    n: 6,
     finale: !0,
     code: "OC-1223",
     caseNo: "CASE 02",
-    levelNo: "LEVEL 10/10",
+    levelNo: "CHAPTER 6/6",
+    useCin: !0,
     title: "Lantern Night",
     legend: "The Grey Widow",
     place: "St. Brigid's Home \xB7 the millpond",
@@ -24344,9 +24996,9 @@ var BF = {
           {
             label: "Hum the four bars",
             ending: "true",
-            req: (a) => a.seals >= 9,
+            req: (a) => a.seals >= 5,
             lockedHint: (a) =>
-              `You don't know the whole tune. (Lantern seals: ${a.seals}/9)`,
+              `You don't know the whole tune. (Lantern seals: ${a.seals}/5)`,
           },
         ],
       },
@@ -24455,30 +25107,6 @@ var xi = [
     },
     {
       n: 2,
-      legend: "The Vampire",
-      title: "The Thirst",
-      victim: "Mortimer Grail",
-      place: "Saltwick Abbey",
-      cfg: sI,
-    },
-    {
-      n: 3,
-      legend: "The Werewolf",
-      title: "Hunter's Moon",
-      victim: "Hamish Rook",
-      place: "Kell Moor",
-      cfg: lI,
-    },
-    {
-      n: 4,
-      legend: "La Llorona",
-      title: "The Weeping Woman",
-      victim: "In\xE9s Calloway",
-      place: "Lowmoor Reservoir",
-      cfg: dI,
-    },
-    {
-      n: 5,
       legend: "Bloody Mary",
       title: "Three Times in the Glass",
       victim: "Margot Kestle",
@@ -24486,15 +25114,15 @@ var xi = [
       cfg: cI,
     },
     {
-      n: 6,
-      legend: "The Headless Horseman",
-      title: "The Rider",
-      victim: "Bertram Fenwick",
-      place: "Coldharbour corpse road",
-      cfg: uI,
+      n: 3,
+      legend: "La Llorona",
+      title: "The Weeping Woman",
+      victim: "In\xE9s Calloway",
+      place: "Lowmoor Reservoir",
+      cfg: dI,
     },
     {
-      n: 7,
+      n: 4,
       legend: "Black Shuck",
       title: "Black Dog",
       victim: "Gideon Marlowe",
@@ -24502,15 +25130,7 @@ var xi = [
       cfg: fI,
     },
     {
-      n: 8,
-      legend: "Krampus",
-      title: "Krampusnacht",
-      victim: "Neville Thorne",
-      place: "Thorne's department store",
-      cfg: hI,
-    },
-    {
-      n: 9,
+      n: 5,
       legend: "The Grim Reaper",
       title: "The Reaper's Hour",
       victim: "Dr. Edwin Sallow",
@@ -24518,7 +25138,7 @@ var xi = [
       cfg: pI,
     },
     {
-      n: 10,
+      n: 6,
       legend: "The Grey Widow",
       title: "Lantern Night",
       victim: "Cordelia Marsh",
@@ -24526,7 +25146,7 @@ var xi = [
       cfg: mI,
     },
   ],
-  gI = (a, e) => a <= 3 || !!e[3],
+  gI = (a, e) => a <= 2 || !!e[2],
   Cc = {
     lines: [
       "HOLLOWMERE MANOR \xB7 ONE WEEK LATER",
@@ -24539,7 +25159,7 @@ var xi = [
     hook: "Some letters are never *sent*.",
     kicker: "CASE 01 WAS ONLY THE FIRST PAGE",
     title: "The Folklorist",
-    sub: "Case 02 \xB7 ten legends \xB7 one killer \xB7 something larger",
+    sub: "Case 02 \xB7 six chapters \xB7 one killer \xB7 something older",
   };
 var Kn = {};
 Kn.f4 = (a) => {
@@ -26400,10 +27020,22 @@ var ee = lt(Rt()),
     monster: "widow",
   };
 xI([h2, ...xi.map((a) => a.cfg)]);
-var yI = "hm-progress-v2",
+var yI = "hm-progress-v3",
   zF = () => {
     try {
-      return JSON.parse(localStorage.getItem(yI)) || {};
+      let cur = localStorage.getItem(yI);
+      if (cur) return JSON.parse(cur) || {};
+      let oldRaw = localStorage.getItem("hm-progress-v2");
+      if (oldRaw) {
+        let old = JSON.parse(oldRaw) || {};
+        return {
+          ...(old.c1 ? { c1: old.c1 } : {}),
+          f: {},
+          ...(old.endings ? { endings: old.endings } : {}),
+          archive: { seen: {}, flags: {} },
+        };
+      }
+      return {};
     } catch {
       return {};
     }
@@ -26492,6 +27124,7 @@ function y2() {
     [u, f] = x2("hm-torch", !0),
     [c, h] = x2("hm-gore", !0),
     [p, x] = (0, ln.useState)(0),
+    [arch, setArch] = (0, ln.useState)(null),
     y = (0, ln.useRef)(null);
   ((0, ln.useEffect)(() => {
     try {
@@ -26528,15 +27161,31 @@ function y2() {
     },
     w = i.f || {},
     b = (R) => GF() || R === 1 || !!w[R - 1],
+    archVoices = (sc) =>
+      sc && sc.beats
+        ? sc.beats.flatMap((bt) => [
+            bt.voice,
+            ...(bt.choices || []).map((ch) => ch.replyVoice),
+          ]).filter(Boolean)
+        : [],
     M = (R) => {
+      let preKey = R && R.id !== "c1" ? `pre-${R.id}` : null,
+        sc = preKey && BLACK_ARCHIVE_SCENES[preKey];
       if ((m(), g("enter"), y.current)) {
         y.current.setProfile(R.ambience || "manor");
-        let O0 =
-            R.id === "c1"
-              ? C1_OPENING_SHOTS.map((Z) => Z.voice).filter(Boolean)
-              : [],
-          X = [...O0, ...iI(R)];
+        let O0 = (
+            R.id === "c1" ? C1_OPENING_SHOTS : buildOpeningShots(R)
+          )
+            .map((Z) => Z.voice)
+            .filter(Boolean),
+          A0 = sc ? archVoices(sc) : [],
+          X = [...A0, ...O0, ...iI(R)];
         X.length && y.current.preloadVoices(X);
+      }
+      if (sc && !(i.archive && i.archive.seen && i.archive.seen[preKey])) {
+        setArch({ scene: sc, nextScreen: "cold", nextCfg: R });
+        v("archive");
+        return;
       }
       v("cold", R);
     },
@@ -26590,12 +27239,23 @@ function y2() {
     K = (R) =>
       r((X) => {
         let Z = { ...(X.f || {}) },
-          $ = Z[10] || {},
+          $ = Z[6] || {},
           ue = O[R.ending] || "C";
-        Z[10] = { rank: g2(ue, $.rank) ? ue : $.rank, seal: !1 };
+        Z[6] = { rank: g2(ue, $.rank) ? ue : $.rank, seal: !1 };
         let q = Array.from(new Set([...(X.endings || []), R.ending]));
         return { ...X, f: Z, endings: q };
-      });
+      }),
+    openArchiveScene = (sceneId, nextScreen = "board", nextCfg = null) => {
+      let sc = BLACK_ARCHIVE_SCENES[sceneId];
+      if (!sc) return;
+      (m(), g("enter"));
+      if (y.current) {
+        let av = archVoices(sc);
+        av.length && y.current.preloadVoices(av);
+      }
+      setArch({ scene: sc, nextScreen, nextCfg });
+      v("archive");
+    };
   return (
     a === "play" && t && t.finale
       ? (L = (0, ee.jsx)(
@@ -26644,10 +27304,14 @@ function y2() {
                   ...A,
                   onBack: () => v(t.id === "c1" ? "title" : "board"),
                   onReplayOpening: () => {
-                    if ((m(), g("enter"), y.current && t.id === "c1")) {
-                      let O0 = C1_OPENING_SHOTS.map((Z) => Z.voice).filter(
-                        Boolean,
-                      );
+                    if ((m(), g("enter"), y.current)) {
+                      let O0 = (
+                        t.id === "c1"
+                          ? C1_OPENING_SHOTS
+                          : buildOpeningShots(t)
+                      )
+                        .map((Z) => Z.voice)
+                        .filter(Boolean);
                       O0.length && y.current.preloadVoices(O0);
                     }
                     v("cold", t);
@@ -26673,19 +27337,52 @@ function y2() {
                     audio: y,
                     muted: o,
                     tint: "#F87171",
-                    onDone: () => v("board"),
+                    onDone: () => {
+                      let seenPost =
+                        i.archive && i.archive.seen && i.archive.seen["post-c1"];
+                      !seenPost && BLACK_ARCHIVE_SCENES["post-c1"]
+                        ? openArchiveScene("post-c1", "board", null)
+                        : v("board");
+                    },
                   }),
                 }))
-              : a === "board"
+              : a === "archive" && arch
                 ? (L = (0, ee.jsx)(Dp, {
-                    children: (0, ee.jsx)(XF, {
-                      prog: i,
-                      open: b,
-                      onPlay: (R) => M(R.cfg),
-                      onBack: () => v("title"),
-                      settings: A,
-                    }),
+                    children: (0, ee.jsx)(
+                      BA,
+                      {
+                        scene: arch.scene,
+                        audio: y,
+                        muted: o,
+                        sfx: g,
+                        onDone: (fl) => {
+                          (r((X) => {
+                            let ar = X.archive || { seen: {}, flags: {} };
+                            return {
+                              ...X,
+                              archive: {
+                                seen: { ...ar.seen, [arch.scene.id]: !0 },
+                                flags: { ...ar.flags, ...(fl || {}) },
+                              },
+                            };
+                          }),
+                            v(arch.nextScreen || "board", arch.nextCfg));
+                        },
+                      },
+                      arch.scene.id,
+                    ),
                   }))
+                : a === "board"
+                  ? (L = (0, ee.jsx)(Dp, {
+                      children: (0, ee.jsx)(XF, {
+                        prog: i,
+                        open: b,
+                        onPlay: (R) => M(R.cfg),
+                        onOpenArchive: (id) => openArchiveScene(id, "board", null),
+                        onBack: () => v("title"),
+                        settings: A,
+                      }),
+                    }))
                 : (L = (0, ee.jsx)(Dp, {
                     rain: !0,
                     children: (0, ee.jsx)(qF, {
@@ -26746,7 +27443,7 @@ function WF() {
 }
 function qF({ prog: a, onCase1: e, onCase2: t, settings: n }) {
   let i = a.f || {},
-    r = Object.keys(i).length,
+    r = xi.filter((s) => i[s.n]).length,
     o = xi.filter((s) => s.cfg).length;
   return (0, ee.jsxs)("div", {
     className: "relative z-10 min-h-screen flex flex-col",
@@ -26862,7 +27559,7 @@ function qF({ prog: a, onCase1: e, onCase2: t, settings: n }) {
                       }),
                       (0, ee.jsx)(Ye, {
                         className: "text-[11px] tracking-[.25em] text-red-400",
-                        children: "CASE 02 \xB7 TEN LEVELS \xB7 NEW",
+                        children: "CASE 02 \xB7 SIX CHAPTERS",
                       }),
                       (0, ee.jsx)("div", {
                         className:
@@ -26889,9 +27586,9 @@ function qF({ prog: a, onCase1: e, onCase2: t, settings: n }) {
                             className: "text-xs text-slate-400",
                             children: [
                               r,
-                              "/10 SOLVED \xB7 ",
+                              "/6 SOLVED \xB7 ",
                               o,
-                              " OF 10 FILES RELEASED",
+                              " OF 6 CHAPTERS",
                             ],
                           }),
                         ],
@@ -26935,10 +27632,27 @@ function qF({ prog: a, onCase1: e, onCase2: t, settings: n }) {
     ],
   });
 }
-function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
+function XF({
+  prog: a,
+  open: e,
+  onPlay: t,
+  onOpenArchive: oa,
+  onBack: n,
+  settings: i,
+}) {
   let r = a.f || {},
     o = xi.filter((l) => r[l.n] && r[l.n].seal).length,
-    s = xi.map((l, d) => ({ x: (d % 5) * 20 + 10, y: d < 5 ? 1.5 : 51.5 }));
+    s = xi.map((l, d) => ({
+      x: (d % 3) * 33.33 + 16.66,
+      y: d < 3 ? 2 : 52,
+    })),
+    seenArch = (a.archive && a.archive.seen) || {},
+    unlockedArch = Object.values(BLACK_ARCHIVE_SCENES).filter(
+      (sc) =>
+        seenArch[sc.id] ||
+        (sc.id === "post-c1" && !!a.c1) ||
+        (sc.id === "pre-f1" && !!r[1]),
+    );
   return (0, ee.jsxs)("div", {
     className: "relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-12 hm-fadein",
     children: [
@@ -26973,7 +27687,7 @@ function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
       (0, ee.jsx)("p", {
         className: "mt-3 max-w-3xl text-slate-400",
         children:
-          "Ten people wore ten monsters on one winter night in 1998. Someone is killing them in order, each in the costume of their own legend. Every level is its own case. Every case leaves a piece of the man behind.",
+          "Seven people wore seven masks on one winter night in 1998. Someone is hunting them in order, each in the costume of their own legend. Every chapter leaves a piece of the man behind.",
       }),
       (0, ee.jsxs)("div", {
         className: "mt-6 grid lg:grid-cols-[minmax(0,1fr)_300px] gap-5",
@@ -26986,7 +27700,7 @@ function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
                 "radial-gradient(ellipse at 30% 20%, #2A2014 0%, #17110B 60%, #0D0906 100%)",
             },
             children: (0, ee.jsxs)("div", {
-              className: "relative grid grid-cols-2 sm:grid-cols-5 gap-3",
+              className: "relative grid grid-cols-2 sm:grid-cols-3 gap-3",
               children: [
                 (0, ee.jsx)("svg", {
                   className:
@@ -27130,7 +27844,7 @@ function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
                   }),
                   (0, ee.jsx)("ul", {
                     className: "mt-3 space-y-2 text-sm",
-                    children: xi.slice(0, 9).map((l) => {
+                    children: xi.slice(0, 5).map((l) => {
                       let d = l.cfg && r[l.n] && l.cfg.fragment;
                       return (0, ee.jsxs)(
                         "li",
@@ -27172,7 +27886,7 @@ function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
                       }),
                       (0, ee.jsxs)(Ye, {
                         className: "text-xs tracking-widest text-violet-300",
-                        children: ["LANTERN SEALS \xB7 ", o, "/9"],
+                        children: ["LANTERN SEALS \xB7 ", o, "/5"],
                       }),
                     ],
                   }),
@@ -27241,6 +27955,41 @@ function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
                   }),
                 ],
               }),
+              oa &&
+                unlockedArch.length > 0 &&
+                (0, ee.jsxs)("div", {
+                  className: "rounded-xl border border-amber-900/50 hm-panel p-4",
+                  children: [
+                    (0, ee.jsx)(Ye, {
+                      className: "text-xs tracking-widest text-amber-400",
+                      children: "BLACK ARCHIVE LOGS",
+                    }),
+                    (0, ee.jsx)("div", {
+                      className: "mt-2 space-y-1.5",
+                      children: unlockedArch.map((sc) =>
+                        (0, ee.jsxs)(
+                          "button",
+                          {
+                            onClick: () => oa(sc.id),
+                            className:
+                              "w-full text-left rounded border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-slate-200 hover:border-amber-500/60 hover:text-white flex items-center justify-between gap-2",
+                            children: [
+                              (0, ee.jsx)("span", {
+                                className: "truncate",
+                                children: sc.title,
+                              }),
+                              (0, ee.jsx)(Ye, {
+                                className: "text-[10px] text-amber-400 shrink-0",
+                                children: "REVISIT",
+                              }),
+                            ],
+                          },
+                          sc.id,
+                        ),
+                      ),
+                    }),
+                  ],
+                }),
             ],
           }),
         ],
@@ -27248,7 +27997,7 @@ function XF({ prog: a, open: e, onPlay: t, onBack: n, settings: i }) {
       (0, ee.jsxs)("p", {
         className: "mt-6 text-xs text-slate-500 font-mono",
         children: [
-          "Ten files, five endings",
+          "Six chapters, five endings",
           (a.endings || []).length
             ? ` \xB7 ${a.endings.length}/5 endings found`
             : "",
