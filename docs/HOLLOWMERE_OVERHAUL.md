@@ -36,7 +36,7 @@ Voice directory: `src/public/play/hollowmere/voice/`
   - [x] Build & syntax verification + Phase 1 commit
 - [ ] **Phase 2: Full 7-Chapter Script Rewrite**
   - [x] Case 01 seeding + Black Archive `post-c1` & all 7 `BLACK_ARCHIVE_SCENES`
-  - [ ] Case 02 Ch 1 (`f1`) & Ch 2 (`f5`) & Ch 3 (`f4`)
+  - [x] Case 02 Ch 1 (`f1`) & Ch 2 (`f5`) & Ch 3 (`f4`)
   - [ ] Case 02 Ch 4 (`f7`) & Ch 5 (`f9`) & Ch 6 (`f10`)
   - [ ] Build & full continuity check + Phase 2 commit
 - [ ] **Phase 3: Full Voicebox Production & Audio QA**
