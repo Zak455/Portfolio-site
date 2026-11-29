@@ -94,3 +94,5 @@ node tools/capture-games.mjs aetherbound/offer   # one shot
 ```
 
 Set `OUT_DIR` to write somewhere else first if you want to review before replacing.
+
+**Automatic:** the GitHub Action `.github/workflows/keep-site-in-sync.yml` does this for you. When a push to `main` changes a game in `src/public/play/<game>/`, it recaptures that game's shots; when it changes `content/` or the CV/deck templates, it reprints the CV, ATS CV and deck PDFs (`tools/refresh-pdfs.mjs`, kept unchanged if a page count comes out wrong). It commits the results to `main` and Vercel deploys them. To refresh everything by hand: GitHub → Actions → Keep site in sync → Run workflow.

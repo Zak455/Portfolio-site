@@ -1,0 +1,125 @@
+# Keeps the generated parts of the portfolio in sync with what is pushed to main.
+#
+# Vercel already redeploys the site on every push to main. But some files are
+# snapshots of other parts of the site, and they go stale when those parts change:
+#
+#   • Game screenshots (case study cards + in-game shots) are photos of the games in
+#     src/public/play/. When a game changes, this recaptures that game's shots.
+#   • The CV, ATS CV and interview deck PDFs are prints of /cv/, /cv/ats/ and /deck/.
+#     When their content or templates change, this reprints them.
+#
+# Updated files are committed back to main, which Vercel then deploys. The commit
+# only touches generated files, so it does not trigger this workflow again.
+# Run it by hand from the Actions tab ("Run workflow") to refresh everything.
+
+name: Keep site in sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/public/play/**'
+      - 'tools/capture-games.mjs'
+      - 'tools/refresh-pdfs.mjs'
+      - 'content/**'
+      - 'src/templates/cv.mjs'
+      - 'src/templates/cv-ats.mjs'
+      - 'src/templates/deck.mjs'
+      - '.github/workflows/keep-site-in-sync.yml'
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'Games to recapture (space separated: hollowmere hearthwild aetherbound), or "all"'
+        default: 'all'
+      pdfs:
+        description: 'Reprint the CV, ATS CV and deck PDFs'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keep-site-in-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out what changed
+        id: plan
+        run: |
+          GAMES_ALL="hollowmere hearthwild aetherbound"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            G="${{ inputs.games }}"; [ "$G" = "all" ] && G="$GAMES_ALL"
+            P="${{ inputs.pdfs }}"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              CHANGED=$(git diff --name-only HEAD~1 HEAD)
+            else
+              CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
+            fi
+            echo "Changed files:"; echo "$CHANGED"
+            G=""
+            if echo "$CHANGED" | grep -qE '^(tools/capture-games\.mjs|\.github/workflows/keep-site-in-sync\.yml)$'; then
+              G="$GAMES_ALL"
+            else
+              for g in $GAMES_ALL; do echo "$CHANGED" | grep -q "^src/public/play/$g/" && G="$G $g"; done
+            fi
+            P=false
+            echo "$CHANGED" | grep -qE '^(content/|src/templates/(cv|cv-ats|deck)\.mjs|tools/refresh-pdfs\.mjs|\.github/workflows/keep-site-in-sync\.yml)' && P=true
+          fi
+          G=$(echo $G)
+          echo "games=$G" >> "$GITHUB_OUTPUT"
+          echo "pdfs=$P" >> "$GITHUB_OUTPUT"
+          echo "Games to recapture: ${G:-none}; reprint PDFs: $P"
+
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.games != '' || steps.plan.outputs.pdfs == 'true'
+        with:
+          node-version: 22
+
+      - name: Build and serve the site
+        if: steps.plan.outputs.games != '' || steps.plan.outputs.pdfs == 'true'
+        run: |
+          npm ci --prefix tools --no-audit --no-fund
+          npm run build
+          nohup node scripts/serve.mjs > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:4173/ > /dev/null
+
+      - name: Recapture game screenshots
+        if: steps.plan.outputs.games != ''
+        continue-on-error: true
+        env:
+          BROWSER: google-chrome
+          SLOW: 2
+        run: node tools/capture-games.mjs ${{ steps.plan.outputs.games }}
+
+      - name: Reprint PDFs
+        if: steps.plan.outputs.pdfs == 'true'
+        continue-on-error: true
+        env:
+          BROWSER: google-chrome
+        run: node tools/refresh-pdfs.mjs
+
+      - name: Commit and push updated files
+        if: steps.plan.outputs.games != '' || steps.plan.outputs.pdfs == 'true'
+        run: |
+          git add src/assets/img/work src/assets/cv
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync generated files: ${{ steps.plan.outputs.games || 'no games' }}${{ steps.plan.outputs.pdfs == 'true' && ' + PDFs' || '' }}" -m "Recaptured from the latest main (${{ github.sha }}) by the Keep site in sync workflow."
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

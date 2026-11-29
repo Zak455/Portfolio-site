@@ -17,8 +17,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sharp = createRequire(import.meta.url)('sharp');
 const OUT = process.env.OUT_DIR || path.join(here, '..', 'src', 'assets', 'img', 'work');
 const BASE = process.env.BASE || 'http://localhost:4173';
-const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+// Browser: $BROWSER (or $EDGE) if set; otherwise Edge on Windows, Chrome elsewhere (GitHub Actions).
+const EDGE = process.env.BROWSER || process.env.EDGE
+  || (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'google-chrome');
 const W = 1440, H = 900, PORT = 9333;
+// SLOW multiplies every wait (CI renders WebGL in software, so it sets SLOW=2).
+const SLOW = Number(process.env.SLOW) || 1;
 
 // Steps: { wait: ms } · { key: 'KeyL' } · { click: [x, y] } (CSS px) · { eval: 'js' } · { clickText: 'Start' }
 // `card: true` also writes the 16:10 project card (<slug>-800/-1440.webp).
@@ -56,6 +60,7 @@ async function cdp() {
   const dir = mkdtempSync(path.join(tmpdir(), 'cap-'));
   const proc = spawn(EDGE, [
     '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`,
+    ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     `--window-size=${W},${H}`, '--force-device-scale-factor=2', '--hide-scrollbars',
     '--autoplay-policy=no-user-gesture-required', '--mute-audio',
     '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', 'about:blank',
@@ -97,9 +102,9 @@ const evaluate = async (s, expression) => (await s('Runtime.evaluate', { express
 async function shoot(c, slug, shot) {
   const { s } = c;
   await s('Page.navigate', { url: BASE + shot.url });
-  await sleep(shot.load ?? 2500);
+  await sleep((shot.load ?? 2500) * SLOW);
   for (const st of shot.steps || []) {
-    if (st.wait) await sleep(st.wait);
+    if (st.wait) await sleep(st.wait * SLOW);
     if (st.key) await key(s, st.key, st.hold);
     if (st.click) await click(s, st.click[0], st.click[1]);
     if (st.eval) await evaluate(s, st.eval);
@@ -116,7 +121,7 @@ async function shoot(c, slug, shot) {
       if (!pos) throw new Error(`${slug}/${shot.name}: no element starting with "${st.clickText}"`);
       await click(s, pos[0], pos[1]);
     }
-    if (st.after) await sleep(st.after);
+    if (st.after) await sleep(st.after * SLOW);
   }
   const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   const png = Buffer.from(data, 'base64');
@@ -133,13 +138,16 @@ async function shoot(c, slug, shot) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const only = process.argv.slice(2);
   const c = await cdp();
+  const failed = [];
   try {
     for (const [slug, shots] of Object.entries(SHOTS)) {
       if (only.length && !only.includes(slug) && !only.some((o) => o.startsWith(slug + '/'))) continue;
       for (const shot of shots) {
         if (only.some((o) => o.includes('/')) && !only.includes(`${slug}/${shot.name}`)) continue;
-        await shoot(c, slug, shot);
+        // A shot that fails keeps its previous image; the others still refresh.
+        try { await shoot(c, slug, shot); } catch (e) { failed.push(`${slug}/${shot.name}`); console.error(`FAILED ${slug}/${shot.name}: ${e.message}`); }
       }
     }
   } finally { c.close(); }
+  if (failed.length) { console.error(`${failed.length} shot(s) failed: ${failed.join(', ')}`); process.exitCode = 1; }
 }
