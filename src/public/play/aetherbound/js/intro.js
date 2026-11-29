@@ -75,6 +75,7 @@
       cue('pass', 3.5, () => AB.Audio.sfx('carpass'));
       cue('brake', 15.2, () => AB.Audio.sfx('brake'));
       cue('riser', 16.2, () => AB.Audio.sfx('riser'));
+      cue('title', 19.85, () => AB.Audio.sfx('reveal'));
       cue('impact', 18.4, () => { AB.Audio.sfx('impact'); AB.Audio.ambienceCut(); AB.Audio.ambience(null); });
       if (t > 21.0) { phase = 'void'; AB.Audio.ambience('void'); AB.Audio.sfx('glitch'); }
     } else if (phase === 'void') {
@@ -357,15 +358,26 @@
     ctx.textAlign = al;
   }
 
+  let textFont = null;
+  function textF() { if (!textFont) { try { textFont = getComputedStyle(document.documentElement).getPropertyValue('--text').trim(); } catch (e) {} textFont = textFont || 'Georgia, serif'; } return textFont; }
+  // a dark rounded plate with a thin gold rule, for anything that has to read over a busy picture
+  function plate(ctx, x, y, w, h, a) {
+    ctx.save(); ctx.globalAlpha *= a == null ? 1 : a;
+    ctx.fillStyle = 'rgba(12,9,14,0.82)'; rr(ctx, x, y, w, h, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(224,177,90,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
   function filmSub(ctx, w, h, s, al) {
-    const bh = barH(w, h), fs = Math.max(15, Math.min(23, w / 46));
+    const bh = barH(w, h), fs = Math.round(Math.max(17, Math.min(27, w / 44)));
     ctx.save();
     ctx.globalAlpha = Math.max(0, al);
-    ctx.font = `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`;
+    ctx.font = `italic 500 ${fs}px ${textF()}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const y = bh > fs * 2.2 ? h - bh / 2 : h - Math.max(54, h * 0.09);
-    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 10;
-    ctx.fillStyle = '#efe7d6'; ctx.fillText(s, w / 2, y);
+    const inBar = bh > fs * 2.2, y = inBar ? h - bh / 2 : h - Math.max(60, h * 0.1);
+    const tw = Math.min(ctx.measureText(s).width, w - 40);
+    if (!inBar) plate(ctx, w / 2 - tw / 2 - 18, y - fs * 0.95, tw + 36, fs * 1.9);
+    ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+    ctx.fillStyle = '#fffaf0'; ctx.fillText(s, w / 2, y, w - 40);
     ctx.restore();
   }
 
@@ -374,7 +386,7 @@
     ctx.textBaseline = 'alphabetic';
     if (phase === 'city') {
       // opening slug
-      const sa = Math.min(fadeIn(t, 0.6, 1.6), 1 - fadeIn(t, 5.2, 6.2));
+      const sa = Math.min(fadeIn(t, 1.6, 2.4), 1 - fadeIn(t, 6.0, 7.0));
       if (sa > 0) {
         ctx.save(); ctx.globalAlpha = sa; ctx.textAlign = 'left'; ctx.fillStyle = '#e8e1d3';
         const fs = Math.max(11, Math.min(14, w / 90)), x = Math.max(20, w * 0.05), y = bh + Math.max(34, h * 0.07);
@@ -383,46 +395,80 @@
         ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y + fs * 2.4, 34, 2);
         ctx.restore();
       }
+      // the hook: the Ledger has already found him, and it is counting down
+      if (t < 1.5) {
+        ctx.save(); ctx.fillStyle = `rgba(0,0,0,${1 - fadeIn(t, 1.1, 1.5)})`; ctx.fillRect(0, 0, w, h);
+        const s0 = '[LEDGER] Subject located.', n = Math.min(s0.length, Math.floor(t * 34));
+        ctx.globalAlpha = 1 - fadeIn(t, 1.1, 1.5); ctx.textAlign = 'center'; ctx.font = `700 ${Math.round(Math.max(16, Math.min(24, w / 50)))}px "JetBrains Mono", monospace`;
+        ctx.shadowColor = 'rgba(255,60,70,0.8)'; ctx.shadowBlur = 12; ctx.fillStyle = '#ff5a62'; ctx.fillText(s0.slice(0, n) + (n < s0.length ? '█' : ''), w / 2, h / 2);
+        ctx.restore();
+      }
+      if (t > 0.9 && t < 18.6) {
+        const rem = Math.max(0, 18.4 - t), late = rem < 3.2, al = fadeIn(t, 0.9, 1.5);
+        const fs = Math.round(Math.max(16, Math.min(30, w / 40))), x = Math.max(16, w * 0.05), y = bh + Math.max(18, h * 0.04) + (t > 1.6 && t < 7 ? fs * 2.6 : 0) * Math.min(1, 1 - fadeIn(t, 6.0, 7.0));
+        const sec = Math.floor(rem), cs = Math.floor((rem - sec) * 100), txt = `00:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+        ctx.save(); ctx.globalAlpha = al; ctx.textAlign = 'left';
+        ctx.font = `800 ${fs}px "JetBrains Mono", monospace`; const tw = ctx.measureText(txt).width;
+        const bw = Math.max(tw, fs * 7.4) + 28, jit = late ? rand(-1.5, 1.5) : 0;
+        ctx.fillStyle = 'rgba(10,6,10,0.84)'; rr(ctx, x, y, bw, fs * 2.5, 6); ctx.fill();
+        ctx.strokeStyle = late && Math.sin(t * 20) > 0 ? '#ff4d57' : 'rgba(255,77,87,0.65)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#ffb3b7'; ctx.font = `700 ${Math.round(fs * 0.42)}px "JetBrains Mono", monospace`; ctx.fillText('LEDGER · TIME REMAINING', x + 14, y + fs * 0.75);
+        ctx.font = `800 ${fs}px "JetBrains Mono", monospace`; ctx.shadowColor = 'rgba(255,60,70,0.9)'; ctx.shadowBlur = late ? 16 : 8;
+        ctx.fillStyle = late ? '#ff3b45' : '#fff4ec'; ctx.fillText(txt, x + 14 + jit, y + fs * 1.95);
+        ctx.restore();
+      }
       // the phone: messages he never answers
       const pa = Math.min(fadeIn(t, 1.6, 2.4), 1 - fadeIn(t, 12.4, 13.2));
       if (pa > 0) {
-        const pw = Math.min(250, w * 0.3), x = w - pw - Math.max(20, w * 0.05);
+        const pw = Math.min(320, Math.max(220, w * 0.3)), x = w - pw - Math.max(16, w * 0.05);
         let y = bh + Math.max(28, h * 0.06);
         ctx.save(); ctx.globalAlpha = pa;
-        ctx.font = `600 11px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(232,225,211,0.7)'; ctx.fillText('23:47', x + 4, y); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a5f'; ctx.fillText('▮ 3%', x + pw - 4, y); ctx.textAlign = 'left';
+        ctx.font = `700 14px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+        ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
+        ctx.fillStyle = '#fffaf0'; ctx.fillText('23:47', x + 4, y); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a5f'; ctx.fillText('▮ 3%', x + pw - 4, y); ctx.textAlign = 'left';
         y += 12;
         for (const [at, who, msg] of notes) {
           if (t < at) continue;
-          const k = fadeIn(t, at, at + 0.35), nh = 50;
+          const k = fadeIn(t, at, at + 0.35), nh = 62;
           ctx.globalAlpha = pa * k;
           const yy = y + (1 - k) * -10;
-          ctx.fillStyle = 'rgba(18,22,32,0.62)'; rr(ctx, x, yy, pw, nh, 12); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
-          ctx.fillStyle = who === 'System' ? '#ff5a5f' : '#7cc6ff'; ctx.beginPath(); ctx.arc(x + 18, yy + 18, 6, 0, 7); ctx.fill();
-          ctx.fillStyle = '#f1ece2'; ctx.font = `700 12px "Nunito Sans", system-ui, sans-serif`; ctx.fillText(who, x + 32, yy + 22);
-          ctx.fillStyle = 'rgba(241,236,226,0.75)'; ctx.font = `12px "Nunito Sans", system-ui, sans-serif`; ctx.fillText(msg, x + 14, yy + 40);
-          y += nh + 8;
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(16,18,26,0.9)'; rr(ctx, x, yy, pw, nh, 14); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = who === 'System' ? '#ff5a5f' : '#7cc6ff'; ctx.beginPath(); ctx.arc(x + 20, yy + 21, 7, 0, 7); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = `800 15px "Nunito Sans", system-ui, sans-serif`; ctx.fillText(who, x + 36, yy + 26);
+          ctx.fillStyle = '#e9edf5'; ctx.font = `600 15px "Nunito Sans", system-ui, sans-serif`; ctx.fillText(msg, x + 16, yy + 49, pw - 28);
+          y += nh + 10;
         }
         ctx.restore();
       }
     } else if (phase === 'void') {
       const lt = t - 21.0;
-      const lines = [[1.5, '[SUBJECT EXPIRED]'], [4.0, 'Cause: blunt trauma. Others recorded: 7.'], [8.0, 'Record review: 34 years. Mostly blank.'], [11.5, 'Opening new entry.']];
-      const fs = Math.max(12, Math.min(16, w / 60));
-      ctx.save(); ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(200,50,60,0.7)'; ctx.shadowBlur = 12;
-      let y = h * 0.2 + bh * 0.4;
-      for (const [at, s] of lines) {
-        if (lt < at) continue;
-        const n = Math.min(s.length, Math.floor((lt - at) * 28));
-        const glitch = Math.random() < 0.04;
-        ctx.globalAlpha = lt > 13.4 ? Math.max(0, 1 - (lt - 13.4)) : 1;
-        ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = glitch ? '#e8e1d3' : '#ff4d57';
-        ctx.fillText(s.slice(0, n) + (n < s.length ? '█' : ''), w / 2 + (glitch ? rand(-4, 4) : 0), y);
-        y += fs * 1.8;
+      // the Ledger's readout: a framed system window in the left third, clear of his page in the centre
+      const lines = [[1.5, '[SUBJECT EXPIRED]'], [4.0, 'Cause: blunt trauma.'], [5.2, 'Others recorded: 7.'], [8.0, 'Record review: 34 years.'], [9.4, 'Mostly blank.'], [11.5, 'Opening new entry.']];
+      const wide = w / h > 1.15, fs = Math.round(Math.max(14, Math.min(19, w / 64))), lh = fs * 1.75;
+      const pw = Math.min(w - 32, fs * 17), x = wide ? Math.max(20, w * 0.055) : w / 2 - pw / 2, y0 = wide ? h * 0.3 : bh + 16;
+      const shown = lines.filter(l => lt >= l[0]).length;
+      const fadeOut = lt > 13.4 ? Math.max(0, 1 - (lt - 13.4)) : 1;
+      if (shown) {
+        ctx.save(); ctx.globalAlpha = fadeOut * fadeIn(lt, 1.3, 1.6);
+        ctx.fillStyle = 'rgba(10,6,10,0.86)'; rr(ctx, x, y0, pw, lh * (shown + 1.4), 6); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,77,87,0.8)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y0, pw, lh * 0.9);
+        ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${Math.round(fs * 0.8)}px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+        ctx.fillText('LEDGER · NOTICE', x + 12, y0 + lh * 0.62);
+        let y = y0 + lh * 1.75;
+        for (const [at, s] of lines) {
+          if (lt < at) continue;
+          const n = Math.min(s.length, Math.floor((lt - at) * 28)), glitch = Math.random() < 0.04;
+          ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+          ctx.shadowColor = 'rgba(255,60,70,0.6)'; ctx.shadowBlur = 8;
+          ctx.fillStyle = s[0] === '[' ? '#ff6b73' : glitch ? '#ff6b73' : '#fff4ec';
+          ctx.fillText(s.slice(0, n) + (n < s.length ? '█' : ''), x + 14 + (glitch ? rand(-3, 3) : 0), y, pw - 24);
+          y += lh;
+        }
+        ctx.restore();
       }
-      ctx.restore();
     } else if (phase === 'birth') {
       const lt = t - 36;
       if (lt > 5 && lt < 10) {
@@ -438,17 +484,32 @@
       drawChapter(ctx, w, h, bh);
     }
     for (const [a, b, s] of subs) if (t >= a && t <= b) filmSub(ctx, w, h, s, Math.min(1, (t - a) * 2, (b - t) * 2));
+    if ((phase === 'city' || phase === 'void') && t > 19.85 && t < 22.5) titleSlam(ctx, w, h, t - 19.85);
+  }
+
+  // the title lands on the cut to black, right after the impact
+  function titleSlam(ctx, w, h, lt) {
+    const al = Math.min(fadeIn(lt, 0, 0.12), 1 - fadeIn(lt, 2.1, 2.65)), k = 1 + 0.12 * Math.pow(1 - fadeIn(lt, 0, 0.35), 3);
+    const big = Math.max(44, Math.min(118, w / 9.5));
+    ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.translate(w / 2, h * 0.47); ctx.scale(k, k);
+    ctx.shadowColor = 'rgba(224,177,90,0.55)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff1d2'; ctx.font = `800 ${big}px ${display()}`;
+    spaced(ctx, 'AETHERBOUND', 0, 0, big * 0.06);
+    ctx.shadowBlur = 0; ctx.fillStyle = '#e0b15a'; ctx.fillRect(-big * 2.2 * fadeIn(lt, 0.2, 0.9), big * 0.62, big * 4.4 * fadeIn(lt, 0.2, 0.9), 2);
+    ctx.globalAlpha = Math.max(0, al) * fadeIn(lt, 0.45, 0.9); ctx.fillStyle = '#f4ecd8'; ctx.font = `italic 500 ${Math.round(Math.max(16, Math.min(26, w / 46)))}px ${textF()}`;
+    ctx.fillText('Your next life is already being written.', 0, big * 0.98);
+    ctx.restore();
   }
 
   function drawBootPanel(ctx, w, h) {
     const lt = t - 48.3, S = AB.Ledger.S;
     const rows = [['NAME', S.name.toUpperCase()], ['AGE', '0'], ['LEVEL', '1'], ['HP', '4 / 4'], ['MANA', '1 / 1'], ['ORIGIN', 'Earthborn'], ['TRAIT', 'Ledger-Marked (no effect)'], ['STATUS', 'Infant. Helpless. Watched.']];
-    const fs = Math.max(12, Math.min(16, w / 52)), lh = fs * 1.75;
+    const fs = Math.round(Math.max(14, Math.min(19, w / 50))), lh = fs * 1.75;
     const pw = Math.min(w - 32, fs * 30), ph = lh * (rows.length + 2.6), x = w / 2 - pw / 2, y = h * 0.47 - ph / 2;
     const open = fadeIn(lt, 0, 0.5);
     ctx.save();
     ctx.globalAlpha = open;
-    ctx.fillStyle = 'rgba(8,8,12,0.78)'; rr(ctx, x, y, pw, ph * (0.2 + 0.8 * open), 6); ctx.fill();
+    ctx.fillStyle = 'rgba(8,6,10,0.9)'; rr(ctx, x, y, pw, ph * (0.2 + 0.8 * open), 6); ctx.fill();
     ctx.strokeStyle = 'rgba(200,50,60,0.85)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y, pw, lh * 1.25);
     ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
@@ -457,19 +518,23 @@
     rows.forEach(([k, v], i) => {
       const at = 0.4 + i * 0.4; if (lt < at) return;
       const n = Math.min(v.length, Math.floor((lt - at) * 50)), glitch = Math.random() < 0.03, ry = y + lh * (2.2 + i);
-      ctx.fillStyle = '#8b8577'; ctx.font = `600 ${fs * 0.85}px "JetBrains Mono", monospace`; ctx.fillText(k, x + 16, ry);
-      ctx.fillStyle = k === 'TRAIT' ? '#e8b04a' : '#efe7d6'; ctx.font = `${fs}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = '#cbbd98'; ctx.font = `700 ${fs * 0.85}px "JetBrains Mono", monospace`; ctx.fillText(k, x + 16, ry);
+      ctx.fillStyle = k === 'TRAIT' ? '#ffc65c' : '#fffaf0'; ctx.font = `${fs}px "JetBrains Mono", monospace`;
       ctx.fillText(v.slice(0, n), x + 16 + fs * 6.2 + (glitch ? rand(-3, 3) : 0), ry);
     });
     ctx.restore();
     if (waitFist) {
       ctx.save(); ctx.textAlign = 'center';
-      const py = y + ph + lh * 1.6;
+      const py = y + ph + lh * 1.9;
       if (fistT < 0) {
-        ctx.globalAlpha = 0.6 + Math.sin(t * 4) * 0.4;
-        ctx.fillStyle = '#ff4d57'; ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
-        ctx.shadowColor = 'rgba(200,50,60,0.8)'; ctx.shadowBlur = 10;
-        ctx.fillText(AB.Input.touch ? '[DIRECTIVE] Clench your fist. (tap)' : '[DIRECTIVE] Clench your fist. (Space / click)', w / 2, py);
+        const msg = AB.Input.touch ? 'Clench your fist.  Tap' : 'Clench your fist.  Space / click';
+        ctx.font = `800 ${fs + 1}px "JetBrains Mono", monospace`;
+        const mw = ctx.measureText('[DIRECTIVE]  ' + msg).width + 40, pulse = 0.75 + Math.sin(t * 4) * 0.25;
+        ctx.fillStyle = 'rgba(10,6,10,0.9)'; rr(ctx, w / 2 - mw / 2, py - fs * 1.4, mw, fs * 2.3, 8); ctx.fill();
+        ctx.strokeStyle = `rgba(255,77,87,${pulse})`; ctx.lineWidth = 2; ctx.stroke();
+        ctx.textAlign = 'left'; let tx = w / 2 - mw / 2 + 20;
+        ctx.fillStyle = '#ff5a62'; ctx.fillText('[DIRECTIVE]  ', tx, py); tx += ctx.measureText('[DIRECTIVE]  ').width;
+        ctx.fillStyle = '#fffaf0'; ctx.fillText(msg, tx, py);
       } else {
         ctx.fillStyle = '#9fd8ff'; ctx.font = `700 ${fs + 2}px "JetBrains Mono", monospace`;
         ctx.shadowColor = 'rgba(124,198,255,0.9)'; ctx.shadowBlur = 14;
@@ -491,12 +556,13 @@
       const al = Math.min(1, fadeIn(lt, 0.3, 1.0), (BEAT - 0.3 - lt) * 2);
       const x = Math.max(22, w * 0.06), y = h - bh - Math.max(70, h * 0.14), big = Math.max(30, Math.min(64, w / 15));
       ctx.globalAlpha = Math.max(0, al); ctx.textAlign = 'left';
+      { const gy = y - big * 1.5, gr = ctx.createLinearGradient(0, gy, 0, h - bh); gr.addColorStop(0, 'rgba(6,4,8,0)'); gr.addColorStop(1, 'rgba(6,4,8,0.72)'); ctx.fillStyle = gr; ctx.fillRect(0, gy, w, h - bh - gy); }
       ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 18;
       ctx.fillStyle = '#ffe7b8'; ctx.font = `800 ${big}px ${display()}`;
       ctx.fillText(beats[b][0], x + (1 - fadeIn(lt, 0.3, 1.3)) * -20, y);
       ctx.fillStyle = '#e8b04a'; ctx.fillRect(x, y + 12, Math.min(260, w * 0.3) * fadeIn(lt, 0.5, 1.5), 2);
-      ctx.fillStyle = '#f6efe2'; ctx.font = `italic 500 ${Math.max(15, Math.min(22, w / 48))}px "Cormorant Garamond", Georgia, serif`;
-      wrapText(ctx, beats[b][1], x, y + 40, Math.min(560, w - x * 2), Math.max(20, Math.min(28, w / 38)));
+      ctx.fillStyle = '#fffaf0'; ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.font = `italic 500 ${Math.round(Math.max(17, Math.min(26, w / 42)))}px ${textF()}`;
+      wrapText(ctx, beats[b][1], x, y + 44, Math.min(640, w - x * 2), Math.max(24, Math.min(34, w / 34)));
     } else {
       // the reveal: Thornwick
       const al = Math.min(fadeIn(lt, 1.4, 2.6), 1 - fadeIn(montageT, MONTAGE_END - 1.2, MONTAGE_END - 0.5));
@@ -510,7 +576,7 @@
       spaced(ctx, 'THORNWICK', w / 2, y, big * 0.08 * (1 + (1 - fadeIn(lt, 1.4, 4)) * 0.6));
       ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px "JetBrains Mono", monospace`;
       spaced(ctx, 'AGE 6 · CHAPTER 1 · CHILDHOOD', w / 2, y + big * 0.55, 3);
-      ctx.fillStyle = '#fff8ec'; ctx.font = `italic 500 ${Math.max(16, Math.min(24, w / 44))}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillStyle = '#fff8ec'; ctx.font = `italic 500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
       ctx.fillText('A frontier village at the edge of the Ashwood.', w / 2, y + big * 0.55 + 34);
     }
     ctx.restore();

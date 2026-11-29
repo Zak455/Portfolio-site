@@ -87,8 +87,12 @@
     if (look.hat === 'cap') { const C = ramp(look.body); px(5, oy - 1, 10, 3, C[1]); px(6, oy - 2, 8, 1, C[2]); if (dir === 'front') px(5, oy + 2, 10, 1, C[0]); else if (dir === 'side') px(12, oy + 2, 4, 1, C[0]); }
     if (look.hat === 'helmet') { const M = ramp('#9aa3ad'); px(5, oy - 1, 10, 4, M[1]); px(6, oy - 2, 8, 1, M[2]); px(5, oy + 2, 10, 1, M[0]); }
     if (look.hat === 'wizard') { const W = ramp('#4a3f6b'); px(4, oy, 12, 2, W[1]); px(6, oy - 3, 8, 3, W[1]); px(8, oy - 6, 5, 3, W[1]); px(10, oy - 8, 3, 2, W[2]); px(6, oy - 1, 8, 1, ramp('#c8a038')[1]); }
+    if (look.hat === 'long') { if (dir === 'back') px(6, oy + 8, 8, 4, Hh[1]); else if (dir === 'side') px(7, oy + 3, 3, 9, Hh[1]); else { px(5, oy + 1, 2, 11, Hh[1]); px(13, oy + 1, 2, 11, Hh[1]); px(5, oy + 11, 2, 1, Hh[0]); px(13, oy + 11, 2, 1, Hh[0]); } }
     if (look.hat === 'hood') { px(5, oy - 1, 10, 4, B[0]); px(5, oy, 2, 8, B[0]); px(13, oy, 2, 8, B[0]); }
     if (dir === 'back') { back(st.backA); back(st.backB); }
+    // things carried in the arms (the opening): a swaddled baby, a lit phone
+    if (st.carry === 'baby' && dir !== 'back') { const P = ramp('#f2a7c0'), x = dir === 'side' ? 9 : 6, wd = dir === 'side' ? 6 : 8; px(x, oy + 11, wd, 4, P[1]); px(x, oy + 11, wd, 1, P[2]); px(x, oy + 14, wd, 1, P[0]); px(x + (dir === 'side' ? 3 : 1), oy + 11, 3, 2, S[1]); }
+    if (st.carry === 'phone' && dir !== 'back') { px(dir === 'side' ? 13 : 8, oy + 12, 3, 4, '#2a2f3a'); px(dir === 'side' ? 13 : 8, oy + 12, 2, 3, '#d8efff'); }
     // tool in hand
     if (st.held) {
       const metal = st.held === 'iron' || st.held === 'axe', blade = st.held === 'iron' ? ['#e4e7ea', '#9aa0a6'] : ['#d6a66a', '#a07648'];
@@ -169,6 +173,43 @@
   };
 
   // which drawing to use for a character facing `a` (game angle) seen by a camera at yaw `yaw`
+  // pixel-art surfaces: every lit material is shaded in a short brightness ramp, picked through a 4x4 Bayer
+  // dither on a world-space texel grid (cells per metre, 22 in the village), plus a faint per-texel grain
+  SP.pixelize = function (THREE, root, cells) {
+    const CELLS = (cells || 22).toFixed(1);
+    const seen = new Set();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+        if (!m || seen.has(m) || !(m.isMeshStandardMaterial) || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.transparent) return;
+        seen.add(m);
+        m.onBeforeCompile = (sh) => {
+          sh.vertexShader = 'varying vec3 vAbW, vAbN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+            vec4 abW = vec4(transformed, 1.0); vec3 abN = objectNormal;
+            #ifdef USE_INSTANCING
+              abW = instanceMatrix * abW; abN = mat3(instanceMatrix) * abN;
+            #endif
+            vAbW = (modelMatrix * abW).xyz; vAbN = normalize(mat3(modelMatrix) * abN);`);
+          sh.fragmentShader = 'varying vec3 vAbW, vAbN;\nfloat abB2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }\nfloat abB4(vec2 a){ return abB2(0.5 * a) * 0.25 + abB2(a); }\n' +
+            sh.fragmentShader.replace('#include <opaque_fragment>', `{
+              vec3 an = abs(vAbN);
+              vec2 q = an.y > max(an.x, an.z) ? vAbW.xz : (an.x > an.z ? vAbW.zy : vAbW.xy);
+              vec2 cell = floor(q * ${CELLS});
+              float b = abB4(cell);
+              float l = max(dot(outgoingLight, vec3(0.299, 0.587, 0.114)), 1e-4);
+              float sl = sqrt(l) * 8.0;
+              float lq = floor(sl + (b - 0.5) * 0.34 + 0.5) / 8.0;
+              float grain = 0.965 + 0.07 * fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+              outgoingLight *= clamp(lq * lq / l, 0.0, 3.0) * grain;
+            }
+            #include <opaque_fragment>`);
+        };
+        m.customProgramCacheKey = () => 'ab-px' + CELLS;
+        m.needsUpdate = true;
+      });
+    });
+  };
+
   SP.view = function (a, yaw) {
     const dx = Math.cos(a), dz = Math.sin(a);
     const t = dx * Math.sin(yaw) + dz * Math.cos(yaw), r = dx * Math.cos(yaw) - dz * Math.sin(yaw);
