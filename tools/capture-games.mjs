@@ -25,6 +25,7 @@ const W = 1440, H = 900, PORT = 9333;
 const SLOW = Number(process.env.SLOW) || 1;
 
 // Steps: { wait: ms } · { key: 'KeyL' } · { click: [x, y] } (CSS px) · { eval: 'js' } · { clickText: 'Start' }
+//        { waitFor: 'js condition', timeout: ms }: poll until the page says it is ready (better than a fixed wait).
 // `card: true` also writes the 16:10 project card (<slug>-800/-1440.webp).
 const HM_OPEN = [{ clickText: 'Open the file', after: 3000 }, { click: [1384, 774], after: 3500 }];
 export const SHOTS = {
@@ -41,12 +42,17 @@ export const SHOTS = {
     { name: 'fish', url: '/play/hearthwild/?scene=forage&r=1', load: 6000 },
     { name: 'prep', url: '/play/hearthwild/?scene=prep&r=2', load: 5000 },
     { name: 'cook', url: '/play/hearthwild/?scene=cook&r=0', load: 5000 },
-    { name: 'plate', url: '/play/hearthwild/?scene=plate&r=3', load: 7000 },
+    { name: 'plate', url: '/play/hearthwild/?scene=plate&r=3', load: 3000, steps: [{ waitFor: "document.querySelector('.card.plated')", timeout: 45000, after: 1500 }] },
   ],
   aetherbound: [
     { name: 'title', url: '/play/aetherbound/', load: 7000, card: true },
     { name: 'alpha', url: '/play/aetherbound/?scene=play&lvl=9&done=6&sk=4&x=75&y=47', load: 7000 },
-    { name: 'boot', url: '/play/aetherbound/?scene=intro', load: 4000, steps: [{ eval: 'AB.Intro.skip()', after: 7000 }] },
+    { name: 'boot', url: '/play/aetherbound/?scene=intro', load: 4000, steps: [
+      { eval: 'AB.Intro.skip()', after: 1000 },
+      // Its clock is capped per frame, so on slow (software) rendering it crawls: step it to the finished panel.
+      { eval: 'for (let i = 0; i < 12; i++) AB.Intro.update(0.5)' },
+      { wait: 2500 },
+    ] },
     { name: 'village', url: '/play/aetherbound/?scene=play&lvl=2&done=1&x=24&y=18', load: 7000 },
     { name: 'forest', url: '/play/aetherbound/?scene=play&lvl=5&done=2&sk=2&x=42&y=24', load: 7000, steps: [{ eval: 'AB.Game.setPaused(false)', after: 1500 }] },
     { name: 'ledger', url: '/play/aetherbound/?scene=play&lvl=6&done=3&sk=3&x=24&y=18', load: 6000, steps: [{ key: 'KeyL', after: 1500 }] },
@@ -105,6 +111,12 @@ async function shoot(c, slug, shot) {
   await sleep((shot.load ?? 2500) * SLOW);
   for (const st of shot.steps || []) {
     if (st.wait) await sleep(st.wait * SLOW);
+    if (st.waitFor) {
+      const until = Date.now() + (st.timeout || 30000) * SLOW;
+      let ok = false;
+      while (Date.now() < until) { try { if (await evaluate(s, `!!(${st.waitFor})`)) { ok = true; break; } } catch {} await sleep(250); }
+      if (!ok) throw new Error(`${slug}/${shot.name}: timed out waiting for ${st.waitFor}`);
+    }
     if (st.key) await key(s, st.key, st.hold);
     if (st.click) await click(s, st.click[0], st.click[1]);
     if (st.eval) await evaluate(s, st.eval);
