@@ -30,6 +30,8 @@ const SCALE = Number(process.env.SCALE) || 2;
 //        { waitFor: 'js condition', timeout: ms }: poll until the page says it is ready (better than a fixed wait).
 // `card: true` also writes the 16:10 project card (<slug>-800/-1440.webp).
 const HM_OPEN = [{ clickText: 'Open the file', after: 3000 }, { click: [1384, 774], after: 3500 }];
+// Aetherbound: wait until the game is running (and not paused) before staging a shot.
+const AB_PLAY = [{ waitFor: "AB.Game && AB.Game.state === 'play'", timeout: 45000, after: 1500 }, { eval: 'AB.Game.paused && AB.Game.setPaused(false)' }];
 export const SHOTS = {
   hollowmere: [
     // Shared opening: title → Case 01 → skip the narrated intro → field report.
@@ -47,18 +49,23 @@ export const SHOTS = {
     { name: 'plate', url: '/play/hearthwild/?scene=plate&r=3', load: 3000, steps: [{ waitFor: "document.querySelector('.card.plated')", timeout: 45000, after: 1500 }] },
   ],
   aetherbound: [
-    { name: 'title', url: '/play/aetherbound/', load: 7000, card: true },
-    { name: 'alpha', url: '/play/aetherbound/?scene=play&lvl=9&done=6&sk=4&x=75&y=47', load: 7000 },
-    { name: 'boot', url: '/play/aetherbound/?scene=intro', load: 4000, steps: [
+    // Every shot waits for the game's own state first: on slow machines it can take
+    // a while to boot, and acting before then silently does nothing.
+    { name: 'title', url: '/play/aetherbound/', load: 5000, card: true, steps: [{ waitFor: "!document.getElementById('title').hidden", timeout: 30000, after: 2000 }] },
+    { name: 'alpha', url: '/play/aetherbound/?scene=play&lvl=9&done=6&sk=4&x=75&y=47', load: 3000, steps: [...AB_PLAY, { wait: 3000 }] },
+    { name: 'boot', url: '/play/aetherbound/?scene=intro', load: 3000, steps: [
+      { waitFor: "AB.Game && AB.Game.state === 'intro'", timeout: 45000, after: 1500 },
       { eval: 'AB.Intro.skip()', after: 1000 },
       // Its clock is capped per frame, so on slow (software) rendering it crawls: step it to the finished panel.
       { eval: 'for (let i = 0; i < 12; i++) AB.Intro.update(0.5)' },
       { wait: 2500 },
     ] },
-    { name: 'village', url: '/play/aetherbound/?scene=play&lvl=2&done=1&x=24&y=18', load: 7000 },
-    { name: 'forest', url: '/play/aetherbound/?scene=play&lvl=5&done=2&sk=2&x=42&y=24', load: 7000, steps: [{ eval: 'AB.Game.setPaused(false)', after: 1500 }] },
-    { name: 'ledger', url: '/play/aetherbound/?scene=play&lvl=6&done=3&sk=3&x=24&y=18', load: 6000, steps: [{ key: 'KeyL', after: 1500 }] },
-    { name: 'offer', url: '/play/aetherbound/?scene=play&lvl=5&done=3&sk=3&x=24&y=18', load: 5000, steps: [{ eval: "AB.Ledger.queueOffer('Level 5 offer')", after: 2500 }] },
+    { name: 'village', url: '/play/aetherbound/?scene=play&lvl=2&done=1&x=24&y=18', load: 3000, steps: [...AB_PLAY, { wait: 3000 }] },
+    { name: 'forest', url: '/play/aetherbound/?scene=play&lvl=5&done=2&sk=2&x=42&y=24', load: 3000, steps: [...AB_PLAY, { wait: 3000 }] },
+    { name: 'ledger', url: '/play/aetherbound/?scene=play&lvl=6&done=3&sk=3&x=24&y=18', load: 3000, steps: [...AB_PLAY, { key: 'KeyL', after: 1000 },
+      { eval: 'AB.UI.ledgerOpen() || AB.UI.openLedger()' }, { waitFor: 'AB.UI.ledgerOpen()', timeout: 15000, after: 1500 }] },
+    { name: 'offer', url: '/play/aetherbound/?scene=play&lvl=5&done=3&sk=3&x=24&y=18', load: 3000, steps: [...AB_PLAY,
+      { eval: "AB.Ledger.queueOffer('Level 5 offer')" }, { waitFor: 'AB.UI.offerOpen()', timeout: 20000, after: 2000 }] },
   ],
 };
 
@@ -88,6 +95,9 @@ async function cdp() {
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
   await s('Page.enable'); await s('Runtime.enable');
+  // The tab we open is a background tab to the browser: bring it to the front and fake focus,
+  // otherwise pages see document.hidden, stop animating and (Aetherbound) pause themselves.
+  await s('Page.bringToFront'); await s('Emulation.setFocusEmulationEnabled', { enabled: true });
   await s('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: false });
   const close = () => { try { ws.close(); } catch {} proc.kill(); setTimeout(() => { try { rmSync(dir, { recursive: true, force: true }); } catch {} }, 1500); };
   return { s, close };
