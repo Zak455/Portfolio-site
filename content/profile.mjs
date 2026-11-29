@@ -24,12 +24,12 @@ export const about = {
 export const experience = [
   {
     company: 'Spintly',
-    period: 'Mar 2023 – Present',
+    period: 'Mar 2023 - Present',
     roles: [
-      { title: 'Senior UI/UX Designer', period: 'Jan 2026 – Present' },
-      { title: 'Senior User Interface Designer', period: 'Aug 2025 – Jan 2026' },
-      { title: 'UI / Graphic Designer', period: 'Aug 2023 – Aug 2025' },
-      { title: 'Web Designer', period: 'Mar 2023 – Aug 2023' },
+      { title: 'Senior UI/UX Designer', period: 'Jan 2026 - Present' },
+      { title: 'Senior User Interface Designer', period: 'Aug 2025 - Jan 2026' },
+      { title: 'UI / Graphic Designer', period: 'Aug 2023 - Aug 2025' },
+      { title: 'Web Designer', period: 'Mar 2023 - Aug 2023' },
     ],
     summary:
       'Designing across Spintly’s smart access products: product UI, UX architecture, branding, website and motion, working with product, development and R&D teams.',
@@ -52,7 +52,7 @@ export const experience = [
   {
     company: 'Tangentia',
     role: 'Marketing Intern',
-    period: 'Aug 2022 – Oct 2022',
+    period: 'Aug 2022 - Oct 2022',
     summary: 'UI/UX improvements, SEO optimisation, client presentations, tutorials and marketing assets.',
     focus: [],
     highlights: [],
@@ -60,7 +60,7 @@ export const experience = [
   {
     company: 'Design and Code',
     role: 'Graphic Design Lead',
-    period: 'Mar 2022 – Dec 2022',
+    period: 'Mar 2022 - Dec 2022',
     summary: '',
     focus: [],
     highlights: [],
@@ -68,7 +68,7 @@ export const experience = [
   {
     company: 'Team Phoenix',
     role: 'Head of Media Production',
-    period: 'Apr 2020 – Apr 2023',
+    period: 'Apr 2020 - Apr 2023',
     summary: '',
     focus: [],
     highlights: [],
@@ -76,7 +76,7 @@ export const experience = [
   {
     company: 'Fiverr',
     role: 'Freelance Graphic Designer',
-    period: 'Jan 2020 – Dec 2023',
+    period: 'Jan 2020 - Dec 2023',
     summary: '',
     focus: [],
     highlights: [],
@@ -87,7 +87,7 @@ export const education = [
   {
     degree: 'Bachelor’s Degree in Electronics & Communication Engineering',
     school: 'Agnel Institute of Technology and Design',
-    period: '2019 – 2023',
+    period: '2019 - 2023',
   },
 ];
 

@@ -1,14 +1,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  STORY, SERVICES & FAQ
 //  Original copy, written only from facts in the CV and LinkedIn profile.
-//  Edit freely — keep claims to things you can back up in an interview.
+//  Edit freely - keep claims to things you can back up in an interview.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Three-part story scroll. Each chapter pins on screen while you scroll.
 export const story = [
   {
     label: 'The maker',
-    period: '2020 – 2023',
+    period: '2020 - 2023',
     // Drive the animated year counter in the journey section (end: null = now).
     years: [2020, 2023],
     title: 'Pixels first.',
@@ -19,7 +19,7 @@ export const story = [
   },
   {
     label: 'The researcher',
-    period: '2023 – 2025',
+    period: '2023 - 2025',
     years: [2023, 2025],
     title: 'Questions before pixels.',
     glyph: 'node',
@@ -29,7 +29,7 @@ export const story = [
   },
   {
     label: 'The product designer',
-    period: '2025 – now',
+    period: '2025 - now',
     years: [2025, null],
     title: 'Research into high-impact interfaces.',
     glyph: 'cursor',
@@ -39,7 +39,7 @@ export const story = [
   },
 ];
 
-// "How I work" — three services for founders and teams.
+// "How I work" - three services for founders and teams.
 export const services = [
   {
     n: '01',
@@ -76,7 +76,7 @@ export const faq = [
   },
   {
     q: 'Do you build your own prototypes in code?',
-    a: 'Yes. Beyond Figma and After Effects, I build interactive web experiences and functional prototypes in HTML, CSS, JavaScript, React and Three.js—including this portfolio and the three playable browser prototypes on it.',
+    a: 'Yes. Beyond Figma and After Effects, I build interactive web experiences and functional prototypes in HTML, CSS, JavaScript, React and Three.js, including this portfolio and the three playable browser prototypes on it.',
   },
   {
     q: 'How do you work with product managers and engineers?',

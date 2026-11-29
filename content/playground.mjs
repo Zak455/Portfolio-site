@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  PLAYGROUND — experiments and personal work
+//  PLAYGROUND - experiments and personal work
 //
 //  To add a piece:
 //    1. Put the source image in assets/source/ and add it to tools/optimize-images.mjs

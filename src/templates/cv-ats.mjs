@@ -83,10 +83,10 @@ export function cvAtsPage({ site, experience, education, publications, certifica
       <h2>Experience</h2>
       <div class="item">
         <div class="row">
-          <h3>Spintly India Private Limited — Senior UI/UX Designer</h3>
-          <span class="meta">Mar 2023 – Present · Goa, India</span>
+          <h3>Spintly India Private Limited - Senior UI/UX Designer</h3>
+          <span class="meta">Mar 2023 - Present · Goa, India</span>
         </div>
-        <p class="progression"><strong>Progression (4 roles in 3.5 years):</strong> Web Designer (Mar 2023 – Aug 2023) → UI / Graphic Designer (Aug 2023 – Aug 2025) → Senior User Interface Designer (Aug 2025 – Jan 2026) → Senior UI/UX Designer (Jan 2026 – Present)</p>
+        <p class="progression"><strong>Progression (4 roles in 3.5 years):</strong> Web Designer (Mar 2023 - Aug 2023) → UI / Graphic Designer (Aug 2023 - Aug 2025) → Senior User Interface Designer (Aug 2025 - Jan 2026) → Senior UI/UX Designer (Jan 2026 - Present)</p>
         <ul>
           <li><strong>OptiSpaces.ai Platform &amp; Company-Wide Design System (2026):</strong> Audited legacy “SaaS solutions” workflows and built a company-wide design system (brand clearspace, typography, button sizing, spacing, padding) unifying 7 enterprise modules (Access, Attendance, Visitors, Tenants, Video, Lockers, Elevators) across web portal, iOS, and Android.</li>
           <li><strong>Spintly V3 Mobile App &amp; Mobile Design System (2025 · 100K+ Play Store Downloads):</strong> Co-designed the iOS/Android redesign and built a dedicated V3 mobile component system; iterated components directly with QA and engineering, cutting months from the release timeline while shipping streamlined 3-tab navigation, GPS attendance, and inline visitor approvals.</li>
@@ -99,7 +99,7 @@ export function cvAtsPage({ site, experience, education, publications, certifica
 
       ${earlier.map((e) => `<div class="item">
         <div class="row">
-          <h3>${esc(e.company)} — ${esc(e.role)}</h3>
+          <h3>${esc(e.company)} - ${esc(e.role)}</h3>
           <span class="meta">${esc(e.period)}</span>
         </div>
         ${e.summary ? `<p>${esc(e.summary)}</p>` : ''}
@@ -110,7 +110,7 @@ export function cvAtsPage({ site, experience, education, publications, certifica
       <h2>Design Engineering &amp; Interactive Prototypes (Personal Builds)</h2>
       <ul>
         <li><strong>Custom Zero-Dependency Portfolio &amp; Static Site Generator (${esc(host)}):</strong> Designed and engineered a fast, accessible portfolio with custom CSS view transitions, scroll-driven interactions, reduced-motion support, and automated asset/PDF tooling in Node.js.</li>
-        <li><strong>Playable Browser Prototypes (Hollowmere, Hearthwild, Aetherbound — 2026):</strong> Designed and coded three interactive browser experiences using React, Three.js, HTML5 Canvas, Web Audio, and AI-assisted workflows to test spatial 3D UI, HUD systems, gesture micro-interactions, and responsive touch/desktop layouts.</li>
+        <li><strong>Playable Browser Prototypes (Hollowmere, Hearthwild, Aetherbound, 2026):</strong> Designed and coded three interactive browser experiences using React, Three.js, HTML5 Canvas, Web Audio, and AI-assisted workflows to test spatial 3D UI, HUD systems, gesture micro-interactions, and responsive touch/desktop layouts.</li>
       </ul>
     </section>
 
@@ -127,7 +127,7 @@ export function cvAtsPage({ site, experience, education, publications, certifica
       <h2>Education, Publication &amp; Certifications</h2>
       ${education.map((e) => `<div class="item">
         <div class="row">
-          <h3>${esc(e.degree)} — ${esc(e.school)}</h3>
+          <h3>${esc(e.degree)} - ${esc(e.school)}</h3>
           <span class="meta">${esc(e.period)}</span>
         </div>
       </div>`).join('')}

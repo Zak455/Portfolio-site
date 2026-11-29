@@ -1,4 +1,4 @@
-// Reusable presentation components. They only receive data — no content lives here.
+// Reusable presentation components. They only receive data - no content lives here.
 
 export const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -109,7 +109,7 @@ export const liveLinks = (links = [], className = 'live-links') =>
 export const tagList = (tags = []) =>
   tags.length ? `<ul class="tags" role="list">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
 
-/* ── Placeholder for missing visuals — deliberately obvious ───────────────── */
+/* ── Placeholder for missing visuals - deliberately obvious ───────────────── */
 
 export function mediaFrame(m, slug) {
   // Short muted loop (e.g. a product animation). Reduced-motion visitors get controls instead of autoplay (see main.js).
@@ -146,7 +146,7 @@ export function mediaFrame(m, slug) {
 }
 
 /* ── Pixel system ──────────────────────────────────────────────────────────
-   Bands, marks and dividers are drawn from tiny bitmaps on a 4px grid — the
+   Bands, marks and dividers are drawn from tiny bitmaps on a 4px grid - the
    designer's version of a woven border: built from the tools of the trade. */
 
 const GLYPHS = {

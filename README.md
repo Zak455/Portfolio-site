@@ -1,4 +1,4 @@
-# FUZAIL. — Portfolio of Fuzail Khan
+# FUZAIL. - Portfolio of Fuzail Khan
 
 Senior UI/UX Designer · Goa, India. Live at **https://fuzailgfx.vercel.app**.
 
@@ -55,7 +55,9 @@ Requires Node 18+. The site itself has **no npm dependencies**.
 | Add a Playground piece | Add the image (see `tools/optimize-images.mjs`) and an entry in `content/playground.mjs` |
 | Add employment dates | `content/profile.mjs` → `experience[].period` |
 
-**Honesty rule kept throughout:** no invented metrics, testimonials or dates, and team work is described as team work. Placeholders are clearly marked on the page until real material replaces them.
+**Writing rules kept throughout:**
+- **Honesty rule:** no invented metrics, testimonials or dates, and team work is described as team work. Placeholders are clearly marked on the page until real material replaces them.
+- **No long dashes:** never use em-dashes or en-dashes anywhere on the site or CVs. Use normal short hyphens (`-`), colons (`:`), or commas instead (enforced automatically by `scripts/build.mjs`).
 
 ## Asset tooling (optional)
 
@@ -71,7 +73,7 @@ node render-og.mjs # needs `npm run dev` running in the repo root
 ## Accessibility & performance notes
 
 - Content is fully rendered in HTML; motion is progressive enhancement with a failsafe and respects `prefers-reduced-motion`.
-- No WebGL at runtime — the 3D objects are pre-rendered transparent WebP (~20–100 KB each).
+- No WebGL at runtime - the 3D objects are pre-rendered transparent WebP (~20-100 KB each).
 - Fonts are subset WOFF2 with `font-display: swap`; key fonts are preloaded.
 - Skip link, visible focus states, keyboard-accessible mobile menu with focus trap and Escape to close.
 
