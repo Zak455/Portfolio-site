@@ -48,11 +48,11 @@
     const old = cv; cv = document.createElement('canvas'); cv.id = 'gl'; cv.setAttribute('aria-hidden', 'true');
     const game = document.getElementById('game'); game.parentNode.insertBefore(cv, game);
     if (old) { try { S && S.renderer.dispose(); S && S.renderer.forceContextLoss(); } catch (e) {} old.remove(); }
-    npcs.clear(); foes.clear(); bolts = []; cards = []; houses = []; runes = []; deadGroups = []; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
+    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; cards = []; houses = []; runes = []; deadGroups = []; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
     const [w, h] = size(); lastAspect = innerWidth / innerHeight;
     const style = {
       id: 'aetherbound-live', duration: 1e9, fonts: [A.FONT],
-      render: { samples: 1, shutter: 0, tone: 'neutral', exposure: 1.0, bloom: 0.3, bloomThreshold: 1.05, vignette: 0.22, grain: 0.0, saturation: 1.08, contrast: 1.03, fov: 20, near: 1, far: 400, background: PAL.backdrop },
+      render: { samples: 1, shutter: 0, tone: 'neutral', exposure: 1.0, bloom: 0.5, bloomThreshold: 0.95, vignette: 0.4, grain: 0.0, saturation: 1.1, contrast: 1.06, fov: 20, near: 1, far: 400, background: PAL.backdrop },
     };
     S = K.createStage(cv, style, { samples: 1, width: w, height: h });
     scene = S.scene; camera = S.camera;
@@ -138,11 +138,102 @@
 
     // the hero and the bolt pool
     kay = A.hero(land);
+    spriteOf(kay.g, 'person', { body: PAL.accent, trim: '#f1e6cf', hair: '#3b2a1e', hat: 'hair' }, 0.85, () => {
+      const p = AB.Game && AB.Game.player, F = AB.Ledger.S.flags; if (!p) return {};
+      const sw = F.swordUp ? 'iron' : 'wood', held = (p.hold > 0 || p.swing > 0) ? (p.tool === 'axe' ? 'axe' : sw) : null;
+      const o = { held, backA: held && held !== 'axe' ? null : sw, backB: F.hatchet && held !== 'axe' ? 'axe' : null };
+      if (p.swing > 0) { o.pose = 'atk'; o.atk = p.swing > 0.11 ? 0 : 1; }
+      return o;
+    });
     const boltMat = new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: PAL.mana, emissiveIntensity: 4, roughness: 0.3 });
     for (let i = 0; i < 8; i++) { const b = H.put(land, new THREE.SphereGeometry(0.13, 16, 10), boltMat, [0, -5, 0], null, false); b.visible = false; bolts.push(b); }
     boltLight = new THREE.PointLight(PAL.mana, 0, 4, 2); land.add(boltLight);
     glow = new THREE.PointLight(PAL.mana, 0, 5, 2); land.add(glow);
     makeLife();
+    makeLanterns();
+    pixelize(scene);
+  }
+
+
+
+  // lantern posts along the village lanes: warm practicals with a breathing flame and a glow card for bloom
+  function makeLanterns() {
+    const glowTex = K.canvasTex(64, 64, (ctx) => { const gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(0.35, 'rgba(255,170,80,0.45)'); gr.addColorStop(1, 'rgba(255,140,60,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64); });
+    const flame = new THREE.MeshStandardMaterial({ color: '#ffcf7a', emissive: '#ffb04a', emissiveIntensity: 3.2 });
+    [[20.2, 16.5], [22.1, 22.6], [19.6, 28.3], [27.4, 21.9], [32.2, 15.8], [41.6, 20.2], [16.4, 30.2]].forEach(([x, y]) => {
+      const g = new THREE.Group(); g.position.set(wx(x * T), 0, wz(y * T)); land.add(g);
+      H.box(g, 0.06, 0.9, 0.06, PAL.timber, [0, 0.45, 0], 0.015); H.box(g, 0.22, 0.04, 0.04, PAL.timber, [0.08, 0.88, 0], 0.01);
+      H.box(g, 0.13, 0.04, 0.13, '#3b3430', [0.16, 0.86, 0], 0.01); H.box(g, 0.11, 0.14, 0.11, '#3b3430', [0.16, 0.74, 0], 0.01);
+      H.put(g, new THREE.BoxGeometry(0.08, 0.1, 0.08), flame, [0.16, 0.74, 0], null, false);
+      const light = new THREE.PointLight('#ffb866', 1.6, 3.2, 1.6); light.position.set(0.16, 0.7, 0.18); g.add(light);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 })); glow.position.set(0.16, 0.74, 0.02); glow.scale.setScalar(0.62); g.add(glow);
+      lanterns.push({ g, light, glow });
+    });
+  }
+
+  // pixel-art surfaces: every lit material is shaded in a short brightness ramp, picked through a 4x4 Bayer
+  // dither on a world-space texel grid (about 22 texels a metre), plus a faint per-texel grain
+  function pixelize(root) {
+    const seen = new Set();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+        if (!m || seen.has(m) || !(m.isMeshStandardMaterial) || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.transparent) return;
+        seen.add(m);
+        m.onBeforeCompile = (sh) => {
+          sh.vertexShader = 'varying vec3 vAbW, vAbN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+            vec4 abW = vec4(transformed, 1.0); vec3 abN = objectNormal;
+            #ifdef USE_INSTANCING
+              abW = instanceMatrix * abW; abN = mat3(instanceMatrix) * abN;
+            #endif
+            vAbW = (modelMatrix * abW).xyz; vAbN = normalize(mat3(modelMatrix) * abN);`);
+          sh.fragmentShader = 'varying vec3 vAbW, vAbN;\nfloat abB2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }\nfloat abB4(vec2 a){ return abB2(0.5 * a) * 0.25 + abB2(a); }\n' +
+            sh.fragmentShader.replace('#include <opaque_fragment>', `{
+              vec3 an = abs(vAbN);
+              vec2 q = an.y > max(an.x, an.z) ? vAbW.xz : (an.x > an.z ? vAbW.zy : vAbW.xy);
+              vec2 cell = floor(q * 22.0);
+              float b = abB4(cell);
+              float l = max(dot(outgoingLight, vec3(0.299, 0.587, 0.114)), 1e-4);
+              float sl = sqrt(l) * 8.0;
+              float lq = floor(sl + (b - 0.5) * 0.34 + 0.5) / 8.0;
+              float grain = 0.965 + 0.07 * fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+              outgoingLight *= clamp(lq * lq / l, 0.0, 3.0) * grain;
+            }
+            #include <opaque_fragment>`);
+        };
+        m.customProgramCacheKey = () => 'ab-px';
+        m.needsUpdate = true;
+      });
+    });
+  }
+
+  // pixel sprites ----------------------------------------------------------
+  // every character is drawn as a stepped pixel sprite on a camera-facing card (js/sprites.js); the old
+  // 3D peg stays as an invisible anchor so all the movement code keeps working unchanged
+  let sprites = [], lanterns = [];
+  function spriteOf(g, kind, look, scale, stateFn, faceFn) {
+    const spr = AB.Sprites.make(THREE, kind, look, scale); land.add(spr.mesh);
+    const e = { g, spr, stateFn, faceFn, last: null, moveT: 0 };
+    sprites.push(e); return e;
+  }
+  const pegFace = (g) => Math.PI / 2 - g.rotation.y;
+  function syncSprites(dt, t, yaw) {
+    sprites = sprites.filter(e => { if (e.g.parent) return true; land.remove(e.spr.mesh); e.spr.mesh.geometry.dispose(); e.spr.tex.dispose(); return false; });
+    sprites.forEach(e => {
+      const g = e.g; let vis = g.visible; for (let p = g.parent; p && vis; p = p.parent) vis = p.visible;
+      g.traverse(o => { if (o.isMesh) o.visible = false; });
+      const m = e.spr.mesh; m.visible = vis; if (!vis) { e.last = null; return; }
+      const pos = g.position;
+      let moving = false;
+      if (e.last) { const sp = Math.hypot(pos.x - e.last[0], pos.z - e.last[1]) / Math.max(dt, 1e-3); e.moveT = sp > 0.2 ? 0.12 : Math.max(0, e.moveT - dt); moving = e.moveT > 0; }
+      e.last = [pos.x, pos.z];
+      const a = (e.faceFn || pegFace)(g), v = AB.Sprites.view(a, yaw);
+      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(t * 8) % 4 : Math.floor(t * 1.6) % 2 }, e.stateFn ? e.stateFn(moving, t, a, yaw) : {});
+      if (st.pose === 'atk' || st.pose === 'crouch') st.frame = 0;
+      e.spr.set(st);
+      m.position.set(pos.x, pos.y, pos.z); m.rotation.set(-0.28, yaw, 0);
+      const sy = st.sy || 1; m.scale.set(1 / Math.sqrt(sy), sy, 1);
+    });
   }
 
   // ambient life ---------------------------------------------------------
@@ -206,6 +297,8 @@
       { g: hoer, tool: hoe, kind: 'hoe', row: 33.2, x: 9.2, dir: 1, act: 0, step: 0, pc: 0 },
       { g: planter, tool: basket, kind: 'plant', row: 37.2, x: 14.8, dir: -1, act: 0, step: 0, seeds: seedlings, n: 13, pc: 0 }
     ];
+    spriteOf(life.farmers[0].g, 'person', { body: '#7d8f5a', trim: '#d9c99a', hat: 'cap' }, 1, (mv) => { const fa = life.farmers[0]; return (fa.lift || 0) > 0.05 ? { pose: 'atk', atk: fa.lift > 0.5 ? 0 : 1, held: 'axe' } : { held: 'axe', pose: mv ? 'walk' : 'idle' }; });
+    spriteOf(life.farmers[1].g, 'person', { body: '#b06f4e', trim: '#e8d6a8', hair: '#6b4a2e', hat: 'hair' }, 0.95, (mv) => (life.farmers[1].bend || 0) > 0.3 ? { pose: 'crouch' } : {});
   }
   function ring(x, z, size, dur, op) {
     const r = life.rings.reduce((a, b) => (b.age / b.life > a.age / a.life ? b : a));
@@ -315,12 +408,12 @@
           if (fa.act - fa.step > cyc && c < 0.1) { fa.step = fa.act; }
         }
         const lift = c < 0.4 ? K.smooth(0, 0.4, c) : c < 0.5 ? 1 - K.smooth(0.4, 0.5, c) : 0;
-        fa.tool.rotation.x = -0.9 + lift * 1.6;
+        fa.tool.rotation.x = -0.9 + lift * 1.6; fa.lift = lift;
         const kk = Math.floor(fa.act / cyc - 0.48); if (kk !== fa.pc && !blocked) { AB.Audio && AB.Audio.sfx('pick', 0.12 * near(px, pz)); }
         fa.pc = kk;
         fa.g.position.set(px + ox, 0, pz + oz); fa.g.rotation.set((1 - lift) * 0.15, fa.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
       } else {
-        const cyc = 1.8, c = (fa.act % cyc) / cyc, bend = c < 0.5 ? Math.sin(c / 0.5 * Math.PI) : 0;
+        const cyc = 1.8, c = (fa.act % cyc) / cyc, bend = c < 0.5 ? Math.sin(c / 0.5 * Math.PI) : 0; fa.bend = bend;
         if (!blocked && c >= 0.5) fa.x += fa.dir * dt * 0.42;
         const kk = Math.floor(fa.act / cyc - 0.24), crossed = kk !== fa.pc; fa.pc = kk;
         if (crossed && !blocked) {    // a seedling goes in
@@ -346,12 +439,15 @@
     const g = A.villager(land, col, hat === 'wizard' ? 'hair' : hat, sc);
     if (hat === 'helmet') g.children[2].material = H.paint('#9aa3ad', 0.45);
     if (hat === 'wizard') { H.put(g, new THREE.ConeGeometry(0.17, 0.42, 16), '#2b2440', [0, 0.86, 0]); H.put(g, new THREE.CylinderGeometry(0.24, 0.24, 0.025, 20), '#2b2440', [0, 0.66, 0]); H.put(g, new THREE.TorusGeometry(0.16, 0.018, 6, 20), PAL.accent, [0, 0.69, 0], [Math.PI / 2, 0, 0]); }
+    spriteOf(g, 'person', { body: col, trim: '#efe4cf', hair: n.id === 'mira' ? '#7a4a2a' : n.id === 'elowen' ? '#c79a52' : '#5a3a26', hat: hat === 'hair' && n.id === 'sable' ? 'wizard' : hat }, sc);
     m = { g }; npcs.set(n, m); return m;
   }
   function foeModel(e) {
     let m = foes.get(e); if (m) return m;
     if (e.type === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
     else { const w = A.wolf(land, !!e.d.boss); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'wolf', mats, ...w }; }
+    if (m.kind === 'slime') spriteOf(m.g, 'slime', { body: PAL.slime }, 1, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
+    else { const boss = !!e.d.boss; spriteOf(m.g, 'wolf', { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a' }, boss ? 1.5 : 1, (mv, t, a, yaw) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(t * 10) % 4 : 0, flash: e.flash > 0 }), (g) => -g.rotation.y); }
     m.yaw = 0; foes.set(e, m); return m;
   }
 
@@ -487,19 +583,22 @@
     const e = el * Math.PI / 180, y = yaw * Math.PI / 180;
     const pos = [ax + Math.sin(y) * Math.cos(e) * dist + (Math.random() - 0.5) * shake, Math.sin(e) * dist, az + Math.cos(y) * Math.cos(e) * dist + (Math.random() - 0.5) * shake];
     K.look(camera, pos, [ax, 0.35, az], 20);
+    syncSprites(dt, t, y);
     if (R.viewShift) camera.setViewOffset(1000 * portrait, 1000, R.viewShift[0] * 1000 * portrait, R.viewShift[1] * 1000, 1000 * portrait, 1000);
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
     camera.far = Math.max(400, dist * 2.5); camera.updateProjectionMatrix();
     // light: bright day in Thornwick, warm dusk deep in the Ashwood
     const dusk = K.smooth(0.15, 0.95, depth);
-    const c1 = new THREE.Color('#ffe9cc'), c2 = new THREE.Color('#ffaf78');
-    sun.color.copy(c1.lerp(c2, dusk)); sun.intensity = 3.3 - 0.9 * dusk;
-    sky.color.set('#bcd3ff').lerp(new THREE.Color('#93a2ee'), dusk); sky.intensity = 0.95 - 0.2 * dusk;
+    // two temperatures: a warm low key and a cool sky fill; the small warm practicals carry the story
+    const c1 = new THREE.Color('#ffd9a6'), c2 = new THREE.Color('#ffa46a');
+    sun.color.copy(c1.lerp(c2, dusk)); sun.intensity = 3.1 - 0.9 * dusk;
+    sky.color.set('#a6bdf2').lerp(new THREE.Color('#8592e6'), dusk); sky.intensity = 1.05 - 0.2 * dusk;
     paper.color.set(PAL.backdrop).lerp(new THREE.Color(PAL.evening), dusk);
     sun.target.position.set(ax, 0, az); sun.position.set(ax - 9, 13 - 4 * dusk, az + 9); sky.target.position.set(ax, 0, az);
     const sz = R.mode === 'title' ? 30 : Math.max(10, dist * 0.42), sc = sun.shadow.camera;
     if (sc.right !== sz) { sc.left = sc.bottom = -sz; sc.right = sc.top = sz; sc.updateProjectionMatrix(); const kc = sky.shadow.camera; kc.left = kc.bottom = -sz; kc.right = kc.top = sz; kc.updateProjectionMatrix(); }
-    houses.forEach(h => h.wins.forEach(m => m.emissiveIntensity = 2.4 * dusk));
+    houses.forEach(h => h.wins.forEach(m => m.emissiveIntensity = 0.9 + 2.0 * dusk));
+    lanterns.forEach((L, i) => { const k = 1 + Math.sin(t * 9 + i * 1.7) * 0.08 + Math.sin(t * 23 + i) * 0.05; L.light.intensity = Math.pow(k, 1.3) * (0.7 + 1.8 * dusk); L.glow.material.opacity = 0.55 * k; L.glow.scale.setScalar(0.62 * k); });
     runes.forEach(m => m.emissiveIntensity = 3 * K.smooth(0.75, 1, depth));
     // tilt-shift band sits on Kayden (or the village on the title)
     const f = R.project(R.mode === 'play' && G.player ? G.player.x : 22 * T, R.mode === 'play' && G.player ? G.player.y : 20 * T, 0.4);
@@ -511,7 +610,7 @@
     const p = G.player, Ls = AB.Ledger.S;
     // Kayden
     const kg = kay.g; kg.visible = !(p.inv > 0 && Math.floor(p.t * 20) % 2 === 0) && G.alive !== false;
-    const bob = p.moving ? Math.abs(Math.sin(p.t * 12)) * 0.07 : 0;
+    const bob = 0;   // the pixel walk cycle carries its own bob
     kg.position.set(wx(p.x), bob + deckY(p.x, p.y), wz(p.y)); kg.rotation.set(0, Math.PI / 2 - p.face, 0);
     if (p.dashT > 0) kg.rotateX(0.35);
     const sw = p.swing > 0 ? p.swing / 0.22 : 0;
