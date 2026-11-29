@@ -281,6 +281,7 @@
     ];
     spriteOf(life.farmers[0].g, 'person', { body: '#7d8f5a', trim: '#d9c99a', hat: 'cap' }, 1, (mv) => { const fa = life.farmers[0]; return (fa.lift || 0) > 0.05 ? { pose: 'atk', atk: fa.lift > 0.5 ? 0 : 1, held: 'axe' } : { held: 'axe', pose: mv ? 'walk' : 'idle' }; });
     spriteOf(life.farmers[1].g, 'person', { body: '#b06f4e', trim: '#e8d6a8', hair: '#6b4a2e', hat: 'hair' }, 0.95, (mv) => (life.farmers[1].bend || 0) > 0.3 ? { pose: 'crouch' } : {});
+    makeLife2();
   }
   function ring(x, z, size, dur, op) {
     const r = life.rings.reduce((a, b) => (b.age / b.life > a.age / a.life ? b : a));
@@ -290,6 +291,167 @@
     ring(x, z, 0.32, 1.1); ring(x, z, 0.18, 0.7, 0.4);
     for (let i = 0; i < n; i++) { const a = rnd(0, 6.3), v = rnd(0.3, 0.8); life.drops.p.push({ x, y: WY, z, vx: Math.cos(a) * v, vy: rnd(0.8, 1.6) * up, vz: Math.sin(a) * v, t: 0 }); }
     if (life.drops.p.length > 24) life.drops.p.splice(0, life.drops.p.length - 24);
+  }
+  // village life, second pass: flower beds, butterflies, chickens, a cat on the mill step, washing on a line,
+  // two kids playing tag, petals on the wind and fireflies at dusk. All visual; nothing here touches the game.
+  function makeLife2() {
+    const W2 = AB.World, tp = (tx, ty) => [wx(tx * T), wz(ty * T)];
+    const offLand = (tx, ty, m) => {
+      if (Math.abs(tx - W2.riverX(ty)) < 2.4) return true;
+      if (tx > 7.4 && tx < 16.6 && ty > 30.4 && ty < 40.6) return true;
+      if (Math.hypot(tx - 27.5, ty - 23.5) < 2) return true;
+      return W2.buildings.some(b => tx > b.x / T - m && tx < (b.x + b.w) / T + m && ty > b.y / T - m && ty < (b.y + b.h) / T + m);
+    };
+    // flowers: instanced heads in five colours on short stems
+    const COLS = ['#f28cb4', '#ffd25a', '#f6f1e8', '#b58cf0', '#ff6a5a', '#8fd0ff'], spots = [], clusters = [];
+    W2.buildings.forEach(b => { const y = (b.y + b.h) / T + 0.35, x0 = b.x / T + 0.35, x1 = (b.x + b.w) / T - 0.35, mid = (x0 + x1) / 2, c = COLS[Math.floor(Math.random() * COLS.length)];
+      for (let x = x0; x <= x1; x += 0.22) if (Math.abs(x - mid) > 0.75) spots.push([x + rnd(-0.05, 0.05), y + rnd(-0.08, 0.08), Math.random() < 0.75 ? c : COLS[Math.floor(Math.random() * COLS.length)]]);
+      clusters.push([mid - 1.2, y], [mid + 1.2, y]); });
+    for (let n = 0, tries = 0; n < 22 && tries < 400; tries++) {
+      const cx = rnd(6, 44), cy = rnd(8, 44); if (offLand(cx, cy, 0.8)) continue; n++; clusters.push([cx, cy]);
+      const c = COLS[Math.floor(Math.random() * COLS.length)], k = 6 + Math.floor(Math.random() * 7);
+      for (let i = 0; i < k; i++) { const a = rnd(0, 6.3), r = Math.sqrt(Math.random()) * 0.7; spots.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, Math.random() < 0.8 ? c : '#f6f1e8']); }
+    }
+    const heads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.06, 0), new THREE.MeshStandardMaterial({ roughness: 0.7 }), spots.length);
+    const stems = new THREE.InstancedMesh(new THREE.BoxGeometry(0.018, 0.08, 0.018), new THREE.MeshStandardMaterial({ color: '#4f8a3c', roughness: 1 }), spots.length);
+    spots.forEach((s, i) => { const [x, z] = tp(s[0], s[1]), hgt = rnd(0.1, 0.17); K.place(stems, i, [x, hgt / 2, z], null, [1, hgt / 0.08, 1]); K.place(heads, i, [x, hgt + 0.01, z], [rnd(0, 3), rnd(0, 3), 0], rnd(0.8, 1.25)); heads.setColorAt(i, new THREE.Color(s[2])); });
+    heads.castShadow = false; land.add(heads, stems);
+    life.clusters = clusters.map(c => tp(c[0], c[1]));
+    // butterflies: two wing planes on a body, flapping; they drift between flower clusters and rest on them
+    life.flies = [];
+    for (let i = 0; i < 9; i++) {
+      const g = new THREE.Group(); land.add(g); const col = ['#ffd25a', '#f6f1e8', '#ff9a4a', '#8fd0ff', '#f28cb4'][i % 5];
+      H.put(g, new THREE.BoxGeometry(0.02, 0.02, 0.08), '#2a1d1a', [0, 0, 0]);
+      const wm = new THREE.MeshStandardMaterial({ color: col, side: THREE.DoubleSide, roughness: 0.8, emissive: col, emissiveIntensity: 0.15 });
+      const wings = [-1, 1].map(s => { const p = new THREE.Group(); g.add(p); const geo = new THREE.PlaneGeometry(0.1, 0.11); geo.translate(0.05, 0, 0); geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, wm); m.scale.x = s; p.add(m); return p; });
+      const c = life.clusters[Math.floor(Math.random() * life.clusters.length)];
+      life.flies.push({ g, wings, x: c[0] + rnd(-0.3, 0.3), z: c[1] + rnd(-0.3, 0.3), y: 0.25, tx: c[0], tz: c[1], rest: rnd(0, 3), ph: rnd(0, 6), hd: 0 });
+    }
+    // chickens: a little flock pecking in the yard beside the Break house
+    life.hens = [];
+    for (let i = 0; i < 5; i++) {
+      const g = new THREE.Group(); land.add(g); const brown = i % 3 === 2, bc = brown ? '#b07a4a' : '#f3efe4';
+      const body = H.put(g, new THREE.SphereGeometry(1, 12, 10), bc, [0, 0.07, 0]); body.scale.set(0.075, 0.06, 0.055);
+      H.put(g, new THREE.ConeGeometry(0.035, 0.07, 6), bc, [-0.07, 0.1, 0], [0, 0, 1.0]);
+      const head = new THREE.Group(); head.position.set(0.055, 0.12, 0); g.add(head);
+      H.put(head, new THREE.SphereGeometry(0.03, 10, 8), bc, [0, 0, 0]);
+      H.put(head, new THREE.BoxGeometry(0.03, 0.022, 0.008), '#d8323c', [0, 0.03, 0]);
+      H.put(head, new THREE.ConeGeometry(0.01, 0.025, 5), '#f0b030', [0.032, -0.004, 0], [0, 0, -Math.PI / 2]);
+      for (const s of [-1, 1]) H.put(g, new THREE.BoxGeometry(0.008, 0.04, 0.008), '#f0b030', [0, 0.02, s * 0.022]);
+      g.scale.setScalar(2.1);
+      const [hx, hz] = tp(26.4 + rnd(-0.6, 0.6), 12.2 + rnd(-0.8, 0.8));
+      life.hens.push({ g, head, x: hx, z: hz, hx, hz, tx: hx, tz: hz, hd: rnd(0, 6), wait: rnd(0, 2), peck: 0, run: 0 });
+    }
+    // the family cat: curled on the Break house step, tail swishing; sits up and watches Kayden when he comes close
+    { const g = new THREE.Group(); land.add(g); const fur = '#d9893e', dk = '#a85e24';
+      const body = H.put(g, new THREE.SphereGeometry(1, 12, 10), fur, [0, 0.05, 0]); body.scale.set(0.1, 0.055, 0.06);
+      const head = new THREE.Group(); head.position.set(0.09, 0.08, 0); g.add(head);
+      H.put(head, new THREE.SphereGeometry(0.042, 12, 10), fur, [0, 0, 0]);
+      for (const s of [-1, 1]) H.put(head, new THREE.ConeGeometry(0.015, 0.03, 4), dk, [0, 0.042, s * 0.022]);
+      for (const s of [-1, 1]) H.put(head, new THREE.BoxGeometry(0.006, 0.008, 0.008), '#2a3a20', [0.04, 0.008, s * 0.016]);
+      const tail = new THREE.Group(); tail.position.set(-0.09, 0.05, 0); g.add(tail);
+      H.put(tail, new THREE.BoxGeometry(0.11, 0.018, 0.018), dk, [-0.055, 0, 0]);
+      g.scale.setScalar(2.2);
+      const b = W2.buildings.find(q => q.name === 'Break house') || W2.buildings[0];
+      const [cx, cz] = tp(b.x / T + 0.9, (b.y + b.h) / T + 0.34);
+      g.position.set(cx, 0, cz); g.rotation.y = 0.5; life.cat = { g, body, head, tail, up: 0 }; }
+    // washing on a line beside the west house, strung east-west so the camera sees the cloths face on
+    { const b = W2.buildings.find(q => q.x / T === 11 && q.y / T === 16) || W2.buildings[3];
+      const ty = b.y / T + 2.0, [px0, pz] = tp(b.x / T - 2.6, ty), [px1] = tp(b.x / T - 0.35, ty);
+      for (const x of [px0, px1]) H.box(land, 0.04, 0.78, 0.04, PAL.timber, [x, 0.39, pz], 0.01);
+      H.put(land, new THREE.BoxGeometry(px1 - px0, 0.008, 0.008), '#e8e1d3', [(px0 + px1) / 2, 0.74, pz]);
+      life.wash = [];
+      ['#f6f1e8', '#5f8fb0', '#d6464e', '#efd9a0', '#f6f1e8'].forEach((c, i, arr) => {
+        const hh = i % 2 ? 0.22 : 0.3, geo = new THREE.PlaneGeometry(0.2, hh); geo.translate(0, -hh / 2, 0);
+        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.9 })); m.castShadow = true;
+        m.position.set(px0 + (px1 - px0) * (i + 0.6) / (arr.length + 0.2), 0.735, pz); land.add(m); life.wash.push({ m, ph: i * 0.9 });
+      }); }
+    // two kids playing tag on the green below the well
+    life.kids = [];
+    [['#e0a33a', '#7a4a2a', 'hair'], ['#5f9e6e', '#3b2a1e', 'cap']].forEach(([body, hair, hat], i) => {
+      const g = new THREE.Group(); land.add(g); life.kids.push({ g, lag: i * 1.1 });
+      spriteOf(g, 'person', { body, hair, hat, trim: '#efe4cf' }, 0.66);
+    });
+    life.tag = { s: 0, dir: 1, pause: 0, next: 9 };
+    // petals on the wind and fireflies for the dusk woods: tiny pixel quads
+    const dot = (col, size) => K.canvasTex(4, 4, (ctx) => { ctx.fillStyle = col; ctx.fillRect(1, 0, 2, 4); ctx.fillRect(0, 1, 4, 2); });
+    const ft = dot('#ffffff'); ft.magFilter = THREE.NearestFilter; ft.minFilter = THREE.NearestFilter;
+    life.petals = []; life.bugs = [];
+    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, color: i % 3 ? '#ffc8dc' : '#fff6e8', transparent: true, depthWrite: false })); s.scale.setScalar(0.045); land.add(s); life.petals.push({ s, x: 0, y: -9, z: 0, vx: 0, vy: 0, ph: rnd(0, 6), age: 99 }); }
+    for (let i = 0; i < 34; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, color: '#d8ff7a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(0.05); s.visible = false; land.add(s); life.bugs.push({ s, ox: rnd(-4, 4), oz: rnd(-3, 3), oy: rnd(0.15, 0.7), ph: rnd(0, 6), sp: rnd(0.4, 1.1) }); }
+  }
+  function lifeTick2(t, dt, fx, fz, kx, kz) {
+    const W2 = AB.World, kd = (x, z) => kx == null ? 9 : Math.hypot(x - kx, z - kz), dusk = life.dusk || 0;
+    // butterflies
+    life.flies.forEach(f => {
+      if (Math.hypot(f.x - fx, f.z - fz) > 9) return;
+      if (f.rest > 0) {
+        f.rest -= dt; f.y += (0.19 - f.y) * Math.min(1, dt * 4);
+        const op = 0.5 + 0.5 * Math.sin(t * 1.5 + f.ph); f.wings[0].rotation.z = op * 0.9; f.wings[1].rotation.z = -op * 0.9;
+        if (kd(f.x, f.z) < 0.5) f.rest = 0;
+        if (f.rest <= 0) { const c = life.clusters[Math.floor(Math.random() * life.clusters.length)]; const far = Math.hypot(c[0] - f.x, c[1] - f.z) > 4; f.tx = far ? f.x + rnd(-1.2, 1.2) : c[0] + rnd(-0.25, 0.25); f.tz = far ? f.z + rnd(-1.2, 1.2) : c[1] + rnd(-0.25, 0.25); }
+      } else {
+        const dx = f.tx - f.x, dz = f.tz - f.z, d = Math.hypot(dx, dz);
+        const wob = Math.sin(t * 3.1 + f.ph) * 0.9, sp = 0.45;
+        f.hd = Math.atan2(dz, dx) + wob * 0.5;
+        f.x += Math.cos(f.hd) * sp * dt; f.z += Math.sin(f.hd) * sp * dt;
+        f.y += ((0.38 + 0.16 * Math.sin(t * 2.3 + f.ph)) - f.y) * Math.min(1, dt * 3);
+        const fl = Math.sin(t * 26 + f.ph); f.wings[0].rotation.z = 0.2 + fl * 1.0; f.wings[1].rotation.z = -0.2 - fl * 1.0;
+        if (d < 0.08) f.rest = rnd(2, 6);
+      }
+      f.g.position.set(f.x, f.y, f.z); f.g.rotation.y = -f.hd;
+    });
+    // chickens
+    life.hens.forEach(h => {
+      const d = kd(h.x, h.z);
+      if (d < 0.7 && h.run <= 0) { const a = Math.atan2(h.z - kz, h.x - kx) + rnd(-0.6, 0.6); h.tx = h.x + Math.cos(a) * 0.9; h.tz = h.z + Math.sin(a) * 0.9; h.run = 0.9; h.wait = 0; }
+      h.run -= dt;
+      if (h.wait > 0) { h.wait -= dt; h.peck = Math.max(0, h.peck - dt); if (h.wait <= 0) { if (Math.random() < 0.55) { h.peck = 0.6; h.wait = rnd(0.6, 1.4); } else { const a = rnd(0, 6.3), r = rnd(0.1, 0.5); h.tx = h.hx + Math.cos(a) * r; h.tz = h.hz + Math.sin(a) * r; } } }
+      else {
+        const dx = h.tx - h.x, dz = h.tz - h.z, dd = Math.hypot(dx, dz), sp = h.run > 0 ? 1.4 : 0.28;
+        if (dd < 0.02) { h.wait = rnd(0.4, 2.5); }
+        else { const st = Math.min(dd, sp * dt); h.x += dx / dd * st; h.z += dz / dd * st; let da = Math.atan2(dz, dx) - h.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); h.hd += da * Math.min(1, dt * 10); }
+      }
+      // drift home if the run took her far
+      if (Math.hypot(h.x - h.hx, h.z - h.hz) > 1.6 && h.run <= 0 && h.wait <= 0) { h.tx = h.hx; h.tz = h.hz; }
+      const moving = h.wait <= 0, pk = h.peck > 0 ? Math.abs(Math.sin(h.peck * 16)) : 0;
+      h.g.position.set(h.x, moving ? Math.abs(Math.sin(t * (h.run > 0 ? 22 : 12) + h.hd)) * 0.02 : 0, h.z); h.g.rotation.set(0, -h.hd, h.run > 0 ? -0.15 : 0);
+      h.head.position.set(0.055 + pk * 0.02, 0.12 - pk * 0.07, 0); h.head.rotation.z = -pk * 0.9;
+    });
+    // cat
+    { const c = life.cat, p = c.g.position, d = kd(p.x, p.z), want = d < 1.1 ? 1 : 0;
+      c.up += (want - c.up) * Math.min(1, dt * 3);
+      c.body.scale.set(0.1 - c.up * 0.03, 0.055 + c.up * 0.02, 0.06); c.body.position.y = 0.05 + c.up * 0.02;
+      c.head.position.set(0.09 - c.up * 0.03, 0.08 + c.up * 0.07, 0);
+      const look = d < 1.1 ? Math.atan2(kz - p.z, kx - p.x) + c.g.rotation.y : Math.sin(t * 0.3) * 0.3;
+      c.head.rotation.y = -Math.max(-1.2, Math.min(1.2, look));
+      c.tail.rotation.y = Math.sin(t * (1.4 + c.up * 3)) * 0.7; c.tail.rotation.z = 0.2 + c.up * 0.6;
+      c.head.rotation.z = c.up > 0.5 ? 0 : Math.sin(t * 0.7) * 0.05 - 0.15; }
+    // washing in the breeze
+    life.wash.forEach(w => { w.m.rotation.x = Math.sin(t * 2.1 + w.ph) * 0.22 + Math.sin(t * 5.3 + w.ph * 2) * 0.06 + 0.12; });
+    // tag: a figure-eight on the green, swapping who chases now and then
+    { const tg = life.tag; if (tg.pause > 0) tg.pause -= dt; else { tg.s += dt * 0.95 * tg.dir; tg.next -= dt; if (tg.next <= 0) { tg.pause = 1.3; tg.dir *= -1; tg.next = rnd(7, 12); } }
+      const [cx, cz] = [wx(24.6 * T), wz(26.4 * T)], R = 1.2 * A.U;
+      const at = s => [cx + R * Math.sin(s) * 1.4, cz + R * Math.sin(s) * Math.cos(s)];
+      life.kids.forEach((k, i) => {
+        const s = tg.s - k.lag * tg.dir, [x, z] = at(s), [x2, z2] = at(s + 0.05 * tg.dir);
+        const block = kd(x, z) < 0.35;
+        if (!block) { k.g.position.set(x, 0, z); k.g.rotation.y = Math.PI / 2 - Math.atan2(z2 - z, x2 - x); }
+        else k.g.rotation.y = Math.PI / 2 - Math.atan2(kz - k.g.position.z, kx - k.g.position.x);
+      }); }
+    // petals blowing across the village by day
+    life.petals.forEach(p => {
+      p.age += dt;
+      if (p.age > 7 || p.y < 0.01) { if (dusk > 0.5) { p.s.visible = false; return; } p.x = fx - 4 + rnd(-1, 1); p.z = fz + rnd(-3, 2.5); p.y = rnd(0.5, 1.3); p.vx = rnd(0.35, 0.6); p.vy = -rnd(0.05, 0.12); p.age = rnd(0, 2); p.s.visible = true; }
+      p.x += (p.vx + Math.sin(t * 1.3 + p.ph) * 0.15) * dt; p.y += (p.vy + Math.sin(t * 2.2 + p.ph) * 0.06) * dt; p.z += Math.cos(t * 0.9 + p.ph) * 0.08 * dt;
+      p.s.position.set(p.x, p.y, p.z); p.s.material.opacity = Math.min(1, p.age * 2, (7 - p.age));
+      p.s.material.rotation = t * 2 + p.ph;
+    });
+    // fireflies come out as the light goes
+    const fk = Math.max(0, Math.min(1, (dusk - 0.25) / 0.5));
+    life.bugs.forEach(b => { b.s.visible = fk > 0.02; if (!b.s.visible) return;
+      const x = fx + b.ox + Math.sin(t * 0.3 * b.sp + b.ph) * 0.6, z = fz + b.oz + Math.cos(t * 0.27 * b.sp + b.ph) * 0.5, y = b.oy + Math.sin(t * 0.8 * b.sp + b.ph) * 0.12;
+      b.s.position.set(x, y, z); b.s.material.opacity = fk * Math.max(0, Math.sin(t * 1.7 * b.sp + b.ph * 3)) ; });
   }
   R._life = () => life;
   function lifeTick(G, dt, fx, fz, kx, kz) {
@@ -411,6 +573,7 @@
         if (fa.row > 39.4) fa.row = 31.6; if (fa.row < 31.6) fa.row = 39.4;
       }
     });
+    lifeTick2(t, dt, fx, fz, kx, kz);
   }
 
   // people --------------------------------------------------------------
@@ -570,7 +733,7 @@
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
     camera.far = Math.max(400, dist * 2.5); camera.updateProjectionMatrix();
     // light: bright day in Thornwick, warm dusk deep in the Ashwood
-    const dusk = K.smooth(0.15, 0.95, depth);
+    const dusk = K.smooth(0.15, 0.95, depth); if (life) life.dusk = dusk;
     // two temperatures: a warm low key and a cool sky fill; the small warm practicals carry the story
     const c1 = new THREE.Color('#ffd9a6'), c2 = new THREE.Color('#ffa46a');
     sun.color.copy(c1.lerp(c2, dusk)); sun.intensity = 3.1 - 0.9 * dusk;
