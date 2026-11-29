@@ -174,7 +174,7 @@
   }
   const lastAt = {};
   A.sfx = function (name, vm) {
-    if (vm != null && vm < 0.03) return;
+    if (vm != null && !(vm >= 0.03)) return;          // also drops NaN volumes from distance maths
     if (!ctx || A.muted) return;
     const now = ctx.currentTime;
     if (lastAt[name] && now - lastAt[name] < 0.04) return; // no machine-gun stacking
