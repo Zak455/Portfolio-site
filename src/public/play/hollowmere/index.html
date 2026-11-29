@@ -10224,6 +10224,7 @@ function CinDirector({
         timerDone = !1,
         voiceDone = !hasVoice,
         ringT = null,
+        pauseT = null,
         maybeAdvance = () => {
           !dead && !doneRef.current && timerDone && voiceDone && u((x) => x + 1);
         },
@@ -10238,19 +10239,26 @@ function CinDirector({
         } else o(c.sfx);
       }
       if (hasVoice) {
-        let onEnded = () => {
+        let onEnded = (delay = 900) => {
           if (dead) return;
           ((vRef.current = null),
             (vDoneRef.current = null),
-            au.current && au.current.unduck && au.current.unduck(),
-            (voiceDone = !0),
-            maybeAdvance());
+            au.current && au.current.unduck && au.current.unduck());
+          if (delay > 0) {
+            pauseT = setTimeout(() => {
+              if (!dead) {
+                ((voiceDone = !0), maybeAdvance());
+              }
+            }, delay);
+          } else {
+            ((voiceDone = !0), maybeAdvance());
+          }
         };
-        vDoneRef.current = onEnded;
+        vDoneRef.current = () => onEnded(0);
         let tryPlay = () => {
           if (dead || doneRef.current || muRef.current || !au.current) return !1;
           try {
-            let hdl = au.current.voice(c.voice, onEnded);
+            let hdl = au.current.voice(c.voice, () => onEnded(900));
             if (hdl) return ((vRef.current = hdl), !0);
           } catch {}
           return !1;
@@ -10264,7 +10272,7 @@ function CinDirector({
             lp.then(() => {
               if (dead || doneRef.current) return;
               if (muRef.current) {
-                onEnded();
+                onEnded(0);
                 return;
               }
               if (!tryPlay()) {
@@ -10272,22 +10280,22 @@ function CinDirector({
                   try {
                     let el = new Audio(cv + c.voice + ".mp3");
                     ((el.preload = "auto"),
-                      (el.onended = onEnded),
-                      (el.onerror = onEnded),
-                      el.play().catch(onEnded),
+                      (el.onended = () => onEnded(900)),
+                      (el.onerror = () => onEnded(0)),
+                      el.play().catch(() => onEnded(0)),
                       (vRef.current = {
                         stop() {
                           ((el.onended = null), (el.onerror = null), el.pause());
                         },
                       }));
                   } catch {
-                    onEnded();
+                    onEnded(0);
                   }
-                } else onEnded();
+                } else onEnded(0);
               }
             });
           } else {
-            onEnded();
+            onEnded(0);
           }
         }
       }
@@ -10296,6 +10304,7 @@ function CinDirector({
           (vDoneRef.current = null),
           clearTimeout(p),
           ringT && clearTimeout(ringT),
+          pauseT && clearTimeout(pauseT),
           stopVoice(!0));
       };
     }, [d, a, o, au, stopVoice, finish]),
