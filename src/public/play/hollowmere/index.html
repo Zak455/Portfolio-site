@@ -665,6 +665,9 @@ function DA() {
           V = () => (W < N.length ? p(N[W++]).then(V) : null);
         for (let ce = 0; ce < 4; ce++) V();
       },
+      loadVoice(N) {
+        return typeof fetch == "function" ? p(N) : Promise.resolve();
+      },
       voice(N, W) {
         let V = c[N];
         if (!V) return (p(N), null);
@@ -9991,6 +9994,7 @@ var C1_OPENING_SHOTS = [
       fx: "blizzard",
       motion: "hm-shot-zoom-in",
       sfx: "hook",
+      voice: "c1-open-0",
       dur: 3400,
     },
     {
@@ -10001,6 +10005,7 @@ var C1_OPENING_SHOTS = [
       fx: "blizzard",
       motion: "hm-shot-zoom-in",
       sfx: "riser",
+      voice: "c1-open-1",
       dur: 4800,
     },
     {
@@ -10011,6 +10016,7 @@ var C1_OPENING_SHOTS = [
       fx: "mist",
       motion: "hm-shot-pan-r",
       sfx: "door",
+      voice: "c1-open-2",
       dur: 4700,
     },
     {
@@ -10021,6 +10027,7 @@ var C1_OPENING_SHOTS = [
       fx: "candle",
       motion: "hm-shot-zoom-in",
       sfx: "whisper",
+      voice: "c1-open-3",
       dur: 5600,
     },
     {
@@ -10031,6 +10038,7 @@ var C1_OPENING_SHOTS = [
       fx: "horror",
       motion: "hm-shot-tilt",
       sfx: "glassRev",
+      voice: "c1-open-4",
       dur: 5600,
     },
     {
@@ -10040,6 +10048,7 @@ var C1_OPENING_SHOTS = [
       img: "cinematics/c1-salt-circle.jpg",
       fx: "candle",
       sfx: "page",
+      voice: "c1-open-5",
       dur: 5800,
     },
     { k: "vac", sfx: "vacuum", dur: 700 },
@@ -10167,45 +10176,151 @@ function CinDirector({
   suspects: i,
   onDone: r,
   sfx: o,
+  audio: au,
+  muted: mu,
   tint: s = "#10B981",
   skipLabel: l = "SKIP",
 }) {
   let [d, u] = (0, pr.useState)(0),
-    f = a[Math.min(d, a.length - 1)] || {};
+    f = a[Math.min(d, a.length - 1)] || {},
+    vRef = (0, pr.useRef)(null),
+    doneRef = (0, pr.useRef)(!1),
+    vDoneRef = (0, pr.useRef)(null),
+    rRef = (0, pr.useRef)(r),
+    muRef = (0, pr.useRef)(mu);
+  ((rRef.current = r), (muRef.current = mu));
+  let stopVoice = (0, pr.useCallback)(
+      (unduck = !0) => {
+        if (vRef.current) {
+          try {
+            vRef.current.stop();
+          } catch {}
+          vRef.current = null;
+        }
+        unduck && au && au.current && au.current.unduck && au.current.unduck();
+      },
+      [au],
+    ),
+    finish = (0, pr.useCallback)(() => {
+      if (doneRef.current) return;
+      ((doneRef.current = !0), stopVoice(!0), rRef.current && rRef.current());
+    }, [stopVoice]);
   ((0, pr.useEffect)(() => {
-    if (d >= a.length) {
-      r();
-      return;
+    if (mu) {
+      stopVoice(!0);
+      vDoneRef.current && vDoneRef.current();
     }
-    let c = a[d],
-      h = c.dur || Math.min(6400, 2600 + ((c.t && c.t.length) || 0) * 38),
-      p = setTimeout(() => u((x) => x + 1), h);
-    if (o && c.sfx) {
-      if (c.sfx === "vacuum") o("vacuum", 0.7);
-      else if (c.sfx === "titleHit") {
-        o("titleHit");
-        setTimeout(() => o("ring"), 240);
-      } else o(c.sfx);
-    }
-    return () => clearTimeout(p);
-  }, [d, a, o, r]),
+  }, [mu, stopVoice]),
+    (0, pr.useEffect)(() => {
+      if (d >= a.length) {
+        finish();
+        return;
+      }
+      if (doneRef.current) return;
+      let c = a[d],
+        h = c.dur || Math.min(6400, 2600 + ((c.t && c.t.length) || 0) * 38),
+        hasVoice = !!(c.voice && !muRef.current && au && au.current),
+        dead = !1,
+        timerDone = !1,
+        voiceDone = !hasVoice,
+        ringT = null,
+        maybeAdvance = () => {
+          !dead && !doneRef.current && timerDone && voiceDone && u((x) => x + 1);
+        },
+        p = setTimeout(() => {
+          ((timerDone = !0), maybeAdvance());
+        }, h);
+      if (o && c.sfx) {
+        if (c.sfx === "vacuum") o("vacuum", 0.7);
+        else if (c.sfx === "titleHit") {
+          o("titleHit");
+          ringT = setTimeout(() => o("ring"), 240);
+        } else o(c.sfx);
+      }
+      if (hasVoice) {
+        let onEnded = () => {
+          if (dead) return;
+          ((vRef.current = null),
+            (vDoneRef.current = null),
+            au.current && au.current.unduck && au.current.unduck(),
+            (voiceDone = !0),
+            maybeAdvance());
+        };
+        vDoneRef.current = onEnded;
+        let tryPlay = () => {
+          if (dead || doneRef.current || muRef.current || !au.current) return !1;
+          try {
+            let hdl = au.current.voice(c.voice, onEnded);
+            if (hdl) return ((vRef.current = hdl), !0);
+          } catch {}
+          return !1;
+        };
+        if (!tryPlay()) {
+          let lp =
+            au.current &&
+            au.current.loadVoice &&
+            au.current.loadVoice(c.voice);
+          if (lp && lp.then) {
+            lp.then(() => {
+              if (dead || doneRef.current) return;
+              if (muRef.current) {
+                onEnded();
+                return;
+              }
+              if (!tryPlay()) {
+                if (typeof Audio < "u") {
+                  try {
+                    let el = new Audio(cv + c.voice + ".mp3");
+                    ((el.preload = "auto"),
+                      (el.onended = onEnded),
+                      (el.onerror = onEnded),
+                      el.play().catch(onEnded),
+                      (vRef.current = {
+                        stop() {
+                          ((el.onended = null), (el.onerror = null), el.pause());
+                        },
+                      }));
+                  } catch {
+                    onEnded();
+                  }
+                } else onEnded();
+              }
+            });
+          } else {
+            onEnded();
+          }
+        }
+      }
+      return () => {
+        ((dead = !0),
+          (vDoneRef.current = null),
+          clearTimeout(p),
+          ringT && clearTimeout(ringT),
+          stopVoice(!0));
+      };
+    }, [d, a, o, au, stopVoice, finish]),
     (0, pr.useEffect)(() => {
       let c = (h) => {
+        if (doneRef.current) return;
         if (h.key === "Enter" || h.key === " " || h.key === "ArrowRight") {
           h.preventDefault();
+          stopVoice(!0);
           u((p) => p + 1);
         } else if (h.key === "ArrowLeft") {
           h.preventDefault();
-          u((p) => Math.max(0, p - 1));
+          u((p) => {
+            let nxt = Math.max(0, p - 1);
+            return (nxt !== p && stopVoice(!0), nxt);
+          });
         } else if (h.key === "Escape") {
-          r();
+          finish();
         }
       };
       return (
         window.addEventListener("keydown", c),
         () => window.removeEventListener("keydown", c)
       );
-    }, [r]));
+    }, [stopVoice, finish]));
   let c = f.k === "vac",
     h = f.k === "title",
     p = f.k === "hook",
@@ -10218,7 +10333,12 @@ function CinDirector({
     ];
   return (0, we.jsxs)("div", {
     className: `fixed inset-0 z-[85] bg-[#04060A] text-slate-100 overflow-hidden cursor-pointer select-none ${h ? "hm-co-shake" : ""}`,
-    onClick: () => u((m) => m + 1),
+    onClick: () => {
+      if (!doneRef.current) {
+        stopVoice(!0);
+        u((m) => m + 1);
+      }
+    },
     role: "dialog",
     "aria-label": `${t || "Hollowmere"}: cinematic`,
     children: [
@@ -10536,7 +10656,7 @@ function CinDirector({
       }),
       (0, we.jsxs)("button", {
         onClick: (m) => {
-          (m.stopPropagation(), r());
+          (m.stopPropagation(), finish());
         },
         className:
           "absolute right-4 z-[95] inline-flex items-center gap-2 rounded border border-white/20 bg-black/50 px-3 py-1.5 text-xs font-mono tracking-widest text-slate-300 hover:text-white",
@@ -10566,6 +10686,8 @@ function Rp({
   Art: r,
   onDone: o,
   sfx: s,
+  audio: au,
+  muted: mu,
   tint: l = "#10B981",
   hook: d,
 }) {
@@ -10578,6 +10700,8 @@ function Rp({
       suspects: a.suspects,
       onDone: o,
       sfx: s,
+      audio: au,
+      muted: mu,
       tint: l,
     });
   let u = e || a.cold,
@@ -11767,6 +11891,8 @@ function u2({
             tint: cin.tint || "#10B981",
             skipLabel: cin.skipLabel || "SKIP",
             sfx: It,
+            audio: e,
+            muted: t,
             onDone: () => {
               let cb = cin.onAfter;
               (setCin(null), cb && cb());
@@ -26396,7 +26522,11 @@ function y2() {
     M = (R) => {
       if ((m(), g("enter"), y.current)) {
         y.current.setProfile(R.ambience || "manor");
-        let X = iI(R);
+        let O0 =
+            R.id === "c1"
+              ? C1_OPENING_SHOTS.map((Z) => Z.voice).filter(Boolean)
+              : [],
+          X = [...O0, ...iI(R)];
         X.length && y.current.preloadVoices(X);
       }
       v("cold", R);
@@ -26493,6 +26623,8 @@ function y2() {
                 sub: t.coldSub,
                 Art: t.Scene,
                 sfx: g,
+                audio: y,
+                muted: o,
                 onDone: () => v("brief"),
               }),
             }))
@@ -26503,7 +26635,13 @@ function y2() {
                   ...A,
                   onBack: () => v(t.id === "c1" ? "title" : "board"),
                   onReplayOpening: () => {
-                    (m(), g("enter"), v("cold", t));
+                    if ((m(), g("enter"), y.current && t.id === "c1")) {
+                      let O0 = C1_OPENING_SHOTS.map((Z) => Z.voice).filter(
+                        Boolean,
+                      );
+                      O0.length && y.current.preloadVoices(O0);
+                    }
+                    v("cold", t);
                   },
                   onStart: () => {
                     (m(),
@@ -26523,6 +26661,8 @@ function y2() {
                     sub: Cc.sub,
                     Art: xi[0].cfg.Scene,
                     sfx: g,
+                    audio: y,
+                    muted: o,
                     tint: "#F87171",
                     onDone: () => v("board"),
                   }),
