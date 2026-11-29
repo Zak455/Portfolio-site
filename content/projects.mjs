@@ -7,6 +7,7 @@
 //  Writing rules this file follows (keep them when you edit):
 //    • No invented metrics, user numbers, awards or testimonials.
 //    • "My contribution" is only what I did; team work is described as team work.
+//    • No long dashes (em-dash or en-dash) anywhere. Use normal short hyphens (-), colons (:) or commas.
 //
 //  `links`: optional live links [{ label, href }] shown on the project and case study.
 //
@@ -59,7 +60,7 @@ export const projects = [
       context: {
         body: [
           "Spintly builds smart access and workspace products: access control, time & attendance, locker management, elevator access, visitor management and mobile credentials. Previously offered under a fragmented “SaaS solutions” model, the software suite needed one platform architecture and identity capable of carrying all of it.",
-          "OptiSpaces.ai unifies that suite into a single integrated platform—adding video management, locker management and elevator management alongside redesigned core modules across both the web portal and iOS/Android mobile app.",
+          "OptiSpaces.ai unifies that suite into a single integrated platform, adding video management, locker management and elevator management alongside redesigned core modules across both the web portal and iOS/Android mobile app.",
         ],
       },
       problem: {
@@ -71,7 +72,7 @@ export const projects = [
       objectives: {
         list: [
           'Replace the fragmented legacy “SaaS solutions” experience with one coherent platform identity',
-          'Unify seven modules—adding video, locker and elevator management—with clearer details and in-flow guidance',
+          'Unify seven modules (adding video, locker and elevator management) with clearer details and in-flow guidance',
           'Establish a scalable company-wide design system from brand clearspace to UI components',
           'Deliver a consistent, intent-focused experience across web portal, iOS and Android',
         ],
@@ -85,17 +86,17 @@ export const projects = [
       research: {
         body: [
           'I started with a hands-on UX audit of Spintly’s legacy dashboard and core workflows across access control, time & attendance, visitor management and tenant management. The audit exposed inconsistent layouts, sparse contextual instructions and disconnected navigation patterns that made routine admin tasks slower than they needed to be.',
-          'Bundling the suite into OptiSpaces.ai gave us the mandate to rethink the information architecture from first principles so existing core modules and new additions—video, locker and elevator management—felt native to one system.',
+          'Bundling the suite into OptiSpaces.ai gave us the mandate to rethink the information architecture from first principles so existing core modules and new additions (video, locker and elevator management) felt native to one system.',
         ],
       },
       competitors: {
         body: [
-          'I benchmarked leading physical-security, access-control and hardware-ecosystem brands—Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane and Apple—evaluating how they structure multi-module navigation, balance enterprise data density with visual calm, and explain technical hardware-to-cloud workflows clearly.',
+          'I benchmarked leading physical-security, access-control and hardware-ecosystem brands (Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane and Apple), evaluating how they structure multi-module navigation, balance enterprise data density with visual calm, and explain technical hardware-to-cloud workflows clearly.',
         ],
       },
       flows: {
         body: [
-          'All seven modules now share one persistent left-hand navigation and common object model (sites, users, doors, credentials and logs). Admins open straight onto live operational signals—hourly entry/exit access analytics, key counts and recent access events—with one-click paths into every module.',
+          'All seven modules now share one persistent left-hand navigation and common object model (sites, users, doors, credentials and logs). Admins open straight onto live operational signals: hourly entry/exit access analytics, key counts and recent access events, with one-click paths into every module.',
         ],
         media: [
           { video: '/assets/video/spintly-to-optispaces.mp4', poster: '/assets/video/spintly-to-optispaces.webp', alt: 'Motion graphic transitioning Spintly into the all-in-one OptiSpaces.ai ecosystem with access, attendance, visitors, video, integrations and SDK modules orbiting the platform mark', caption: 'Platform unification motion: from standalone Spintly modules to the all-in-one OptiSpaces.ai suite', width: 1440, height: 810, wide: true },
@@ -104,14 +105,14 @@ export const projects = [
       explorations: {
         body: [
           'Early on, we explored two contrasting directions and deliberately tabled both: a heavily graphical, visual-first direction that added visual noise to high-frequency admin tasks, and a dense, technical approach packed with lengthy instructions inside an already complex SaaS portal.',
-          'We converged on an intent-focused middle ground—combining clean visual hierarchy with concise, contextual guidance exactly where admins configure rules, devices or permissions—and carried that principle across the entire software portal.',
+          'We converged on an intent-focused middle ground: combining clean visual hierarchy with concise, contextual guidance exactly where admins configure rules, devices or permissions, and carrying that principle across the entire software portal.',
         ],
         media: [{ placeholder: 'Early identity explorations: wordmark and visual direction sketches' }, { placeholder: 'Alternative directions considered' }],
       },
       wireframes: { body: tbd },
       visual: {
         body: [
-          'To keep web, brand and product aligned at scale, we built a new company-wide design system from scratch—defining everything from the OptiSpaces.ai logo, motion reveal and clearspace rules to colour tokens, typography, button sizing, spacing and padding standards.',
+          'To keep web, brand and product aligned at scale, we built a new company-wide design system from scratch, defining everything from the OptiSpaces.ai logo, motion reveal and clearspace rules to colour tokens, typography, button sizing, spacing and padding standards.',
         ],
         media: [
           { video: '/assets/video/optispaces-logo-reveal.mp4', poster: '/assets/video/optispaces-logo-reveal.webp', alt: 'OptiSpaces.ai powered by Spintly animated logo reveal', caption: 'Brand identity in motion: OptiSpaces.ai powered by Spintly logo reveal', width: 1440, height: 810, wide: true },
@@ -139,7 +140,7 @@ export const projects = [
         list: [
           'Reject both extremes (overly graphical UI vs. congested instruction-heavy screens) in favour of a clean, intent-focused enterprise layout',
           'Bundle seven previously fragmented tools under one shared left-hand navigation and consistent mental model',
-          'Lead the portal home with hourly entry/exit analytics, live KPI cards and recent access logs—what building admins check first',
+          'Lead the portal home with hourly entry/exit analytics, live KPI cards and recent access logs: what building admins check first',
           'Build a company-wide design system covering logo clearspace, button sizing, spacing and padding so every module scales consistently',
           'Carry unified role-based workflows across both web portal and iOS/Android apps',
         ],
@@ -203,7 +204,7 @@ export const projects = [
       team: { body: ['The V3 redesign was a cross-functional effort across product, mobile engineering and QA; I collaborated on the mobile UI/UX and dedicated mobile component system within it.'] },
       research: {
         body: [
-          'We audited everyday usage patterns in the legacy mobile app—focusing on door-unlock latency perception, visitor approval friction and role clutter—while benchmarking consumer-grade mobile clarity from Apple, Swiftlane, Kisi and Verkada.',
+          'We audited everyday usage patterns in the legacy mobile app (focusing on door-unlock latency perception, visitor approval friction and role clutter), while benchmarking consumer-grade mobile clarity from Apple, Swiftlane, Kisi and Verkada.',
         ],
       },
       competitors: { body: tbd },
@@ -212,7 +213,7 @@ export const projects = [
       wireframes: { body: tbd },
       visual: {
         body: [
-          'Rather than stretching web components onto phones, we designed a dedicated mobile design system for V3—standardising colour tokens, typography, elevation, touch targets, button states, input fields, badges, steppers, navigation bars and Lottie developer handoff specs across iOS and Android. Every component went through multiple functional iterations so it held up under real building-access conditions.',
+          'Rather than stretching web components onto phones, we designed a dedicated mobile design system for V3, standardising colour tokens, typography, elevation, touch targets, button states, input fields, badges, steppers, navigation bars and Lottie developer handoff specs across iOS and Android. Every component went through multiple functional iterations so it held up under real building-access conditions.',
         ],
         media: [
           { src: '/assets/img/work/spintly-v3/design-system-foundations.webp', alt: 'Spintly V3 mobile design system foundations: brand and semantic color ramps, Inter typography scale, elevation shadows and brand logo usage', caption: 'V3 mobile foundations: brand & state colours, Inter typography scale, elevation tokens and logo usage', width: 1440, height: 900, wide: true },
@@ -241,7 +242,7 @@ export const projects = [
       },
       implementation: {
         body: [
-          'We treated QA as a design partner rather than a final gate. Iterating directly on individual V3 components alongside the QA team surfaced edge cases, layout states and functional gaps early—taking months off the overall delivery timeline and helping the redesigned app ship cleanly to both the App Store and Google Play.',
+          'We treated QA as a design partner rather than a final gate. Iterating directly on individual V3 components alongside the QA team surfaced edge cases, layout states and functional gaps early, taking months off the overall delivery timeline and helping the redesigned app ship cleanly to both the App Store and Google Play.',
         ],
       },
       learnings: {
@@ -308,7 +309,7 @@ export const projects = [
       },
       research: {
         body: [
-          'I studied Apple’s Wallet conventions alongside enterprise access-control peers (HID, Brivo, Kisi and Swiftlane) to understand how employees adopt digital badges and which reliability questions—locked phones, dead batteries and lost devices—must be answered before users trust leaving plastic cards behind.',
+          'I studied Apple’s Wallet conventions alongside enterprise access-control peers (HID, Brivo, Kisi and Swiftlane) to understand how employees adopt digital badges and which reliability questions (locked phones, dead batteries and lost devices) must be answered before users trust leaving plastic cards behind.',
         ],
       },
       competitors: { body: tbd },
@@ -348,7 +349,7 @@ export const projects = [
       },
       learnings: {
         body: [
-          'When designing around hardware and OS-level ecosystems, trust is a UX feature—explaining edge cases like dead batteries and lost devices clearly is what drives real enterprise adoption.',
+          'When designing around hardware and OS-level ecosystems, trust is a UX feature: explaining edge cases like dead batteries and lost devices clearly is what drives real enterprise adoption.',
         ],
       },
     },
@@ -414,7 +415,7 @@ export const projects = [
       },
       competitors: {
         body: [
-          'I benchmarked Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane and Apple—studying how leading hardware-plus-SaaS companies organise wide product lines, surface enterprise trust signals (certifications and deployments) and turn complex technical stories into scannable interactive moments.',
+          'I benchmarked Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane and Apple, studying how leading hardware-plus-SaaS companies organise wide product lines, surface enterprise trust signals (certifications and deployments) and turn complex technical stories into scannable interactive moments.',
         ],
         media: [{ placeholder: 'Competitor analysis matrix' }],
       },
@@ -429,7 +430,7 @@ export const projects = [
       wireframes: { body: tbd, media: [{ placeholder: 'Key page wireframes' }] },
       visual: {
         body: [
-          'Built on Spintly’s new company-wide design system—standardising brand clearspace, typography scales, button sizes, spacing, padding and modular section templates so every hardware, OptiSpaces.ai and Scypher page shares one coherent visual language.',
+          'Built on Spintly’s new company-wide design system, standardising brand clearspace, typography scales, button sizes, spacing, padding and modular section templates so every hardware, OptiSpaces.ai and Scypher page shares one coherent visual language.',
         ],
       },
       final: {
@@ -453,12 +454,12 @@ export const projects = [
       },
       implementation: {
         body: [
-          'Working under tight timelines, tech stack constraints and iterative leadership feedback, I delivered reusable design-system components and ran weekly handoff and QA cycles with developers—using AI-assisted rapid iteration to test copy, layouts and responsive behaviour before going live at www.spintly.com.',
+          'Working under tight timelines, tech stack constraints and iterative leadership feedback, I delivered reusable design-system components and ran weekly handoff and QA cycles with developers, using AI-assisted rapid iteration to test copy, layouts and responsive behaviour before going live at www.spintly.com.',
         ],
       },
       learnings: {
         body: [
-          'A scalable component system turns a complex, multi-audience enterprise website into a platform teams can keep extending cleanly—and weekly QA and engineering reviews keep visual polish intact all the way to launch.',
+          'A scalable component system turns a complex, multi-audience enterprise website into a platform teams can keep extending cleanly, and weekly QA and engineering reviews keep visual polish intact all the way to launch.',
         ],
       },
     },
@@ -514,7 +515,7 @@ export const projects = [
       research: { body: tbd },
       competitors: {
         body: [
-          'Benchmarked HID, Brivo, Kisi and Verkada to see how enterprise credentialing products differentiate standalone mobile credentials from full building-management SaaS—shaping Scypher’s positioning and the direct OptiSpaces.ai vs. Scypher comparison.',
+          'Benchmarked HID, Brivo, Kisi and Verkada to see how enterprise credentialing products differentiate standalone mobile credentials from full building-management SaaS, shaping Scypher’s positioning and the direct OptiSpaces.ai vs. Scypher comparison.',
         ],
       },
       flows: {
@@ -530,7 +531,7 @@ export const projects = [
       wireframes: { body: tbd },
       visual: {
         body: [
-          'Built within Spintly’s new company-wide design system—reusing consistent button scales, spacing and typography while giving Scypher a distinct enterprise identity beside OptiSpaces.ai.',
+          'Built within Spintly’s new company-wide design system, reusing consistent button scales, spacing and typography while giving Scypher a distinct enterprise identity beside OptiSpaces.ai.',
         ],
         media: [{ placeholder: 'Brand system: logo, colour, typography', wide: true }],
       },
@@ -566,7 +567,7 @@ export const projects = [
     number: '06',
     name: 'OptiSpaces.ai Website',
     category: 'Website Design / Product Storytelling',
-    year: '2026 – Present',
+    year: '2026 - Present',
     summary:
       'Designing the new OptiSpaces.ai website, which presents the platform as an AI operating system for physical security: access control, video intelligence, visitors, tenants and attendance on one intelligence layer.',
     role: 'Website design: structure, UI & product storytelling',
@@ -626,14 +627,14 @@ export const projects = [
       wireframes: { body: tbd },
       visual: {
         body: [
-          'Built directly on the OptiSpaces.ai design system—clearspace rules, component sizing, spacing and interactive product frames—so the marketing experience mirrors the product portal.',
+          'Built directly on the OptiSpaces.ai design system (clearspace rules, component sizing, spacing and interactive product frames) so the marketing experience mirrors the product portal.',
         ],
         media: [{ src: '/assets/img/work/optispaces-website/hero.webp', alt: 'OptiSpaces.ai v3 website hero with the headline "Securing the built world with AI", a phone unlocking a Spintly reader, certification badges and enterprise customer logos', caption: 'V3 hero: the platform idea, proof points, live product moment and enterprise trust bar in one view', width: 1440, height: 759, wide: true }],
       },
       final: {
         body: [
           'The AI use cases section lets visitors switch between Overcrowding, Zone violation, PPE compliance, Vehicle pass & parking and Person of interest. Each one shows the same chain (cameras, AI detection, response, intelligence) and who it helps: the admin who configures it, the officer who responds and the executive who reads the trends.',
-          'Beyond the homepage, the design system scales across dedicated landing pages for every module—Smart Access Control, Contactless Visitor Management, Tenant Management, Time & Attendance, Cisco Meraki Video Integration, Elevator Access and Locker Access.',
+          'Beyond the homepage, the design system scales across dedicated landing pages for every module: Smart Access Control, Contactless Visitor Management, Tenant Management, Time & Attendance, Cisco Meraki Video Integration, Elevator Access and Locker Access.',
         ],
         media: [
           { src: '/assets/img/work/optispaces-website/software-suite.webp', alt: 'Interactive tabbed software suite section covering Access Control, Visitors, Tenants, Attendance, Video, Elevators and Lockers', caption: 'Interactive software suite: seven connected products presented in a scannable tabbed section', width: 1440, height: 759, wide: true },

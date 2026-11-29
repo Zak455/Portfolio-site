@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   FUZAIL. — light product design system
+   FUZAIL. - light product design system
    Clean, spacious and product-first: white canvas, soft grey panels, one blue,
-   black for emphasis sections. Tokens first — change the look here.
+   black for emphasis sections. Tokens first - change the look here.
    ───────────────────────────────────────────────────────────────────────────── */
 
 @font-face { font-family: 'Inter'; src: url('../fonts/inter-var.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
@@ -198,7 +198,7 @@ button { font: inherit; color: inherit; }
 
 /* ── Timeline ─────────────────────────────────────────────────────────────── */
 /* ── Journey: scroll-driven story ─────────────────────────────────────────────
-   --p (0–1) is set by main.js while motion is on; without it the rail is full
+   --p (0-1) is set by main.js while motion is on; without it the rail is full
    and every chapter is shown as finished. */
 .journey { --p: 1; --node: 46px; --rail-x: calc(var(--node) / 2 - 1px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .journey-stage { position: sticky; top: 24vh; display: grid; gap: 10px; padding-bottom: 8px; }

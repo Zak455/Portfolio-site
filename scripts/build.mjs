@@ -83,9 +83,13 @@ for (const p of [...pages, '/404.html']) {
   const file = new URL(`.${p}${p.endsWith('/') ? 'index.html' : ''}`, dist);
   let html;
   try { html = await readFile(file, 'utf8'); } catch { continue; }
+  // Site rule: never allow long dashes (em-dash or en-dash) in rendered pages.
+  if (/[\u2013\u2014]/.test(html)) {
+    throw new Error(`Long dash (em-dash or en-dash) found in generated page ${p}. Use short hyphens (-), colons (:) or commas instead.`);
+  }
   const urls = [...new Set(html.match(/\/assets\/(?:img|video)\/[^"'\s,)?]+\.(?:webp|png|jpe?g|svg|avif|mp4)(?![?\w])/g) || [])];
   for (const u of urls) html = html.split(u).join(await versioned(u));
   await writeFile(file, html);
 }
 
-console.log(`Built ${pages.length} pages → dist/ (assets v${assetVersion}, ${imgHash.size} images versioned)`);
+console.log(`Built ${pages.length} pages -> dist/ (assets v${assetVersion}, ${imgHash.size} images versioned, 0 long dashes)`);

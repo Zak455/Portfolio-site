@@ -20,7 +20,7 @@ function hero(site, about) {
     <div class="hero-copy" data-fade>
       ${site.availability?.enabled ? `<p class="pill"><span class="pill-dot" aria-hidden="true"></span>${esc(site.availability.label)}</p>` : ''}
       <h1 class="hero-title" id="hero-title"><span class="line"><span>Designing</span></span> <span class="line"><span><span class="accent">beyond</span> the</span></span> <span class="line"><span>interface.</span></span></h1>
-      <p class="hero-lead">I’m ${esc(site.name)}, ${esc(site.title)} at Spintly. I design enterprise SaaS and mobile products end to end—from UX research and systems to motion and working code prototypes.</p>
+      <p class="hero-lead">I’m ${esc(site.name)}, ${esc(site.title)} at Spintly. I design enterprise SaaS and mobile products end to end: from UX research and systems to motion and working code prototypes.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="#work" data-magnetic>View my work ${arrowRight}</a>
         <a class="btn btn-secondary" href="${mail(site)}">Get in touch</a>
@@ -95,7 +95,7 @@ function work(projects, extra) {
       <div class="lab-head">
         <p class="eyebrow">Design engineering &amp; interactive prototypes</p>
         <h3 class="lab-title">Beyond Figma: shipped in code.</h3>
-        <p class="lab-intro">Interactive browser builds engineered with React, Three.js, Canvas, Web Audio and AI-assisted workflows—exploring spatial UI, progression systems, motion and tactile feel directly in the browser.</p>
+        <p class="lab-intro">Interactive browser builds engineered with React, Three.js, Canvas, Web Audio and AI-assisted workflows, exploring spatial UI, progression systems, motion and tactile feel directly in the browser.</p>
       </div>
       <div class="lab-grid">${lab.map(moreCard).join('')}</div>
     </div>` : ''}
@@ -268,7 +268,7 @@ export function homePage({ site, projects, additionalWork, about, experience, ed
     areas(additionalWork),
     work(projects, additionalWork),
     aboutSection(site, about),
-    ctaBand(site, { eyebrow: 'Hiring?', title: 'Liked the work? Let’s talk about your product.', text: 'I design enterprise SaaS and mobile products end to end—and prototype directly in code. Happy to walk through any case study live.' }),
+    ctaBand(site, { eyebrow: 'Hiring?', title: 'Liked the work? Let’s talk about your product.', text: 'I design enterprise SaaS and mobile products end to end, and prototype directly in code. Happy to walk through any case study live.' }),
     storySection(story, site),
     servicesSection(services, capabilities, tools),
     ctaBand(site, { eyebrow: 'For recruiters', title: 'Hiring a Product Designer or Design Engineer?', text: '3+ years shipping enterprise SaaS & mobile products (100K+ installs). Remote from Goa or open across India · 1-month notice.', tone: 'tint' }),
