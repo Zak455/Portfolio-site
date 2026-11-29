@@ -225,12 +225,12 @@ const SLIDES = [
         <h2 class="sl-h2">One persistent architecture from live overview to granular audit logs.</h2>
         <div class="sl-shots-2">
           <figure class="sl-shot">
-            <img src="/assets/img/work/optispaces/dashboard-overview.webp" alt="OptiSpaces.ai dashboard overview">
-            <figcaption><b>Dashboard Home:</b> Hourly entry/exit analytics paired with organisation KPI cards &amp; site switcher.</figcaption>
+            <img src="/assets/img/work/optispaces/dashboard-overview.webp" alt="Sanitised UI recreation of enterprise dashboard overview">
+            <figcaption><b>Dashboard Home (sanitised UI recreation):</b> Hourly entry/exit analytics paired with organisation KPI cards &amp; site switcher.</figcaption>
           </figure>
           <figure class="sl-shot">
-            <img src="/assets/img/work/optispaces/dashboard-access-history.webp" alt="OptiSpaces.ai Access Management live history">
-            <figcaption><b>Access Management:</b> Live event stream with inline column filters, credential icons &amp; entry/exit states.</figcaption>
+            <img src="/assets/img/work/optispaces/dashboard-access-history.webp" alt="Sanitised UI recreation of Access Management live history">
+            <figcaption><b>Access Management (sanitised UI recreation):</b> Live event stream with inline column filters, credential badges &amp; entry/exit states.</figcaption>
           </figure>
         </div>
       </div>`,
@@ -242,8 +242,9 @@ const SLIDES = [
     theme: 'light',
     notes: [
       'Show how the intent-focused pattern handles true B2B enterprise complexity.',
-      'Spotlight the 31-day color-coded Shift Management roster matrix (left): clear shift legend (GS, WO, CH, DH), bulk assignment, inline cell dropdowns, and nested Attendance navigation.',
+      'Spotlight the colour-coded Shift Management roster matrix (left): clear shift legend (GS, WO, CH, DH), bulk assignment, inline cell dropdowns, and nested Attendance navigation.',
       'Call out Visitor Management (top right) for clean configuration/custom-attribute UX, and the 3-step Overtime Policy wizard (bottom right) for breaking complex multi-stage setup into digestible steps.',
+      'Note if asked: these web portal visuals are sanitised UI recreations with placeholder branding and dummy data to respect employer confidentiality.',
     ],
     html: () => `
       <div class="sl-pad">
@@ -251,17 +252,17 @@ const SLIDES = [
         <h2 class="sl-h2">Taming high-density rosters, custom configurations &amp; guided wizards.</h2>
         <div class="sl-bento-shots">
           <figure class="sl-shot sl-shot--tall">
-            <img src="/assets/img/work/optispaces/shift-roster.webp" alt="31-day colour-coded shift roster matrix">
-            <figcaption><b>Shift Management Roster:</b> 31-day colour-coded matrix with bulk assign &amp; clear legends.</figcaption>
+            <img src="/assets/img/work/optispaces/shift-roster.webp" alt="Sanitised UI recreation of colour-coded shift roster matrix">
+            <figcaption><b>Shift Management Roster (sanitised UI):</b> Colour-coded matrix with bulk assign &amp; clear legends.</figcaption>
           </figure>
           <div class="sl-bento-col">
             <figure class="sl-shot">
-              <img src="/assets/img/work/optispaces/visitor-setup.webp" alt="Visitor Management check-in setup">
-              <figcaption><b>Visitor Setup:</b> Modular check-in fields &amp; custom attribute builder.</figcaption>
+              <img src="/assets/img/work/optispaces/visitor-setup.webp" alt="Sanitised UI recreation of Visitor Management check-in setup">
+              <figcaption><b>Visitor Setup (sanitised UI):</b> Modular check-in fields &amp; custom attribute builder.</figcaption>
             </figure>
             <figure class="sl-shot">
-              <img src="/assets/img/work/optispaces/overtime-policy.webp" alt="3-step Overtime Policy wizard">
-              <figcaption><b>Overtime Policy Wizard:</b> Progressive 3-step setup instead of one crowded form.</figcaption>
+              <img src="/assets/img/work/optispaces/overtime-policy.webp" alt="Sanitised UI recreation of 3-step Overtime Policy wizard">
+              <figcaption><b>Overtime Policy Wizard (sanitised UI):</b> Progressive 3-step setup instead of one crowded form.</figcaption>
             </figure>
           </div>
         </div>
@@ -287,8 +288,8 @@ const SLIDES = [
             <figcaption><b>Brand in Motion:</b> OptiSpaces.ai powered by Spintly identity &amp; motion reveal.</figcaption>
           </figure>
           <figure class="sl-shot">
-            <img src="/assets/img/work/spintly-v3/design-system-foundations.webp" alt="Design system foundations">
-            <figcaption><b>System Foundations:</b> Brand &amp; state colour ramps, Inter type hierarchy, elevation &amp; logo rules.</figcaption>
+            <img src="/assets/img/work/spintly-v3/design-system-foundations.webp" alt="Sanitised recreation of design system foundations">
+            <figcaption><b>System Foundations (sanitised recreation):</b> Brand &amp; state colour ramps, Inter type hierarchy, elevation &amp; clearspace rules.</figcaption>
           </figure>
         </div>
       </div>`,
@@ -401,8 +402,8 @@ const SLIDES = [
         <p class="sl-eyebrow">02 · Dedicated V3 Mobile Design System · Foundations</p>
         <h2 class="sl-h2">Purpose-built mobile tokens: colour ramps, type scale &amp; elevation.</h2>
         <figure class="sl-shot sl-shot--hero">
-          <img src="/assets/img/work/spintly-v3/design-system-foundations.webp" alt="Spintly V3 mobile design system foundations">
-          <figcaption>Brand &amp; semantic state tokens, Inter H1-H7 type scale, 6-level elevation shadows, and brand mark guidelines.</figcaption>
+          <img src="/assets/img/work/spintly-v3/design-system-foundations.webp" alt="Sanitised recreation of V3 mobile design system foundations">
+          <figcaption>Brand &amp; semantic state tokens, Inter type scale, 6-level elevation shadows, and clearspace grid (sanitised UI recreation).</figcaption>
         </figure>
       </div>`,
   },
@@ -423,8 +424,8 @@ const SLIDES = [
         <p class="sl-eyebrow">02 · Dedicated V3 Mobile Design System · Component Matrices</p>
         <h2 class="sl-h2">Exhaustive states upfront so engineers never guess edge cases.</h2>
         <figure class="sl-shot sl-shot--hero">
-          <img src="/assets/img/work/spintly-v3/design-system-components.webp" alt="Buttons, Input Fields and Badges component matrices">
-          <figcaption>Multi-state Buttons, Input Fields (16px mobile floor, OTP, combo, error states) &amp; semantic Badge matrices.</figcaption>
+          <img src="/assets/img/work/spintly-v3/design-system-components.webp" alt="Sanitised recreation of Buttons, Input Fields and Badges component matrices">
+          <figcaption>Multi-state Buttons, Input Fields (16px mobile floor, OTP, combo, error states) &amp; semantic Badge matrices (sanitised UI recreation).</figcaption>
         </figure>
       </div>`,
   },
@@ -444,8 +445,8 @@ const SLIDES = [
         <h2 class="sl-h2">Iterating components directly with QA took months off delivery.</h2>
         <div class="sl-split-wide sl-split-wide--img">
           <figure class="sl-shot">
-            <img src="/assets/img/work/spintly-v3/design-system-mobile-patterns.webp" alt="Mobile navigation, steppers, controls and Lottie handoff card">
-            <figcaption>Bottom nav, steppers, switches, top app bar, tabs, loading indicators &amp; explicit Lottie developer handoff notes.</figcaption>
+            <img src="/assets/img/work/spintly-v3/design-system-mobile-patterns.webp" alt="Sanitised recreation of mobile navigation, steppers, controls and Lottie handoff card">
+            <figcaption>Bottom nav, steppers, switches, top app bar, tabs, loading indicators &amp; Lottie developer handoff notes (sanitised UI recreation).</figcaption>
           </figure>
           <div class="sl-callout-col">
             <div class="sl-card sl-card--accent">
