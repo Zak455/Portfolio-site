@@ -39,10 +39,9 @@ Voice directory: `src/public/play/hollowmere/voice/`
   - [x] Case 02 Ch 1 (`f1`) & Ch 2 (`f5`) & Ch 3 (`f4`)
   - [x] Case 02 Ch 4 (`f7`) & Ch 5 (`f9`) & Ch 6 (`f10`)
   - [x] Build & full continuity check + Phase 2 commit
-- [ ] **Phase 3: Full Voicebox Production & Audio QA**
-  - Case 01 edited lines to re-record:
-    - `marsh-p-recorder`: `"\"Look up.\" That's her. No, it's too small for the Widow. It's a child's voice. Oh God, it's real. She was real all along."`
-  - [ ] Cast Elliot Quill, Commander Hale, and Case 02 suspects/witnesses
-  - [ ] Generate all Case 02 + Archive + edited Case 01 voice clips (64 kbps mono MP3, skip-existing resumable)
-  - [ ] Wire voice keys & audio QA across every scene
-  - [ ] Final build, playtest verification, and merge/push decision
+- [x] **Phase 3: Full Voicebox Production & Audio QA**
+  - Case 01 edited line re-recorded (`marsh-p-recorder`, `CV Serena`, expressive terror/shock).
+  - [x] Cast Elliot Quill (`CV Aiden` across Archive, `gray`/`ashby`/`hythe`/`hollis` disguises, and `f10` Finale), Commander Hale (`Female Calm Narrator`), Narrator (`Male Voice 3`), Cordelia Marsh Finale (`CV Serena`), emotional Case 02 suspects (`CV Ryan` for `tully`/`lowe`; `CV Vivian` for `saffron`/`priya`), and distinct `qwen` 1.7B voices for `rusk`, `dennis`, `rafael`, `ffion`, `mags`, `thorley`, `julian2`.
+  - [x] Generated all 270 Phase 3 voice clips (129 `qwen` 1.7B + 141 `qwen_custom_voice` 1.7B, 44.1 kHz mono 64 kbps MP3 with `highpass=f=65`, EBU R128 `-16 LUFS` loudnorm, 60 ms lead / 180 ms trailing pads, third-person stage directions stripped to spoken dialogue only).
+  - [x] Wired all voice keys (`voiced: !0`, `openVoices`, `BLACK_ARCHIVE_SCENES` `voice`/`replyVoice`, `BF.beats` `voice`/`replyVoice`, `iI(a)` finale guard, `F0` Finale preloader, and unpreloaded `loadVoice`/`Audio` fallbacks in `BA` & `f2`), verified 323/323 referenced keys present + spot-listened Audio QA (re-cut `hollis-crack.mp3` for consistent male register).
+  - [x] Syntax check (`vm.Script`), zero-long-dash verification, and `npm.cmd run build` passed on `hollowmere-overhaul` (pending user confirmation to merge into `main`).
