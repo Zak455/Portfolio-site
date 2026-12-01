@@ -93,6 +93,13 @@
   };
 
   // ---------- Dialogue ----------
+  // Voiced dialogue: voice/dialogue.json maps each spoken line's exact text to its recording.
+  let lineVoice = null;
+  try { fetch('voice/dialogue.json').then(r => r.ok ? r.json() : null).then(m => { lineVoice = m; }).catch(() => {}); } catch (e) {}
+  function speak(l) {
+    try { const id = lineVoice && l && lineVoice[l.text]; if (id) AB.Audio.voice(id); else if (AB.Audio.stopVoice) AB.Audio.stopVoice(); } catch (e) {}
+  }
+
   U.dialogueActive = () => !!dlg;
   U.showDialogue = function (lines, done) {
     dlg = { lines, i: 0, done, typed: 0 };
@@ -110,6 +117,7 @@
     U.el.text.textContent = '';
     dlg.full = l.text; dlg.typed = 0;
     U.el.dialogue.classList.toggle('thought', l.who === 'Kayden' && l.thought);
+    speak(l);
   }
   U.tickDialogue = function (dt) {
     if (!dlg) return;
@@ -123,7 +131,7 @@
     if (dlg.typed < dlg.full.length) { dlg.typed = dlg.full.length; U.el.text.textContent = dlg.full; return; }
     AB.Audio.sfx('ui');
     dlg.i++;
-    if (dlg.i >= dlg.lines.length) { const d = dlg.done; dlg = null; document.body.classList.remove('dlg'); U.show(U.el.dialogue, false); if (d) d(); return; }
+    if (dlg.i >= dlg.lines.length) { const d = dlg.done; dlg = null; try { AB.Audio.stopVoice && AB.Audio.stopVoice(); } catch (e) {} document.body.classList.remove('dlg'); U.show(U.el.dialogue, false); if (d) d(); return; }
     renderLine();
   };
 
