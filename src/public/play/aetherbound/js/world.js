@@ -86,6 +86,7 @@
   // the surface height of tile (tx, ty) at fraction (fx, fy) inside it
   function surf(tx, ty, fx, fy) {
     if (tx < 0 || ty < 0 || tx >= W || ty >= H) return 0;
+    if (world.tiles[idx(tx, ty)] === VOID) return 0;      // the void has no floor: raised walkways show their edges
     const r = rampAt(tx, ty);
     if (!r) return world.hgt[idx(tx, ty)];
     const X = tx + fx, Y = ty + fy;
@@ -542,6 +543,14 @@
     line([[56, 32], [86, 32]], 0, PATH);
     fillR(41, 5, 74, 21, YARD);
     addStandingCircle(79, 50, 10);
+    // heights: the canal runs in a sunken stone channel; the city stands one level up on both sides, the Citadel
+    // a level higher again on its walled plinth, and the Under-Vault is a sunken round court in the east
+    raiseWhere((x, y) => Math.abs(x + 0.5 - riverX(y)) >= 2.6, 1);
+    raiseWhere((x, y) => world.tileAt(x, y) === BRIDGE || (world.tileAt(x, y) === PATH && world.bridgeRows.some(b => Math.abs(y - b) <= 1)), 1);
+    raiseRect(40, 4, 75, 22, 2);
+    ramp(53, 22, 59, 26, 'n', 1, 2);                                  // the Citadel's grand stair
+    raiseBlob(79, 50, 7, 0, 0.5, 4);
+    ramp(68, 45, 74, 50, 'w', 0, 1);                                   // down into the Under-Vault
 
     const houseRows = [[14, 19], [26, 31], [38, 44], [52, 56]], cols = [9, 17, 24];
     const ROOFS = ['#6b3a32', '#3c4a5c', '#5d4a2e', '#4a3a52', '#6a5638'];
@@ -564,11 +573,21 @@
     wall(74, 5, 74, 21);
     world.well = Prop('well', 56.5, 36.5, { r: 30 });
     world.campfire = Prop('campfire', 20.5, 42.6, { r: 10 });
+    // the fish market on the east quay, boats moored along the canal, washing strung across the alleys
+    Prop('stall', 37.6, 41.4, { r: 16, col: '#3a6a8a' }); Prop('stall', 40.6, 41.4, { r: 16, col: '#a8453a' }); Prop('stall', 43.6, 41.4, { r: 16, col: '#6a8a3a' });
+    [[36.4, 39.6], [45, 40], [45.6, 41.2]].forEach(([x, y], i) => (i % 2 ? barrel : crate)(x, y));
+    [6, 26.5, 35, 53].forEach((y, i) => Prop('boat', riverX(y) + (i % 2 ? 0.9 : -0.9), y));
+    Prop('wash', 13.4, 18.2, { x1: 16.6 }); Prop('wash', 21.4, 30.2, { x1: 23.6 }); Prop('wash', 5.4, 47.2, { x1: 8.6 });
+    Prop('statue', 47, 36, { r: 16 });
+    Prop('bench', 54.4, 29.6, { rot: 1 }); Prop('bench', 57.6, 39.6, { rot: 1 }); Prop('bench', 19.5, 46.8);
+    [[42, 20.4], [48, 20.4], [64, 20.4], [70, 20.4], [42, 4.6], [72, 4.6]].forEach(([x, y]) => banner(x, y, '#7a1c26'));
+    Prop('target', 46, 17, { r: 8 }); Prop('rack', 70.5, 18, { r: 8 });
+    [[26.6, 22.6], [9.6, 48.4], [27, 48.2], [5, 22.6]].forEach(([x, y], i) => (i % 2 ? crate : barrel)(x, y));
     finishColliders();
     // avenue trees in little planters
     for (let y = 26; y <= 42; y += 4) for (const x of [53.6, 58.4]) { if (Math.abs(y - 36.5) < 2.5) continue; setT(Math.floor(x), Math.floor(y), GARDEN); const t = plantTree(x, y + 0.3, false, 0.85); world.colliders.push({ type: 'circle', x: t.x, y: t.y, r: 8 }); }
     for (const [x, y] of [[18, 41.5], [21.5, 45.5], [17.2, 45], [22, 40.8]]) { const t = plantTree(x, y, false, 0.95); world.colliders.push({ type: 'circle', x: t.x, y: t.y, r: 8 }); }
-    world.lamps = [[15.6, 23.2], [7.6, 35.2], [23.6, 35.2], [15.6, 49.2], [28.4, 15.2], [28.4, 43.2], [34.6, 15.2], [34.6, 43.2], [53.2, 22.2], [59, 22.2], [55, 31.2], [70, 31.2], [74, 46]];
+    world.lamps = [[15.6, 23.2], [7.6, 35.2], [23.6, 35.2], [15.6, 49.2], [27.3, 15.2], [27.3, 43.2], [34.8, 15.2], [34.8, 43.2], [53.2, 22.2], [59, 22.2], [55, 31.2], [70, 31.2], [74, 46]];
 
     world.seals = [
       { id: 'seal_1', x: 56 * T, y: 26 * T, label: 'Citadel Seal I', broken: false },
@@ -576,6 +595,30 @@
       { id: 'seal_3', x: 82 * T, y: 30 * T, label: 'Pillar Seal III', broken: false },
     ];
     scatterTrees(r, 0.2, 0.0, 0.25, 0.0, 0.0);
+    world.life = {
+      cover: { grass: ['#6f9a52', '#86a85a', '#5d8a48'], pebbles: 0.05, moss: 0.06, flowers: ['#e8c040', '#f0ece0', '#e07a9a', '#9a7ad8'], flowerN: 14, heather: 0, bracken: null },
+      leaves: ['#efe8d8', '#d8cfb8', '#e8dcc0'], leafN: 14,
+      birds: { col: '#7a7c88', head: '#5a6a6a' }, crows: [[19.5, 44.4], [56.5, 33.6], [40.6, 43.4], [11, 24.2]],
+      boats: [{ y0: 3, y1: 61, speed: 0.55 }],
+      people: [
+        { look: 'merchant', act: 'idle', at: [37.6, 40.6], to: [37.6, 42.6] },
+        { look: 'fishwife', act: 'idle', at: [40.6, 40.6], to: [40.6, 42.6] },
+        { look: 'merchant2', act: 'idle', at: [43.6, 40.6], to: [43.6, 42.6] },
+        { look: 'fisher', act: 'sit', at: [35.2, 30.4], to: [31, 30.4] },
+        { look: 'guard', act: 'idle', at: [52.4, 22.4], to: [52.4, 24] },
+        { look: 'guard2', act: 'idle', at: [59.6, 22.4], to: [59.6, 24] },
+        { look: 'scribe', act: 'walk', path: [[45, 17.5], [56, 13.6], [66, 17.5], [56, 19.4]], speed: 0.6, pause: 2.5 },
+        { look: 'scribe2', act: 'walk', path: [[47, 16], [47, 9.6], [61, 10.2], [61, 17]], speed: 0.5, pause: 3 },
+        { look: 'woman', act: 'walk', path: [[15, 6], [15, 24], [23, 24], [23, 36], [15, 36], [15, 24]], speed: 0.8 },
+        { look: 'old', act: 'walk', path: [[7, 12], [7, 36], [15, 36], [15, 12]], speed: 0.45, pause: 3 },
+        { look: 'citizen', act: 'walk', path: [[23, 50], [23, 44], [28, 44], [36, 44], [42, 44.2], [36, 44], [28, 44], [23, 44]], speed: 0.9 },
+        { look: 'citizen2', act: 'walk', path: [[23, 12], [23, 16], [28, 16], [36, 16], [38.6, 22.6], [36, 16], [28, 16], [23, 16]], speed: 0.85 },
+        { look: 'child', act: 'walk', path: [[17.6, 41.4], [21.6, 41.6], [22.4, 44.6], [18, 45.2]], speed: 1.5, pause: 0.4 },
+        { look: 'child2', act: 'walk', path: [[21.6, 41.6], [22.4, 44.6], [18, 45.2], [17.6, 41.4]], speed: 1.5, pause: 0.4 },
+        { look: 'refugee3', act: 'sit', at: [19.5, 47.4], to: [19.5, 45] },
+        { look: 'citizen', act: 'idle', at: [12.4, 30.6], to: [10.4, 29.6] },
+      ],
+    };
   }
 
   // Ash Roads: burnt plains split by a canyon. The refugee camp sits south-west, the walled refinery north-east
@@ -600,6 +643,15 @@
     line([[28, 34], [33, 23], [34, 21]], 0, PATH);
     fillR(65, 5, 88, 24, YARD);
     addStandingCircle(80, 15, 8);
+    // heights: the refinery stands on a walled terrace, the monolith on a burnt hill, a ridge frames the north,
+    // and a lone mesa rises out of the blighted wood across the canyon
+    raiseRect(64, 4, 89, 25, 1);
+    ramp(70, 25, 75, 29, 'n', 0, 1);                                  // up to the refinery gate
+    raiseBlob(34.5, 19.5, 5, 1, 0.6, 3);
+    ramp(31, 23, 36, 27, 'n', 0, 1);                                  // the pilgrim track up the monolith hill
+    raiseWhere((x, y) => y < 5 + Math.round(Math.sin(x * 0.3)) && x < 44 && Math.abs(x + 0.5 - riverX(y)) > 2.6, 1);
+    raiseBlob(83, 42, 4.2, 1, 0.5, 6);
+    ramp(76, 40, 80, 44, 'e', 0, 1);
 
     Bld(14, 44, 5, 3, '#3b6a64', 'Triage tent');
     Bld(21, 44, 5, 3, '#5a4e3e', 'Camp store');
@@ -616,13 +668,47 @@
     for (const [x, y] of [[12.5, 41.6], [25.5, 41.6], [12.5, 52.5], [25.5, 53.5], [16, 54.6]]) Prop('tent', x, y, { r: 15, col: ['#7a6a52', '#5a6a5c', '#6a5040'][Math.floor(x + y) % 3] });
     world.campfire = Prop('campfire', 19.5, 47.6, { r: 10 });
     [[40, 46, 1.1], [42, 44, 0.8], [63, 42, 0.9], [72, 34, 1.0], [81, 51, 1.2], [29, 31, 0.8], [58, 12, 1.3], [24, 14, 1.1], [45, 8, 1.2], [84, 36, 1.0]].forEach(([x, y, s]) => rock(x, y, s));
+    // the camp: stretchers by the triage tent, a queue at the store, washing, water and a cart; a burnt-out wagon on the road
+    Prop('bedroll', 13.4, 49.4); Prop('bedroll', 15, 50.6); Prop('bedroll', 12.4, 51.2);
+    Prop('wash', 22.2, 54.8, { x1: 25.4 }); cart(26.6, 50.6); barrel(21.4, 48.2); barrel(26, 47.8); crate(25.2, 48.2, 0.9); crate(13, 47.6, 0.8);
+    Prop('sign', 20.8, 38.8, { r: 5 }); Prop('logs', 26.4, 42.4, { r: 14 });
+    cart(40.6, 30.6); Prop('firepit', 41.6, 31.4, { r: 8, bare: true });
+    // the refinery: slag heaps, an ore line with carts, a forge, stacked ingots
+    Prop('slag', 78, 9.2, { r: 22 }); Prop('slag', 84.4, 20.4, { r: 22 }); Prop('slag', 85.6, 8, { r: 18 });
+    rail([[66, 20.6], [76, 20.6], [76, 12], [74.6, 10.6]]); cart(68.6, 20.6); cart(76, 15.8);
+    Prop('anvil', 72, 13.8, { r: 8 }); [[67, 11.4], [73.8, 18.4], [65.6, 18.6]].forEach(([x, y], i) => (i % 2 ? barrel : crate)(x, y));
+    // the waystation keeper's yard across the canyon
+    Prop('logs', 60.4, 51.6, { r: 14 }); barrel(68.8, 52.6); Prop('sign', 58.4, 55.6, { r: 5 });
     finishColliders();
     for (let x = 11; x < 28; x++) { if (x >= 18 && x <= 20) continue; Prop('fence', x + 0.5, 39.6); Prop('fence', x + 0.5, 56.4); }
     world.lamps = [[17.4, 39.3], [21.4, 39.3], [18, 50.4], [69.4, 24.6], [75.4, 24.6], [62.4, 53.2]];
 
     scatterTrees(r, 0.7, 0.1, 0.35, 0.08, 0.006);
-    deadTreesAt([[30, 38], [38, 26], [42, 36], [44, 58], [8, 30], [12, 20], [26, 26], [60, 34], [70, 44], [78, 40], [58, 58], [84, 60], [36, 56], [18, 30], [56, 20]]);
+    deadTreesAt([[30, 38], [38, 26], [42, 36], [44, 58], [8, 30], [12, 20], [26, 26], [60, 34], [70, 44], [74, 46], [58, 58], [84, 60], [36, 56], [18, 30], [56, 20]]);
     scatterHerbs(r, 20);
+    world.life = {
+      cover: { grass: ['#a89a6a', '#8a8058', '#b8a878', '#7a7050', '#6a6448'], forest: ['#3a3432', '#4a4038', '#2e2a2a'], pebbles: 0.3, moss: 0, flowers: ['#8a5a8a', '#c8a040'], flowerN: 14, heather: 0, bracken: ['#5a4a3a', '#3a3230'], grassN: 1 },
+      leaves: ['#8a8580', '#a8a29a', '#6a6460', '#ff9a4a'], leafN: 34, fall: true,
+      embers: true, motes: '#ffb070',
+      birds: { col: '#1c1a20' }, crows: [[30, 37], [42, 35], [26, 27], [60, 33.2], [18, 31]],
+      forge: [73.4, 12.8], fires: [],
+      people: [
+        { look: 'medic', act: 'kneel', at: [14, 50.1], to: [15, 50.6] },
+        { look: 'patient', act: 'sit', at: [12.4, 50.4], to: [12.4, 52] },
+        { look: 'refugee', act: 'idle', at: [22.6, 47.8], to: [22.6, 46.6] },
+        { look: 'refugee2', act: 'idle', at: [23.4, 48.7], to: [22.6, 47.6] },
+        { look: 'refugee3', act: 'idle', at: [24.4, 49.4], to: [23.4, 48.4] },
+        { look: 'old', act: 'sit', at: [18.6, 46.7], to: [19.5, 47.6] },
+        { look: 'child', act: 'walk', path: [[17, 51.6], [21.8, 51.4], [22.6, 54], [16.6, 53.8]], speed: 1.4, pause: 0.5 },
+        { look: 'guard2', act: 'idle', at: [17.2, 38.8], to: [17.2, 36.6] },
+        { look: 'scout', act: 'walk', path: [[19, 40.6], [26, 35], [36, 31], [43, 29.6], [36, 31], [26, 35]], speed: 1.0 },
+        { look: 'refugee', act: 'walk', path: [[12.6, 43.4], [27, 43.4], [27, 55], [12.6, 55]], speed: 0.6, pause: 2 },
+        { look: 'worker', act: 'smith', at: [72.2, 14.8], to: [72, 13.8] },
+        { look: 'worker2', act: 'walk', path: [[67, 21.4], [75, 21.4], [76.8, 13.6], [75, 21.4]], speed: 0.5, pause: 2 },
+        { look: 'worker', act: 'chop', at: [79.4, 10.2], to: [78.4, 9.6] },
+        { look: 'keeper', act: 'idle', at: [65, 53.8], to: [62, 55] },
+      ],
+    };
   }
 
   // The Root Archive: stone islands adrift in the void, joined by walkways of pale page-stone
@@ -641,12 +727,40 @@
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; Prop('stone', 16 + Math.cos(a) * 6, 32 + Math.sin(a) * 5.2, { r: 12, h: 30 + (i % 3) * 6 }); }
     [[31.6, 29.6], [36.4, 34.6]].forEach(([x, y]) => Prop('stone', x, y, { r: 12, h: 40 }));
     [[62.5, 11, 1.0], [57, 36, 0.8], [43, 51, 0.9], [36, 12, 0.8]].forEach(([x, y, s]) => rock(x, y, s));
+    // heights: the islands float at different levels, and the walkways climb between them
+    const isleAt = (cx, cy, rr, lv) => raiseWhere((x, y) => world.tileAt(x, y) !== VOID && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < rr + 1.6, lv);
+    isleAt(34, 32, 4, 1); isleAt(38, 14, 5.5, 2); isleAt(40, 50, 5.5, 0); isleAt(60, 32, 6, 1); isleAt(78, 46, 8.5, 2); isleAt(62, 12, 3.5, 2);
+    raiseWhere((x, y) => world.tileAt(x, y) === PATH && x > 37 && x < 56 && y > 29 && y < 35, 1);
+    raiseWhere((x, y) => world.tileAt(x, y) === PATH && x > 42 && x < 60 && y > 9 && y < 17, 2);
+    ramp(24, 30, 31, 35, 'e', 0, 1);              // first island up to the crossroads
+    ramp(32, 20, 40, 28, 'n', 1, 2);              // crossroads up to the north island
+    ramp(33, 36, 41, 45, 'n', 0, 1);              // crossroads down to the south island
+    ramp(57, 16, 65, 26, 'n', 1, 2);              // east island up to the high spur
+    ramp(64, 35, 72, 42, 'e', 1, 2);              // east island up to the last circle
+    // the archive's furniture: shelves at the island rims, lecterns, piles of books and candles
+    [[9.4, 33, 1.2], [11.6, 38.4, 0.9], [20.6, 38.6, -0.9], [22.4, 26.8, -0.6], [34.4, 10.6, 0.6], [41.8, 10.4, -0.5], [36.4, 53, 0.8], [43.8, 53.2, -0.7], [55.6, 28.2, 0.7], [64.4, 28.4, -0.6], [84.6, 40.4, -0.6], [85, 52.6, -0.9], [71.6, 51.4, 0.9]].forEach(([x, y, a]) => Prop('shelf', x, y, { r: 14, a }));
+    [[18.6, 30.8], [36, 17.6], [62.6, 35.6], [76, 52.6]].forEach(([x, y]) => Prop('lectern', x, y, { r: 8 }));
+    [[33, 34.6], [38.2, 47], [63.6, 30.6], [12.4, 28.6], [42.4, 16.8], [81.4, 39.6]].forEach(([x, y]) => Prop('bookpile', x, y, { r: 8 }));
+    [[13.2, 29.4], [19.8, 34.2], [35.6, 30.4], [40.2, 12.4], [60.6, 13.6], [41.6, 52.8], [58.4, 34.4], [74.8, 46.2]].forEach(([x, y]) => Prop('candles', x, y));
     finishColliders();
     world.seals = [
       { id: 'root_1', x: 38 * T, y: 14 * T, label: 'Root Seal Alpha', broken: false },
       { id: 'root_2', x: 40 * T, y: 50 * T, label: 'Root Seal Beta', broken: false },
       { id: 'root_3', x: 60 * T, y: 32 * T, label: 'Root Seal Gamma', broken: false },
     ];
+    world.life = {
+      cover: { grass: null, pebbles: 0.18, pebbleCols: ['#4a4060', '#3a3450', '#5a5070'], moss: 0, flowers: null, heather: 0, bracken: null, litter: ['#e8e1d3', '#d8cfb8', '#c8bfa8', '#c8323c'], litterRate: 0.9 },
+      leaves: ['#e8e1d3', '#d8cfb8', '#ff5a6a'], leafN: 30, fall: true, motes: '#ff8a9a',
+      birds: { kind: 'book' }, crows: [[12, 36.4], [40.6, 52.6], [62, 29.6], [80, 50], [37, 12]],
+      people: [
+        { look: 'ghost', act: 'stir', at: [18.6, 30], to: [18.6, 30.8] },
+        { look: 'ghost2', act: 'stir', at: [36, 16.8], to: [36, 17.6] },
+        { look: 'ghost', act: 'stir', at: [62.6, 34.8], to: [62.6, 35.6] },
+        { look: 'ghost2', act: 'walk', path: [[10.6, 31.4], [11.6, 36.8], [19.6, 37.4], [21.6, 28.8], [12.6, 27.6]], speed: 0.35, pause: 3 },
+        { look: 'ghost3', act: 'kneel', at: [42.2, 52.2], to: [43.8, 53.2] },
+        { look: 'ghost3', act: 'walk', path: [[73.4, 50.6], [76.6, 53.4], [83.6, 51.4], [84, 42], [78, 39.8]], speed: 0.3, pause: 4 },
+      ],
+    };
   }
 
   function bucketize() {
