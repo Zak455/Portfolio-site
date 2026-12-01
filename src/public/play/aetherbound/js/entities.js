@@ -52,7 +52,7 @@
     ctx.textAlign = 'center';
     for (const t of E.texts) {
       ctx.globalAlpha = Math.min(1, t.life * 2);
-      ctx.font = (t.big ? '700 16px' : '700 12px') + ' "JetBrains Mono", monospace';
+      ctx.font = (t.big ? '700 16px' : '700 12px') + ' Almendra, Georgia, serif';
       ctx.fillStyle = '#000'; ctx.fillText(t.text, t.x + 1, t.y + 1);
       ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
     }
@@ -94,8 +94,21 @@
   };
 
   // ---------- Enemies ----------
+  // Spawn points can land inside a building or wall; walk outward in rings to the nearest open ground.
+  E.freeSpot = function (x, y, r) {
+    const Wd = AB.World; if (!Wd || !Wd.solidAt || !Wd.solidAt(x, y, r)) return [x, y];
+    for (let ring = 1; ring <= 24; ring++) {
+      const rad = ring * 8, n = 8 + ring * 2;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2, px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+        if (!Wd.solidAt(px, py, r) && !(Wd.inWater && Wd.inWater(px, py))) return [px, py];
+      }
+    }
+    return [x, y];
+  };
   E.Enemy = function (type, x, y) {
     const d = AB.ENEMIES[type];
+    [x, y] = E.freeSpot(x, y, d.r || 10);
     Object.assign(this, { type, d, x, y, hx: x, hy: y, hp: d.hp, r: d.r, state: 'idle', aware: false, wanderT: Math.random() * 2, wx: 0, wy: 0, atkCd: 0, shootCd: 1.2 + Math.random(), ringCd: 3.2 + Math.random(), lunge: 0, stunT: 0, shield: !!d.shielded, phase: 0, flash: 0, t: Math.random() * 10, kb: { x: 0, y: 0 }, dead: false, respawn: 0, howls: 0, stealthT: 0 });
   };
   E.Enemy.prototype.update = function (dt, g) {
@@ -236,7 +249,7 @@
       ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(e.x - w / 2 - 1, y - 1, w + 2, 5);
       ctx.fillStyle = e.shield ? '#ff7a82' : '#c8323c'; ctx.fillRect(e.x - w / 2, y, w * Math.max(0, e.hp / e.d.hp), 3);
       if (L.has('appraise') || e.d.boss) {
-        ctx.font = '700 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8e1d3';
+        ctx.font = '700 10px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8e1d3';
         ctx.fillText(`${e.d.name} · Lv ${e.d.lvl}`, e.x, y - 4);
       }
     }
@@ -328,7 +341,7 @@
     if (mark) {
       const y = this.y - (child ? 40 : 52) + Math.sin(g.t * 4) * 3;
       if (AB.Sys) { AB.Sys.marker(ctx, this.x, y - 12, mark, g.t); return; }
-      ctx.font = '800 16px Cinzel, serif'; ctx.textAlign = 'center';
+      ctx.font = '800 16px Almendra, Georgia, serif'; ctx.textAlign = 'center';
       ctx.fillStyle = '#000'; ctx.fillText(mark, this.x + 1, y + 1);
       ctx.fillStyle = mark === '!' ? '#e8b04a' : '#c8323c'; ctx.fillText(mark, this.x, y);
     }

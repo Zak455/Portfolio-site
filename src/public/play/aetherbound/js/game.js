@@ -1159,7 +1159,7 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh);
     ctx.fillStyle = `rgba(40,20,30,${0.08 + depth * 0.12})`; ctx.fillRect(0, 0, vw, vh);
     if (p.hurtFlash > 0) { p.hurtFlash -= 1 / 60; ctx.fillStyle = `rgba(200,30,40,${p.hurtFlash})`; ctx.fillRect(0, 0, vw, vh); }
-    if (!G.alive) { ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, vw, vh); ctx.fillStyle = '#c8323c'; ctx.font = '800 28px Cinzel, serif'; ctx.textAlign = 'center'; ctx.fillText('SUBJECT EXPIRED', vw / 2, vh / 2); }
+    if (!G.alive) { ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, vw, vh); ctx.fillStyle = '#c8323c'; ctx.font = '800 28px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('SUBJECT EXPIRED', vw / 2, vh / 2); }
   }
 
   // 3D mode: the model is drawn by AB.R3; this canvas only carries particles, numbers, health bars and markers.

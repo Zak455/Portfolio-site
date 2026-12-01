@@ -12,7 +12,7 @@
 .sysw{--c:${CY};--cg:rgba(99,220,255,.35);position:relative;min-width:min(380px,92vw);max-width:min(460px,92vw);padding:14px 22px 16px;
   background:linear-gradient(180deg,rgba(10,22,40,.88),rgba(6,12,26,.92));border:1px solid var(--c);
   box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 24px var(--cg),inset 0 0 28px rgba(99,220,255,.10);
-  font-family:"JetBrains Mono",ui-monospace,monospace;color:#e8f7ff;text-align:center;overflow:hidden;
+  font-family:Almendra, Georgia, serif;color:#e8f7ff;text-align:center;overflow:hidden;
   transform-origin:center;animation:sysOpen .42s cubic-bezier(.2,.9,.2,1) both}
 .sysw.gold{--c:${GOLD};--cg:rgba(255,207,106,.35)}
 .sysw.red{--c:${RED};--cg:rgba(255,74,90,.4)}
@@ -26,7 +26,7 @@
 .sysw .hd{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.32em;color:var(--c);
   padding:3px 14px;border:1px solid var(--c);background:rgba(0,0,0,.35);text-shadow:0 0 8px var(--c)}
 .sysw .hd b{display:inline-block;width:14px;height:14px;line-height:12px;border:1px solid var(--c);border-radius:50%;font-size:10px;letter-spacing:0}
-.sysw .sti{margin:12px 0 4px;font-family:"Nunito Sans",system-ui,sans-serif;font-weight:700;font-size:clamp(16px,2.4vw,20px);letter-spacing:.04em;text-shadow:0 0 12px var(--cg)}
+.sysw .sti{margin:12px 0 4px;font-family:Almendra, Georgia, serif;font-weight:700;font-size:clamp(16px,2.4vw,20px);letter-spacing:.04em;text-shadow:0 0 12px var(--cg)}
 .sysw .ln{font-size:12px;line-height:1.7;color:#b9d6e6}
 .sysw .ln em{font-style:normal;color:var(--c)}
 .sysw .rule{height:1px;margin:10px auto 8px;width:70%;background:linear-gradient(90deg,transparent,var(--c),transparent)}
@@ -37,7 +37,7 @@
 @keyframes sysSweep{to{left:120%}}
 /* slim toasts replace the old LEDGER log strips */
 #log .entry{position:relative;background:linear-gradient(90deg,rgba(10,22,40,.9),rgba(6,12,26,.75))!important;border:1px solid rgba(99,220,255,.55)!important;
-  border-left:3px solid ${CY}!important;color:#dff4ff;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px!important;
+  border-left:3px solid ${CY}!important;color:#dff4ff;font-family:Almendra, Georgia, serif;font-size:10.5px!important;
   box-shadow:0 0 12px rgba(99,220,255,.18);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 #log .entry span{color:${CY}!important;letter-spacing:.2em!important;text-shadow:0 0 6px rgba(99,220,255,.7)}
 #log .entry.warn{border-color:rgba(255,74,90,.6)!important;border-left-color:${RED}!important;box-shadow:0 0 12px rgba(255,74,90,.2)}
@@ -45,12 +45,12 @@
 #log .entry.sys-hidden{display:none}
 /* quest tracker as a System panel */
 #quest{position:relative;background:linear-gradient(180deg,rgba(10,22,40,.86),rgba(6,12,26,.8))!important;border:1px solid rgba(99,220,255,.5)!important;
-  border-left:1px solid rgba(99,220,255,.5)!important;box-shadow:0 0 14px rgba(99,220,255,.16);font-family:"JetBrains Mono",ui-monospace,monospace}
+  border-left:1px solid rgba(99,220,255,.5)!important;box-shadow:0 0 14px rgba(99,220,255,.16);font-family:Almendra, Georgia, serif}
 #quest::before,#quest::after{content:"";position:absolute;width:9px;height:9px;border:2px solid ${CY};filter:drop-shadow(0 0 3px ${CY})}
 #quest::before{left:-1px;top:-1px;border-right:0;border-bottom:0}#quest::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 #quest .qk{color:${CY}!important;letter-spacing:.28em!important;text-shadow:0 0 6px rgba(99,220,255,.6)}
 #quest .qk::before{content:"◇ "}
-#quest .qt{font-family:"Nunito Sans",system-ui,sans-serif;color:#eaf8ff}
+#quest .qt{font-family:Almendra, Georgia, serif;color:#eaf8ff}
 #quest .qx{color:#9fc3d6!important}
 #quest.directive{border-color:rgba(255,74,90,.55)!important}
 #quest.directive::before,#quest.directive::after{border-color:${RED};filter:drop-shadow(0 0 3px ${RED})}
@@ -132,7 +132,7 @@
     const r = s + 6, a0 = t * 1.6;
     for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 2; ctx.beginPath(); ctx.arc(x, y, r, a, a + 0.6); ctx.stroke(); }
     ctx.globalAlpha = 1; ctx.shadowBlur = 8;
-    ctx.fillStyle = col; ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = col; ctx.font = '700 13px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(mark, x, y + 1);
     ctx.restore();
   };
