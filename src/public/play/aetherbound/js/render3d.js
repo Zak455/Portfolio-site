@@ -359,7 +359,7 @@
   let sprites = [], lanterns = [], flags = [];
   function spriteOf(g, kind, look, scale, stateFn, faceFn) {
     const spr = AB.Sprites.make(THREE, kind, look, scale); land.add(spr.mesh);
-    const e = { g, spr, stateFn, faceFn, last: null, moveT: 0, ph: Math.random() * 7 };   // ph: so idles don't breathe in step
+    const e = { g, spr, stateFn, faceFn, kind, last: null, moveT: 0, ph: Math.random() * 7, wph: Math.random(), stride: spr.mesh.geometry.parameters.height * (AB.Sprites.STRIDE[kind] || 1) };   // ph: so idles don't breathe in step
     sprites.push(e); return e;
   }
   const pegFace = (g) => Math.PI / 2 - g.rotation.y;
@@ -371,11 +371,16 @@
       const m = e.spr.mesh; m.visible = vis; if (!vis) { e.last = null; return; }
       const pos = g.position;
       let moving = false;
-      if (e.last) { const sp = Math.hypot(pos.x - e.last[0], pos.z - e.last[1]) / Math.max(dt, 1e-3); e.moveT = sp > 0.2 ? 0.12 : Math.max(0, e.moveT - dt); moving = e.moveT > 0; }
+      if (e.last) {
+        const sp = Math.hypot(pos.x - e.last[0], pos.z - e.last[1]) / Math.max(dt, 1e-3); e.moveT = sp > 0.2 ? 0.12 : Math.max(0, e.moveT - dt); moving = e.moveT > 0;
+        // walk phase follows the ground covered, so a slow walker takes slow steps and feet don't skate
+        if (sp > 0.2 && sp < 30) e.wph += sp * dt / e.stride;
+      }
       e.last = [pos.x, pos.z];
-      const a = (e.faceFn || pegFace)(g), v = AB.Sprites.view(a, yaw);
-      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(t * 10) % 6 : Math.floor((t + e.ph) * 4) % 12 }, e.stateFn ? e.stateFn(moving, t, a, yaw) : {});
-      if (st.pose !== 'walk' && st.pose !== 'idle') st.frame = 0;
+      const a = (e.faceFn || pegFace)(g), v = AB.Sprites.view(a, yaw), FR = AB.Sprites.FR;
+      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(e.wph * FR.walk) % FR.walk : Math.floor((t + e.ph) * 5) % FR.idle }, e.stateFn ? e.stateFn(moving, t, a, yaw, e.wph) : {});
+      // action poses (cast, heal, dash, hurt) loop their own short cycle; others hold one drawing
+      if (st.pose !== 'walk' && st.pose !== 'idle' && !(e.stateFn && 'frame' in st && e.kind !== 'person')) st.frame = /^(cast|heal|dash|hurt)$/.test(st.pose) ? Math.floor(t * 12) % FR.act : 0;
       e.spr.set(st);
       // the card leans back towards the scenery; slide it forward by about half that lean so its upper body
       // never sinks into a wall or door the actor is standing against
@@ -790,9 +795,9 @@
       const sc = e.type === 'golem' ? 1.45 : e.type === 'ashslime' ? 1.12 : 1;
       spriteOf(m.g, 'slime', { body: e.type === 'golem' ? '#6b6572' : e.type === 'ashslime' ? '#8a7f98' : PAL.slime }, sc, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
     } else if (m.kind === 'wisp') {
-      spriteOf(m.g, 'wisp', { body: e.d.color }, 1.15, (mv, t) => ({ pose: mv ? 'walk' : 'idle', frame: Math.floor(t * 9) % 6, flash: e.flash > 0 }));
+      spriteOf(m.g, 'wisp', { body: e.d.color }, 1.15, (mv, t) => ({ pose: mv ? 'walk' : 'idle', frame: Math.floor(t * 10) % 16, flash: e.flash > 0 }));
     } else if (m.kind === 'stag') {
-      spriteOf(m.g, 'stag', { body: e.d.color }, 1.38, (mv, t, a, yaw) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: Math.floor(t * 10) % 6, flash: e.flash > 0 }), (g) => -g.rotation.y);
+      spriteOf(m.g, 'stag', { body: e.d.color }, 1.38, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 5) % 16, flash: e.flash > 0 }), (g) => -g.rotation.y);
     } else if (m.kind === 'human') {
       const sc = e.d.boss ? 1.16 : 1.04;
       spriteOf(m.g, 'person', e.d.look || { body: e.d.color, trim: '#c8323c', hat: 'hood', outfit: 'robe' }, sc, (mv) => ({
@@ -802,7 +807,7 @@
       }), (g) => Math.PI / 2 - g.rotation.y);
     } else {
       const boss = !!e.d.boss, bl = e.type === 'blightwolf';
-      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(t * 12) % 6 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
+      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
     }
     m.yaw = 0; foes.set(e, m); return m;
   }

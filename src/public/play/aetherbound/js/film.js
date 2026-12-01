@@ -106,7 +106,7 @@
       if (a.last) { const sp = Math.hypot(a.x - a.last[0], a.z - a.last[1]) / Math.max(dt, 1e-3); a.moveT = sp > 0.2 ? 0.12 : Math.max(0, a.moveT - dt); moving = a.moveT > 0; }
       a.last = [a.x, a.z];
       const yaw = Math.atan2(cp.x - a.x, cp.z - a.z), v = AB.Sprites.view(Math.PI / 2 - a.face, yaw);
-      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 10) % 6 : Math.floor(clk * 4) % 12 }, a.state ? a.state(clk, t) : {});
+      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 12) % 8 : Math.floor(clk * 5) % 16 }, a.state ? a.state(clk, t) : {});
       a.sp.set(st); m.material.color.setScalar(Math.min(1, 0.72 / S.R.exposure));
       const pitch = Math.max(0, Math.atan2(cp.y - a.y - 0.4, Math.hypot(cp.x - a.x, cp.z - a.z)));
       m.position.set(a.x, a.y, a.z); m.rotation.set(-pitch * 0.45, yaw, 0);
