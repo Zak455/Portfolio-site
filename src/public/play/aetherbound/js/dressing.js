@@ -29,15 +29,32 @@
     shepherd: { body: '#8a7a58', trim: '#e8dcc0', hair: '#7a5a3a', hat: 'cap', capCol: '#5a4a3a', outfit: 'coat', beard: '#7a5a3a', staff: true, bag: '#6a5034' },
     woodcutter: { body: '#a83a32', trim: '#e8d6a8', hair: '#3a2416', hat: 'cap', capCol: '#3a3a2a', outfit: 'tunic', beard: '#3a2416', pants: '#3a3430' },
     mourner: { body: '#2c2a34', trim: '#a8a0b0', hair: '#c8c0b8', hat: 'hood', outfit: 'robe' },
+    fishwife: { body: '#5a7a8a', trim: '#e8e0cc', hair: '#8a4a2a', hat: 'hair', style: 'bun', outfit: 'apron', skin: '#e0b090' },
+    fisher: { body: '#4a5a6a', trim: '#c8c0a8', hair: '#6a5a4a', hat: 'cap', capCol: '#3a4a5a', outfit: 'coat', beard: '#8a7a6a' },
+    scribe: { body: '#5d2228', trim: '#d8c8a0', hair: '#2a1c14', hat: 'hood', outfit: 'robe', bag: '#c8b890' },
+    scribe2: { body: '#4a2a30', trim: '#c8a038', hair: '#cfcfcf', hat: 'hair', style: 'bald', outfit: 'robe', beard: '#cfcfcf' },
+    citizen: { body: '#6a5a8a', trim: '#efe4cf', hair: '#3a2a1e', hat: 'cap', capCol: '#4a3a5a', outfit: 'coat', pants: '#3a3440' },
+    citizen2: { body: '#8a6a3a', trim: '#f0e2c4', hair: '#1c1816', hat: 'hair', style: 'long', outfit: 'dress', skin: '#9a684a' },
+    child2: { body: '#5f9e6e', trim: '#efe4cf', hair: '#c8a46a', hat: 'hair', style: 'pigtails', outfit: 'dress' },
+    medic: { body: '#3b6a64', trim: '#e8e1d3', hair: '#4a3a2a', hat: 'hair', style: 'bun', outfit: 'apron', bag: '#c8323c' },
+    patient: { body: '#7a6e5a', trim: '#e8e0d0', hair: '#5a4a3a', hat: 'hair', style: 'messy', outfit: 'tunic', pants: '#4a4038' },
+    scout: { body: '#5a5a3a', trim: '#c8b890', hair: '#3a2a1e', hat: 'hood', outfit: 'coat', pants: '#3a3430', bag: '#6a5034' },
+    worker: { body: '#3a3634', trim: '#8a8580', hair: '#2a2420', hat: 'hood', outfit: 'apron', pants: '#2a2828', skin: '#b08068' },
+    worker2: { body: '#4a4440', trim: '#7a7570', hair: '#1c1816', hat: 'cap', capCol: '#2a2828', outfit: 'overalls' },
+    keeper: { body: '#6a4a2e', trim: '#d8c8a8', hair: '#d8d8d8', hat: 'cap', capCol: '#4a3a2a', outfit: 'coat', beard: '#d8d8d8' },
+    ghost: { body: '#c8c2d8', trim: '#ff8a9a', hair: '#e8e4f0', hat: 'hood', outfit: 'robe', skin: '#e8e4f0', eye: '#ff5a6a' },
+    ghost2: { body: '#b0a8c8', trim: '#e8e1d3', hair: '#d8d4e8', hat: 'hair', style: 'long', outfit: 'robe', skin: '#e8e4f0' },
+    ghost3: { body: '#9a94b4', trim: '#e8b04a', hair: '#d8d4e8', hat: 'hood', outfit: 'coat', skin: '#e8e4f0' },
+    gondolier: { body: '#2a3a5a', trim: '#efe4cf', hair: '#2a1c14', hat: 'cap', capCol: '#c8323c', outfit: 'tunic', pants: '#2a2a34' },
   };
-  const SCALE = { child: 0.68, old: 0.95 };
+  const SCALE = { child: 0.68, child2: 0.66, old: 0.95 };
 
   // ------------------------------------------------------------------ build
   D.build = function (ctx) {
     C = ctx; st = null;
     const Wd = ctx.Wd;
     if (!Wd.life) return;
-    st = { people: [], sheep: [], hens: [], crows: [], parts: null, fires: [], wash: [], flags: ctx.flags || [], uT: { value: 0 }, sfxT: 0 };
+    st = { people: [], sheep: [], hens: [], crows: [], parts: null, fires: [], wash: [], boats: [], flags: ctx.flags || [], uT: { value: 0 }, sfxT: 0 };
     occupancy();
     props();
     cover();
@@ -94,8 +111,8 @@
       } else if (p.type === 'firepit') {
         const f = C.A.campfire(C.land, p); f.g.position.y += C.hAtW(f.g.position.x, f.g.position.z);
         // a cook pot on a tripod
-        for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283; H.box(f.g, 0.025, 0.62, 0.025, '#3a2a1e', [Math.cos(a) * 0.2, 0.28, Math.sin(a) * 0.2], 0.005, [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35]); }
-        const pot = H.put(f.g, new THREE.SphereGeometry(0.11, 14, 10, 0, 6.283, 0.5, 2.4), '#2a2a2e', [0, 0.42, 0]);
+        if (!p.bare) for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283; H.box(f.g, 0.025, 0.62, 0.025, '#3a2a1e', [Math.cos(a) * 0.2, 0.28, Math.sin(a) * 0.2], 0.005, [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35]); }
+        const pot = p.bare ? null : H.put(f.g, new THREE.SphereGeometry(0.11, 14, 10, 0, 6.283, 0.5, 2.4), '#2a2a2e', [0, 0.42, 0]);
         st.fires.push({ f, pot, at: [f.g.position.x, f.g.position.y, f.g.position.z] });
       } else if (p.type === 'bedroll') {
         const g = group(tx, ty, p.x * 0.7); H.box(g, 0.24, 0.06, 0.44, '#7a4a3a', [0, 0.03, 0], 0.03); H.box(g, 0.2, 0.06, 0.12, '#d8ccb0', [0, 0.07, -0.14], 0.03);
@@ -177,6 +194,48 @@
         const g = group(tx, ty);
         H.box(g, 0.05, 0.78, 0.05, PAL.timber, [0, 0.39, 0], 0.01);
         [[0.62, 0.4], [0.5, -0.5], [0.38, 2.6]].forEach(([y, a]) => { const b = new THREE.Group(); b.position.y = y; b.rotation.y = a; g.add(b); H.box(b, 0.34, 0.08, 0.025, '#a8845a', [0.17, 0, 0], 0.01); H.put(b, new THREE.ConeGeometry(0.06, 0.06, 3), '#a8845a', [0.36, 0, 0], [0, 0, -Math.PI / 2]).scale.z = 0.35; });
+      } else if (p.type === 'statue') {
+        // the Order's founder on a stepped plinth, a book held up in one hand
+        const g = group(tx, ty), sc = '#b8b2a4', dk = '#8a8478';
+        H.box(g, 0.8, 0.14, 0.8, dk, [0, 0.07, 0], 0.02); H.box(g, 0.6, 0.5, 0.6, sc, [0, 0.39, 0], 0.03); H.box(g, 0.66, 0.06, 0.66, dk, [0, 0.66, 0], 0.01);
+        H.put(g, new THREE.CylinderGeometry(0.13, 0.2, 0.62, 10), sc, [0, 0.99, 0]); H.put(g, new THREE.SphereGeometry(0.1, 12, 10), sc, [0, 1.38, 0]);
+        H.put(g, new THREE.ConeGeometry(0.12, 0.16, 10), sc, [0, 1.48, -0.02]);
+        H.box(g, 0.05, 0.36, 0.05, sc, [0.17, 1.28, 0], 0.01, [0, 0, -0.5]); H.box(g, 0.16, 0.12, 0.04, '#7a1c26', [0.3, 1.48, 0], 0.01, [0, 0, -0.3]);
+        for (let i = 0; i < 8; i++) H.put(g, new THREE.SphereGeometry(0.04, 6, 4), i % 2 ? '#e8c040' : '#f0ece0', [Math.cos(i) * 0.38, 0.16, Math.sin(i) * 0.38]);
+      } else if (p.type === 'boat') {
+        const g = group(tx, ty, Math.PI / 2 + Math.sin(p.y) * 0.15); g.position.y = 0.06;
+        const hull = H.put(g, new THREE.SphereGeometry(0.2, 14, 8, 0, 6.283, Math.PI / 2, Math.PI / 2), p.col || '#6a4a30', [0, 0.05, 0]); hull.scale.set(2.6, 0.8, 1.1);
+        H.box(g, 0.06, 0.02, 0.36, '#a8845a', [0.15, 0.05, 0], 0.005); H.box(g, 0.06, 0.02, 0.36, '#a8845a', [-0.18, 0.05, 0], 0.005);
+        if (Math.sin(p.y * 3) > 0) H.box(g, 0.16, 0.08, 0.12, '#9a7046', [-0.3, 0.08, 0], 0.01);
+        st.moored = (st.moored || []).concat([{ g, ph: p.y }]);
+      } else if (p.type === 'shelf') {
+        const g = group(tx, ty, p.a || 0), wood = '#3a2a30', r = C.K.rng(Math.round(p.x * 7 + p.y));
+        H.box(g, 0.7, 0.95, 0.2, wood, [0, 0.475, 0], 0.02);
+        for (let k = 0; k < 4; k++) { const y = 0.1 + k * 0.22; H.box(g, 0.64, 0.02, 0.19, '#2a1e24', [0, y, 0.01], 0.003); let x = -0.29; while (x < 0.27) { const w = 0.03 + r() * 0.035, hh = 0.12 + r() * 0.06; if (r() < 0.12) { x += w; continue; } H.box(g, w, hh, 0.13, r.pick(['#7c1a28', '#3a4a6a', '#5a4a2a', '#e8e1d3', '#2a3a2a', '#6a3a5a']), [x + w / 2, y + 0.01 + hh / 2, 0.03], 0.004, [0, 0, r() < 0.15 ? 0.25 : 0]); x += w + 0.004; } }
+        if (r() < 0.6) H.box(g, 0.2, 0.08, 0.16, '#e8e1d3', [r() * 0.3 - 0.15, 0.04, 0.22], 0.01, [0, r(), 0]);
+      } else if (p.type === 'lectern') {
+        const g = group(tx, ty);
+        H.box(g, 0.08, 0.5, 0.08, '#3a2a30', [0, 0.25, 0], 0.01); H.box(g, 0.26, 0.03, 0.2, '#3a2a30', [0, 0.02, 0], 0.01);
+        H.box(g, 0.34, 0.04, 0.26, '#4a3438', [0, 0.53, 0.02], 0.01, [0.45, 0, 0]);
+        const pg = new THREE.MeshStandardMaterial({ color: '#f0e8d8', emissive: '#ff8a9a', emissiveIntensity: 0.6, roughness: 0.9 });
+        H.put(g, new THREE.BoxGeometry(0.3, 0.012, 0.2), pg, [0, 0.56, 0.03], [0.45, 0, 0]);
+        st.glows = (st.glows || []).concat([pg]);
+      } else if (p.type === 'bookpile') {
+        const g = group(tx, ty, p.x), r = C.K.rng(Math.round(p.x * 13 + p.y));
+        let y = 0; for (let i = 0; i < 5; i++) { const hh = 0.04 + r() * 0.03; H.box(g, 0.2 + r() * 0.08, hh, 0.15 + r() * 0.05, r.pick(['#7c1a28', '#3a4a6a', '#5a4a2a', '#2a3a2a', '#6a3a5a']), [r() * 0.04, y + hh / 2, r() * 0.04], 0.005, [0, r() * 1.2, 0]); y += hh; }
+        for (let i = 0; i < 3; i++) H.box(g, 0.18, 0.04, 0.14, '#4a3a2a', [0.22 + i * 0.04, 0.02 + i * 0.04, -0.12], 0.005, [0, 0.6 + i * 0.3, 0]);
+        H.box(g, 0.14, 0.004, 0.1, '#e8e1d3', [-0.22, 0.004, 0.14], 0.001, [0, 0.7, 0]);
+      } else if (p.type === 'candles') {
+        const g = group(tx, ty), fl = new THREE.MeshStandardMaterial({ color: '#ffd890', emissive: '#ffb050', emissiveIntensity: 3 });
+        for (let i = 0; i < 4; i++) { const a = i * 1.9, d = i ? 0.09 : 0, hh = 0.08 + (i % 3) * 0.05; H.put(g, new THREE.CylinderGeometry(0.02, 0.022, hh, 8), '#e8e0d0', [Math.cos(a) * d, hh / 2, Math.sin(a) * d]); H.put(g, new THREE.SphereGeometry(0.014, 6, 4), fl, [Math.cos(a) * d, hh + 0.018, Math.sin(a) * d], null, false).scale.y = 1.6; }
+        const light = new THREE.PointLight('#ffb060', 0.8, 1.8, 1.6); light.position.set(0, 0.3, 0); g.add(light);
+        st.candles = (st.candles || []).concat([{ light, fl, ph: p.x }]);
+      } else if (p.type === 'slag') {
+        const g = group(tx, ty), r = C.K.rng(Math.round(p.x + p.y * 3));
+        for (let i = 0; i < 6; i++) { const a = r() * 6.28, d = r() * 0.35; H.put(g, new THREE.IcosahedronGeometry(0.22 + r() * 0.15, 0), r.pick(['#2a2626', '#3a3432', '#1e1c1c']), [Math.cos(a) * d, 0.08 + r() * 0.1, Math.sin(a) * d]).scale.y = 0.6; }
+        const hot = new THREE.MeshStandardMaterial({ color: '#ff7a2a', emissive: '#ff4a10', emissiveIntensity: 2.2 });
+        for (let i = 0; i < 5; i++) H.put(g, new THREE.SphereGeometry(0.035, 6, 4), hot, [r() * 0.5 - 0.25, 0.2 + r() * 0.12, r() * 0.4 - 0.1], null, false);
+        st.slag = (st.slag || []).concat([hot]);
       } else if (p.type === 'jetty') {
         const g = group(tx, ty), wy = 0.066 - g.position.y;
         for (let i = 0; i < 6; i++) H.box(g, 0.12, 0.03, 0.5, i % 2 ? '#9a7a50' : '#8a6a44', [i * 0.13, wy + 0.1, 0], 0.005);
@@ -232,25 +291,28 @@
     const { THREE, K } = C, Wd = C.Wd, T = C.T, r = K.rng(909);
     const tile = (x, y) => Wd.tileAt(x, y);
     const at = (fx, fy, lift) => { const [x, y, z] = P(fx, fy); return [x, y + (lift || 0), z]; };
-    const GR = ['#6f8a48', '#86a050', '#5d7840', '#9aa85a', '#7a8a4a', '#a8a05a'], FG = ['#4f6a3a', '#5a7040', '#6a6a3a'];
+    const CV = Object.assign({ grass: ['#6f8a48', '#86a050', '#5d7840', '#9aa85a', '#7a8a4a', '#a8a05a'], forest: ['#4f6a3a', '#5a7040', '#6a6a3a'], grassN: 2, pebbles: 0.55, pebbleCols: ['#8a8a84', '#9a968c', '#6e6c66', '#7a7870'], moss: 0.25,
+      flowers: ['#9a5aa8', '#e8c040', '#f0ece0', '#7a8ad8', '#e07a5a'], flowerN: 46, heather: 0.05, bracken: ['#9a6a30', '#b07a34', '#8a5a2a', '#4f7a3a', '#5f8a42'], litter: null, litterRate: 0 }, Wd.life.cover || {});
+    const GR = CV.grass || [], FG = CV.forest || GR;
     const grass = [], barley = [], reeds = [], pebbles = [], heather = [], fronds = [], heads = [], stems = [], leaves = [], bush = [];
     const nearPath = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const t = tile(x + dx, y + dy); if (t === 1 || t === 3) return true; } return false; };
     for (let y = 0; y < Wd.H; y++) for (let x = 0; x < Wd.W; x++) {
       const t = tile(x, y); if (busy(x, y) || Wd.rampAt(x, y) && t === 1) continue;
-      if (t === 0 || t === 5) {
-        const n = t === 0 ? (nearPath(x, y) ? 3 : 2) : 1;
+      if (CV.litter && (t === 6 || t === 1) && r() < CV.litterRate) { const k = 1 + Math.floor(r() * 2); for (let i = 0; i < k; i++) leaves.push({ p: at(x + r(), y + r(), 0.008), r: [-Math.PI / 2, 0, r() * 6.28], s: rnd(1.6, 2.4), c: r() < 0.9 ? r.pick(CV.litter.slice(0, -1)) : CV.litter[CV.litter.length - 1] }); }
+      if ((t === 0 || t === 5) && GR.length) {
+        const n = t === 0 ? (nearPath(x, y) ? CV.grassN + 1 : CV.grassN) : 1;
         for (let i = 0; i < n; i++) { const fx = x + r(), fy = y + r(); grass.push({ p: at(fx, fy), r: [0, r() * 6.28, 0], s: [0.8 + r() * 0.7, 0.6 + r() * 0.9, 0.8 + r() * 0.7], c: t === 0 ? r.pick(GR) : r.pick(FG) }); }
-        if (t === 0 && r() < 0.05) { const cx = x + r(), cy = y + r(); for (let i = 0; i < 4; i++) heather.push({ p: at(cx + rnd(-0.4, 0.4), cy + rnd(-0.3, 0.3)), r: [0, r() * 3, 0], s: [rnd(0.07, 0.12), rnd(0.04, 0.06), rnd(0.07, 0.12)], c: r.pick(['#8a4a7a', '#9a5a8a', '#6a4a5a', '#7a5a3a']) }); }
+        if (t === 0 && r() < CV.heather) { const cx = x + r(), cy = y + r(); for (let i = 0; i < 4; i++) heather.push({ p: at(cx + rnd(-0.4, 0.4), cy + rnd(-0.3, 0.3)), r: [0, r() * 3, 0], s: [rnd(0.07, 0.12), rnd(0.04, 0.06), rnd(0.07, 0.12)], c: r.pick(['#8a4a7a', '#9a5a8a', '#6a4a5a', '#7a5a3a']) }); }
         // bracken in the woods and along the wood's edge, rust and green
-        if ((t === 5 && r() < 0.18) || (t === 0 && r() < 0.015)) { const cx = x + r(), cy = y + r(), col = r() < 0.55 ? r.pick(['#9a6a30', '#b07a34', '#8a5a2a']) : r.pick(['#4f7a3a', '#5f8a42']), k = 5 + Math.floor(r() * 3), s = rnd(0.8, 1.3); for (let i = 0; i < k; i++) fronds.push({ p: at(cx, cy, 0.01), r: [-rnd(0.35, 0.7), i / k * 6.28 + r() * 0.4, 0], s: s, c: col }); }
+        if (CV.bracken && ((t === 5 && r() < 0.18) || (t === 0 && r() < 0.015))) { const cx = x + r(), cy = y + r(), col = r.pick(CV.bracken), k = 5 + Math.floor(r() * 3), s = rnd(0.8, 1.3); for (let i = 0; i < k; i++) fronds.push({ p: at(cx, cy, 0.01), r: [-rnd(0.35, 0.7), i / k * 6.28 + r() * 0.4, 0], s: s, c: col }); }
       } else if (t === 4) {
         for (let i = 0; i < 5; i++) barley.push({ p: at(x + r(), y + (i + r() * 0.6) / 5), r: [0, r() * 6.28, 0], s: [1, 0.85 + r() * 0.35, 1], c: r.pick(['#d8b85a', '#c8a448', '#e0c470', '#b8983a']) });
       } else if (t === 7) {
         if (r() < 0.65) { const cx = x + r(), cy = y + r(); reeds.push({ p: at(cx, cy), r: [0, r() * 6.28, 0], s: [1, 0.8 + r() * 0.6, 1], c: r.pick(['#7a8a4a', '#8a9a52', '#a89a5a', '#6a7a40']) }); }
         if (r() < 0.4) pebbles.push({ p: at(x + r(), y + r(), 0.01), r: [r() * 3, r() * 3, 0], s: [rnd(0.05, 0.09), rnd(0.03, 0.05), rnd(0.05, 0.08)], c: r.pick(['#8a8a84', '#9a968c', '#6e6c66']) });
-      } else if (t === 6) {
-        if (r() < 0.55) pebbles.push({ p: at(x + r(), y + r(), 0.01), r: [r() * 3, r() * 3, 0], s: [rnd(0.04, 0.1), rnd(0.03, 0.06), rnd(0.04, 0.09)], c: r.pick(['#8a8a84', '#9a968c', '#6e6c66', '#7a7870']) });
-        if (r() < 0.25) grass.push({ p: at(x + r(), y + r()), r: [0, r() * 6.28, 0], s: [0.7, 0.5, 0.7], c: r.pick(['#6a7a48', '#8a8a5a']) });
+      } else if (t === 6 || t === 8) {
+        if (r() < CV.pebbles * (t === 8 ? 0.3 : 1)) pebbles.push({ p: at(x + r(), y + r(), 0.01), r: [r() * 3, r() * 3, 0], s: [rnd(0.04, 0.1), rnd(0.03, 0.06), rnd(0.04, 0.09)], c: r.pick(CV.pebbleCols) });
+        if (GR.length && r() < CV.moss) grass.push({ p: at(x + r(), y + r()), r: [0, r() * 6.28, 0], s: [0.7, 0.5, 0.7], c: r.pick(GR) });
       } else if (t === 1) {
         // verge stones and the odd tuft where the road meets the grass
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (tile(x + dx, y + dy) === 0 && r() < 0.35) { const fx = x + 0.5 + dx * 0.45, fy = y + 0.5 + dy * 0.45 + rnd(-0.4, 0.4) * Math.abs(dx); pebbles.push({ p: at(fx, fy, 0.01), r: [r() * 3, r() * 3, 0], s: [rnd(0.04, 0.08), rnd(0.03, 0.05), rnd(0.04, 0.07)], c: r.pick(['#9a968c', '#a8a49a', '#7a7870']) }); }
@@ -258,8 +320,8 @@
       }
     }
     // flower patches in the open grass
-    const FL = ['#9a5aa8', '#e8c040', '#f0ece0', '#7a8ad8', '#e07a5a'];
-    for (let n = 0, tries = 0; n < 46 && tries < 3000; tries++) {
+    const FL = CV.flowers || [];
+    for (let n = 0, tries = 0; FL.length && n < CV.flowerN && tries < 3000; tries++) {
       const cx = rnd(1, Wd.W - 1), cy = rnd(1, Wd.H - 1); if (tile(Math.floor(cx), Math.floor(cy)) !== 0 || busy(cx, cy)) continue; n++;
       const c = r.pick(FL), k = 6 + Math.floor(r() * 8);
       for (let i = 0; i < k; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.6, fx = cx + Math.cos(a) * d, fy = cy + Math.sin(a) * d; if (tile(Math.floor(fx), Math.floor(fy)) !== 0) continue; const h = rnd(0.08, 0.15), p = at(fx, fy); stems.push({ p: [p[0], p[1] + h / 2, p[2]], s: [1, h / 0.08, 1] }); heads.push({ p: [p[0], p[1] + h + 0.01, p[2]], r: [r() * 3, r() * 3, 0], s: rnd(0.8, 1.2), c: r() < 0.8 ? c : '#f0ece0' }); }
@@ -347,14 +409,24 @@
     }
     // crows: little black birds in loose groups; they hop and peck, and lift off and circle when Kayden comes near
     (L.crows || []).forEach(([cx, cy], gi) => {
+      const B = L.birds || {}, book = B.kind === 'book';
       for (let i = 0; i < 3; i++) {
-        const g = new THREE.Group(); C.land.add(g);
-        H.put(g, new THREE.SphereGeometry(1, 10, 8), '#2c2a34', [0, 0.05, 0]).scale.set(0.07, 0.04, 0.04);
-        H.put(g, new THREE.SphereGeometry(0.028, 8, 6), '#1c1a20', [0.06, 0.08, 0]);
-        H.put(g, new THREE.ConeGeometry(0.01, 0.035, 4), '#3a3436', [0.095, 0.077, 0], [0, 0, -Math.PI / 2]);
-        H.box(g, 0.06, 0.008, 0.03, '#1c1a20', [-0.08, 0.06, 0], 0.003);
-        const wings = [-1, 1].map(s => { const w = new THREE.Group(); w.position.set(0, 0.07, s * 0.02); g.add(w); H.box(w, 0.06, 0.008, 0.11, '#25232a', [0, 0, s * 0.055], 0.003); return { w, s }; });
-        g.scale.setScalar(1.7);
+        const g = new THREE.Group(); C.land.add(g); let wings;
+        if (book) {
+          // a loose book: a block of pages with two covers that beat like wings
+          H.box(g, 0.1, 0.03, 0.12, '#efe8d8', [0, 0.03, 0], 0.005);
+          const cov = ['#7c1a28', '#3a4a6a', '#5a4a2a', '#6a3a5a'][(gi + i) % 4];
+          wings = [-1, 1].map(s => { const w = new THREE.Group(); w.position.set(0, 0.03, s * 0.005); g.add(w); H.box(w, 0.11, 0.01, 0.07, cov, [0, 0, s * 0.035], 0.003); return { w, s }; });
+          g.scale.setScalar(1.6);
+        } else {
+          const col = B.col || '#2c2a34', hc = B.head || col;
+          H.put(g, new THREE.SphereGeometry(1, 10, 8), col, [0, 0.05, 0]).scale.set(0.07, 0.04, 0.04);
+          H.put(g, new THREE.SphereGeometry(0.028, 8, 6), hc, [0.06, 0.08, 0]);
+          H.put(g, new THREE.ConeGeometry(0.01, 0.035, 4), '#3a3436', [0.095, 0.077, 0], [0, 0, -Math.PI / 2]);
+          H.box(g, 0.06, 0.008, 0.03, col, [-0.08, 0.06, 0], 0.003);
+          wings = [-1, 1].map(s => { const w = new THREE.Group(); w.position.set(0, 0.07, s * 0.02); g.add(w); H.box(w, 0.06, 0.008, 0.11, col, [0, 0, s * 0.055], 0.003); return { w, s }; });
+          g.scale.setScalar(1.7);
+        }
         const hx = cx + rnd(-0.6, 0.6), hy = cy + rnd(-0.5, 0.5);
         st.crows.push({ g, wings, hx, hy, x: hx, y: hy, hd: rnd(0, 6), wait: rnd(0, 2), hop: 0, fly: 0, ang: rnd(0, 6), alt: 0, gi, flyT: 0 });
       }
@@ -364,8 +436,18 @@
     dot.magFilter = THREE.NearestFilter; dot.minFilter = THREE.NearestFilter;
     st.leaves = []; st.motes = [];
     const LC = L.leaves || ['#c8642a', '#d89a34'];
-    for (let i = 0; i < 30; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: LC[i % LC.length], transparent: true, depthWrite: false })); s.scale.setScalar(0.05); s.visible = false; C.land.add(s); st.leaves.push({ s, age: 99, x: 0, y: -9, z: 0, vx: 0, vy: 0, ph: rnd(0, 6) }); }
-    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: '#fff4d0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(0.03); C.land.add(s); st.motes.push({ s, ox: rnd(-5, 5), oz: rnd(-3.5, 3), oy: rnd(0.2, 1.2), ph: rnd(0, 6), sp: rnd(0.3, 0.9) }); }
+    for (let i = 0; i < (L.leafN || 30); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: LC[i % LC.length], transparent: true, depthWrite: false })); s.scale.setScalar(0.05); s.visible = false; C.land.add(s); st.leaves.push({ s, age: 99, x: 0, y: -9, z: 0, vx: 0, vy: 0, ph: rnd(0, 6) }); }
+    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: L.motes || '#fff4d0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(0.03); C.land.add(s); st.motes.push({ s, ox: rnd(-5, 5), oz: rnd(-3.5, 3), oy: rnd(0.2, 1.2), ph: rnd(0, 6), sp: rnd(0.3, 0.9) }); }
+    // a gondola poled up and down the canal
+    st.boats = (L.boats || []).map((b, i) => {
+      const g = new THREE.Group(); C.land.add(g);
+      const hull = H.put(g, new THREE.SphereGeometry(0.2, 16, 8, 0, 6.283, Math.PI / 2, Math.PI / 2), '#1e1c22', [0, 0.05, 0]); hull.scale.set(3.6, 0.8, 1.0);
+      H.box(g, 0.5, 0.02, 0.26, '#7a1c26', [0.05, 0.06, 0], 0.01); H.put(g, new THREE.ConeGeometry(0.04, 0.2, 6), '#c8a038', [0.74, 0.13, 0], [0, 0, -1.2]);
+      const man = new THREE.Group(); C.land.add(man);
+      const bt = { g, man, y: b.y0 + (b.y1 - b.y0) * 0.3, dir: 1, b, pole: 0 };
+      C.spriteOf(man, 'person', LOOKS.gondolier, 0.9, () => ({ held: 'wood', pose: (bt.pole % 1) < 0.45 ? 'atk' : 'idle', atk: (bt.pole % 1) < 0.2 ? 0 : 0.5 }));
+      return bt;
+    });
   }
 
   function burst(at, n, col, spd, up, life, size) {
@@ -387,6 +469,24 @@
     st.flags.forEach((f, i) => { f.rotation.y = Math.sin(t * 2.2 + i * 1.3) * 0.35 + Math.sin(t * 5.1 + i) * 0.08; });
     st.wash.forEach(w => { w.m.rotation.x = Math.sin(t * 2.1 + w.ph) * 0.22 + Math.sin(t * 5.3 + w.ph * 2) * 0.06 + 0.12; });
     if (st.boat) { st.boat.rotation.z = Math.sin(t * 1.3) * 0.05; st.boat.position.y += (Math.sin(t * 1.1) * 0.004 - (st.boat.userData.b || 0)); st.boat.userData.b = Math.sin(t * 1.1) * 0.004; }
+    (st.moored || []).forEach(m => { m.g.rotation.z = Math.sin(t * 1.2 + m.ph) * 0.04; m.g.position.y = 0.06 + Math.sin(t * 1.5 + m.ph) * 0.006; });
+    (st.candles || []).forEach(c => { const k = 1 + Math.sin(t * 11 + c.ph) * 0.12 + Math.sin(t * 23 + c.ph * 2) * 0.06; c.light.intensity = 0.7 * k; c.fl.emissiveIntensity = 3 * k; });
+    (st.glows || []).forEach((g, i) => { g.emissiveIntensity = 0.5 + 0.35 * Math.sin(t * 1.6 + i); });
+    (st.slag || []).forEach((m, i) => { m.emissiveIntensity = 1.8 + 0.8 * Math.sin(t * 2.3 + i * 1.7); });
+    // the gondola: up and down the canal, turning at the ends; the gondolier leans on the pole
+    st.boats.forEach(bt => {
+      const RX = AB.World.riverX, { y0, y1, speed } = bt.b;
+      bt.y += bt.dir * speed * dt; if (bt.y > y1) { bt.y = y1; bt.dir = -1; } if (bt.y < y0) { bt.y = y0; bt.dir = 1; }
+      bt.pole += dt * 0.6;
+      const x = RX(bt.y) + 0.35 * bt.dir, [px, , pz] = P(x, bt.y);
+      bt.g.position.set(px, 0.04 + Math.sin(t * 1.4) * 0.006, pz); bt.g.rotation.y = bt.dir > 0 ? -Math.PI / 2 : Math.PI / 2; bt.g.rotation.z = Math.sin(t * 1.1) * 0.02;
+      bt.man.position.set(px, 0.09, pz - 0.45 * bt.dir); bt.man.rotation.y = bt.dir > 0 ? 0 : Math.PI;
+    });
+    // embers lifting out of the canyon
+    if (C.Wd.life.embers) for (let k = 0; k < 3; k++) if (Math.random() < dt * 14) {
+      const ex = fx + rnd(-7, 7), ez = fz + rnd(-5, 4), [ttx, tty] = toT(ex, ez);
+      if (C.Wd.tileAt(Math.floor(ttx), Math.floor(tty)) === 10) { st.parts.p.push({ x: ex, y: 0.05, z: ez, vx: rnd(-0.1, 0.1) + 0.12, vy: rnd(0.3, 0.6), vz: rnd(-0.1, 0.1), t: 0, life: rnd(1.8, 3.2), col: Math.random() < 0.5 ? '#ff8a3a' : '#ffc060', size: 0.022, g: -0.1 }); if (st.parts.p.length > 80) st.parts.p.shift(); }
+    }
     // fires, forge, smoke
     let sn = 0;
     st.fires.forEach((F, i) => {
@@ -509,7 +609,7 @@
     // particles
     const PP = st.parts.p; for (let i = 0; i < 80; i++) {
       const q = PP[i]; if (!q) { K.place(st.parts.m, i, [0, -9, 0], null, 1e-4); continue; }
-      q.t += dt; q.vy -= 3.2 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      q.t += dt; q.vy -= (q.g == null ? 3.2 : q.g) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       const k = q.t / q.life; K.place(st.parts.m, i, [q.x, q.y, q.z], [q.t * 5, q.t * 3, 0], k >= 1 ? 1e-4 : q.size * (1 - k * 0.6));
       st.parts.m.setColorAt(i, st.parts.c.set(q.col));
     }
