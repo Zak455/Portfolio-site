@@ -122,7 +122,7 @@
     const mk = (arr, mat) => { const m = new THREE.InstancedMesh(winG, mat, Math.max(1, arr.length)); arr.forEach((p, i) => K.place(m, i, [p[0], p[1], p[2]], [0, p[3] < 0 ? 0 : Math.PI, 0], 1)); g.add(m); return m; };
     mk(lit, glow('#ffc98a', 1.6)); mk(dark, new THREE.MeshStandardMaterial({ color: '#0d1018', roughness: 0.2, metalness: 0.2 }));
     // neon sign over a corner shop
-    const neonTex = K.canvasTex(512, 128, (ctx, W, Hh) => { ctx.font = '700 86px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText('OPEN 24H', W / 2, Hh / 2 + 4); });
+    const neonTex = K.canvasTex(512, 128, (ctx, W, Hh) => { ctx.font = '700 86px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText('OPEN 24H', W / 2, Hh / 2 + 4); });
     const neon = H.put(g, new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: neonTex, color: new THREE.Color('#ff3a48').multiplyScalar(3), transparent: true, toneMapped: false }), [5.5, 3.2, -11.96], null, false);
     neonLight = pointLight(g, '#ff3040', 6, 9, [5.5, 3, -10.6]);
     // shop window spilling warm light onto the wet pavement
@@ -183,7 +183,7 @@
     const myTex = K.canvasTex(512, 680, (ctx, W, Hh) => {
       ctx.fillStyle = '#f6eed9'; ctx.fillRect(0, 0, W, Hh);
       ctx.strokeStyle = '#c8323c'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, W - 28, Hh - 28);
-      ctx.fillStyle = '#c8323c'; ctx.font = '700 30px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('ENTRY 2026-Δ-00', W / 2, 80);
+      ctx.fillStyle = '#c8323c'; ctx.font = '700 30px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('ENTRY 2026-Δ-00', W / 2, 80);
       ctx.fillStyle = 'rgba(40,40,50,0.6)'; for (let i = 0; i < 3; i++) ctx.fillRect(60, 130 + i * 34, 230 - i * 60, 9);
       ctx.fillStyle = 'rgba(40,40,50,0.12)'; for (let i = 3; i < 15; i++) ctx.fillRect(60, 130 + i * 34, 390, 2);
     });

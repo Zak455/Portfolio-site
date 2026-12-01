@@ -157,7 +157,7 @@
     return K.canvasTex(512, 680, (ctx, W, Hh) => {
       ctx.fillStyle = '#f6eed9'; ctx.fillRect(0, 0, W, Hh);
       ctx.strokeStyle = '#c8323c'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, W - 28, Hh - 28);
-      ctx.fillStyle = '#c8323c'; ctx.font = '700 30px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(title, W / 2, 80);
+      ctx.fillStyle = '#c8323c'; ctx.font = '700 30px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText(title, W / 2, 80);
       for (let i = 0; i < 15; i++) { const full = i < rows; ctx.fillStyle = full ? (written ? 'rgba(40,40,50,0.62)' : 'rgba(40,40,50,0.6)') : 'rgba(40,40,50,0.12)'; ctx.fillRect(60, 130 + i * 34, full ? 250 + ((i * 71) % 140) : 390, full ? 9 : 2); }
     });
   }
@@ -604,7 +604,7 @@
 
   // ---------------------------------------------------------------- the type on top (same as the opening)
   let dispFont = null, textFont = null;
-  function display() { if (!dispFont) { try { dispFont = getComputedStyle(document.documentElement).getPropertyValue('--display').trim(); } catch (e) {} dispFont = dispFont || 'Cinzel, serif'; } return dispFont; }
+  function display() { if (!dispFont) { try { dispFont = getComputedStyle(document.documentElement).getPropertyValue('--display').trim(); } catch (e) {} dispFont = dispFont || 'Almendra, Georgia, serif'; } return dispFont; }
   function textF() { if (!textFont) { try { textFont = getComputedStyle(document.documentElement).getPropertyValue('--text').trim(); } catch (e) {} textFont = textFont || 'Georgia, serif'; } return textFont; }
   function barH(w, h) { const asp = w / h; return (asp > 1.2 ? Math.max(0, Math.min(0.12, (1 - asp / 2.39) / 2)) : 0.05) * h; }
   const fadeIn = (x, a, b) => clamp((x - a) / (b - a));
@@ -635,7 +635,7 @@
     const y = inBar ? h - bh / 2 : h - Math.max(60, h * 0.1) - (lines.length - 1) * lh;
     const tw = Math.max(...lines.map(l => ctx.measureText(l).width));
     if (!inBar) plate(ctx, w / 2 - tw / 2 - 18, y - fs * 0.95 - (who ? fs * 0.9 : 0), tw + 36, fs * 1.9 + (lines.length - 1) * lh + (who ? fs * 0.9 : 0));
-    if (who) { ctx.fillStyle = '#e0b15a'; ctx.font = `700 ${Math.round(fs * 0.55)}px "JetBrains Mono", monospace`; spaced(ctx, who.toUpperCase(), w / 2, y - fs * 0.78, 2); ctx.font = `500 ${fs}px ${textF()}`; }
+    if (who) { ctx.fillStyle = '#e0b15a'; ctx.font = `700 ${Math.round(fs * 0.55)}px Almendra, Georgia, serif`; spaced(ctx, who.toUpperCase(), w / 2, y - fs * 0.78, 2); ctx.font = `500 ${fs}px ${textF()}`; }
     ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
     ctx.fillStyle = who === 'Kayden' ? '#fffaf0' : who ? '#fff1dc' : '#fffaf0';
     lines.forEach((l, i) => ctx.fillText(l, w / 2, y + i * lh + (who ? fs * 0.12 : 0), w - 40));
@@ -648,7 +648,7 @@
     ctx.save(); ctx.globalAlpha = sa; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#e8e1d3';
     const fs = Math.max(11, Math.min(14, w / 90)), x = Math.max(20, w * 0.05), y = bh + Math.max(34, h * 0.07);
     ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 6;
-    ctx.font = `600 ${fs}px "JetBrains Mono", monospace`; ctx.fillText(l1, x, y);
+    ctx.font = `600 ${fs}px Almendra, Georgia, serif`; ctx.fillText(l1, x, y);
     ctx.fillStyle = '#c9c2b4'; ctx.fillText(l2, x, y + fs * 1.6);
     ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y + fs * 2.4, 34, 2);
     ctx.restore();
@@ -662,13 +662,13 @@
     ctx.fillStyle = 'rgba(10,6,10,0.86)'; rr(ctx, x, y0, pw, lh * (shown + 1.4), 6); ctx.fill();
     ctx.strokeStyle = 'rgba(255,77,87,0.8)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y0, pw, lh * 0.9);
-    ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${Math.round(fs * 0.8)}px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${Math.round(fs * 0.8)}px Almendra, Georgia, serif`; ctx.textAlign = 'left';
     ctx.fillText(L.title, x + 12, y0 + lh * 0.62);
     let y = y0 + lh * 1.75;
     for (const [at, s] of L.lines) {
       if (lt < at) continue;
       const n = Math.min(s.length, Math.floor((lt - at) * 28)), gl = (L.glitch && Math.random() < 0.25) || Math.random() < 0.04;
-      ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.shadowColor = 'rgba(255,60,70,0.6)'; ctx.shadowBlur = 8;
+      ctx.font = `700 ${fs}px Almendra, Georgia, serif`; ctx.shadowColor = 'rgba(255,60,70,0.6)'; ctx.shadowBlur = 8;
       ctx.fillStyle = s[0] === '[' || gl ? '#ff6b73' : '#fff4ec';
       ctx.fillText(s.slice(0, n) + (n < s.length ? '█' : ''), x + 14 + (gl ? (Math.random() - 0.5) * 6 : 0), y, pw - 24);
       y += lh;
@@ -689,7 +689,7 @@
     ctx.fillStyle = '#fff4dc'; ctx.font = `800 ${big}px ${display()}`;
     spaced(ctx, C.big, w / 2, y, big * 0.08 * (1 + (1 - fadeIn(lt, 0.2, 3)) * 0.6));
     ctx.fillStyle = '#e0b15a'; ctx.fillRect(w / 2 - big * 2 * fadeIn(lt, 0.5, 1.4), y + big * 0.22, big * 4 * fadeIn(lt, 0.5, 1.4), 2);
-    ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px "JetBrains Mono", monospace`;
+    ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px Almendra, Georgia, serif`;
     spaced(ctx, C.small, w / 2, y + big * 0.55, 3);
     ctx.fillStyle = '#fff8ec'; ctx.font = `italic 500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
     ctx.fillText(C.line, w / 2, y + big * 0.55 + 34, w - 40);
