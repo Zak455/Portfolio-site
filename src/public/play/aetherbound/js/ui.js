@@ -167,7 +167,7 @@ TRAIT      Ledger-Marked (no effect)</pre>`;
       for (const q of AB.QUESTS) {
         const st = S.quests[q.id];
         if (!st) continue;
-        h += `<div class="qq ${st}"><div class="qk">${q.kind.toUpperCase()}</div><b>${q.title}</b><p>${st === 'done' ? 'Complete.' : (g.questProgress(q.id) || q.text)}</p><span>Reward: ${q.reward}</span></div>`;
+        h += `<div class="qq ${st}"><div class="qk">${q.kind.toUpperCase()}</div><b>${q.title}</b><p>${st === 'done' ? 'Complete.' : st === 'failed' ? 'Failed. The Ledger collected.' : st === 'refused' ? 'Refused. Recorded.' : (g.questProgress(q.id) || q.text)}</p><span>Reward: ${q.reward}</span></div>`;
       }
     } else if (ledgerTab === 'bestiary') {
       for (const k of Object.keys(AB.ENEMIES)) {
@@ -182,8 +182,18 @@ TRAIT      Ledger-Marked (no effect)</pre>`;
 
   // ---------- Offers ----------
   U.offerOpen = () => !U.el.offer.hidden;
+  const offerHead = (h, p) => { const o = U.el.offer; o.querySelector('h3').textContent = h; o.querySelector('.op').textContent = p; };
+  // a Ledger choice that is not an ability pick (a Directive to accept or refuse): same window, own wording
+  U.showChoice = function (label, head, sub, options, cb) {
+    offerCb = null;
+    U.el.offerLabel.textContent = label.toUpperCase(); offerHead(head, sub);
+    U.el.offerCards.innerHTML = options.map((o, i) => `<button class="card" data-i="${i}"><span class="ct">${escapeHtml(o.type || '')}</span><b>${escapeHtml(o.name)}</b><p>${escapeHtml(o.desc)}</p></button>`).join('');
+    U.el.offerCards.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { U.show(U.el.offer, false); AB.Audio.sfx('ui'); cb(options[+b.dataset.i].key); }));
+    U.show(U.el.offer, true);
+    AB.Audio.sfx('glitch');
+  };
   U.showOffer = function (offer, cb) {
-    offerCb = cb;
+    offerCb = cb; offerHead('Choose one. The rest are gone.', 'The Ledger grants a new ability. Unpicked offers are never shown again.');
     U.el.offerLabel.textContent = offer.label.toUpperCase();
     U.el.offerCards.innerHTML = offer.options.map(a => {
       const d = AB.ABILITIES[a];

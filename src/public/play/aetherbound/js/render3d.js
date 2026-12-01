@@ -128,9 +128,8 @@
     fire = A.campfire(land, Wd.campfire);
     runes = Wd.props.filter(p => p.type === 'stone').map((p, i) => A.standingStone(land, p, i));
     woods = A.forest(land, Wd.trees);
-    // herbs: five little flowers each, hidden while picked
-    herbMesh = A.herbs(land, Wd.herbs); herbMesh.userData.base = [];
-    const m4 = new THREE.Matrix4(); for (let i = 0; i < herbMesh.count; i++) { herbMesh.getMatrixAt(i, m4); herbMesh.userData.base.push(m4.clone()); }
+    // herbs: small detailed plants, hidden while picked, with a glitter that blinks above them now and then
+    herbMesh = A.herbs(land, Wd.herbs);
     // dead trees (woodcutting): grey snags with a red Ledger ribbon once Hesk hands over the hatchet
     deadGroups = Wd.deadTrees.map(d => {
       const g = new THREE.Group(); g.position.set(wx(d.x), 0, wz(d.y)); land.add(g);
@@ -149,11 +148,16 @@
 
     // the hero and the bolt pool
     kay = A.hero(land);
-    spriteOf(kay.g, 'person', { body: PAL.accent, trim: '#f1e6cf', hair: '#3b2a1e', hat: 'hair' }, 0.85, () => {
+    spriteOf(kay.g, 'person', { body: PAL.accent, trim: '#f1e6cf', hair: '#3b2a1e', hat: 'hair', style: 'messy', pants: '#4a4038', bag: '#8a6240' }, 0.85, (mv) => {
       const p = AB.Game && AB.Game.player, F = AB.Ledger.S.flags; if (!p) return {};
       const sw = F.swordUp ? 'iron' : 'wood', held = (p.hold > 0 || p.swing > 0) ? (p.tool === 'axe' ? 'axe' : sw) : null;
-      const o = { held, backA: held && held !== 'axe' ? null : sw, backB: F.hatchet && held !== 'axe' ? 'axe' : null };
-      if (p.swing > 0) { o.pose = 'atk'; o.atk = p.swing > 0.11 ? 0 : 1; }
+      const o = { held, backA: held && held !== 'axe' ? null : sw, backB: F.hatchet && held !== 'axe' ? 'axe' : null, grow: (AB.Ledger.S.chapter || 1) >= 2 ? 1.17 : 1 };
+      // poses, most urgent first: swing, dash, flinch, Water Bolt, healing
+      if (p.swing > 0) { o.pose = 'atk'; o.atk = Math.round((1 - p.swing / 0.22) * 4) / 4; }
+      else if (p.dashT > 0) o.pose = 'dash';
+      else if (p.inv > 0.45) o.pose = 'hurt';
+      else if (p.castCd > 0.1) o.pose = 'cast';
+      else if (p.healCd > 0.4) o.pose = 'heal';
       return o;
     });
     const boltMat = new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: PAL.mana, emissiveIntensity: 4, roughness: 0.3 });
@@ -192,7 +196,7 @@
   let sprites = [], lanterns = [];
   function spriteOf(g, kind, look, scale, stateFn, faceFn) {
     const spr = AB.Sprites.make(THREE, kind, look, scale); land.add(spr.mesh);
-    const e = { g, spr, stateFn, faceFn, last: null, moveT: 0 };
+    const e = { g, spr, stateFn, faceFn, last: null, moveT: 0, ph: Math.random() * 7 };   // ph: so idles don't breathe in step
     sprites.push(e); return e;
   }
   const pegFace = (g) => Math.PI / 2 - g.rotation.y;
@@ -207,14 +211,15 @@
       if (e.last) { const sp = Math.hypot(pos.x - e.last[0], pos.z - e.last[1]) / Math.max(dt, 1e-3); e.moveT = sp > 0.2 ? 0.12 : Math.max(0, e.moveT - dt); moving = e.moveT > 0; }
       e.last = [pos.x, pos.z];
       const a = (e.faceFn || pegFace)(g), v = AB.Sprites.view(a, yaw);
-      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(t * 8) % 4 : Math.floor(t * 1.6) % 2 }, e.stateFn ? e.stateFn(moving, t, a, yaw) : {});
-      if (st.pose === 'atk' || st.pose === 'crouch') st.frame = 0;
+      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(t * 10) % 6 : Math.floor((t + e.ph) * 4) % 12 }, e.stateFn ? e.stateFn(moving, t, a, yaw) : {});
+      if (st.pose !== 'walk' && st.pose !== 'idle') st.frame = 0;
       e.spr.set(st);
       // the card leans back towards the scenery; slide it forward by about half that lean so its upper body
       // never sinks into a wall or door the actor is standing against
       const sy = st.sy || 1, lean = m.geometry.parameters.height * sy * 0.276 * 0.6;
       m.position.set(pos.x + Math.sin(yaw) * lean, pos.y, pos.z + Math.cos(yaw) * lean); m.rotation.set(-0.28, yaw, 0);
-      m.scale.set(1 / Math.sqrt(sy), sy, 1);
+      const gr = st.grow || 1;                     // older characters (Chapter 2) stand taller
+      m.scale.set(gr / Math.sqrt(sy), gr * sy, gr);
     });
   }
 
@@ -279,8 +284,8 @@
       { g: hoer, tool: hoe, kind: 'hoe', row: 33.2, x: 9.2, dir: 1, act: 0, step: 0, pc: 0 },
       { g: planter, tool: basket, kind: 'plant', row: 37.2, x: 14.8, dir: -1, act: 0, step: 0, seeds: seedlings, n: 13, pc: 0 }
     ];
-    spriteOf(life.farmers[0].g, 'person', { body: '#7d8f5a', trim: '#d9c99a', hat: 'cap' }, 1, (mv) => { const fa = life.farmers[0]; return (fa.lift || 0) > 0.05 ? { pose: 'atk', atk: fa.lift > 0.5 ? 0 : 1, held: 'axe' } : { held: 'axe', pose: mv ? 'walk' : 'idle' }; });
-    spriteOf(life.farmers[1].g, 'person', { body: '#b06f4e', trim: '#e8d6a8', hair: '#6b4a2e', hat: 'hair' }, 0.95, (mv) => (life.farmers[1].bend || 0) > 0.3 ? { pose: 'crouch' } : {});
+    spriteOf(life.farmers[0].g, 'person', { body: '#7d8f5a', trim: '#d9c99a', hat: 'cap', capCol: '#c9a45a', outfit: 'overalls', beard: '#6b4a2e' }, 1, (mv) => { const fa = life.farmers[0]; return (fa.lift || 0) > 0.05 ? { pose: 'atk', atk: fa.lift > 0.5 ? 0 : 1, held: 'axe' } : { held: 'axe', pose: mv ? 'walk' : 'idle' }; });
+    spriteOf(life.farmers[1].g, 'person', { body: '#b06f4e', trim: '#e8d6a8', hair: '#6b4a2e', hat: 'hair', style: 'bun', outfit: 'apron' }, 0.95, (mv) => (life.farmers[1].bend || 0) > 0.3 ? { pose: 'crouch' } : {});
     makeLife2();
   }
   function ring(x, z, size, dur, op) {
@@ -368,9 +373,9 @@
       }); }
     // two kids playing tag on the green below the well
     life.kids = [];
-    [['#e0a33a', '#7a4a2a', 'hair'], ['#5f9e6e', '#3b2a1e', 'cap']].forEach(([body, hair, hat], i) => {
+    [['#e0a33a', '#7a4a2a', 'hair', 'pigtails', 'dress'], ['#5f9e6e', '#3b2a1e', 'cap', 'short', 'tunic']].forEach(([body, hair, hat, style, outfit], i) => {
       const g = new THREE.Group(); land.add(g); life.kids.push({ g, lag: i * 1.1 });
-      spriteOf(g, 'person', { body, hair, hat, trim: '#efe4cf' }, 0.66);
+      spriteOf(g, 'person', { body, hair, hat, style, outfit, trim: '#efe4cf' }, 0.66);
     });
     life.tag = { s: 0, dir: 1, pause: 0, next: 9 };
     // petals on the wind and fireflies for the dusk woods: tiny pixel quads
@@ -578,21 +583,30 @@
 
   // people --------------------------------------------------------------
   const LOOK = { elowen: ['#5f8fb0', 'hair', 1], garrick: ['#5b6676', 'helmet', 1.08], hesk: ['#8a7350', 'cap', 1], mira: ['#d98aa8', 'hair', 0.68], sable: ['#4a3f6b', 'wizard', 1], villager: ['#a08a5c', 'cap', 1] };
+  // how each villager is drawn as a sprite (js/sprites.js): outfit, hair, hat and the odd prop that says who they are
+  const SLOOK = {
+    elowen: { body: '#5f8fb0', trim: '#f0e2c4', hair: '#c79a52', hat: 'hair', style: 'long', outfit: 'apron', bag: '#7a8a4a' },   // mother, village healer
+    garrick: { body: '#7a2a2a', trim: '#e8d6a8', hair: '#3a2416', hat: 'helmet', outfit: 'armor', beard: '#3a2416', cape: '#7a2a2a', pants: '#3e3a44' }, // father, border knight
+    hesk: { body: '#5f5238', trim: '#b9a27a', hair: '#cfcfcf', hat: 'hood', style: 'bald', outfit: 'coat', beard: '#d8d8d8', pants: '#4a4034' }, // old retainer, hunter
+    mira: { body: '#d98aa8', trim: '#fff0f4', hair: '#c9a46a', hat: 'hair', style: 'pigtails', outfit: 'dress' },                  // little sister
+    sable: { body: '#3a3058', trim: '#c8a038', hair: '#18161e', hat: 'wizard', hatCol: '#2b2440', style: 'long', outfit: 'robe', staff: true, skin: '#e6c0a4' }, // wandering mage
+    villager: { body: '#8a7a58', trim: '#f2eee4', hair: '#4a3a2a', hat: 'cap', capCol: '#efe8d8', outfit: 'overalls', beard: '#4a3a2a' }, // Bren the miller, dusted in flour
+  };
   function npcModel(n) {
     let m = npcs.get(n); if (m) return m;
     const [col, hat, sc] = LOOK[n.id] || ['#8d8f9c', 'hair', 1];
     const g = A.villager(land, col, hat === 'wizard' ? 'hair' : hat, sc);
     if (hat === 'helmet') g.children[2].material = H.paint('#9aa3ad', 0.45);
     if (hat === 'wizard') { H.put(g, new THREE.ConeGeometry(0.17, 0.42, 16), '#2b2440', [0, 0.86, 0]); H.put(g, new THREE.CylinderGeometry(0.24, 0.24, 0.025, 20), '#2b2440', [0, 0.66, 0]); H.put(g, new THREE.TorusGeometry(0.16, 0.018, 6, 20), PAL.accent, [0, 0.69, 0], [Math.PI / 2, 0, 0]); }
-    spriteOf(g, 'person', { body: col, trim: '#efe4cf', hair: n.id === 'mira' ? '#7a4a2a' : n.id === 'elowen' ? '#c79a52' : '#5a3a26', hat: hat === 'hair' && n.id === 'sable' ? 'wizard' : hat }, sc);
+    spriteOf(g, 'person', SLOOK[n.id] || { body: col, trim: '#efe4cf', hair: '#5a3a26', hat }, sc, n.id === 'mira' ? () => ({ grow: (AB.Ledger.S.chapter || 1) >= 2 ? 1.25 : 1 }) : null);
     m = { g }; npcs.set(n, m); return m;
   }
   function foeModel(e) {
     let m = foes.get(e); if (m) return m;
-    if (e.type === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
+    if (e.d.kind === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
     else { const w = A.wolf(land, !!e.d.boss); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'wolf', mats, ...w }; }
-    if (m.kind === 'slime') spriteOf(m.g, 'slime', { body: PAL.slime }, 1, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
-    else { const boss = !!e.d.boss; spriteOf(m.g, 'wolf', { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a' }, boss ? 1.5 : 1, (mv, t, a, yaw) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(t * 10) % 4 : 0, flash: e.flash > 0 }), (g) => -g.rotation.y); }
+    if (m.kind === 'slime') spriteOf(m.g, 'slime', { body: e.type === 'ashslime' ? '#8a7f98' : PAL.slime }, e.type === 'ashslime' ? 1.12 : 1, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
+    else { const boss = !!e.d.boss, bl = e.type === 'blightwolf'; spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(t * 12) % 6 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y); }
     m.yaw = 0; foes.set(e, m); return m;
   }
 
@@ -673,6 +687,32 @@
 
   // ---------------------------------------------------------------- per frame
   // mode: 'title' (the model turns slowly behind the menu) or 'play' (follow Kayden)
+  // glitter over each unpicked herb: a bright star and a small one blink for ~0.75 s every few seconds,
+  // at a slightly different spot each time, facing the camera. Phases differ per herb so they never pulse together.
+  let twq = null;
+  function twinkleHerbs(t, Wd) {
+    const sp = herbMesh && herbMesh.spark; if (!sp) return;
+    if (!twq) twq = { lq: new THREE.Quaternion(), cq: new THREE.Quaternion(), qz: new THREE.Quaternion(), q: new THREE.Quaternion(), z: new THREE.Vector3(0, 0, 1), p: new THREE.Vector3(), s: new THREE.Vector3(), m: new THREE.Matrix4(), c: new THREE.Color() };
+    const w = twq, at = herbMesh.sparkAt;
+    land.getWorldQuaternion(w.lq).invert(); camera.getWorldQuaternion(w.cq); w.lq.multiply(w.cq);
+    const hash = (a) => { const v = Math.sin(a) * 43758.5453; return v - Math.floor(v); };
+    Wd.herbs.forEach((h, j) => {
+      const a = at[j];
+      for (let n = 0; n < 2; n++) {
+        const i = j * 2 + n, ph = t + a.off + n * 0.22, cyc = Math.floor(ph / a.per), u = (ph - cyc * a.per) / 0.75;
+        const k = h.alive && u < 1 ? Math.sin(Math.PI * u) : 0;
+        if (k <= 0) { w.m.makeScale(0, 0, 0); sp.setMatrixAt(i, w.m); sp.setColorAt(i, w.c.setRGB(0, 0, 0)); continue; }
+        const seed = cyc * 12.9898 + j * 78.233 + n * 37.719, rx = hash(seed) - 0.5, rz = hash(seed + 1.7) - 0.5;
+        w.p.set(a.x + rx * (n ? 0.2 : 0.12), a.y + (n ? 0.05 : 0) + hash(seed + 3.1) * 0.05 + u * 0.03, a.z + rz * (n ? 0.14 : 0.08));
+        w.qz.setFromAxisAngle(w.z, t * 1.2 + j); w.q.copy(w.lq).multiply(w.qz);
+        const sz = (n ? 0.3 : 0.6) * (0.35 + 0.65 * k); w.s.set(sz, sz, sz);
+        w.m.compose(w.p, w.q, w.s); sp.setMatrixAt(i, w.m);
+        const b = (n ? 2.4 : 3.4) * k; sp.setColorAt(i, w.c.setRGB(b, b * 0.94, b * 0.72));
+      }
+    });
+    sp.instanceMatrix.needsUpdate = true; if (sp.instanceColor) sp.instanceColor.needsUpdate = true;
+  }
+
   R.frame = function (G, dt) {
     if (!R.ok || !S) return;
     const t = G.t || 0, Wd = AB.World, Ls = AB.Ledger.S;
@@ -688,7 +728,8 @@
     if (wellWater) wellWater.color.set(Ls.flags.wellClean ? '#4fa8c4' : '#5d7a4a');
     // herbs picked / regrown
     const sig = Wd.herbs.map(h => h.alive ? 1 : 0).join('');
-    if (sig !== herbSig) { herbSig = sig; const zero = new THREE.Matrix4().makeScale(0, 0, 0); Wd.herbs.forEach((h, j) => { for (let i = 0; i < 5; i++) herbMesh.setMatrixAt(j * 5 + i, h.alive ? herbMesh.userData.base[j * 5 + i] : zero); }); herbMesh.instanceMatrix.needsUpdate = true; }
+    if (sig !== herbSig) { herbSig = sig; const zero = new THREE.Matrix4().makeScale(0, 0, 0); herbMesh.slots.forEach((sl, j) => { const up = Wd.herbs[j].alive; sl.forEach(([m, i, base]) => m.setMatrixAt(i, up ? base : zero)); }); herbMesh.meshes.forEach(m => m.instanceMatrix.needsUpdate = true); }
+    twinkleHerbs(t, Wd);
     deadGroups.forEach(o => { const up = o.d.alive; o.parts.forEach(p => p.visible = up); o.mark.visible = up && !!Ls.flags.hatchet; o.stump.visible = !up; });
     trackMesh.visible = !!Ls.skills.tracking.unlocked;
 

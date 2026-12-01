@@ -125,6 +125,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify(st));
     } catch (e) { /* storage may be blocked */ }
   };
+  L.peek = function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || null; } catch (e) { return null; } };
   L.hasSave = function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
   L.load = function () {
     try {
