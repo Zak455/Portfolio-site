@@ -8242,6 +8242,126 @@ function H6(a, e, t, n) {
         g.fill();
         g.fillStyle = "#D6D3D1";
         g.fillRect(W * 0.44, H * 0.56, W * 0.12, H * 0.12);
+      } else if (kind === "concrete") {
+        g.fillStyle = opts.bg || "#2B2F35";
+        g.fillRect(0, 0, W, H);
+        for (let k = 0; k < 420; k++) {
+          let s = 34 + ((k * 37) % 28);
+          g.fillStyle = `rgba(${s},${s + 2},${s + 5},0.16)`;
+          g.fillRect((k * 53) % W, (k * 71) % H, 6 + (k % 12), 4 + (k % 8));
+        }
+        g.strokeStyle = "rgba(8,10,14,0.42)";
+        g.lineWidth = 1.2;
+        for (let c = 0; c < 6; c++) {
+          let cx = ((c * 91 + 20) % (W - 40)) + 20, cy = ((c * 57) % (H - 40)) + 20;
+          g.beginPath();
+          g.moveTo(cx, cy);
+          g.lineTo(cx + 22, cy + (c % 2 ? 18 : -14));
+          g.lineTo(cx + 48, cy + (c % 2 ? 24 : -8));
+          g.stroke();
+        }
+        let grd = g.createLinearGradient(0, H * 0.65, 0, H);
+        grd.addColorStop(0, "rgba(0,0,0,0)");
+        grd.addColorStop(1, "rgba(6,8,12,0.55)");
+        g.fillStyle = grd;
+        g.fillRect(0, 0, W, H);
+      } else if (kind === "stone") {
+        g.fillStyle = opts.bg || "#25292E";
+        g.fillRect(0, 0, W, H);
+        for (let row = 0; row < 8; row++) {
+          let off = (row % 2) * 32, rh = H / 8;
+          for (let col = -1; col < 5; col++) {
+            let bw = 64 + ((row * 13 + col * 19) % 16), sh = 46 + ((row * 17 + col * 23) % 22);
+            g.fillStyle = `rgb(${sh},${sh + 3},${sh + 6})`;
+            g.fillRect(col * 64 + off + 2, row * rh + 2, bw - 4, rh - 4);
+            g.fillStyle = "rgba(18,32,26,0.22)";
+            g.fillRect(col * 64 + off + 4, row * rh + 4, (col * 17) % 16, rh * 0.4);
+          }
+        }
+      } else if (kind === "tile") {
+        g.fillStyle = "#C7C4BA";
+        g.fillRect(0, 0, W, H);
+        let sz = W / 8;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            g.fillStyle = (r + c) % 2 ? "#25282C" : "#D6D1C4";
+            g.fillRect(c * sz + 1.5, r * sz + 1.5, sz - 3, sz - 3);
+          }
+        }
+        for (let k = 0; k < 180; k++) {
+          g.fillStyle = "rgba(10,12,14,0.08)";
+          g.fillRect((k * 41) % W, (k * 89) % H, 10, 6);
+        }
+      } else if (kind === "tilewall") {
+        g.fillStyle = "#7D8A86";
+        g.fillRect(0, 0, W, H);
+        for (let r = 0; r < 16; r++) {
+          let off = (r % 2) * 24;
+          for (let c = -1; c < 6; c++) {
+            let sh = 128 + ((r * 13 + c * 17) % 18);
+            g.fillStyle = `rgb(${sh - 6},${sh + 4},${sh})`;
+            g.fillRect(c * 48 + off + 1.5, r * 16 + 1.5, 45, 13);
+          }
+        }
+        let grd = g.createLinearGradient(0, 0, 0, H);
+        grd.addColorStop(0, "rgba(0,0,0,0.45)");
+        grd.addColorStop(0.6, "rgba(0,0,0,0)");
+        grd.addColorStop(1, "rgba(0,0,0,0.5)");
+        g.fillStyle = grd;
+        g.fillRect(0, 0, W, H);
+      } else if (kind === "linoleum") {
+        g.fillStyle = "#363A3F";
+        g.fillRect(0, 0, W, H);
+        let sz = W / 4;
+        for (let r = 0; r < 4; r++)
+          for (let c = 0; c < 4; c++) {
+            g.fillStyle = (r + c) % 2 ? "#31363B" : "#3E4348";
+            g.fillRect(c * sz + 1, r * sz + 1, sz - 2, sz - 2);
+          }
+        for (let k = 0; k < 240; k++) {
+          g.fillStyle = k % 2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.12)";
+          g.fillRect((k * 37) % W, (k * 59) % H, 2, 2);
+        }
+      } else if (kind === "plaster") {
+        g.fillStyle = opts.bg || "#4A5258";
+        g.fillRect(0, 0, W, H);
+        for (let k = 0; k < 140; k++) {
+          g.fillStyle = k % 3 ? "rgba(20,25,30,0.14)" : "rgba(210,220,230,0.05)";
+          g.beginPath();
+          g.arc((k * 61) % W, (k * 43) % H, 4 + (k % 14), 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = "rgba(18,22,26,0.45)";
+        g.fillRect(0, H * 0.62, W, 6);
+      } else if (kind === "shingle") {
+        g.fillStyle = "#1F201D";
+        g.fillRect(0, 0, W, H);
+        for (let k = 0; k < 600; k++) {
+          let sh = 38 + ((k * 29) % 40);
+          g.fillStyle = `rgb(${sh + 4},${sh + 2},${sh - 2})`;
+          g.beginPath();
+          g.ellipse((k * 73) % W, (k * 97) % H, 2 + (k % 4), 1.5 + (k % 3), (k % 5) * 0.5, 0, Math.PI * 2);
+          g.fill();
+        }
+      } else if (kind === "ice") {
+        g.fillStyle = "#24384A";
+        g.fillRect(0, 0, W, H);
+        let grd = g.createRadialGradient(W / 2, H / 2, 12, W / 2, H / 2, W * 0.52);
+        grd.addColorStop(0, "#10202E");
+        grd.addColorStop(0.65, "#36546C");
+        grd.addColorStop(1, "#55748C");
+        g.fillStyle = grd;
+        g.fillRect(0, 0, W, H);
+        g.strokeStyle = "rgba(220,242,255,0.48)";
+        g.lineWidth = 1.4;
+        for (let k = 0; k < 22; k++) {
+          let ang = (k / 22) * Math.PI * 2 + (k % 3) * 0.08;
+          g.beginPath();
+          g.moveTo(W / 2 + Math.cos(ang) * 14, H / 2 + Math.sin(ang) * 14);
+          let r2 = 55 + ((k * 31) % 70);
+          g.lineTo(W / 2 + Math.cos(ang + 0.08) * r2, H / 2 + Math.sin(ang + 0.08) * r2);
+          g.stroke();
+        }
       }
       let tex = new l.THREE.CanvasTexture(cv);
       if (opts.rx || opts.ry) {
@@ -8255,8 +8375,46 @@ function H6(a, e, t, n) {
       return null;
     }
   };
+  l.beam = (pos, rot, w, h, color = "#93C5FD", opacity = 0.09) => {
+    let cv = document.createElement("canvas");
+    cv.width = 64;
+    cv.height = 128;
+    let g = cv.getContext("2d");
+    let grd = g.createLinearGradient(0, 0, 0, 128);
+    grd.addColorStop(0, "rgba(255,255,255,0.9)");
+    grd.addColorStop(0.6, "rgba(255,255,255,0.3)");
+    grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 64, 128);
+    let sideFade = g.createLinearGradient(0, 0, 64, 0);
+    sideFade.addColorStop(0, "rgba(0,0,0,1)");
+    sideFade.addColorStop(0.25, "rgba(0,0,0,0)");
+    sideFade.addColorStop(0.75, "rgba(0,0,0,0)");
+    sideFade.addColorStop(1, "rgba(0,0,0,1)");
+    g.globalCompositeOperation = "destination-out";
+    g.fillStyle = sideFade;
+    g.fillRect(0, 0, 64, 128);
+    let tex = new Ud(cv);
+    let m = new Nt(
+      new ui(w, h),
+      new on({
+        color,
+        map: tex,
+        transparent: !0,
+        opacity,
+        depthWrite: !1,
+        blending: sc,
+        side: vn,
+      }),
+    );
+    m.position.copy(pos);
+    rot && m.rotation.set(...rot);
+    m.castShadow = !1;
+    a.add(m);
+    return m;
+  };
   l.mat = (f, c = {}) => {
-    let h = f + JSON.stringify({ ...c, map: c.map ? c.map.uuid : null });
+    let h = f + JSON.stringify({ ...c, map: c.map ? c.map.uuid : null, bump: c.bump ? c.bump.uuid : null });
     if (d[h] && !c.unique) return d[h];
     let p = new Pn({
       color: f,
@@ -8269,6 +8427,8 @@ function H6(a, e, t, n) {
       side: c.side ?? Hi,
       flatShading: c.flat ?? !1,
       map: c.map || null,
+      bumpMap: c.bump || null,
+      bumpScale: c.bumpScale ?? 0.04,
     });
     return ((d[h] = p), p);
   };
@@ -8871,6 +9031,8 @@ function j3({
   cfg: a,
   sanity: e,
   torch: t,
+  tool: tl = "torch",
+  signal: sig = 0,
   aim: n,
   gore: i = !0,
   still: r = !1,
@@ -8878,10 +9040,14 @@ function j3({
 }) {
   let s = (0, Mc.useRef)(null),
     l = (0, Mc.useRef)(e),
-    d = (0, Mc.useRef)(t);
+    d = (0, Mc.useRef)(t),
+    tlRef = (0, Mc.useRef)(tl),
+    sigRef = (0, Mc.useRef)(sig);
   return (
     (l.current = e),
     (d.current = t),
+    (tlRef.current = tl),
+    (sigRef.current = sig),
     (0, Mc.useEffect)(() => {
       let u = s.current;
       if (!u || !a.set3d) return;
@@ -8895,7 +9061,7 @@ function j3({
         (f.shadowMap.enabled = !0),
         (f.shadowMap.type = Uh),
         (f.toneMapping = dc),
-        (f.toneMappingExposure = 1.15),
+        (f.toneMappingExposure = 1.22),
         (f.outputColorSpace = Na),
         u.appendChild(f.domElement),
         (f.domElement.style.width = "100%"),
@@ -8905,10 +9071,10 @@ function j3({
         h = new va(38, Tp / Ux, 0.1, 300),
         p = H6(c, h, f, { gore: i, still: r });
       p.cam([0, 9, 14], [0, 0, 0]);
-      let x = new hl("#FFE9C7", 600, 140, 0.32, 0.55, 1.2);
+      let x = new hl("#FFE9C7", 650, 140, 0.32, 0.58, 1.2);
       ((x.castShadow = !0),
-        x.shadow.mapSize.set(1024, 1024),
-        (x.shadow.bias = -8e-4),
+        x.shadow.mapSize.set(2048, 2048),
+        (x.shadow.bias = -6e-4),
         c.add(x),
         c.add(x.target));
       try {
@@ -8919,6 +9085,16 @@ function j3({
       let y = h.userData.base || { pos: [0, 9, 14], look: [0, 0, 0] },
         m = new P(...y.look),
         g = new P(...y.pos),
+        ambBaseColor = p.amb ? p.amb.color.clone() : new Ke("#8090A8"),
+        uvAmbColor = new Ke("#4C1D95"),
+        emfAmbColor = new Ke("#065F46"),
+        evpAmbColor = new Ke("#0E7490"),
+        toolColors = {
+          torch: new Ke("#FFE9C7"),
+          uv: new Ke("#A855F7"),
+          emf: new Ke("#34D399"),
+          evp: new Ke("#7DD3FC"),
+        },
         v = () => {
           let F = u.clientWidth || Tp;
           f.setSize(F, (F * Ux) / Tp, !1);
@@ -8939,11 +9115,12 @@ function j3({
             X = (n && n.current) || { x: 0.5, y: 0.55 },
             Z = X.x - 0.5,
             $ = X.y - 0.5,
-            // Smooth 1.8s cinematic crane-in on arrival
+            curT = tlRef.current || "torch",
+            curSig = sigRef.current || 0,
             cr = r ? 0 : Math.pow(Math.max(0, 1 - K / 1.8), 3);
           (h.position.set(
-            g.x + Math.sin(K * 0.08) * 0.35 + Z * 0.65,
-            g.y + cr * 4.2 + Math.sin(K * 0.12) * 0.12 - $ * 0.3,
+            g.x + Math.sin(K * 0.08) * 0.35 + Z * 0.72,
+            g.y + cr * 4.2 + Math.sin(K * 0.12) * 0.12 - $ * 0.34,
             g.z + cr * 5.2,
           ),
             R < 30 &&
@@ -8953,15 +9130,34 @@ function j3({
             b.copy(p.at(X.x * Tp, X.y * Ux, 0)));
           let ue = d.current;
           (x.position.copy(h.position).add(new P(0.6, -0.8, -0.5)),
-            x.target.position.lerp(b, 0.25),
-            (x.angle = 0.11 + (0.075 * R) / 100));
-          let q = ue ? 680 : 0;
+            x.target.position.lerp(b, 0.28),
+            x.color.lerp(toolColors[curT] || toolColors.torch, 0.18),
+            (x.angle =
+              (curT === "uv" ? 0.135 : 0.11) + (0.075 * R) / 100));
+          let baseI =
+            curT === "uv" ? 860 : curT === "emf" ? 560 : curT === "evp" ? 540 : 720;
+          let q = ue || curT !== "torch" ? baseI : 0;
           (ue &&
             R < 45 &&
             Math.sin(K * 9) * Math.sin(K * 3.1) > 0.82 &&
             (q *= 0.15),
+            curT === "emf" &&
+              curSig > 0.25 &&
+              (q *= 0.85 + 0.35 * Math.sin(K * (12 + curSig * 26))),
             (x.intensity = q),
-            p.amb && (p.amb.intensity = p.amb.userData.base * (ue ? 1.1 : 3.2)),
+            p.amb &&
+              ((p.amb.intensity =
+                p.amb.userData.base * (ue || curT !== "torch" ? 1.15 : 3.2)),
+              p.amb.color.lerp(
+                curT === "uv"
+                  ? uvAmbColor
+                  : curT === "emf"
+                    ? emfAmbColor
+                    : curT === "evp"
+                      ? evpAmbColor
+                      : ambBaseColor,
+                0.15,
+              )),
             p.ticks.forEach((te) => te(K, R, O)),
             f.render(c, h),
             r || (M = requestAnimationFrame(L)));
@@ -8978,7 +9174,10 @@ function j3({
                     ? F.material
                     : [F.material]
                   ).forEach((O) => {
-                    (O.map && O.map.dispose(), O.dispose());
+                    (O.map && O.map.dispose(),
+                      O.bumpMap && O.bumpMap.dispose(),
+                      O.alphaMap && O.alphaMap.dispose(),
+                      O.dispose());
                   }));
             }),
             f.dispose(),
@@ -8994,11 +9193,47 @@ function j3({
   );
 }
 var Dt = lt(Rt());
+var FIELD_TOOLS = [
+  { id: "torch", key: "Q", label: "Torch", short: "TORCH", color: "#F59E0B", glow: "rgba(245,158,11,0.22)", desc: "Inspect physical items" },
+  { id: "uv", key: "W", label: "UV Light", short: "UV 365nm", color: "#C084FC", glow: "rgba(192,132,252,0.24)", desc: "Sweep for invisible traces" },
+  { id: "emf", key: "E", label: "EMF Meter", short: "EMF K-II", color: "#34D399", glow: "rgba(52,211,153,0.22)", desc: "Trace electrical & field spikes" },
+  { id: "evp", key: "R", label: "EVP Mic", short: "EVP MIC", color: "#38BDF8", glow: "rgba(56,189,248,0.22)", desc: "Isolate hidden audio loops" },
+];
+var TOOL_MAP = Object.fromEntries(FIELD_TOOLS.map((x) => [x.id, x]));
+var TOOL_OVERRIDES = {
+  f5: { light: "emf" },
+  f4: { phone: "emf" },
+  f7: { prints: "uv", door: "emf" },
+  f9: { clocks: "emf", chapel: "uv" },
+};
+var EVP_WHISPERS = {
+  c1: "...look up...",
+  f1: "...get off the ice...",
+  f5: "...keep rolling...",
+  f4: "...mis hijos...",
+  f7: "...come home, Silas...",
+  f9: "...leave the lights on...",
+};
+function evTool(chapId, evKey, evObj) {
+  let ov = TOOL_OVERRIDES[chapId];
+  if (ov && ov[evKey]) return ov[evKey];
+  if (evObj && (evObj.scan === "uv" || evObj.scan === "emf" || evObj.scan === "evp")) {
+    return evObj.scan;
+  }
+  return "torch";
+}
 function d2({
   cfg: a,
   found: e,
   analyzed: an,
+  discovered: disc,
+  tool: activeTool = "torch",
+  onTool: setTool,
+  onDiscover,
   onInspect: t,
+  onWrongTool,
+  fieldToast,
+  hintTool,
   shadow: n,
   sanity: i,
   torch: r,
@@ -9011,7 +9246,11 @@ function d2({
     f = (0, Vi.useRef)(null),
     c = (0, Vi.useRef)({ x: 0.5, y: 0.55 }),
     [h, p] = (0, Vi.useState)(1),
-    [hv, setHv] = (0, Vi.useState)(null);
+    [hv, setHv] = (0, Vi.useState)(null),
+    [meter, setMeter] = (0, Vi.useState)({ emf: 0, evp: 0, uv: 0, lockId: null, lockPct: 0 }),
+    sigRef = (0, Vi.useRef)(0),
+    sweepRef = (0, Vi.useRef)({ id: null, t0: 0 }),
+    rafLockRef = (0, Vi.useRef)(null);
   (0, Vi.useEffect)(() => {
     let b = l.current;
     if (!b) return;
@@ -9026,17 +9265,19 @@ function d2({
   let x = a.Scene,
     y = a.evidence,
     m = Object.keys(y),
+    isDisc = (k) => e.includes(k) || !disc || disc.has(k),
     g = () => {
       let b = l.current;
       if (!b) return;
       let { x: M, y: S } = c.current,
         A = b.clientWidth,
         D = Math.max(170, A * 0.3) * (0.6 + (0.4 * i) / 100);
+      if (f.current) {
+        f.current.style.setProperty("--tx", `${M * 100}%`);
+        f.current.style.setProperty("--ty", `${S * 100}%`);
+        f.current.style.setProperty("--tr", `${D}px`);
+      }
       if (s) return;
-      f.current &&
-        (f.current.style.setProperty("--tx", `${M * 100}%`),
-        f.current.style.setProperty("--ty", `${S * 100}%`),
-        f.current.style.setProperty("--tr", `${D}px`));
       let L = (M - 0.5) * 2,
         F = (S - 0.5) * 2;
       (d.current &&
@@ -9051,21 +9292,99 @@ function d2({
           ));
     };
   (0, Vi.useEffect)(g);
+  let computeTelemetry = (0, Vi.useCallback)(
+    (nx, ny) => {
+      let px = nx * 880,
+        py = ny * 440,
+        maxProx = { emf: 0, evp: 0, uv: 0 },
+        bestMatch = null,
+        bestDist = 66;
+      for (let k of m) {
+        if (isDisc(k)) continue;
+        let ev = y[k],
+          tl = evTool(a.id, k, ev),
+          dist = Math.hypot(px - ev.x, py - ev.y),
+          prox = Math.max(0, 1 - dist / 240);
+        if (tl === "emf" && prox > maxProx.emf) maxProx.emf = prox;
+        if (tl === "evp" && prox > maxProx.evp) maxProx.evp = prox;
+        if (tl === "uv" && prox > maxProx.uv) maxProx.uv = prox;
+        if (tl === activeTool && dist < bestDist) {
+          bestDist = dist;
+          bestMatch = k;
+        }
+      }
+      sigRef.current = activeTool === "emf" ? maxProx.emf : activeTool === "evp" ? maxProx.evp : 0;
+      if (!bestMatch || activeTool === "torch") {
+        // Torch discovers immediately on close sweep or hover
+        if (bestMatch && activeTool === "torch" && bestDist < 54 && onDiscover) {
+          onDiscover(bestMatch, "torch");
+        }
+        sweepRef.current = { id: null, t0: 0 };
+        setMeter({ ...maxProx, lockId: null, lockPct: 0 });
+        return;
+      }
+      let now = performance.now();
+      if (sweepRef.current.id !== bestMatch) {
+        sweepRef.current = { id: bestMatch, t0: now };
+        setMeter({ ...maxProx, lockId: bestMatch, lockPct: 0.15 });
+      } else {
+        let pct = Math.min(1, (now - sweepRef.current.t0) / 280);
+        setMeter({ ...maxProx, lockId: bestMatch, lockPct: pct });
+        if (pct >= 1 && onDiscover) {
+          sweepRef.current = { id: null, t0: 0 };
+          setMeter({ ...maxProx, lockId: null, lockPct: 0 });
+          onDiscover(bestMatch, activeTool);
+        }
+      }
+    },
+    [a.id, activeTool, disc, e, m, onDiscover, y],
+  );
+  (0, Vi.useEffect)(() => {
+    if (!meter.lockId || activeTool === "torch") return;
+    let id = setInterval(() => {
+      computeTelemetry(c.current.x, c.current.y);
+    }, 65);
+    return () => clearInterval(id);
+  }, [meter.lockId, activeTool, computeTelemetry]);
+  (0, Vi.useEffect)(() => {
+    computeTelemetry(c.current.x, c.current.y);
+  }, [activeTool, disc]);
   let v = (b) => {
       let M = l.current;
       if (!M) return;
-      let S = M.getBoundingClientRect();
-      ((c.current = {
-        x: Math.min(1, Math.max(0, (b.clientX - S.left) / S.width)),
-        y: Math.min(1, Math.max(0, (b.clientY - S.top) / S.height)),
-      }),
-        g());
+      let S = M.getBoundingClientRect(),
+        nx = Math.min(1, Math.max(0, (b.clientX - S.left) / S.width)),
+        ny = Math.min(1, Math.max(0, (b.clientY - S.top) / S.height));
+      ((c.current = { x: nx, y: ny }), g(), computeTelemetry(nx, ny));
     },
     w = (b) => {
       let M = y[b];
-      ((c.current = { x: M.x / 880, y: M.y / 440 }), setHv(b), g());
+      ((c.current = { x: M.x / 880, y: M.y / 440 }),
+        setHv(b),
+        g(),
+        computeTelemetry(M.x / 880, M.y / 440));
     },
-    hvEv = hv ? y[hv] : null;
+    handleSpotClick = (b) => {
+      let M = y[b],
+        tl = evTool(a.id, b, M);
+      if (isDisc(b)) {
+        t(b);
+        return;
+      }
+      if (tl === activeTool) {
+        onDiscover && onDiscover(b, tl);
+        t(b);
+      } else {
+        onWrongTool && onWrongTool(b, tl);
+      }
+    },
+    hvEv = hv ? y[hv] : null,
+    hvTool = hv && hvEv ? evTool(a.id, hv, hvEv) : "torch",
+    curToolObj = TOOL_MAP[activeTool] || FIELD_TOOLS[0],
+    undiscByTool = FIELD_TOOLS.reduce((acc, fl) => {
+      acc[fl.id] = m.filter((k) => !isDisc(k) && evTool(a.id, k, y[k]) === fl.id).length;
+      return acc;
+    }, {});
   return (0, Dt.jsxs)("div", {
     ref: l,
     className: "relative select-none touch-pan-y",
@@ -9073,7 +9392,16 @@ function d2({
     onPointerDown: v,
     onPointerLeave: () => setHv(null),
     children: [
-      s && (0, Dt.jsx)(j3, { cfg: a, sanity: i, torch: r, aim: c, gore: o }),
+      s &&
+        (0, Dt.jsx)(j3, {
+          cfg: a,
+          sanity: i,
+          torch: r,
+          tool: activeTool,
+          signal: activeTool === "emf" ? meter.emf : activeTool === "evp" ? meter.evp : 0,
+          aim: c,
+          gore: o,
+        }),
       (0, Dt.jsxs)("svg", {
         viewBox: "0 0 880 440",
         className: "relative w-full h-auto block",
@@ -9117,7 +9445,14 @@ function d2({
               m.map((b) => {
                 let M = y[b],
                   S = e.includes(b),
-                  isH = hv === b;
+                  known = isDisc(b),
+                  tl = evTool(a.id, b, M),
+                  tlInfo = TOOL_MAP[tl] || FIELD_TOOLS[0],
+                  matchActive = tl === activeTool,
+                  isH = hv === b,
+                  dist = Math.hypot(c.current.x * 880 - M.x, c.current.y * 440 - M.y),
+                  isLocking = meter.lockId === b,
+                  nearMatch = !known && matchActive && dist < 170;
                 return (0, Dt.jsxs)(
                   "g",
                   {
@@ -9125,14 +9460,18 @@ function d2({
                     className: "cursor-pointer hm-hot",
                     role: "button",
                     tabIndex: 0,
-                    "aria-label": `Inspect ${M.spot}`,
+                    "aria-label": known
+                      ? `Inspect ${M.spot}`
+                      : matchActive
+                        ? `Investigate ${M.spot} with ${tlInfo.label}`
+                        : `Trace near ${M.spot} (needs ${tlInfo.label})`,
                     onFocus: () => w(b),
                     onBlur: () => setHv((q) => (q === b ? null : q)),
                     onPointerEnter: () => setHv(b),
                     onPointerLeave: () => setHv((q) => (q === b ? null : q)),
-                    onClick: () => t(b),
+                    onClick: () => handleSpotClick(b),
                     onKeyDown: (A) =>
-                      (A.key === "Enter" || A.key === " ") && t(b),
+                      (A.key === "Enter" || A.key === " ") && handleSpotClick(b),
                     children: [
                       (0, Dt.jsx)("circle", {
                         r: Math.min(46, 32 * h),
@@ -9158,29 +9497,55 @@ function d2({
                                 }),
                               ],
                             })
-                          : (0, Dt.jsxs)(Dt.Fragment, {
-                              children: [
-                                (0, Dt.jsx)("circle", {
-                                  r: "13",
-                                  fill: "none",
-                                  stroke: "#F59E0B",
-                                  strokeWidth: "2",
-                                  className: "hm-ring",
+                          : known
+                            ? (0, Dt.jsxs)(Dt.Fragment, {
+                                children: [
+                                  (0, Dt.jsx)("circle", {
+                                    r: "13",
+                                    fill: "none",
+                                    stroke: tlInfo.color,
+                                    strokeWidth: "2",
+                                    className: "hm-ring",
+                                  }),
+                                  (0, Dt.jsx)("circle", {
+                                    r: "13",
+                                    fill: "none",
+                                    stroke: tlInfo.color,
+                                    strokeWidth: "1",
+                                    className: "hm-ring hm-ring2",
+                                  }),
+                                  (0, Dt.jsx)("circle", {
+                                    r: "5.5",
+                                    fill: tlInfo.color,
+                                    className: "hm-dot",
+                                  }),
+                                ],
+                              })
+                            : matchActive
+                              ? (0, Dt.jsxs)(Dt.Fragment, {
+                                  children: [
+                                    nearMatch &&
+                                      (0, Dt.jsx)("circle", {
+                                        r: tl === "uv" ? "20" : "16",
+                                        fill: tlInfo.glow,
+                                        stroke: tlInfo.color,
+                                        strokeWidth: isLocking ? "2.4" : "1.2",
+                                        strokeDasharray: isLocking ? `${(meter.lockPct * 100).toFixed(0)} 100` : "4 4",
+                                        opacity: tl === "uv" ? Math.max(0.2, 1 - dist / 170) : 0.85,
+                                      }),
+                                    (0, Dt.jsx)("circle", {
+                                      r: nearMatch ? "5" : "3.2",
+                                      fill: tlInfo.color,
+                                      opacity: nearMatch ? "0.92" : "0.45",
+                                      className: "hm-glint",
+                                    }),
+                                  ],
+                                })
+                              : (0, Dt.jsx)("circle", {
+                                  r: "2.4",
+                                  fill: "#94A3B8",
+                                  opacity: "0.28",
                                 }),
-                                (0, Dt.jsx)("circle", {
-                                  r: "13",
-                                  fill: "none",
-                                  stroke: "#F59E0B",
-                                  strokeWidth: "1",
-                                  className: "hm-ring hm-ring2",
-                                }),
-                                (0, Dt.jsx)("circle", {
-                                  r: "5.5",
-                                  fill: "#F59E0B",
-                                  className: "hm-dot",
-                                }),
-                              ],
-                            }),
                       }),
                     ],
                   },
@@ -9231,73 +9596,205 @@ function d2({
           className: "pointer-events-none absolute inset-0",
           style: {
             background:
-              "radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)",
+              activeTool === "uv"
+                ? "radial-gradient(ellipse at 50% 50%, rgba(168,85,247,.06) 35%, rgba(12,4,26,.65) 100%)"
+                : "radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)",
           },
           "aria-hidden": "true",
         }),
-      r &&
-        !s &&
-        (0, Dt.jsxs)(Dt.Fragment, {
+      (r || activeTool !== "torch") &&
+        (0, Dt.jsxs)("div", {
+          ref: f,
+          className: "pointer-events-none absolute inset-0",
+          "aria-hidden": "true",
           children: [
-            (0, Dt.jsxs)("div", {
-              ref: f,
-              className: "pointer-events-none absolute inset-0",
-              "aria-hidden": "true",
-              children: [
-                (0, Dt.jsx)("div", {
-                  className: "absolute inset-0",
-                  style: {
-                    background:
-                      "radial-gradient(circle var(--tr,200px) at var(--tx,50%) var(--ty,55%), rgba(0,0,0,0) 0, rgba(0,0,0,0) 46%, rgba(2,3,6,.55) 76%, rgba(2,3,6,.9) 100%)",
-                  },
-                }),
-                (0, Dt.jsx)("div", {
-                  className: "absolute inset-0",
-                  style: {
-                    mixBlendMode: "screen",
-                    background:
-                      "radial-gradient(circle var(--tr,200px) at var(--tx,50%) var(--ty,55%), rgba(255,238,205,.22) 0, rgba(255,238,205,.08) 40%, rgba(0,0,0,0) 70%)",
-                  },
-                }),
-              ],
-            }),
-            i < 45 &&
+            !s &&
               (0, Dt.jsx)("div", {
-                className: "pointer-events-none absolute inset-0 hm-torch-dead",
-                style: { animationDuration: `${2.2 + i / 12}s` },
-                "aria-hidden": "true",
+                className: "absolute inset-0",
+                style: {
+                  background:
+                    "radial-gradient(circle var(--tr,200px) at var(--tx,50%) var(--ty,55%), rgba(0,0,0,0) 0, rgba(0,0,0,0) 46%, rgba(2,3,6,.55) 76%, rgba(2,3,6,.9) 100%)",
+                },
               }),
-            (0, Dt.jsx)("svg", {
-              viewBox: "0 0 880 440",
-              className: "pointer-events-none absolute inset-0 w-full h-full",
-              "aria-hidden": "true",
-              children: m
-                .filter((b) => !e.includes(b))
-                .map((b, M) =>
+            (0, Dt.jsx)("div", {
+              className: "absolute inset-0",
+              style: {
+                mixBlendMode: "screen",
+                background:
+                  activeTool === "uv"
+                    ? "radial-gradient(circle var(--tr,220px) at var(--tx,50%) var(--ty,55%), rgba(192,132,252,.28) 0, rgba(147,51,234,.11) 42%, rgba(0,0,0,0) 72%)"
+                    : activeTool === "emf"
+                      ? "radial-gradient(circle 160px at var(--tx,50%) var(--ty,55%), rgba(52,211,153,.14) 0, rgba(0,0,0,0) 68%)"
+                      : activeTool === "evp"
+                        ? "radial-gradient(circle 160px at var(--tx,50%) var(--ty,55%), rgba(56,189,248,.14) 0, rgba(0,0,0,0) 68%)"
+                        : !s
+                          ? "radial-gradient(circle var(--tr,200px) at var(--tx,50%) var(--ty,55%), rgba(255,238,205,.22) 0, rgba(255,238,205,.08) 40%, rgba(0,0,0,0) 70%)"
+                          : "none",
+              },
+            }),
+          ],
+        }),
+      i < 45 &&
+        !s &&
+        (0, Dt.jsx)("div", {
+          className: "pointer-events-none absolute inset-0 hm-torch-dead",
+          style: { animationDuration: `${2.2 + i / 12}s` },
+          "aria-hidden": "true",
+        }),
+      fieldToast &&
+        (0, Dt.jsxs)("div", {
+          className:
+            "pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-30 rounded-full border bg-[#06080D]/90 backdrop-blur-md px-4 py-1.5 shadow-[0_8px_28px_#000] flex items-center gap-2 hm-pop whitespace-nowrap",
+          style: { borderColor: fieldToast.warn ? "#F59E0B88" : (TOOL_MAP[fieldToast.tool]?.color || "#10B981") + "88" },
+          children: [
+            (0, Dt.jsx)("span", {
+              className: "h-2 w-2 rounded-full animate-pulse",
+              style: { background: fieldToast.warn ? "#F59E0B" : TOOL_MAP[fieldToast.tool]?.color || "#10B981" },
+            }),
+            (0, Dt.jsx)("span", {
+              className: "font-mono text-[11px] tracking-wider text-white",
+              children: fieldToast.text,
+            }),
+          ],
+        }),
+      activeTool === "emf" &&
+        (() => {
+          let mg = (0.4 + meter.emf * 19.4).toFixed(1),
+            bars = Math.min(5, Math.floor(meter.emf * 5.6));
+          return (0, Dt.jsxs)("div", {
+            className:
+              "pointer-events-none hidden sm:flex items-center gap-2.5 absolute left-3 bottom-14 z-20 rounded-lg border border-emerald-500/40 bg-[#06080D]/88 backdrop-blur px-3 py-1.5 font-mono text-[11px]",
+            children: [
+              (0, Dt.jsx)("span", { className: "text-emerald-400 tracking-widest", children: "EMF" }),
+              (0, Dt.jsx)("div", {
+                className: "flex items-center gap-1",
+                children: [0, 1, 2, 3, 4].map((b) =>
                   (0, Dt.jsx)(
-                    "circle",
+                    "span",
                     {
-                      cx: y[b].x,
-                      cy: y[b].y,
-                      r: 2.2 * h,
-                      fill: "#FDE68A",
-                      className: "hm-glint",
-                      style: { animationDelay: `${(M * 0.83) % 3.4}s` },
+                      className: "h-3 w-1.5 rounded-sm transition-colors",
+                      style: {
+                        background:
+                          b < bars
+                            ? b >= 4
+                              ? "#EF4444"
+                              : b >= 2
+                                ? "#F59E0B"
+                                : "#10B981"
+                            : "#1E293B",
+                      },
                     },
                     b,
                   ),
                 ),
-            }),
+              }),
+              (0, Dt.jsxs)("span", {
+                className: meter.emf > 0.6 ? "text-red-400 font-bold" : "text-slate-200",
+                children: [mg, " mG"],
+              }),
+            ],
+          });
+        })(),
+      activeTool === "evp" &&
+        (() => {
+          let hot = meter.evp > 0.42,
+            whisp = EVP_WHISPERS[a.id] || "...static...";
+          return (0, Dt.jsxs)("div", {
+            className:
+              "pointer-events-none hidden sm:flex items-center gap-2.5 absolute left-3 bottom-14 z-20 rounded-lg border border-sky-500/40 bg-[#06080D]/88 backdrop-blur px-3 py-1.5 font-mono text-[11px]",
+            children: [
+              (0, Dt.jsx)("span", { className: "text-sky-400 tracking-widest", children: "EVP" }),
+              (0, Dt.jsx)("div", {
+                className: "flex items-end gap-0.5 h-3.5",
+                children: [0.3, 0.7, 0.5, 0.9, 0.4, 0.8, 0.35].map((wt, idx) =>
+                  (0, Dt.jsx)(
+                    "span",
+                    {
+                      className: "w-1 rounded-full transition-all duration-100",
+                      style: {
+                        height: `${Math.max(20, Math.round((0.25 + meter.evp * wt) * 100))}%`,
+                        background: meter.evp > 0.65 ? "#F43F5E" : "#38BDF8",
+                      },
+                    },
+                    idx,
+                  ),
+                ),
+              }),
+              (0, Dt.jsx)("span", {
+                className: hot ? "text-sky-200 italic" : "text-slate-500",
+                children: hot ? whisp : "listening...",
+              }),
+            ],
+          });
+        })(),
+      activeTool === "uv" &&
+        (0, Dt.jsxs)("div", {
+          className:
+            "pointer-events-none hidden sm:flex items-center gap-2 absolute left-3 bottom-14 z-20 rounded-lg border border-violet-500/40 bg-[#06080D]/88 backdrop-blur px-3 py-1.5 font-mono text-[11px]",
+          children: [
+            (0, Dt.jsx)("span", { className: "h-2 w-2 rounded-full bg-violet-400 animate-pulse" }),
+            (0, Dt.jsx)("span", { className: "text-violet-300 tracking-wider", children: "UV 365nm SWEEP" }),
+            meter.uv > 0.35 &&
+              (0, Dt.jsx)("span", {
+                className: "text-violet-200 font-semibold",
+                children: "· FLUORESCENCE NEAR",
+              }),
           ],
+        }),
+      setTool &&
+        (0, Dt.jsx)("div", {
+          className:
+            "absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-xl border border-white/15 bg-[#06080D]/88 backdrop-blur-md p-1 shadow-[0_10px_30px_#000] max-w-[96%] overflow-x-auto",
+          children: FIELD_TOOLS.map((fl) => {
+            let active = activeTool === fl.id,
+              rem = undiscByTool[fl.id] || 0,
+              hinted = hintTool === fl.id,
+              Ico = fl.id === "torch" ? Ao : fl.id === "uv" ? ws : fl.id === "emf" ? Tr : Gn;
+            return (0, Dt.jsxs)(
+              "button",
+              {
+                type: "button",
+                onClick: (ev) => {
+                  ev.stopPropagation();
+                  setTool(fl.id);
+                },
+                title: `${fl.label} [${fl.key}] · ${fl.desc}`,
+                className: `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${active ? "text-white shadow-inner" : "text-slate-400 hover:text-white hover:bg-white/5"} ${hinted ? "ring-2 ring-amber-400 animate-pulse" : ""}`,
+                style: active ? { background: fl.glow, boxShadow: `inset 0 0 0 1px ${fl.color}88` } : void 0,
+                children: [
+                  (0, Dt.jsx)(Ico, { size: 14, style: { color: active ? fl.color : void 0 } }),
+                  (0, Dt.jsx)("span", { children: fl.label }),
+                  (0, Dt.jsx)("span", {
+                    className: "hidden md:inline font-mono text-[10px] opacity-60",
+                    children: `[${fl.key}]`,
+                  }),
+                  rem > 0
+                    ? (0, Dt.jsx)("span", {
+                        className: "rounded px-1 text-[10px] font-mono",
+                        style: {
+                          background: active ? fl.color + "33" : "rgba(255,255,255,0.08)",
+                          color: active ? fl.color : "#CBD5E1",
+                        },
+                        children: rem,
+                      })
+                    : (0, Dt.jsx)(Qi, { size: 11, className: "text-emerald-400" }),
+                ],
+              },
+              fl.id,
+            );
+          }),
         }),
       hvEv &&
         (() => {
           let bagged = e.includes(hv),
             scanned = an && an.has(hv),
+            known = isDisc(hv),
+            reqInfo = TOOL_MAP[hvTool] || FIELD_TOOLS[0],
             px = (hvEv.x / 880) * 100,
             py = (hvEv.y / 440) * 100,
             flipX = px > 68,
             flipY = py < 22;
+          if (!known && hvTool !== activeTool) return null;
           return (0, Dt.jsxs)("div", {
             className:
               "pointer-events-none absolute z-20 rounded-lg border border-white/15 bg-[#06080D]/90 backdrop-blur-md px-3 py-1.5 shadow-[0_10px_30px_#000] transition-opacity duration-150",
@@ -9317,12 +9814,17 @@ function d2({
                       ? "text-emerald-400"
                       : bagged
                         ? "text-amber-300"
-                        : "text-amber-400",
+                        : known
+                          ? "text-amber-400"
+                          : "",
+                    style: !known ? { color: reqInfo.color } : void 0,
                     children: scanned
                       ? "SCANNED"
                       : bagged
                         ? "IN LOCKER"
-                        : "INSPECT",
+                        : known
+                          ? "INSPECT"
+                          : `LOCKING (${reqInfo.label})`,
                   }),
                   hvEv.curse
                     ? (0, Dt.jsx)("span", {
@@ -11574,14 +12076,10 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
                           "w-20 sm:w-full aspect-[6/7] rounded-lg overflow-hidden ring-1 ring-amber-500/30 shrink-0",
                       })
                     : spk === "hale"
-                      ? (0, we.jsx)("div", {
+                      ? (0, we.jsx)(_o, {
+                          look: { id: "hale" },
                           className:
-                            "w-20 sm:w-full aspect-[6/7] rounded-lg border border-emerald-500/30 bg-[#070B12] flex flex-col items-center justify-center p-2 text-center shrink-0",
-                          children: (0, we.jsx)(Ye, {
-                            className:
-                              "text-[11px] tracking-[.28em] text-emerald-400 leading-relaxed",
-                            children: "OCU CMD",
-                          }),
+                            "w-20 sm:w-full aspect-[6/7] rounded-lg overflow-hidden ring-1 ring-emerald-500/30 shrink-0",
                         })
                       : (0, we.jsx)("div", {
                           className:
@@ -12768,6 +13266,12 @@ function u2({
     [kt, Se] = (0, tt.useState)(!1),
     [cin, setCin] = (0, tt.useState)(null),
     [hmFx, setHmFx] = (0, tt.useState)(null),
+    [activeTool, setActiveTool] = (0, tt.useState)("torch"),
+    [discovered, setDiscovered] = (0, tt.useState)(
+      () => new Set(Object.keys(c).filter((k) => k === "body" || k === "hearth")),
+    ),
+    [fieldToast, setFieldToast] = (0, tt.useState)(null),
+    [hintTool, setHintTool] = (0, tt.useState)(null),
     xt = (0, tt.useRef)(!0);
   xt.current = i;
   (hmPre(`creatures/${a.monster || "widow"}.jpg`), hmPre("creatures/widow.jpg"));
@@ -12971,6 +13475,56 @@ function u2({
       let k = setTimeout(() => Ft(null), 700);
       return () => clearTimeout(k);
     }, [Lt]));
+  let onDiscover = (0, tt.useCallback)(
+      (evKey, tl) => {
+        setDiscovered((prev) => {
+          if (prev.has(evKey)) return prev;
+          let nxt = new Set(prev).add(evKey);
+          let ev = c[evKey];
+          if (ev) {
+            if (tl === "uv") It("uvHum", 0.55);
+            else if (tl === "emf") It("static", 0.45);
+            else if (tl === "evp") It("whisper");
+            else It("chime");
+            let tag =
+              tl === "uv"
+                ? "UV TRACE REVEALED"
+                : tl === "emf"
+                  ? "EMF SPIKE DETECTED"
+                  : tl === "evp"
+                    ? "EVP SIGNAL ISOLATED"
+                    : "CLUE SPOTTED";
+            setFieldToast({ tool: tl, text: `${tag} \xB7 ${ev.spot}`, n: Date.now() });
+          }
+          return nxt;
+        });
+      },
+      [c, It],
+    ),
+    onWrongTool = (0, tt.useCallback)(
+      (evKey, reqTool) => {
+        let info = TOOL_MAP[reqTool] || FIELD_TOOLS[0];
+        It("tick");
+        setHintTool(reqTool);
+        setFieldToast({
+          tool: reqTool,
+          warn: !0,
+          text: `Needs ${info.label} [${info.key}] to uncover`,
+          n: Date.now(),
+        });
+      },
+      [It],
+    );
+  ((0, tt.useEffect)(() => {
+    if (!fieldToast) return;
+    let tm = setTimeout(() => setFieldToast(null), 2400);
+    return () => clearTimeout(tm);
+  }, [fieldToast]),
+    (0, tt.useEffect)(() => {
+      if (!hintTool) return;
+      let tm = setTimeout(() => setHintTool(null), 1800);
+      return () => clearTimeout(tm);
+    }, [hintTool]));
   let Fp = (k) => {
       let G = x.find((me) => me.id === k);
       return (
@@ -13219,9 +13773,12 @@ function u2({
         /input|textarea|select/i.test((G.target && G.target.tagName) || "")
       )
         return;
-      let me = { 1: "scene", 2: "lab", 3: "talk", 4: "board" }[G.key];
-      me
-        ? (b(me), It("tick"))
+      let me = { 1: "scene", 2: "lab", 3: "talk", 4: "board" }[G.key],
+        tlKey = w === "scene" && { q: "torch", w: "uv", e: "emf", r: "evp" }[String(G.key || "").toLowerCase()];
+      tlKey
+        ? (setActiveTool(tlKey), It("tick"))
+        : me
+          ? (b(me), It("tick"))
         : G.key === "l" || G.key === "L"
           ? (B((yt) => !yt), Ce(!1), It("page"))
           : (G.key === "a" || G.key === "A") &&
@@ -13231,7 +13788,7 @@ function u2({
       window.addEventListener("keydown", k),
       () => window.removeEventListener("keydown", k)
     );
-  }, [g, ue, Pe, ce, ve, kt, cin, It]);
+  }, [g, w, ue, Pe, ce, ve, kt, cin, It]);
   let jo = (() => {
       let k = O.length,
         G = R.size,
@@ -14029,7 +14586,14 @@ function u2({
                                   cfg: a,
                                   found: O,
                                   analyzed: R,
+                                  discovered,
+                                  tool: activeTool,
+                                  onTool: setActiveTool,
+                                  onDiscover,
                                   onInspect: _c,
+                                  onWrongTool,
+                                  fieldToast,
+                                  hintTool,
                                   shadow: W,
                                   sanity: L,
                                   torch: o,
@@ -14073,7 +14637,14 @@ function u2({
                                     cfg: a,
                                     found: O,
                                     analyzed: R,
+                                    discovered,
+                                    tool: activeTool,
+                                    onTool: setActiveTool,
+                                    onDiscover,
                                     onInspect: _c,
+                                    onWrongTool,
+                                    fieldToast,
+                                    hintTool,
                                     shadow: W,
                                     sanity: L,
                                     torch: o,
@@ -14113,7 +14684,7 @@ function u2({
                                     "flex items-center gap-2 text-amber-300/80",
                                   children: [
                                     (0, E.jsx)(Ao, { size: 14 }),
-                                    "Sweep your torch across the room. Hover rings for labels; glints mark what you haven't checked.",
+                                    "Switch field tools [Q/W/E/R] and sweep across the scene to uncover hidden traces before bagging them.",
                                   ],
                                 }),
                               (0, E.jsxs)("span", {
@@ -26051,12 +26622,15 @@ var xi = [
   };
 var Kn = {};
 Kn.f4 = (a) => {
-  let { v: e, at: t } = a;
+  let { v: e, at: t } = a,
+    txStone = a.tex("stone", { rx: 3, ry: 2 }),
+    txWood = a.tex("wood", { rx: 2, ry: 2 }),
+    txPlaster = a.tex("plaster", { rx: 2, ry: 1 });
   (a.cam([0, 9, 38], [0, 0, -4], 30),
     a.fog("#081822", 0.014),
     a.sky("#12283A", "#060A0E"),
-    a.ambient("#6E90B0", "#10141A", 0.9),
-    a.moon("#B9D3EE", 2.6, [-10, 14, -40]),
+    a.ambient("#789BBF", "#10141A", 0.95),
+    a.moon("#B9D3EE", 2.7, [-10, 14, -40]),
     a.moonDisc(e(-34, 16, -95), 3, "#E2ECF5"),
     a.water(-0.12, "#071721", { amp: 0.8 }));
   let n = a.ground("#1E211F", { size: 160, seg: 80, bumpy: 0.05 });
@@ -26073,7 +26647,9 @@ Kn.f4 = (a) => {
   let i = a.box(9, 1.2, 14, "#1A1D19", t(70, 300, -0.9));
   i.rotation.y = 0.2;
   let r = t(116, 236, 0.3);
-  a.box(2.4, 1.8, 2, "#4A4640", r, { rough: 0.95 });
+  a.box(2.4, 1.8, 2, a.mat("#9A958E", { map: txPlaster, bump: txPlaster, bumpScale: 0.03, rough: 0.94 }), r);
+  a.box(0.55, 0.95, 0.08, "#261B14", r.clone().add(e(0.25, 0, 1.02)));
+  a.beam(r.clone().add(e(2.3, 0.7, 0.2)), [0, -Math.PI / 2, 0.3], 1.4, 2.2, "#FFB86B", 0.07);
   let o = a.mesh(
     new a.THREE.ConeGeometry(2, 1.1, 4),
     a.mat("#1F1C1A", { flat: !0 }),
@@ -26149,13 +26725,14 @@ Kn.f4 = (a) => {
   let c = t(640, 332, 0.2);
   for (let g = 0; g < 9; g++)
     a.box(
-      0.9,
+      0.95,
       0.06,
       0.32,
-      "#3A2E22",
+      a.mat("#7A624B", { map: txWood, bump: txWood, bumpScale: 0.03, rough: 0.92 }),
       c.clone().add(e(-1.5, 0, 1.6 - g * 0.38)),
-      { rough: 1 },
     );
+  a.cyl(0.08, 0.09, 0.45, "#2A2018", c.clone().add(e(-1.92, 0.04, 1.55)), { seg: 8 });
+  a.lantern(622, 344, { color: "#FDBA74", i: 1.8, dist: 4 });
   [
     [-1.9, 1.6],
     [-1.1, 1.6],
@@ -26187,20 +26764,27 @@ Kn.f4 = (a) => {
       font: "bold 48px Arial",
     }));
   let y = t(440, 236, -0.1);
-  (a.box(2, 4, 2, "#4A4741", y.clone().add(e(0, -1.2, 0)), { rough: 1 }),
+  (a.box(2, 4, 2, a.mat("#949088", { map: txStone, bump: txStone, bumpScale: 0.05, rough: 0.96 }), y.clone().add(e(0, -1.2, 0))),
     a.mesh(
       new a.THREE.ConeGeometry(1.45, 5.2, 4),
-      a.mat("#38352F", { flat: !0 }),
+      a.mat("#38352F", { map: txStone, flat: !0 }),
       y.clone().add(e(0, 5.4, 0)),
       [0, Math.PI / 4, 0],
     ),
     a.box(0.5, 0.9, 0.05, "#000", y.clone().add(e(0, 1.4, 1.01)), {
       center: !0,
     }),
+    a.cyl(0.16, 0.22, 0.34, a.mat("#78716C", { metal: 0.7, rough: 0.45 }), y.clone().add(e(0, 1.25, 0.92)), { seg: 10 }),
     a.cyl(0.03, 0.03, 1, "#1A1A1A", y.clone().add(e(0, 8, 0)), { seg: 4 }),
+    a.beam(y.clone().add(e(0, 3.2, 1.3)), [0.22, 0, -0.12], 3.2, 7.6, "#93C5FD", 0.085),
+    a.particles("dust", 55, [y.x, 0.25, y.z + 1.5, 14, 1.5, 8], {
+      color: "#BAE6FD",
+      size: 0.09,
+      opacity: 0.22,
+    }),
     a.light("#7DD3FC", y.clone().add(e(0, 1.3, 0.8)), {
-      i: 0.8,
-      dist: 3,
+      i: 0.85,
+      dist: 3.4,
       r: 0.03,
       flicker: 0.6,
       dying: !0,
@@ -26387,14 +26971,14 @@ Kn.c1 = (a) => {
     n.X1 - n.X0 - 0.1,
     0.02,
     n.Z1 - n.Z0 - 0.1,
-    a.mat("#C8A88C", { map: txWood, rough: 0.68 }),
+    a.mat("#C8A88C", { map: txWood, bump: txWood, bumpScale: 0.025, rough: 0.66 }),
     e((n.X0 + n.X1) / 2, 0.005, (n.Z0 + n.Z1) / 2),
   );
   a.box(
     n.X1 - n.X0 - 0.1,
     3.3,
     0.05,
-    a.mat("#A88488", { map: txWall, rough: 0.92 }),
+    a.mat("#A88488", { map: txWall, bump: txWall, bumpScale: 0.02, rough: 0.92 }),
     e((n.X0 + n.X1) / 2, 0.05, n.Z0 + 0.06),
   );
   // Dark oak wainscoting along back wall
@@ -26439,20 +27023,25 @@ Kn.c1 = (a) => {
     a.box(0.12, 0.07, 2.45, "#16100C", e(n.X0 + 0.11, wy, wZ)),
   );
   // Slanted cold moonlight beam spilling across the study floor
+  // Velvet study curtains flanking west window + soft moonlight beam
+  [-1.35, 1.35].forEach((dz) =>
+    a.box(0.24, 2.6, 0.38, "#3B1016", e(n.X0 + 0.2, 0.6, wZ + dz), { rough: 0.95 }),
+  );
   let mRay = a.mesh(
     new a.THREE.PlaneGeometry(3.4, 2.1),
     a.mat("#93C5FD", {
       emissive: "#60A5FA",
       ei: 0.65,
-      opacity: 0.11,
+      opacity: 0.09,
       rough: 1,
     }),
     e(n.X0 + 2.0, 0.05, wZ + 0.2),
     [-Math.PI / 2, 0, -0.18],
   );
   mRay.castShadow = !1;
+  a.beam(e(n.X0 + 1.65, 1.5, wZ), [0, -Math.PI / 2, 0.34], 2.3, 3.6, "#93C5FD", 0.09);
   a.light("#7DD3FC", e(n.X0 + 1.1, 2.1, wZ), {
-    i: 2.4,
+    i: 2.5,
     dist: 7.5,
     bulb: !1,
     flicker: 0.06,
@@ -26464,9 +27053,15 @@ Kn.c1 = (a) => {
     2.8,
     2.4,
     0.72,
-    a.mat("#B8ADA4", { map: txBrick, rough: 0.95 }),
+    a.mat("#B8ADA4", { map: txBrick, bump: txBrick, bumpScale: 0.045, rough: 0.94 }),
     e(i.x, 0, n.Z0 + 0.36),
   );
+  a.particles("ember", 22, [i.x, 0.1, n.Z0 + 0.85, 0.45, 0.95, 0.25], {
+    color: "#FB923C",
+    size: 0.035,
+    opacity: 0.72,
+    add: !0,
+  });
   a.box(1.5, 1.25, 0.38, "#050506", e(i.x, 0, n.Z0 + 0.65));
   // Grey ash bed + fresh dark soot mound + faint dying ember glow
   a.cyl(0.55, 0.65, 0.1, "#4B4845", e(i.x, 0.02, n.Z0 + 0.72), { seg: 12 });
@@ -26700,8 +27295,10 @@ Kn.c1 = (a) => {
   a.blood(m.clone().add(e(0, 0.03, -0.55)), 0.35, { drops: 7 });
 };
 Kn.f1 = (a) => {
-  let { v: e, at: t } = a;
-  Ac(a, { amb: 0.45, sky: "#8AA5C0", fog: "#06080A" });
+  let { v: e, at: t } = a,
+    txConc = a.tex("concrete", { rx: 3, ry: 2 }),
+    txWood = a.tex("wood", { rx: 2, ry: 2 });
+  Ac(a, { amb: 0.48, sky: "#8AA5C0", fog: "#06080A" });
   let n = Dn(a, 20, 60, 270, 330, {
       floor: "#2A2E33",
       wall: "#3B4148",
@@ -26715,11 +27312,17 @@ Kn.f1 = (a) => {
       wall: "#4A4D52",
       h: 2.8,
       ceilingLight: "#C7E3F7",
-      li: 2.2,
+      li: 2.4,
       flicker: 0.9,
       dying: !0,
     }),
     r = Dn(a, 620, 60, 870, 330, { floor: "#2C2622", wall: "#3A332E", h: 2.8 });
+  // Institutional concrete textures & baseboards across wing, Cell 14, and chapel oak
+  [n, i].forEach((rm) => {
+    a.box(rm.X1 - rm.X0 - 0.1, 0.02, rm.Z1 - rm.Z0 - 0.1, a.mat("#94A3B8", { map: txConc, bump: txConc, bumpScale: 0.03, rough: 0.85 }), e((rm.X0 + rm.X1) / 2, 0.004, (rm.Z0 + rm.Z1) / 2));
+    a.box(rm.X1 - rm.X0 - 0.1, 2.7, 0.04, a.mat("#9CA3AF", { map: txConc, bump: txConc, bumpScale: 0.03, rough: 0.9 }), e((rm.X0 + rm.X1) / 2, 0.05, rm.Z0 + 0.07));
+  });
+  a.box(r.X1 - r.X0 - 0.1, 0.02, r.Z1 - r.Z0 - 0.1, a.mat("#7A6450", { map: txWood, bump: txWood, bumpScale: 0.025, rough: 0.78 }), e((r.X0 + r.X1) / 2, 0.004, (r.Z0 + r.Z1) / 2));
   for (let x = 0; x < 16; x++)
     a.cyl(
       0.03,
@@ -26760,9 +27363,22 @@ Kn.f1 = (a) => {
     a.mat("#6B7280", { metal: 0.7 }),
     e(s.x, 2.1, i.Z0 + 0.1),
   ),
+    [-0.14, 0, 0.14].forEach((dy) =>
+      a.box(0.68, 0.03, 0.04, "#1E293B", e(s.x, 2.32 + dy, i.Z0 + 0.15)),
+    ),
+    a.beam(e(s.x, 1.35, i.Z0 + 1.0), [0.35, 0, 0], 1.5, 2.6, "#7DD3FC", 0.07),
+    a.particles("dust", 24, [s.x, 1.4, i.Z0 + 0.4, 0.4, 0.9, 0.4], {
+      color: "#BAE6FD",
+      size: 0.035,
+      opacity: 0.35,
+    }),
+    // Steel prison cell sink & toilet corner fixture + CCTV cam
+    a.cyl(0.22, 0.18, 0.55, a.mat("#94A3B8", { metal: 0.85, rough: 0.35 }), e(i.X1 - 0.55, 0, i.Z0 + 0.45), { seg: 10 }),
+    a.box(0.18, 0.12, 0.28, "#1E293B", e(i.X0 + 0.4, 2.35, i.Z0 + 0.22)),
+    a.light("#EF4444", e(i.X0 + 0.45, 2.38, i.Z0 + 0.38), { i: 0.45, dist: 0.8, r: 0.02, flicker: 0.9 }),
     a.light("#7DD3FC", e(s.x, 2.1, i.Z0 + 0.4), {
-      i: 0.6,
-      dist: 2,
+      i: 0.65,
+      dist: 2.4,
       bulb: !1,
       flicker: 0.9,
     }),
@@ -26793,8 +27409,10 @@ Kn.f1 = (a) => {
     c = Zr(a, e(f.x, 0, r.Z0 + 0.8), 1.8, 0.6, 0.9, "#5B4632");
   a.box(1.9, 0.02, 0.65, "#E7E5E4", c);
   for (let x = 0; x < 4; x++) a.candle(c.clone().add(e(-0.6 + x * 0.4, 0, 0)));
-  (a.box(0.08, 0.7, 0.08, "#B08D57", c.clone().add(e(0, 0, -0.1))),
-    a.box(0.4, 0.08, 0.08, "#B08D57", c.clone().add(e(0, 0.5, -0.1))));
+  (a.box(0.08, 0.7, 0.08, a.mat("#B08D57", { metal: 0.8, rough: 0.3 }), c.clone().add(e(0, 0, -0.1))),
+    a.box(0.4, 0.08, 0.08, a.mat("#B08D57", { metal: 0.8, rough: 0.3 }), c.clone().add(e(0, 0.5, -0.1))),
+    a.box(0.75, 1.35, 0.05, a.mat("#451A03", { emissive: "#F59E0B", ei: 0.42 }), e(f.x, 1.45, r.Z0 + 0.08)),
+    a.beam(e(f.x, 1.25, r.Z0 + 0.85), [0.3, 0, 0], 1.1, 2.4, "#FDE68A", 0.075));
   let h = t(770, 106, 0);
   a.box(
     0.7,
@@ -27063,42 +27681,53 @@ Kn.f3 = (a) => {
     }));
 };
 Kn.f5 = (a) => {
-  let { v: e, at: t } = a;
-  (Ac(a, { amb: 0.35, sky: "#C8A0A8", fog: "#0A0607" }),
+  let { v: e, at: t } = a,
+    txTile = a.tex("tile", { rx: 3, ry: 2 }),
+    txTW = a.tex("tilewall", { rx: 3, ry: 2 }),
+    txWood = a.tex("wood", { rx: 2, ry: 2 });
+  (Ac(a, { amb: 0.38, sky: "#C8A0A8", fog: "#0A0607" }),
     Dn(a, 20, 200, 180, 420, { floor: "#2A2220", wall: "#3A2E2C", h: 2.6 }));
   let n = Dn(a, 190, 90, 600, 430, {
       floor: "#D8D4CC",
       wall: "#A8B4B0",
       h: 3,
-      floorRough: 0.35,
+      floorRough: 0.25,
     }),
     i = Dn(a, 610, 150, 870, 420, {
       floor: "#221E22",
       wall: "#2E2A30",
       h: 2.8,
     });
-  for (let h = 0; h < 9; h++)
-    for (let p = 0; p < 7; p++)
-      (h + p) % 2 &&
-        a.box(
-          (n.X1 - n.X0) / 9,
-          0.005,
-          (n.Z1 - n.Z0) / 7,
-          "#3A3836",
-          e(
-            n.X0 + ((h + 0.5) * (n.X1 - n.X0)) / 9,
-            0.005,
-            n.Z0 + ((p + 0.5) * (n.Z1 - n.Z0)) / 7,
-          ),
-          { rough: 0.3 },
-        );
+  // Glossy wet checkerboard tile floor & tiled walls in bathroom, oak planks in edit suite
+  a.box(
+    n.X1 - n.X0 - 0.1,
+    0.02,
+    n.Z1 - n.Z0 - 0.1,
+    a.mat("#EAE6DC", { map: txTile, bump: txTile, bumpScale: 0.02, rough: 0.22, metal: 0.15 }),
+    e((n.X0 + n.X1) / 2, 0.005, (n.Z0 + n.Z1) / 2),
+  );
+  a.box(
+    n.X1 - n.X0 - 0.1,
+    2.9,
+    0.04,
+    a.mat("#B4C2BE", { map: txTW, bump: txTW, bumpScale: 0.025, rough: 0.32 }),
+    e((n.X0 + n.X1) / 2, 0.05, n.Z0 + 0.07),
+  );
+  a.box(
+    i.X1 - i.X0 - 0.1,
+    0.02,
+    i.Z1 - i.Z0 - 0.1,
+    a.mat("#5C483C", { map: txWood, bump: txWood, bumpScale: 0.02, rough: 0.72 }),
+    e((i.X0 + i.X1) / 2, 0.004, (i.Z0 + i.Z1) / 2),
+  );
   let r = t(400, 150, 0);
+  a.box(2.38, 1.66, 0.08, "#231914", e(r.x, 1.42, n.Z0 + 0.04));
   a.box(
     2.2,
     1.5,
     0.06,
     a.mat("#C8D4DC", { metal: 1, rough: 0.04 }),
-    e(r.x, 1.5, n.Z0 + 0.06),
+    e(r.x, 1.5, n.Z0 + 0.08),
   );
   for (let h = 0; h < 6; h++)
     a.light("#FFE4C4", e(r.x - 1 + h * 0.4, 2.35, n.Z0 + 0.15), {
@@ -27114,10 +27743,16 @@ Kn.f5 = (a) => {
     font: "italic bold 70px Georgia, serif",
     drip: !0,
   });
-  let o = t(470, 238, 0);
-  (a.box(1.1, 0.85, 0.6, "#E7E5E4", e(o.x, 0, n.Z0 + 0.35), { rough: 0.3 }),
-    a.box(2.4, 0.7, 1.1, "#F1F0EC", t(290, 400, 0).add(e(0, 0, -1.2)), {
-      rough: 0.25,
+  let o = t(470, 238, 0),
+    tubPos = t(290, 400, 0).add(e(0, 0, -1.2));
+  (a.box(1.1, 0.85, 0.6, "#E7E5E4", e(o.x, 0, n.Z0 + 0.35), { rough: 0.25 }),
+    a.cyl(0.035, 0.035, 0.72, a.mat("#B45309", { metal: 0.85, rough: 0.35 }), e(o.x - 0.18, 0, n.Z0 + 0.38), { seg: 8 }),
+    a.cyl(0.035, 0.035, 0.72, a.mat("#9A3412", { metal: 0.85, rough: 0.4 }), e(o.x + 0.18, 0, n.Z0 + 0.38), { seg: 8 }),
+    a.box(2.4, 0.7, 1.1, "#F1F0EC", tubPos, { rough: 0.22 }),
+    a.particles("ember", 24, [tubPos.x, 0.72, tubPos.z, 0.85, 0.9, 0.4], {
+      color: "#E2E8F0",
+      size: 0.055,
+      opacity: 0.26,
     }));
   let s = t(250, 196, 0);
   (a.box(
@@ -27328,37 +27963,50 @@ Kn.f6 = (a) => {
   });
 };
 Kn.f7 = (a) => {
-  let { v: e, at: t } = a;
+  let { v: e, at: t } = a,
+    txStone = a.tex("stone", { rx: 6, ry: 2 }),
+    txShingle = a.tex("shingle", { rx: 6, ry: 4 });
   (zx(a, {
     fog: "#0B0F14",
     fogD: 0.02,
     skyTop: "#1A2230",
     skyBot: "#07090C",
     amb: "#8A9AB0",
-    ai: 1,
-    mi: 1.6,
+    ai: 1.05,
+    mi: 1.7,
   }),
     a.water(-0.6, "#0A141C", { amp: 4 }));
   let n = a.ground("#22231F", { seg: 60, bumpy: 0.08 });
   n.position.z = t(440, 352, 0).z - 80;
   let i = t(440, 352, 0),
     r = t(440, 424, 0);
-  a.box(80, 0.3, r.z - i.z, "#3A3834", a.v(0, -0.28, (i.z + r.z) / 2), {
-    rough: 1,
-  });
+  a.box(
+    80,
+    0.3,
+    r.z - i.z,
+    a.mat("#58554F", { map: txShingle, bump: txShingle, bumpScale: 0.05, rough: 0.96 }),
+    a.v(0, -0.28, (i.z + r.z) / 2),
+  );
   let o = t(0, 360, 0),
     s = t(880, 360, 0),
     l = a.box(
       o.distanceTo(s) + 6,
       1.4,
       1.2,
-      "#4A4A46",
+      a.mat("#7A7872", { map: txStone, bump: txStone, bumpScale: 0.06, rough: 0.92 }),
       o
         .clone()
         .lerp(s, 0.5)
         .add(e(0, 0, -0.6)),
-      { rough: 1 },
     );
+  // Storm sheet-lightning flash illuminating church & sea wall every ~7s
+  let boltL = new a.THREE.DirectionalLight("#E0F2FE", 0);
+  boltL.position.set(-16, 22, -25);
+  a.scene.add(boltL);
+  a.tick((tm) => {
+    let cy = tm % 7.4;
+    boltL.intensity = cy < 0.09 ? 5.5 : cy > 0.16 && cy < 0.24 ? 3.8 : 0;
+  });
   for (let m = 0; m < 120; m++)
     a.rock(t(a.rnd(0, 880), a.rnd(370, 420), 0), a.rnd(0.05, 0.14), "#5A5650");
   let d = t(432, 392, 0);
@@ -27386,9 +28034,10 @@ Kn.f7 = (a) => {
     ((v.rotation.x = -Math.PI / 2), v.position.copy(g), a.scene.add(v));
   }
   let u = t(170, 220, 0);
-  (a.box(3.6, 3, 2.4, "#3E3C38", u.clone().add(e(0, 0, -2))),
-    a.box(1.4, 5.5, 1.4, "#383632", u.clone().add(e(-2.2, 0, -2.2))),
+  (a.box(3.6, 3, 2.4, a.mat("#78746C", { map: txStone, bump: txStone, bumpScale: 0.05, rough: 0.95 }), u.clone().add(e(0, 0, -2))),
+    a.box(1.4, 5.5, 1.4, a.mat("#6E6B64", { map: txStone, bump: txStone, bumpScale: 0.05, rough: 0.95 }), u.clone().add(e(-2.2, 0, -2.2))),
     a.box(0.8, 1.5, 0.05, "#120A06", t(150, 236, 0).add(e(0, 0, 0))),
+    a.light("#FB923C", t(150, 236, 0.5), { i: 0.65, dist: 1.5, bulb: !1, flicker: 0.7 }),
     a.blood(t(150, 236, 0.02), 0.6, { color: "#0A0A0A", drops: 10 }),
     a.light("#FDE68A", t(236, 296, 0.8), { i: 1.2, dist: 3, flicker: 0.4 }),
     a.box(0.8, 1.4, 0.4, "#3A2A1E", t(236, 296, 0)));
@@ -27424,7 +28073,9 @@ Kn.f7 = (a) => {
       emissive: "#7DD3FC",
       ei: 0.5,
       center: !0,
-    }));
+    }),
+    // Iron coal rake leaning against coastguard hut
+    a.cyl(0.02, 0.02, 1.5, a.mat("#52525B", { metal: 0.9, rough: 0.4 }), h.clone().add(e(-0.98, 0, 0.4)), { seg: 6, rot: [0.22, 0, 0.14] }));
   let p = t(808, 290, 0);
   (a.box(3.2, 2.6, 2.4, "#3A4A5A", p),
     a.mesh(
@@ -27441,16 +28092,16 @@ Kn.f7 = (a) => {
     }));
   let x = e(30, 6, -60);
   a.cyl(0.8, 1.2, 10, "#D6D3CB", x.clone().add(e(0, -6, 0)), { seg: 10 });
-  let y = new a.THREE.SpotLight("#FFF7ED", 400, 120, 0.12, 0.5, 1);
+  let y = new a.THREE.SpotLight("#FFF7ED", 450, 130, 0.12, 0.5, 1),
+    lhShaft = a.beam(x.clone().add(e(0, 2.8, 12)), [Math.PI / 2 - 0.12, 0, 0], 5.5, 28, "#FFF7ED", 0.065);
   (y.position.copy(x.clone().add(e(0, 4.5, 0))),
     a.scene.add(y),
     a.scene.add(y.target),
     a.tick((m) => {
-      y.target.position.set(
-        x.x + Math.cos(m * 0.4) * 40,
-        0,
-        x.z + Math.sin(m * 0.4) * 40,
-      );
+      let ang = m * 0.4;
+      y.target.position.set(x.x + Math.cos(ang) * 40, 0, x.z + Math.sin(ang) * 40);
+      lhShaft.position.set(x.x + Math.cos(ang) * 14, 2.2, x.z + Math.sin(ang) * 14);
+      lhShaft.rotation.set(Math.PI / 2 - 0.14, 0, -ang + Math.PI / 2);
     }),
     a.particles("rain", 1400, [0, 0, 0, 24, 14, 14], {
       color: "#A0B4C8",
@@ -27622,33 +28273,38 @@ Kn.f8 = (a) => {
   });
 };
 Kn.f9 = (a) => {
-  let { v: e, at: t } = a;
-  Ac(a, { amb: 0.4, sky: "#C8D8E8", fog: "#06080A" });
+  let { v: e, at: t } = a,
+    txLino = a.tex("linoleum", { rx: 4, ry: 2 }),
+    txPlaster = a.tex("plaster", { rx: 3, ry: 1 });
+  Ac(a, { amb: 0.44, sky: "#C8D8E8", fog: "#06080A" });
   let n = Dn(a, 20, 80, 290, 420, {
     floor: "#3A3E42",
     wall: "#5A6066",
     h: 2.8,
-    floorRough: 0.3,
+    floorRough: 0.28,
     ceilingLight: "#E0F2FE",
-    li: 2,
+    li: 2.2,
     flicker: 0.9,
     dying: !0,
   });
-  Dn(a, 300, 160, 420, 420, { floor: "#33373B", wall: "#4E5458", h: 2.8 });
+  let ns = Dn(a, 300, 160, 420, 420, { floor: "#33373B", wall: "#4E5458", h: 2.8 });
   let i = Dn(a, 430, 90, 870, 420, {
     floor: "#2E3236",
     wall: "#6A7278",
     h: 2.8,
-    floorRough: 0.3,
+    floorRough: 0.26,
   });
+  [n, ns, i].forEach((rm) => {
+    a.box(rm.X1 - rm.X0 - 0.1, 0.02, rm.Z1 - rm.Z0 - 0.1, a.mat("#8A949E", { map: txLino, bump: txLino, bumpScale: 0.02, rough: 0.28 }), e((rm.X0 + rm.X1) / 2, 0.004, (rm.Z0 + rm.Z1) / 2));
+    a.box(rm.X1 - rm.X0 - 0.1, 2.7, 0.04, a.mat("#94A3B8", { map: txPlaster, bump: txPlaster, bumpScale: 0.02, rough: 0.85 }), e((rm.X0 + rm.X1) / 2, 0.05, rm.Z0 + 0.07));
+  });
+  // Five hospice wall clocks frozen visibly at 03:00
   for (let h = 0; h < 5; h++) {
-    let p = t(60 + h * 45, 150, 0),
-      x = a.cyl(0.25, 0.25, 0.05, "#E7E5E4", e(p.x, 1.9, n.Z0 + 0.06), {
-        seg: 20,
-        rot: [Math.PI / 2, 0, 0],
-        center: !0,
-      });
-    a.box(0.02, 0.18, 0.01, "#111", e(p.x, 1.95, n.Z0 + 0.1), { center: !0 });
+    let p = t(60 + h * 45, 150, 0);
+    a.cyl(0.28, 0.28, 0.04, "#1F2937", e(p.x, 1.9, n.Z0 + 0.05), { seg: 20, rot: [Math.PI / 2, 0, 0], center: !0 });
+    a.cyl(0.24, 0.24, 0.05, "#F8FAFC", e(p.x, 1.9, n.Z0 + 0.065), { seg: 20, rot: [Math.PI / 2, 0, 0], center: !0 });
+    a.box(0.02, 0.17, 0.015, "#111", e(p.x, 1.97, n.Z0 + 0.1), { center: !0 });
+    a.box(0.13, 0.022, 0.015, "#111", e(p.x + 0.06, 1.9, n.Z0 + 0.1), { center: !0 });
   }
   let r = t(222, 318, 0);
   (a.box(1.2, 2.2, 0.1, "#3A2A1E", r.clone().add(e(0, 0, -0.8))),
@@ -27702,9 +28358,10 @@ Kn.f9 = (a) => {
     a.mat("#0A1422", { metal: 0.6, rough: 0.1 }),
     e(c.x, 1.5, i.Z0 + 0.05),
   ),
+    a.beam(e(c.x, 1.05, i.Z0 + 1.4), [0.38, 0, 0], 1.9, 2.8, "#BFDBFE", 0.095),
     a.light("#BFDBFE", e(c.x, 1.5, i.Z0 + 0.6), {
-      i: 1.8,
-      dist: 4,
+      i: 2.0,
+      dist: 4.5,
       bulb: !1,
       flicker: 0.05,
     }),
@@ -27736,15 +28393,19 @@ Kn.pond = (a, e = {}) => {
     moonDisc: [t(-14, 22, -95), 5, "#E8F0F8"],
   }),
     a.ground("#2A323B", { seg: 80, bumpy: 0.12, rough: 0.9 }));
-  let r = n(440, 330, 0),
+  let txIce = a.tex("ice", { rx: 1, ry: 1 }),
+    r = n(440, 330, 0),
     o = new i.Mesh(
       new i.CircleGeometry(7, 48),
       new i.MeshStandardMaterial({
-        color: "#4E6880",
-        roughness: 0.22,
-        metalness: 0.4,
+        color: "#6C8CA8",
+        map: txIce,
+        bumpMap: txIce,
+        bumpScale: 0.04,
+        roughness: 0.18,
+        metalness: 0.45,
         transparent: !0,
-        opacity: 0.8,
+        opacity: 0.84,
       }),
     );
   ((o.rotation.x = -Math.PI / 2),
@@ -27808,15 +28469,20 @@ Kn.pond = (a, e = {}) => {
       flicker: 0.2,
     }));
   let d = new i.Vector3();
-  for (let x = 0; x < 10; x++) {
-    let y = (x / 10) * Math.PI * 2,
+  for (let x = 0; x < 7; x++) {
+    let y = (x / 7) * Math.PI * 2,
       m = r.clone().add(t(Math.cos(y) * 3.4, 0, Math.sin(y) * 3.4));
     (d.copy(m).project(a.camera),
       a.lantern(((d.x + 1) / 2) * 880, ((1 - d.y) / 2) * 440, {
-        i: 2.4,
-        dist: 5,
+        i: 2.8,
+        dist: 5.5,
       }));
   }
+  a.particles("dust", 75, [r.x, 0.22, r.z, 9.5, 1.1, 7], {
+    color: "#E2E8F0",
+    size: 0.13,
+    opacity: 0.22,
+  });
   e.widow &&
     a.figure(r.clone().add(t(-1.2, 0.05, 0.4)), {
       pose: "kneel",
