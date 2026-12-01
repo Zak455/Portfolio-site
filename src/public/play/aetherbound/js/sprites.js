@@ -1,7 +1,8 @@
 // Aetherbound: hand-drawn pixel sprites that stand in the 3D diorama (the "2.5D pixel art" look).
 // Each character owns a tiny canvas that is redrawn only when its drawing changes (pose, frame, facing,
 // tool). The canvas is shown on a camera-facing card that is lit by the scene and casts a real shadow.
-// Sprites step (walk 6 frames, idle 12 with a breath and a blink, plus attack, cast, heal, dash and hurt poses).
+// Sprites step (walk 8 frames timed to the distance walked, idle 16 with a breath, a blink and a glance, a five-key
+// sword swing, and animated cast, heal, dash and hurt poses; slimes hop, wolves gallop, wisps flicker, the stag strides).
 (function () {
   const AB = window.AB = window.AB || {};
   const SP = AB.Sprites = {};
@@ -63,8 +64,17 @@
   // state: { dir: 'front'|'side'|'back', flip, frame, pose: 'idle'|'walk'|'atk'|'crouch'|'cast'|'heal'|'dash'|'hurt',
   //          atk (0 wind-up .. 1 follow-through), held: 'wood'|'iron'|'axe', backA, backB, carry, flash }
   const PW = 32, PH = 48, FY = 42;              // FY: bottom row of the boots
-  // walk: 6 frames. a / b are the two legs: foot offset forward (side view) and how far the foot is lifted
-  const WALK = { ax: [3, 1, -1, -3, -1, 1], al: [0, 0, 0, 0, 2, 1], bx: [-3, -1, 1, 3, 1, -1], bl: [0, 2, 1, 0, 0, 0], bob: [1, 0, 0, 1, 0, 0], arm: [-2, -1, 1, 2, 1, -1] };
+  // walk: 8 frames, contact - down - passing - up for each foot. a / b are the two legs: foot offset forward
+  // (side view) and how far the foot is lifted; the body dips on each contact and rises as the legs pass
+  const WALK = {
+    ax: [4, 2, 0, -2, -4, -2, 0, 2], al: [0, 0, 0, 0, 1, 2, 3, 1],
+    bx: [-4, -2, 0, 2, 4, 2, 0, -2], bl: [1, 2, 3, 1, 0, 0, 0, 0],
+    bob: [1, 1, 0, -1, 1, 1, 0, -1], arm: [-3, -2, 0, 2, 3, 2, 0, -2],
+  };
+  // frames per cycle, shared with render3d so every caller loops the same counts
+  SP.FR = { walk: 8, idle: 16, act: 8, slime: 8, wolf: 8, stag: 8, wisp: 16 };
+  // how far (in sprite heights) a character travels per walk cycle, so feet plant instead of sliding
+  SP.STRIDE = { person: 1.15, slime: 1.1, wolf: 1.9, stag: 1.2, wisp: 1 };
   const STEEL = ramp('#a3acb6'), GOLD = '#d8b45a', BLUSH = '#e99a8c', MOUTH = '#8a4a3a', RIB = '#e0587a';
 
   function drawPerson(c, look, st) {
@@ -76,15 +86,21 @@
     const EYE = look.eye || '#2a1d1a';
     const dir = st.dir || 'front', side = dir === 'side', back = dir === 'back', front = dir === 'front';
     const pose = st.pose || 'idle', f = st.frame | 0, walk = pose === 'walk', atk = pose === 'atk', crouch = pose === 'crouch';
-    const wf = walk ? f % 6 : 0, idf = f % 12;
-    const bob = walk ? WALK.bob[wf] : pose === 'idle' ? (idf >= 4 && idf < 9 ? 1 : 0) : crouch ? 5 : (pose === 'dash' || pose === 'hurt') ? 1 : 0;
-    const blink = (pose === 'idle' && idf === 10) || pose === 'heal';
-    const q = atk ? ((st.atk || 0) < 0.3 ? 0 : (st.atk || 0) < 0.65 ? 1 : 2) : -1;     // swing phase
+    const wf = walk ? f % 8 : 0, idf = f % 16, af = f % 8;
+    // idle: a slow breath (shoulders lift, head settles), a blink, and now and then a glance aside
+    const breath = pose === 'idle' && idf >= 5 && idf < 12 ? 1 : 0;
+    const bob = walk ? WALK.bob[wf] : pose === 'idle' ? breath : crouch ? 5 : pose === 'dash' ? 2 : pose === 'hurt' ? 1 + (af % 2) : 0;
+    const blink = (pose === 'idle' && idf === 14) || pose === 'heal';
+    const glance = pose === 'idle' && idf >= 1 && idf < 4 ? 1 : 0;
+    // swing: five keys, wind-up, cocked, strike, follow-through, recover (st.atk steps 0 .. 1 by quarters)
+    const q5 = atk ? Math.max(0, Math.min(4, Math.round((st.atk || 0) * 4))) : -1;
+    const q = atk ? (q5 <= 1 ? 0 : q5 === 2 ? 1 : 2) : -1;
+    const shake = pose === 'hurt' ? (af % 2 ? 1 : -1) : 0;
     const age = look.ageStage;
     const baseOy = age == null ? 7 : (age <= 0 ? 9 : age === 1 ? 7 : age === 2 ? 5 : 4);
     const th = age === 0 ? 10 : age >= 2 ? 13 : 12;
     const oy = baseOy + bob, ty = oy + 15, hip = ty + th;                                   // head top, torso top, hip
-    const lean = side ? (pose === 'dash' ? 2 : pose === 'hurt' ? -1 : q >= 1 ? 1 : 0) : 0;  // upper body lean (side view)
+    const lean = side ? (pose === 'dash' ? 2 : pose === 'hurt' ? -1 : pose === 'cast' ? 1 : atk ? [-1, -1, 2, 1, 0][q5] : walk ? (wf % 4 === 3 ? 1 : 0) : 0) : 0;  // upper body lean (side view)
     const armSw = walk ? WALK.arm[wf] : 0;
     const longSkirt = outfit === 'robe', skirt = outfit === 'dress' || outfit === 'apron' || longSkirt;
 
@@ -140,22 +156,33 @@
       }
       if (side) {
         let ax = walk ? WALK.ax[wf] : 0, bx = walk ? WALK.bx[wf] : 0, al = walk ? WALK.al[wf] : 0, bl = walk ? WALK.bl[wf] : 0;
-        if (pose === 'dash') { ax = -5; bx = 3; al = 1; bl = 1; }
-        else if (atk || pose === 'cast') { ax = 3; bx = -3; }
+        if (pose === 'dash') { ax = -5; bx = 4; al = 1; bl = 2; }
+        else if (atk) { const k = [[-2, 2], [-3, 3], [4, -4], [4, -3], [2, -2]][q5]; ax = k[0]; bx = k[1]; }
+        else if (pose === 'cast') { ax = 3; bx = -3; }
         else if (pose === 'hurt') { ax = 2; bx = -1; }
+        // thigh and shin: a lifted leg bends its knee forward, a planted one stays nearly straight
         const leg = (dx, lift, col, bc) => {
-          const bot = FY - 3 - lift, x0 = 14;
-          for (let y = hip; y <= bot; y++) P(x0 + Math.round(dx * (y - hip) / Math.max(1, bot - hip)), y, 3, 1, col);
-          P(x0 + dx - 1, bot + 1, 5, 3, bc); P(x0 + dx + 4, bot + 3, 1, 1, bc); P(x0 + dx - 1, bot + 1, 5, 1, BOOT[2]);
+          const bot = FY - 3 - lift, x0 = 14, ky = Math.round((hip + bot) / 2) + 1;
+          const kx = x0 + Math.round(dx * 0.45) + (lift > 0 ? Math.min(3, lift + 1) : 0);
+          for (let y = hip; y <= bot; y++) {
+            const x = y <= ky ? x0 + (kx - x0) * (y - hip) / Math.max(1, ky - hip) : kx + (x0 + dx - kx) * (y - ky) / Math.max(1, bot - ky);
+            P(Math.round(x), y, 3, 1, col);
+          }
+          if (lift >= 2) { P(x0 + dx - 1, bot + 1, 4, 3, bc); P(x0 + dx + 3, bot + 2, 1, 2, bc); P(x0 + dx - 1, bot + 1, 4, 1, BOOT[2]); }   // toe drops while the foot swings
+          else { P(x0 + dx - 1, bot + 1, 5, 3, bc); P(x0 + dx + 4, bot + 3, 1, 1, bc); P(x0 + dx - 1, bot + 1, 5, 1, BOOT[2]); }
         };
         leg(bx, bl, PN[0], BOOT[0]); leg(ax, al, PN[1], BOOT[1]);
       } else {
+        // front / back: a stepping foot lifts and tucks in a pixel; the planted one takes the weight
         const l = walk ? WALK.al[wf] : 0, r = walk ? WALK.bl[wf] : 0;
-        const spread = (atk || pose === 'hurt') ? 1 : 0;
-        P(11 - spread, hip, 4, FY - 2 - hip - l, PN[1]); P(11 - spread, hip, 1, FY - 2 - hip - l, PN[0]);
-        P(17 + spread, hip, 4, FY - 2 - hip - r, PN[1]); P(20 + spread, hip, 1, FY - 2 - hip - r, PN[0]);
-        P(10 - spread, FY - 2 - l, 5, 3, BOOT[1]); P(10 - spread, FY - 2 - l, 5, 1, BOOT[2]);
-        P(17 + spread, FY - 2 - r, 5, 3, BOOT[1]); P(17 + spread, FY - 2 - r, 5, 1, BOOT[2]);
+        const spread = (atk && q5 >= 2) || pose === 'hurt' || pose === 'dash' ? 1 : 0;
+        const lx = 11 - spread + (l >= 2 ? 1 : 0), rx = 17 + spread - (r >= 2 ? 1 : 0);
+        P(lx, hip, 4, FY - 2 - hip - l, PN[1]); P(lx, hip, 1, FY - 2 - hip - l, PN[0]);
+        P(rx, hip, 4, FY - 2 - hip - r, PN[1]); P(rx + 3, hip, 1, FY - 2 - hip - r, PN[0]);
+        if (l >= 2) P(lx, FY - 4 - l, 4, 1, PN[0]);   // knee crease on the lifted leg
+        if (r >= 2) P(rx, FY - 4 - r, 4, 1, PN[0]);
+        P(lx - 1, FY - 2 - l, 5, 3, BOOT[1]); P(lx - 1, FY - 2 - l, 5, 1, BOOT[2]);
+        P(rx, FY - 2 - r, 5, 3, BOOT[1]); P(rx, FY - 2 - r, 5, 1, BOOT[2]);
       }
     };
 
@@ -230,26 +257,26 @@
         if (!near) { // far arm, mostly hidden behind the body
           if (pose === 'heal') arm(sx - 1, sy, sx - 3, ty - 6, Bc[0]);
           else if (atk || pose === 'cast' || pose === 'dash') arm(sx - 1, sy, sx - 4, ty + 7, Bc[0]);
-          else arm(sx - 1, sy, sx - 1 - armSw, ty + 8, Bc[0]);
+          else arm(sx - 1, sy, sx - 1 - armSw, ty + 8 - (Math.abs(armSw) >= 3 ? 1 : 0), Bc[0]);
           return;
         }
         if (atk) {
-          const H = [[12, ty - 4, 8, ty - 15], [24, ty + 3, 31, ty + 1], [22, ty + 8, 29, ty + 16]][q];
+          const H = [[12, ty - 4, 8, ty - 15], [10, ty - 5, 4, ty - 14], [24, ty + 3, 31, ty + 1], [23, ty + 9, 30, ty + 15], [20, ty + 9, 25, ty + 16]][q5];
           arm(sx, sy, H[0], H[1], Bc[1]);
           if (held) weapon(held, H[0], H[1], held === 'axe' ? H[0] + (H[2] - H[0]) * 0.8 : H[2], held === 'axe' ? H[1] + (H[3] - H[1]) * 0.8 : H[3]);
-          if (q === 1 && held) fx.push(() => arc(sx, sy, 15, -2.0, 0.6, '#f4f8ff', '#bfd8ff'));
-          if (q === 2 && held) fx.push(() => arc(sx, sy, 15, -0.2, 0.9, '#dfe9ff', null));
+          if (q5 === 2 && held) fx.push(() => { arc(sx, sy, 15, -2.2, 0.5, '#f4f8ff', '#bfd8ff'); arc(sx, sy, 13, -1.6, 0.3, '#bfd8ff', null); });
+          if (q5 === 3 && held) fx.push(() => arc(sx, sy, 15, -0.3, 1.0, '#dfe9ff', null));
           return;
         }
         if (pose === 'cast') { arm(sx, sy, 25, ty + 3, Bc[1]); fx.push(() => orb(27, ty + 3, '#e8f7ff', '#7cc6ff')); return; }
         if (pose === 'heal') { arm(sx, sy, 19, ty - 7, Bc[1]); fx.push(() => sparkles([[19, ty - 9], [22, ty - 5], [16, ty - 12], [24, ty - 10]], '#d8ffc0', '#7fd36a')); return; }
         if (pose === 'hurt') { arm(sx, sy, 11, ty + 4, Bc[1]); return; }
-        if (pose === 'dash') { arm(sx, sy, 10, ty + 7, Bc[1]); fx.push(() => { for (const [y, l] of [[ty + 1, 6], [ty + 6, 8], [ty + 11, 5], [oy + 5, 4]]) P(1, y, l, 1, '#bfe8ff'); }); return; }
+        if (pose === 'dash') { arm(sx, sy, 10, ty + 7, Bc[1]); fx.push(() => { [[ty + 1, 6], [ty + 6, 8], [ty + 11, 5], [oy + 5, 4], [FY - 2, 5]].forEach(([y, l], i) => { const o = (af * 2 + i * 3) % 5; P(o - 1, y, l - (o >> 1), 1, i % 2 ? '#e8f7ff' : '#bfe8ff'); }); P(4 - (af % 3), FY, 2, 1, '#d8ccb0'); P(1 - (af % 3), FY - 1, 2, 1, '#d8ccb0'); }); return; }
         if (crouch) { arm(sx, sy, 21, ty + 11, Bc[1]); return; }
         if (st.carry === 'baby') { arm(sx, sy, 21, ty + 6, Bc[1]); const Pk = ramp('#f2a7c0'); P(16, ty + 3, 8, 5, Pk[1]); P(16, ty + 3, 8, 1, Pk[2]); P(21, ty + 3, 3, 3, S[1]); return; }
         if (st.carry === 'phone') { arm(sx, sy, 21, ty + 5, Bc[1]); P(21, ty + 2, 3, 5, '#2a2f3a'); P(22, ty + 3, 2, 3, '#d8efff'); return; }
         if (look.staff) { arm(sx, sy, 22, ty + 6, Bc[1]); staff(23, ty + 6); return; }   // planted out in front, clear of the face
-        const hx = sx + armSw, hy = ty + 8;
+        const hx = sx + armSw, hy = ty + 8 - (Math.abs(armSw) >= 3 ? 1 : 0) - breath;
         arm(sx, sy, hx, hy, Bc[1]);
         if (held) weapon(held, hx, hy, hx + 6, hy + 6);
         return;
@@ -258,10 +285,12 @@
       const L = [8, ty + 1], R = [23, ty + 1], mir = back ? -1 : 1;
       const both = (lx, ly, rx, ry) => { arm(L[0], L[1], lx, ly, Bc[back ? 1 : 0]); arm(R[0], R[1], rx, ry, Bc[back ? 0 : 1]); };
       if (atk) {
-        const Hs = front ? [[25, ty - 4, 27, ty - 15], [20, ty + 6, 9, ty + 13], [16, ty + 9, 7, ty + 17]] : [[24, ty - 4, 24, ty - 15], [16, ty - 4, 6, ty - 10], [9, ty + 5, 3, ty + 13]];
-        const H = Hs[q]; arm(L[0], L[1], 8, ty + 9, Bc[0]); if (back) { arm(R[0], R[1], H[0], H[1], Bc[1]); } else arm(R[0], R[1], H[0], H[1], Bc[1]);
+        const Hs = front ? [[25, ty - 4, 27, ty - 15], [26, ty - 6, 29, ty - 15], [20, ty + 6, 9, ty + 13], [16, ty + 9, 7, ty + 17], [18, ty + 10, 13, ty + 18]]
+          : [[24, ty - 4, 24, ty - 15], [25, ty - 6, 26, ty - 15], [16, ty - 4, 6, ty - 10], [9, ty + 5, 3, ty + 13], [11, ty + 8, 6, ty + 15]];
+        const H = Hs[q5]; arm(L[0], L[1], q5 === 2 ? 6 : 8, ty + 9, Bc[0]); arm(R[0], R[1], H[0], H[1], Bc[1]);
         if (held) weapon(held, H[0], H[1], held === 'axe' ? H[0] + (H[2] - H[0]) * 0.8 : H[2], held === 'axe' ? H[1] + (H[3] - H[1]) * 0.8 : H[3]);
-        if (q === 1 && held) fx.push(() => front ? arc(R[0], R[1], 13, -1.25, 2.5, '#f4f8ff', '#bfd8ff') : arc(16, ty + 2, 13, -0.3, -2.9, '#f4f8ff', '#bfd8ff'));
+        if (q5 === 2 && held) fx.push(() => front ? arc(R[0], R[1], 13, -1.25, 2.5, '#f4f8ff', '#bfd8ff') : arc(16, ty + 2, 13, -0.3, -2.9, '#f4f8ff', '#bfd8ff'));
+        if (q5 === 3 && held) fx.push(() => front ? arc(R[0], R[1], 13, 1.0, 2.6, '#dfe9ff', null) : arc(16, ty + 2, 13, -1.8, -3.0, '#dfe9ff', null));
         return;
       }
       if (pose === 'cast') { arm(L[0], L[1], 8, ty + 9, Bc[0]); arm(R[0], R[1], 20, ty + 7, Bc[1]); fx.push(() => orb(back ? 21 : 20, back ? ty + 2 : ty + 6, '#e8f7ff', '#7cc6ff')); return; }
@@ -271,17 +300,34 @@
       if (st.carry === 'baby' && front) { both(11, ty + 7, 20, ty + 7); const Pk = ramp('#f2a7c0'); P(11, ty + 4, 10, 5, Pk[1]); P(11, ty + 4, 10, 1, Pk[2]); P(11, ty + 8, 10, 1, Pk[0]); P(13, ty + 4, 4, 3, S[1]); return; }
       if (st.carry === 'phone' && front) { both(14, ty + 7, 18, ty + 7); P(14, ty + 3, 4, 6, '#2a2f3a'); P(15, ty + 4, 2, 4, '#d8efff'); return; }
       void mir;
-      const lw = (back ? -armSw : armSw) > 0 ? 1 : 0, rw = (back ? armSw : -armSw) > 0 ? 1 : 0;
-      P(L[0] - 1, L[1], sl, 8 + lw, Bc[0]); P(L[0] - 1, L[1], 1, 8 + lw, Bc[0]); hand(L[0], L[1] + 9 + lw);
-      P(R[0] - 1, R[1], sl, 8 + rw, Bc[1]); P(R[0] + 1, R[1], 1, 8 + rw, Bc[0]); hand(R[0], R[1] + 9 + rw);
-      if (st.held && !back) weapon(st.held, R[0], R[1] + 10 + rw, R[0] + 3, R[1] + 19 + rw);
+      // arms swing against the legs: the forward hand comes in front of the body and rides up, the back one trails out
+      const ls = back ? -armSw : armSw, rs = -ls;
+      const swingArm = (S0, s, col, dark, side) => {
+        const fwd = s > 0 ? s : 0, bk = s < 0 ? -s : 0, hx = S0[0] - side * Math.round(fwd * 0.7) + side * (bk >= 3 ? 1 : 0), hy = S0[1] + 9 - Math.round(fwd * 0.6) - breath;
+        for (let y = S0[1]; y < hy; y++) { const k = (y - S0[1]) / Math.max(1, hy - S0[1]), x = Math.round(S0[0] + (hx - S0[0]) * k); P(x - 1, y, sl, 1, col); P(side < 0 ? x - 1 : x + 1, y, 1, 1, dark); }
+        hand(hx, hy); return [hx, hy];
+      };
+      const lh = swingArm(L, ls, Bc[0], Bc[0], -1), rh = swingArm(R, rs, Bc[1], Bc[0], 1);
+      const rw = rh[1] - R[1] - 9;
+      if (st.held && !back) weapon(st.held, rh[0], rh[1] + 1, rh[0] + 3, rh[1] + 10);
+      void lh; void rw;
       if (st.held && back) weapon(st.held, L[0], L[1] + 10, L[0] - 3, L[1] + 19);
       if (look.staff) staff(back ? L[0] - 2 : R[0] + 2, R[1] + 9);
     };
     const staff = (x, hy) => { line(x, hy - 18, x, FY, '#6b4a2e', 1); P(x - 1, hy - 21, 3, 3, '#9fd8ff'); fx.push(() => { P(x, hy - 22, 1, 1, '#ffffff'); }); };
     const arc = (cx, cy, r, a0, a1, c0, c1) => { const n = Math.ceil(Math.abs(a1 - a0) * r * 1.5); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, k = i / n; P(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, c0); if (c1 && k > 0.25) P(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1), 1, 1, c1); } };
-    const orb = (x, y, c0, c1) => { P(x - 1, y - 2, 3, 5, c1); P(x - 2, y - 1, 5, 3, c1); P(x - 1, y - 1, 3, 3, c0); P(x + 3, y - 3, 1, 1, c1); P(x - 3, y + 2, 1, 1, c1); };
-    const sparkles = (pts, c0, c1) => pts.forEach(([x, y]) => { P(x, y - 1, 1, 3, c1); P(x - 1, y, 3, 1, c1); P(x, y, 1, 1, c0); });
+    // the mana orb swells and shrinks, with two motes circling it
+    const orb = (x, y, c0, c1) => {
+      const big = af % 4 === 1 || af % 4 === 2;
+      if (big) { P(x - 2, y - 3, 5, 7, c1); P(x - 3, y - 2, 7, 5, c1); P(x - 1, y - 2, 3, 5, c0); P(x - 2, y - 1, 5, 3, c0); }
+      else { P(x - 1, y - 2, 3, 5, c1); P(x - 2, y - 1, 5, 3, c1); P(x - 1, y - 1, 3, 3, c0); }
+      for (const o of [0, Math.PI]) { const a = af / 8 * 6.283 + o; P(x + Math.round(Math.cos(a) * 5), y + Math.round(Math.sin(a) * 3), 1, 1, o ? c1 : c0); }
+    };
+    // healing sparkles drift upward and twinkle in turn
+    const sparkles = (pts, c0, c1) => pts.forEach(([x, y], i) => {
+      const yy = y - ((af + i * 3) % 6), on = (af + i) % 3 !== 0;
+      if (on) { P(x, yy - 1, 1, 3, c1); P(x - 1, yy, 3, 1, c1); P(x, yy, 1, 1, c0); } else P(x, yy, 1, 1, c1);
+    });
 
     // ---- head
     const head = () => {
@@ -344,7 +390,7 @@
         const browY = oy + 5, mirror = xs.length === 2 && i === 1;
         if (pose === 'hurt') { const a = mirror ? 2 : 0, b = mirror ? 0 : 2; P(x + a, oy + 7, 1, 1, EYE); P(x + 1, oy + 8, 1, 1, EYE); P(x + a, oy + 9, 1, 1, EYE); void b; }
         else if (blink) P(x, oy + 9, 3, 1, EYE);
-        else { P(x, oy + 7, 3, 3, EYE); P(mirror ? x + 1 : x, oy + 7, 1, 1, '#ffffff'); P(mirror ? x : x + 2, oy + 9, 1, 1, '#4a3a38'); }
+        else { const gx = xs.length === 2 ? x + glance : x; P(gx, oy + 7, 3, 3, EYE); P(mirror ? gx + 1 : gx, oy + 7, 1, 1, '#ffffff'); P(mirror ? gx : gx + 2, oy + 9, 1, 1, '#4a3a38'); }
         if (atk || pose === 'cast') { P(x, browY + (mirror ? 1 : 0), 2, 1, Hh[0]); P(x + 2, browY + (mirror ? 0 : 1), 1, 1, Hh[0]); }
         else P(x, browY, 3, 1, style === 'bald' && look.beard ? ramp(look.beard)[0] : Hh[0]);
       });
@@ -374,6 +420,7 @@
     };
 
     // ---- compose, back to front
+    if (shake) g.translate(shake, 0);
     if (side) g.translate(lean, 0);
     cape(true);
     if (!back) { backItem(st.backA); backItem(st.backB); }
@@ -387,7 +434,7 @@
     arms(true);
     if (side) g.translate(-lean, 0);
     if (st.flash) tint(g, PW, PH, 'rgba(255,255,255,0.75)');
-    if (pose === 'hurt') tint(g, PW, PH, 'rgba(255,80,80,0.22)');
+    if (pose === 'hurt') tint(g, PW, PH, af % 2 ? 'rgba(255,80,80,0.32)' : 'rgba(255,80,80,0.16)');
     outline(g, PW, PH);
     if (side) g.translate(lean, 0);
     fx.forEach(fn => fn());
@@ -395,111 +442,160 @@
   }
 
   // ------------------------------------------------------------------ slime (26 x 20 px)
-  // a glossy dome that wobbles while it hops (6 frames) and breathes and blinks when it sits (12 frames)
+  // moving, it hops in 8 frames: squat, spring up tall and thin, hang at the top, drop, splat wide, settle.
+  // sitting, it jiggles, a bubble rises through it, the shine slides, and it blinks (16 frames)
+  const HOP = { w: [4, -3, -2, -1, -2, 5, 2, 0], h: [-3, 2, 1, 0, 1, -4, -1, 0], lift: [0, 1, 3, 4, 2, 0, 0, 0] };
   function drawSlime(c, look, st) {
     const g = c.ctx, w = 26, h = 20; g.clearRect(0, 0, w, h);
     const { P, ell } = pen(g);
-    const G = ramp(look.body || '#7cc46a'), f = st.frame | 0, mv = st.pose === 'walk';
-    const s = mv ? [0, 1, 2, 1, 0, -1][f % 6] : [0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0][f % 12];
-    const base = 18, wd = 20 + s, ht = 13 - s, cx = 13, top = base - ht;
+    const G = ramp(look.body || '#7cc46a'), f = st.frame | 0, mv = st.pose === 'walk', hf = f % 8, idf = f % 16;
+    const jig = [0, 0, 1, 1, 1, 0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0][idf];
+    const dw = mv ? HOP.w[hf] : jig, dh = mv ? HOP.h[hf] : -jig, lift = mv ? HOP.lift[hf] : 0;
+    const base = 18 - lift, wd = 20 + dw, ht = 13 + dh, cx = 13, top = base - ht;
     for (let y = top; y <= base; y++) {
       const t = (base - y) / ht, hw = Math.max(2, Math.round((wd / 2) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.4)))));
       P(cx - hw, y, hw * 2, 1, y >= base - 1 ? G[0] : G[1]); P(cx - hw, y, 1, 1, G[0]);
     }
-    P(cx - wd / 2 - 1, base, wd + 2, 1, G[0]);                                         // puddle lip
-    ell(cx + 1, top + ht * 0.55, Math.round(wd * 0.28), Math.max(2, Math.round(ht * 0.25)), G[2]);   // lit core
-    P(cx - 6, top + 2, 3, 2, '#ffffff'); P(cx - 7, top + 4, 1, 2, '#ffffff'); P(cx - 3, top + 1, 1, 1, G[2]);
+    if (lift === 0) P(cx - wd / 2 - 1, base, wd + 2, 1, G[0]);                            // puddle lip on the ground
+    else { P(cx - 4, base + 1, 2, 1, G[0]); P(cx + 3, base + 1, 2, 2, G[0]); }             // drips trailing off it in the air
+    if (mv && hf === 5) { P(1, 18, 2, 1, G[1]); P(23, 18, 2, 1, G[1]); P(3, 16, 1, 1, G[2]); P(22, 16, 1, 1, G[2]); }  // splash on landing
+    ell(cx + 1, top + ht * 0.55, Math.max(2, Math.round(wd * 0.28)), Math.max(2, Math.round(ht * 0.25)), G[2]);   // lit core
+    const sh = mv ? 0 : (idf >> 2) % 2;
+    P(cx - 6 + sh, top + 2, 3, 2, '#ffffff'); P(cx - 7 + sh, top + 4, 1, 2, '#ffffff'); P(cx - 3 + sh, top + 1, 1, 1, G[2]);
+    if (!mv) { const by = base - 2 - Math.floor(idf * ht / 18); if (by > top + 2) { P(cx + 4, by, 2, 2, G[2]); P(cx + 4, by, 1, 1, '#ffffff'); } }
     if (st.dir !== 'back') {
-      const ex = st.dir === 'side' ? 3 : 0, ey = top + Math.round(ht * 0.45), shut = !mv && f % 12 === 11;
+      const ex = st.dir === 'side' ? 3 : 0, ey = top + Math.round(ht * 0.45) - (mv && lift >= 3 ? 1 : 0), shut = (!mv && idf === 15) || (mv && hf === 5);
       for (const x of [cx - 5 + ex, cx + 2 + ex]) {
         if (shut) P(x, ey + 2, 3, 1, '#1d2530');
         else { P(x, ey, 3, 4, '#ffffff'); P(x + 1, ey + 1, 2, 3, '#1d2530'); P(x + 1, ey + 1, 1, 1, '#ffffff'); }
       }
-      P(cx - 1 + ex, ey + 5, 3, 1, '#2d4a26'); if (mv && s >= 1) P(cx + ex, ey + 6, 1, 1, '#2d4a26');
+      if (mv && lift >= 3) { P(cx - 1 + ex, ey + 5, 3, 2, '#2d4a26'); }                    // "wheee": mouth open at the top of the hop
+      else P(cx - 1 + ex, ey + 5, 3, 1, '#2d4a26');
     }
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
   }
 
   // ------------------------------------------------------------------ wolf, side view facing right (42 x 27 px)
-  // gallop in 6 frames, idle breathing with a tail wag (8 frames), lunge with open jaws; the boss has a mane and a scar
-  const GALLOP = { fa: [3, 2, 0, -2, -3, 0], fb: [2, 0, -2, -3, 0, 3], ba: [-3, -1, 2, 3, 1, -2], bb: [-2, 2, 3, 1, -2, -3], lift: [0, -1, -2, -1, 0, 0], tail: [0, 1, 2, 1, 0, -1] };
+  // gallop in 8 frames: the spine stretches and bunches, legs reach and gather in pairs, the head dips and the tail
+  // streams; idle it pants with its tongue out, breathes, wags and flicks an ear; lunge with open jaws.
+  // The boss has a mane and a scar.
+  const EXT = [1, 0.6, 0, -0.6, -1, -0.6, 0, 0.6];
   function drawWolf(c, look, st) {
     const g = c.ctx, w = 42, h = 27; g.clearRect(0, 0, w, h);
     const { P, line, ell } = pen(g);
     const Wc = ramp(look.body || '#6d6f7c'), Lc = ramp(look.light || '#c9cad3'), f = st.frame | 0, run = st.pose === 'walk', lunge = st.pose === 'atk', boss = !!look.boss;
-    const gf = f % 6, idf = f % 8;
-    const lift = run ? GALLOP.lift[gf] : 0, reach = lunge ? 2 : 0, breathe = !run && !lunge && idf >= 4 ? 1 : 0;
-    const off = (k) => run ? GALLOP[k][gf] : lunge ? { fa: 4, fb: 3, ba: -3, bb: -2 }[k] : 0;
+    const gf = f % 8, idf = f % 8, ex = run ? EXT[gf] : 0;
+    const lift = run ? [-2, -2, -1, 0, 0, 0, -1, -2][gf] : 0, reach = lunge ? 2 : 0, breathe = !run && !lunge && idf >= 4 ? 1 : 0;
+    const stretch = run ? Math.round(ex * 1.5) : 0;
+    const fr = Math.round(ex > 0 ? 5 * ex : 2.5 * ex), hr = Math.round(ex > 0 ? -5 * ex : -2.5 * ex);   // reach far, gather only a little under the belly
+    const off = (k) => run ? { fa: fr, fb: fr - 2, ba: hr, bb: hr + 2 }[k]
+      : lunge ? { fa: 4, fb: 3, ba: -3, bb: -2 }[k] : 0;
     const raise = (k) => run && Math.abs(off(k)) < 2 ? 1 : 0;
-    const leg = (x, k, col, paw) => { const top = 17 + lift, fy = 24 - raise(k), dx = off(k); line(x, top, x + dx, fy, col, 2); P(x + dx - 1, fy + 1, 3, 1, paw); };
+    const hipY = 17 + lift + (run && ex < 0 ? -1 : 0), chestY = 17 + lift + (run && ex > 0 ? -1 : 0);
+    // a leg in two segments: a front leg bends its wrist back as it lifts, a hind leg kinks at the hock
+    const leg = (x, k, col, paw, hind) => {
+      const top = hind ? hipY : chestY, fy = 24 - raise(k), dx = off(k), my = Math.round((top + fy) / 2) + 1;
+      const mx = x + Math.round(dx * 0.5) + (hind ? -2 : raise(k) ? -1 : 1);
+      line(x, top, mx, my, col, 2); line(mx, my, x + dx, fy, col, 2); P(x + dx - 1, fy + 1, 3, 1, paw);
+    };
     // tail
-    const tw = run ? GALLOP.tail[gf] : lunge ? -2 : [0, -1, -2, -1, 0, 1, 2, 1][idf];
-    line(10, 11 + lift, 5, 8 + lift + tw, Wc[1], 3); line(5, 8 + lift + tw, 2, 11 + lift + tw, Wc[1], 2); P(1, 10 + lift + tw, 2, 2, Lc[1]);
+    const tw = run ? Math.round(-ex * 2) : lunge ? -2 : [0, -1, -2, -1, 0, 1, 2, 1][idf];
+    const tx = 10 - stretch;
+    line(tx, 11 + lift, tx - 5, 8 + lift + tw, Wc[1], 3); line(tx - 5, 8 + lift + tw, tx - 8, 11 + lift + tw, Wc[1], 2); P(tx - 9, 10 + lift + tw, 2, 2, Lc[1]);
     // far legs
-    leg(15, 'bb', Wc[0], Wc[0]); leg(30 + reach, 'fb', Wc[0], Wc[0]);
-    // body
-    ell(13, 13 + lift, 4, 5, Wc[1]);
-    ell(20 + reach / 2, 13 + lift, 11, 5, Wc[1]);
+    leg(15 - stretch, 'bb', Wc[0], Wc[0], true); leg(30 + reach + stretch, 'fb', Wc[0], Wc[0], false);
+    // body: haunch, barrel, chest; it lengthens as the legs reach and bunches as they gather
+    ell(13 - stretch, 13 + lift + (hipY - 17 - lift), 4, 5, Wc[1]);
+    ell(20 + reach / 2, 13 + lift, 11 + Math.max(0, stretch), 5 - (ex < -0.5 ? 0 : 0), Wc[1]);
     ell(20 + reach / 2, 16 + lift, 9, 1, Lc[0]);
-    P(12, 8 + lift, 14, 1, Wc[2]); P(14, 9 + lift, 2, 1, Wc[2]); P(19, 9 + lift, 3, 1, Wc[2]); P(24, 9 + lift, 2, 1, Wc[2]);
-    P(9, 13 + lift, 1, 4, Wc[0]); P(15, 15 + lift, 1, 2, Wc[0]);
-    if (boss) ell(28 + reach, 10 + lift, 4, 6, Wc[0]);
-    ell(29 + reach, 13 + lift, 3, 4 + breathe, Lc[1]);
-    // neck and head
-    const hx = 30 + reach, hy = (lunge ? 9 : 7) + lift;
-    line(27 + reach, 12 + lift, hx + 1, hy + 1, Wc[1], 5);
+    P(12 - stretch, 8 + lift, 14 + stretch * 2, 1, Wc[2]); P(14, 9 + lift, 2, 1, Wc[2]); P(19, 9 + lift, 3, 1, Wc[2]); P(24, 9 + lift, 2, 1, Wc[2]);
+    P(9 - stretch, 13 + lift, 1, 4, Wc[0]); P(15, 15 + lift, 1, 2, Wc[0]);
+    if (boss) ell(28 + reach + stretch, 10 + lift, 4, 6, Wc[0]);
+    ell(29 + reach + stretch, 13 + lift, 3, 4 + breathe, Lc[1]);
+    // neck and head: the head dips on each reach and comes up as the legs gather
+    const hx = 30 + reach + stretch, hy = (lunge ? 9 : 7) + lift + (run ? (ex > 0.5 ? 1 : 0) : 0) + (breathe && !lunge ? 0 : 0);
+    line(27 + reach + stretch, 12 + lift, hx + 1, hy + 1, Wc[1], 5);
     ell(hx + 2, hy, 4, 3, Wc[1]); P(hx + 1, hy + 2, 4, 2, Lc[1]);
     P(hx + 5, hy, 4, 3, Wc[1]); P(hx + 5, hy + 2, 4, 1, Lc[1]); P(hx + 5, hy, 4, 1, Wc[2]); P(hx + 9, hy, 1, 2, '#1d2530');
-    P(hx, hy - 5, 2, 3, Wc[1]); P(hx + 1, hy - 6, 1, 1, Wc[1]); P(hx, hy - 4, 1, 2, '#8a6a6a'); P(hx + 3, hy - 4, 2, 2, Wc[0]);
+    // ears: laid back at a run, pricked when still, one flicks now and then
+    const earBack = run || lunge, flick = !run && !lunge && idf === 6;
+    if (earBack) { P(hx - 1, hy - 4, 3, 2, Wc[1]); P(hx - 2, hy - 4, 1, 1, Wc[1]); P(hx, hy - 3, 1, 1, '#8a6a6a'); }
+    else { P(hx, hy - 5 + (flick ? 1 : 0), 2, 3, Wc[1]); P(hx + 1, hy - 6 + (flick ? 1 : 0), 1, 1, Wc[1]); P(hx, hy - 4, 1, 2, '#8a6a6a'); }
+    P(hx + 3, hy - 4, 2, 2, Wc[0]);
     P(hx + 4, hy - 1, 2, 1, look.eye || '#ffd04a'); P(hx + 5, hy - 1, 1, 1, '#1d2530');
     if (boss) { P(hx + 3, hy - 3, 1, 4, '#d8b0b0'); P(hx + 4, hy - 2, 1, 1, '#d8b0b0'); }
     if (lunge) { P(hx + 5, hy + 3, 4, 1, '#6a2a2a'); P(hx + 4, hy + 4, 4, 1, Wc[1]); P(hx + 6, hy + 3, 1, 1, '#ffffff'); P(hx + 8, hy + 3, 1, 1, '#ffffff'); P(hx + 6, hy + 4, 1, 1, '#ffffff'); }
+    else if (!run) { P(hx + 6, hy + 3, 3, 1, '#6a2a2a'); P(hx + 6, hy + 4, 2, 1 + (idf % 2), '#d8707a'); }   // panting
+    else if (gf % 4 === 1) P(hx + 7, hy + 3, 2, 1, '#6a2a2a');
     // near legs
-    leg(13, 'ba', Wc[1], Wc[0]); leg(28 + reach, 'fa', Wc[1], Wc[0]);
+    leg(13 - stretch, 'ba', Wc[1], Wc[0], true); leg(28 + reach + stretch, 'fa', Wc[1], Wc[0], false);
+    if (run && (gf === 3 || gf === 7)) { P(2, 25, 2, 1, '#b8ac90'); P(4, 24, 1, 1, '#c8bca0'); }   // kicked-up dust
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
     if (boss) { P(hx + 4, hy - 1, 2, 1, look.eye || '#ff3a2a'); }
   }
 
   // ------------------------------------------------------------------ wisp (26 x 26 px)
+  // a flame with a face: its tip licks side to side, wisps trail and curl underneath, the core pulses,
+  // sparks lift off it and it blinks (16 frames)
   function drawWisp(c, look, st) {
     const g = c.ctx, w = 26, h = 26; g.clearRect(0, 0, w, h);
     const { P, ell } = pen(g);
-    const Wc = ramp(look.body || '#b7a6d6'), f = st.frame | 0, bob = [0, -1, -2, -1, 0, 1][f % 6];
-    const cx = 13, cy = 13 + bob;
-    P(cx - 1, cy - 8, 2, 3, Wc[2]); P(cx - 3, cy - 6, 6, 3, Wc[1]);
-    ell(cx, cy, 6, 6, Wc[1]); ell(cx, cy, 4, 4, Wc[2]);
-    P(cx - 3, cy + 5, 2, 3, Wc[0]); P(cx + 1, cy + 5, 2, 4, Wc[0]);
-    P(cx - 3, cy - 1, 2, 2, '#1d1624'); P(cx + 1, cy - 1, 2, 2, '#1d1624');
-    P(cx - 2, cy - 1, 1, 1, '#ff4d57'); P(cx + 2, cy - 1, 1, 1, '#ff4d57');
+    const Wc = ramp(look.body || '#b7a6d6'), f = st.frame | 0, ff = f % 8, bob = [0, -1, -2, -2, -1, 0, 1, 1][ff];
+    const cx = 13, cy = 13 + bob, sway = [-1, 0, 1, 1, 0, -1, -1, 0][ff];
+    // licking tip
+    P(cx - 1 + sway * 2, cy - 10, 2, 2, Wc[2]); P(cx - 1 + sway, cy - 8, 2, 3, Wc[2]); P(cx - 3 + sway, cy - 6, 6, 3, Wc[1]);
+    if (ff % 4 === 1) P(cx + 3, cy - 7, 1, 2, Wc[1]); if (ff % 4 === 3) P(cx - 4, cy - 7, 1, 2, Wc[1]);
+    ell(cx, cy, 6, 6, Wc[1]);
+    const core = ff % 4 < 2 ? 4 : 3; ell(cx, cy, core, core, Wc[2]);
+    // trailing wisps, curling in turn
+    const t1 = [3, 4, 5, 4][ff % 4], t2 = [5, 4, 3, 4][ff % 4];
+    P(cx - 4, cy + 5, 2, t1, Wc[0]); P(cx - 5 + (ff % 2), cy + 5 + t1, 1, 1, Wc[0]);
+    P(cx + 1, cy + 5, 2, t2, Wc[0]); P(cx + 3 - (ff % 2), cy + 5 + t2, 1, 1, Wc[0]);
+    P(cx - 1, cy + 5, 1, 2, Wc[0]);
+    const shut = f % 16 === 15;
+    if (shut) { P(cx - 3, cy, 2, 1, '#1d1624'); P(cx + 1, cy, 2, 1, '#1d1624'); }
+    else { P(cx - 3, cy - 1, 2, 2, '#1d1624'); P(cx + 1, cy - 1, 2, 2, '#1d1624'); P(cx - 2, cy - 1, 1, 1, '#ff4d57'); P(cx + 2, cy - 1, 1, 1, '#ff4d57'); }
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
+    // sparks lifting off (drawn after the outline so they float free)
+    for (let i = 0; i < 3; i++) { const k = (ff + i * 3) % 8, sx = cx - 5 + i * 5 + (k % 2), sy = cy - 6 - k; if (sy > 0) P(sx, sy, 1, 1, k < 5 ? Wc[2] : Wc[1]); }
   }
 
   // ------------------------------------------------------------------ hollow stag (48 x 44 px)
+  // walks in 8 frames on four legs in diagonal pairs, the head nodding with each step; standing, it breathes,
+  // the core in its open ribs throbs and violet smoke curls up out of it (16 frames)
   function drawStag(c, look, st) {
     const g = c.ctx, w = 48, h = 44; g.clearRect(0, 0, w, h);
     const { P, line, ell } = pen(g);
     const Sc = ramp(look.body || '#463f52'), Ac = ramp('#dcd6c8'), f = st.frame | 0;
-    const run = st.pose === 'walk', atk = st.pose === 'atk', gf = f % 6;
-    const lift = run ? [0, -1, -2, -1, 0, 0][gf] : 0;
-    const leg = (x, dx, col) => { line(x, 27 + lift, x + dx, 40, col, 2); P(x + dx - 1, 40, 3, 2, '#1e1a24'); };
-    const lx = run ? [3, 1, -2, -3, -1, 2][gf] : 0;
-    leg(15, -lx, Sc[0]); leg(31, lx, Sc[0]);
+    const run = st.pose === 'walk', atk = st.pose === 'atk', gf = f % 8, idf = f % 16;
+    const ph = gf / 8 * 6.283, lift = run ? -Math.round(Math.abs(Math.sin(ph)) * 1.5) : 0;
+    const breathe = !run && !atk && idf >= 6 && idf < 13 ? 1 : 0;
+    // leg: dx swings it, a leg moving forward lifts and bends at the knee
+    const leg = (x, p, col) => {
+      const dx = run ? Math.round(3.5 * Math.sin(ph + p)) : 0, up = run && Math.cos(ph + p) > 0.3 ? 2 : 0, top = 27 + lift, fy = 40 - up, my = 34 - up;
+      const mx = x + Math.round(dx * 0.5) + (up ? 2 : 0);
+      line(x, top, mx, my, col, 2); line(mx, my, x + dx, fy, col, 2); P(x + dx - 1, fy, 3, 2, '#1e1a24');
+    };
+    leg(15, Math.PI, Sc[0]); leg(31, 0, Sc[0]);
     // hollowed chest + torso
-    ell(18, 22 + lift, 10, 6, Sc[1]);
-    ell(28, 21 + lift, 8, 7, Sc[1]);
-    // hollow ribcage void & glowing core
+    ell(18, 22 + lift, 10, 6 + breathe, Sc[1]);
+    ell(28, 21 + lift, 8, 7 + breathe, Sc[1]);
+    // hollow ribcage void & throbbing core
     ell(26, 22 + lift, 4, 4, '#1a1422');
-    P(25, 21 + lift, 3, 3, '#c07aff'); P(26, 22 + lift, 1, 1, '#ffffff');
-    // ribs
+    const pulse = run ? gf % 4 < 2 : idf % 8 < 4;
+    if (pulse) { P(24, 20 + lift, 5, 5, '#8a4ad0'); P(25, 21 + lift, 3, 3, '#c07aff'); } else P(25, 21 + lift, 3, 3, '#c07aff');
+    P(26, 22 + lift, 1, 1, '#ffffff');
     for (const rx of [23, 26, 29]) line(rx, 18 + lift, rx, 25 + lift, Ac[0], 1);
-    // neck & skull head
-    const hx = atk ? 37 : 34, hy = (atk ? 16 : 12) + lift;
+    // neck & skull head: nods with the stride, lifts with each breath
+    const nod = run ? Math.round(Math.sin(ph * 2) * 1) : -breathe;
+    const hx = atk ? 37 : 34, hy = (atk ? 16 : 12) + lift + nod;
     line(30, 19 + lift, hx, hy + 2, Sc[1], 5);
     ell(hx + 3, hy + 1, 5, 4, Ac[1]); P(hx + 6, hy + 1, 4, 3, Ac[2]); P(hx + 9, hy + 2, 2, 2, '#1d1624');
     P(hx + 4, hy, 2, 2, '#ff3b45');
+    if (atk) { P(hx + 7, hy + 4, 4, 1, '#1d1624'); P(hx + 6, hy + 5, 3, 1, Ac[0]); }   // jaw dropped
     // towering antlers
     line(hx + 1, hy - 2, hx - 4, hy - 10, Ac[1], 2);
     line(hx - 4, hy - 10, hx - 9, hy - 13, Ac[2], 1);
@@ -508,9 +604,11 @@
     line(hx + 6, hy - 11, hx + 10, hy - 14, Ac[2], 1);
     line(hx + 4, hy - 8, hx + 3, hy - 14, Ac[2], 1);
     // near legs
-    leg(13, lx, Sc[1]); leg(29, -lx, Sc[1]);
+    leg(13, 0, Sc[1]); leg(29, Math.PI, Sc[1]);
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
+    // smoke curling up out of the ribs (after the outline: loose, soft pixels)
+    for (let i = 0; i < 3; i++) { const k = ((run ? gf * 2 : idf) + i * 5) % 16, sx = 26 + Math.round(Math.sin(k * 0.8 + i) * 2), sy = 18 + lift - k; if (sy > 1 && k > 1) P(sx, sy, k < 8 ? 2 : 1, 1, k < 6 ? '#b48ae0' : '#7a5a9a'); }
   }
 
   const KINDS = {
