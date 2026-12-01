@@ -1003,8 +1003,9 @@
     for (const h of W.herbs) { if (!h.alive) continue; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < Math.min(nd, 36)) { nd = d; near = { type: 'herb', o: h }; } }
     if (W.well && Math.hypot(W.well.x - p.x, W.well.y - p.y) < 66 && Q('q_fever') === 'active' && !S.flags.wellSeen) near = { type: 'well' };
     if (!near && W.blackMonolith && Math.hypot(W.blackMonolith.x - p.x, W.blackMonolith.y - p.y) < 58) near = { type: 'monolith' };
+    for (const c of (W.caches || [])) { if (S.flags['cache_' + c.id]) continue; const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < Math.min(nd, 46)) { nd = d; near = { type: 'cache', o: c }; } }
     const verb = IN.touch ? 'Tap USE' : 'E';
-    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : `${verb} · Look into the well`) : null);
+    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : near.type === 'cache' ? `${verb} · Open the hidden cache` : `${verb} · Look into the well`) : null);
     if (IN.take('use') && near) {
       if (near.type === 'npc') { AU.sfx('ui'); talk(near.o); }
       else if (near.type === 'herb') {
@@ -1020,6 +1021,12 @@
           { who: 'Kayden', thought: true, text: 'Thirty-four years of a useless life, and I still remember one thing from school. Boil your water.' },
           { who: 'LEDGER', text: '[EARTHBORN] Modern knowledge detected. Tell your mother.' },
         ]);
+      } else if (near.type === 'cache') {
+        const c = near.o; S.flags['cache_' + c.id] = true;
+        S.counts.herbs += c.herbs || 3; L.charXP(c.xp || 60, true); AU.sfx('pick');
+        E.burst(c.x, c.y - 10, '#f2c94c', 16, 80); E.float(c.x, c.y - 26, `+${c.xp || 60} XP`, '#f2c94c');
+        U.log(`Hidden cache found: ${c.label}. +${c.xp || 60} XP, +${c.herbs || 3} herbs`, 'new');
+        L.save();
       } else if (near.type === 'monolith') {
         AU.sfx('glitch');
         if (!S.flags.monolithSeen) {
@@ -1124,7 +1131,7 @@
     const cam = { x: Math.round(G.cam.x * s) / s, y: Math.round(G.cam.y * s) / s };
     W.drawGround(ctx, cam, Math.ceil(sw) + 1, Math.ceil(sh) + 1, G.t);
     ctx.translate(-cam.x, -cam.y);
-    const st = { t: G.t, cam, vw: sw, vh: sh, px: p.x, py: p.y, fadeNear: true, ledgerMarks: !!L.S.flags.hatchet, tracksVisible: L.S.skills.tracking.unlocked, wellClean: !!L.S.flags.wellClean };
+    const st = { t: G.t, cam, vw: sw, vh: sh, px: p.x, py: p.y, fadeNear: true, ledgerMarks: !!L.S.flags.hatchet, tracksVisible: L.S.skills.tracking.unlocked, wellClean: !!L.S.flags.wellClean, cacheOpen: (id) => !!L.S.flags['cache_' + id] };
     W.drawTracks(ctx, st);
     W.drawHerbs(ctx, st);
     const list = W.sortables(cam, sw, sh);

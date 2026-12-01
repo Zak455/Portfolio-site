@@ -231,6 +231,7 @@
   const getMW = () => ((window.AB && AB.World && AB.World.W) || 92) * U;
   const getMD = () => ((window.AB && AB.World && AB.World.H) || 64) * U;
   const wx = (px) => px / TS * U - getMW() / 2, wz = (py) => py / TS * U - getMD() / 2;
+  const gH = (px, py) => (window.AB && AB.World && AB.World.heightAt) ? AB.World.heightAt(px, py) : 0;
 
   // the ground: painted from the real tile map (paths, fields, yard, garden, forest floor, the stone clearing)
   function groundTexture(world) {
@@ -352,15 +353,15 @@
     const mk = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); m.castShadow = m.receiveShadow = true; m.count = n; parent.add(m); return m; };
     const trunks = mk(trunkG, paint(PAL.trunk), trees.length), balls = mk(ballG, paint('#ffffff'), round.length), smalls = mk(small, paint('#ffffff'), round.length), fir = mk(firG, paint('#ffffff'), firs.length);
     const c = new THREE.Color();
-    trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95));
-    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), 0, wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.blighted ? '#1f1a26' : t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
-    firs.forEach((t, i) => { K.place(fir, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s); fir.setColorAt(i, c.set(t.blighted ? '#2c2338' : t.dark ? PAL.leaf[3] : PAL.leaf[1])); });
+    trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95));
+    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), gH(t.x, t.y), wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.blighted ? '#1f1a26' : t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
+    firs.forEach((t, i) => { K.place(fir, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s); fir.setColorAt(i, c.set(t.blighted ? '#2c2338' : t.dark ? PAL.leaf[3] : PAL.leaf[1])); });
     // cutaway: trees standing between the lens and the action sink down to stumps so the player is never hidden
     function cut(cx, cz, r = 3.2) {
       const k = (t) => { const x = wx(t.x) - cx, z = wz(t.y) - cz; if (z < -0.6) return 1; const d = Math.hypot(x * 0.8, z * 0.55); return 0.25 + 0.75 * K.smooth(r * 0.6, r, d); };
-      trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95 * k(t)));
-      round.forEach((t, i) => { const s = t.s * 0.95 * k(t), p = [wx(t.x), 0, wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); });
-      firs.forEach((t, i) => K.place(fir, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s * k(t)));
+      trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95 * k(t)));
+      round.forEach((t, i) => { const s = t.s * 0.95 * k(t), p = [wx(t.x), gH(t.x, t.y), wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); });
+      firs.forEach((t, i) => K.place(fir, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * k(t)));
       trunks.instanceMatrix.needsUpdate = balls.instanceMatrix.needsUpdate = smalls.instanceMatrix.needsUpdate = fir.instanceMatrix.needsUpdate = true;
     }
     return { trunks, balls, smalls, fir, round, firs, cut };
@@ -386,7 +387,7 @@
     };
     const pick = (a) => a[Math.floor(rr.range(0, a.length * 0.999))];
     list.forEach((h, j) => {
-      root.position.set(wx(h.x), 0, wz(h.y)); root.rotation.set(0, rr.range(0, 6.283), 0); root.scale.setScalar(HS); root.updateMatrix();
+      root.position.set(wx(h.x), gH(h.x, h.y), wz(h.y)); root.rotation.set(0, rr.range(0, 6.283), 0); root.scale.setScalar(HS); root.updateMatrix();
       let top = 0.3;
       if (h.k === 0) {
         // Silverleaf: an outer rosette of grey-green leaves, an upright silvery heart, three white flowers

@@ -10,6 +10,10 @@
   // height of the walking surface under a game-pixel position: the arched bridge deck, else the ground
   // underside of the arched bridge deck at x offset dx from its centre (high enough for a duck to pass under)
   function arcY(dx) { return 0.1 + 0.5 * (1 - (dx / 1.62) * (dx / 1.62)); }
+  // terrace height under a game-pixel position, and the full walking height (terrace + bridge arch)
+  function hAt(px, py) { const Wd = AB.World; return Wd && Wd.heightAt ? Wd.heightAt(px, py) : 0; }
+  function gy(px, py) { return hAt(px, py) + deckY(px, py); }
+  const hAtW = (x, z) => hAt((x + A.MW / 2) / A.U * T, (z + A.MD / 2) / A.U * T);
   function deckY(px, py) {
     if (!bridges.length) return 0;
     const x = wx(px), z = wz(py);
@@ -24,7 +28,7 @@
     return best;
   }
   const waterMirror = { tMirror: { value: null }, uMirrorMatrix: { value: null } }; // matrix is created once THREE is loaded
-  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
+  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
   const cam = { x: 0, z: 0, init: false };
   let lastCut = { x: 1e9, z: 1e9 };
   const ZONE_PAL = {
@@ -109,7 +113,7 @@
     S.mirrors = []; S.skyLights = []; S.softLights = [];
     if (worldRoot) { scene.remove(worldRoot); disposeGroup(worldRoot); worldRoot = null; }
     npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
-    houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; life = null; fire = null; wellWater = null; herbMesh = null; herbSig = '';
+    houses = []; caches = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; life = null; fire = null; wellWater = null; herbMesh = null; herbSig = '';
     lastCut = { x: 1e9, z: 1e9 }; cam.init = false;
     makeWorld();
   };
@@ -149,6 +153,8 @@
       waterMirror.tMirror.value = rt.texture; waterMirror.uMirrorMatrix.value = new THREE.Matrix4();
       S.mirrors.push({ mesh: water, rt, u: waterMirror, y: wy, rough: 0, cam: new THREE.PerspectiveCamera() }); }
     }
+    makeTerrain(Wd, groundMat);
+    const liftFrom = land.children.length;
     // bridges
     bridges = [];
     const bridgeRows = Wd.bridgeRows || [];
@@ -183,6 +189,23 @@
         const s = p.s || 1, g = H.put(land, new THREE.DodecahedronGeometry(0.34 * s, 0), ROCKCOL[Wd.zone] || PAL.stone[1], [wx(p.x), 0.2 * s, wz(p.y)], [p.x * 0.013, p.y * 0.021, 0.2]);
         g.scale.set(1.15, 0.78, 1);
       }
+      else if (p.type === 'crate') { const s = 0.36 * (p.s || 1); H.box(land, s, s, s, '#9a7046', [wx(p.x), s / 2, wz(p.y)], 0.02, [0, (p.x + p.y) * 0.01, 0]); }
+      else if (p.type === 'barrel') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.put(g, new THREE.CylinderGeometry(0.15, 0.15, 0.4, 12), '#7a5232', [0, 0.2, 0]); for (const y of [0.08, 0.32]) H.put(g, new THREE.CylinderGeometry(0.155, 0.155, 0.03, 12), '#4a4a50', [0, y, 0]); }
+      else if (p.type === 'cart') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.box(g, 0.34, 0.24, 0.5, '#5c5c64', [0, 0.24, 0], 0.03); H.box(g, 0.28, 0.06, 0.44, '#3a3a40', [0, 0.37, 0], 0.02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) H.put(g, new THREE.CylinderGeometry(0.07, 0.07, 0.04, 10), '#2a2a2e', [sx * 0.18, 0.08, sz * 0.15], [0, 0, Math.PI / 2]); for (let i = 0; i < 3; i++) H.put(g, new THREE.DodecahedronGeometry(0.07, 0), '#8a7a6a', [(i - 1) * 0.07, 0.42, (i - 1) * 0.1]); }
+      else if (p.type === 'rail') {
+        const x0 = wx(p.x0), z0 = wz(p.y0), x1 = wx(p.x1), z1 = wz(p.y1), L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0);
+        const g = new THREE.Group(); g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = a; land.add(g);
+        for (const sx of [-0.11, 0.11]) H.box(g, 0.025, 0.03, L, '#9a9aa4', [sx, 0.03, 0], 0.005);
+        for (let k = -L / 2 + 0.1; k < L / 2; k += 0.22) H.box(g, 0.32, 0.025, 0.06, '#5a4230', [0, 0.012, k], 0.005);
+      }
+      else if (p.type === 'tunnel') {
+        const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y - 10)); land.add(g);
+        H.box(g, 0.9, 0.08, 0.3, PAL.timber, [0, 0.82, 0], 0.02); for (const sx of [-0.4, 0.4]) H.box(g, 0.09, 0.82, 0.12, PAL.timber, [sx, 0.41, 0.05], 0.02);
+        H.put(g, new THREE.PlaneGeometry(0.72, 0.78), new THREE.MeshBasicMaterial({ color: '#050407' }), [0, 0.39, -0.02], null, false);
+      }
+      else if (p.type === 'banner') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.put(g, new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), PAL.timber, [0, 0.75, 0]); H.box(g, 0.28, 0.5, 0.02, p.col || '#7a1c26', [0.15, 1.18, 0], 0.005); }
+      else if (p.type === 'timber') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); for (const sx of [-0.16, 0.16]) H.box(g, 0.06, 0.6, 0.06, PAL.timber, [sx, 0.3, 0], 0.01); H.box(g, 0.44, 0.07, 0.08, PAL.timber, [0, 0.62, 0], 0.01); }
+      else if (p.type === 'cache') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.box(g, 0.34, 0.2, 0.24, '#8a5428', [0, 0.1, 0], 0.03); H.box(g, 0.36, 0.08, 0.26, '#a8703a', [0, 0.23, 0], 0.03); H.box(g, 0.06, 0.08, 0.02, '#e8c46a', [0, 0.16, 0.13], 0.005); caches.push({ g, id: p.id }); }
       else if (p.type === 'tent') {
         const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g);
         H.put(g, new THREE.ConeGeometry(0.5, 0.78, 4), p.col || '#7a6a52', [0, 0.39, 0], [0, Math.PI / 4, 0]);
@@ -210,6 +233,8 @@
       const orb = H.put(g, new THREE.OctahedronGeometry(0.16, 0), mat, [0, 0.62, 0]);
       return { s, g, orb, mat };
     });
+    // stand every static piece on the terrace under it (instanced trees and herbs place their own heights)
+    for (let i = liftFrom; i < land.children.length; i++) { const o = land.children[i]; if (o.isInstancedMesh) continue; o.position.y += hAtW(o.position.x, o.position.z); }
     if (isInk && A.floatingPages) pagesGroup = A.floatingPages(land);
     trackMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.06, 10), new THREE.MeshBasicMaterial({ color: PAL.accent, transparent: true, opacity: 0.75, depthWrite: false }), Math.max(1, Wd.tracks.length));
     Wd.tracks.forEach((tr, i) => K.place(trackMesh, i, [wx(tr.x), 0.012, wz(tr.y)], [-Math.PI / 2, 0, 0], [1, 1.35, 1]));
@@ -264,12 +289,55 @@
 
 
 
+  // terraces: a lit top for every raised or sloped tile (textured with the same ground map) and a rock face on
+  // every edge where the ground steps down
+  function makeTerrain(Wd, groundMat) {
+    if (!Wd.cliffs || (!Wd.cliffs.length && !(Wd.ramps || []).length)) return;
+    const tw = Wd.W, th = Wd.H, top = [], tuv = [], P = (cx, cy, h) => [wx(cx * T), h + 0.006, wz(cy * T)];
+    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+      const raised = Wd.hgt[y * tw + x] > 0.01 || Wd.rampAt(x, y);
+      if (!raised) continue;
+      const c = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([fx, fy]) => P(x + fx, y + fy, Wd.surf(x, y, fx, fy)));
+      const u = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([fx, fy]) => [(x + fx) / tw, 1 - (y + fy) / th]);
+      for (const k of [0, 2, 1, 0, 3, 2]) { top.push(...c[k]); tuv.push(...u[k]); }
+    }
+    if (top.length) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(top, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tuv, 2)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.castShadow = true; land.add(m);
+    }
+    const rc = ROCKCOL[Wd.zone] || '#8a8478';
+    const rockTex = K.canvasTex(128, 128, (ctx) => {
+      ctx.fillStyle = rc; ctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.08)'; ctx.fillRect(0, i * 14 + (i * 7) % 5, 128, 5 + (i % 3) * 2); }
+      for (let i = 0; i < 260; i++) { ctx.fillStyle = `rgba(0,0,0,${0.05 + (i % 5) * 0.03})`; ctx.fillRect((i * 37) % 128, (i * 53) % 128, 3 + i % 4, 2); }
+      ctx.fillStyle = 'rgba(70,110,50,0.55)'; ctx.fillRect(0, 0, 128, 6);
+    });
+    rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping;
+    const pos = [], uv = [], nrm = [];
+    for (const c of Wd.cliffs) {
+      const a = [c.x0, c.y0], b = [c.x1, c.y1];
+      const q = [P(a[0], a[1], c.top0), P(b[0], b[1], c.top1), P(b[0], b[1], c.bot1 - 0.02), P(a[0], a[1], c.bot0 - 0.02)];
+      // nudge the face a hair toward the low side so it never z-fights the terrace edge
+      const nx = c.nx * 0.004, nz = c.ny * 0.004; q.forEach(v => { v[0] += nx; v[2] += nz; });
+      const along = (c.x0 + c.y0) * 0.5, U = [[along, c.top0 * 2], [along + 0.5, c.top1 * 2], [along + 0.5, c.bot1 * 2], [along, c.bot0 * 2]];
+      // wind each face so its front looks toward the low side (a double-sided material flips back-face normals)
+      const e1 = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], e2 = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
+      const cx = e1[1] * e2[2] - e1[2] * e2[1], cz = e1[0] * e2[1] - e1[1] * e2[0];
+      const order = (cx * c.nx + cz * c.ny) >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+      for (const k of order) { pos.push(...q[k]); uv.push(...U[k]); nrm.push(c.nx, 0, c.ny); }
+    }
+    if (pos.length) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.92, side: THREE.DoubleSide })); m.castShadow = false; m.receiveShadow = true; land.add(m);
+    }
+  }
+
   // lantern posts along the village lanes: warm practicals with a breathing flame and a glow card for bloom
   function makeLanterns(spots) {
     const glowTex = K.canvasTex(64, 64, (ctx) => { const gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(0.35, 'rgba(255,170,80,0.45)'); gr.addColorStop(1, 'rgba(255,140,60,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64); });
     const flame = new THREE.MeshStandardMaterial({ color: '#ffcf7a', emissive: '#ffb04a', emissiveIntensity: 3.2 });
     (spots || [[20.2, 16.5], [22.1, 22.6], [19.6, 28.3], [27.4, 21.9], [32.2, 15.8], [41.6, 20.2], [16.4, 30.2]]).forEach(([x, y]) => {
-      const g = new THREE.Group(); g.position.set(wx(x * T), 0, wz(y * T)); land.add(g);
+      const g = new THREE.Group(); g.position.set(wx(x * T), hAt(x * T, y * T), wz(y * T)); land.add(g);
       H.box(g, 0.06, 0.9, 0.06, PAL.timber, [0, 0.45, 0], 0.015); H.box(g, 0.22, 0.04, 0.04, PAL.timber, [0.08, 0.88, 0], 0.01);
       H.box(g, 0.13, 0.04, 0.13, '#3b3430', [0.16, 0.86, 0], 0.01); H.box(g, 0.11, 0.14, 0.11, '#3b3430', [0.16, 0.74, 0], 0.01);
       H.put(g, new THREE.BoxGeometry(0.08, 0.1, 0.08), flame, [0.16, 0.74, 0], null, false);
@@ -899,6 +967,7 @@
       const tx = wx(p.x), tz = wz(p.y);
       if (!cam.init) { cam.x = tx; cam.z = tz; cam.init = true; }
       const k = 1 - Math.exp(-dt * 5); cam.x += (tx - cam.x) * k; cam.z += (tz - cam.z) * k;
+      cam.y = (cam.y == null ? gy(p.x, p.y) : cam.y + (gy(p.x, p.y) - cam.y) * k);
       ax = cam.x; az = cam.z;
       dist = Math.min(44, Math.max(22, 9 / (0.353 * Math.min(1.2, portrait)))); el = 42;
       R.viewShift = null;
@@ -909,7 +978,8 @@
     const shake = G.shake > 0 ? G.shake * 0.006 : 0;
     const e = el * Math.PI / 180, y = yaw * Math.PI / 180;
     const pos = [ax + Math.sin(y) * Math.cos(e) * dist + (Math.random() - 0.5) * shake, Math.sin(e) * dist, az + Math.cos(y) * Math.cos(e) * dist + (Math.random() - 0.5) * shake];
-    K.look(camera, pos, [ax, 0.35, az], 20);
+    const ay = R.mode === 'play' && cam.y != null ? cam.y : 0; pos[1] += ay;
+    K.look(camera, pos, [ax, 0.35 + ay, az], 20);
     syncSprites(dt, t, y);
     if (R.viewShift) camera.setViewOffset(1000 * portrait, 1000, R.viewShift[0] * 1000 * portrait, R.viewShift[1] * 1000, 1000 * portrait, 1000);
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
@@ -920,11 +990,12 @@
     sun.color.copy(c1.lerp(c2, dusk)); sun.intensity = (Wd.zone === 'archive' ? 2.4 : 3.1) - 0.9 * dusk;
     sky.color.set(zp.sky1).lerp(new THREE.Color(zp.sky2), dusk); sky.intensity = 1.05 - 0.2 * dusk;
     paper.color.set(zp.backdrop).lerp(new THREE.Color(zp.evening), dusk);
-    sun.target.position.set(ax, 0, az); sun.position.set(ax - 9, 13 - 4 * dusk, az + 9); sky.target.position.set(ax, 0, az);
+    sun.target.position.set(ax, ay, az); sun.position.set(ax - 9, 13 - 4 * dusk, az + 9); sky.target.position.set(ax, 0, az);
     const sz = R.mode === 'title' ? 30 : Math.max(10, dist * 0.42), sc = sun.shadow.camera;
     if (sc.right !== sz) { sc.left = sc.bottom = -sz; sc.right = sc.top = sz; sc.updateProjectionMatrix(); const kc = sky.shadow.camera; kc.left = kc.bottom = -sz; kc.right = kc.top = sz; kc.updateProjectionMatrix(); }
     houses.forEach(h => h.wins.forEach(m => m.emissiveIntensity = 0.9 + 2.0 * dusk));
     lanterns.forEach((L, i) => { const k = 1 + Math.sin(t * 9 + i * 1.7) * 0.08 + Math.sin(t * 23 + i) * 0.05; L.light.intensity = Math.pow(k, 1.3) * (0.7 + 1.8 * dusk); L.glow.material.opacity = 0.55 * k; L.glow.scale.setScalar(0.62 * k); });
+    caches.forEach(c => { c.g.visible = !(AB.Ledger.S.flags || {})['cache_' + c.id]; });
     runes.forEach(m => m.emissiveIntensity = 3 * K.smooth(0.75, 1, depth));
     monoliths.forEach(m => m.fissure.emissiveIntensity = 1.6 + Math.sin(t * 3.2) * 0.8);
     // tilt-shift band sits on Kayden (or the village on the title)
@@ -938,7 +1009,7 @@
     // Kayden
     const kg = kay.g; kg.visible = !(p.inv > 0 && Math.floor(p.t * 20) % 2 === 0) && G.alive !== false;
     const bob = 0;   // the pixel walk cycle carries its own bob
-    kg.position.set(wx(p.x), bob + deckY(p.x, p.y), wz(p.y)); kg.rotation.set(0, Math.PI / 2 - p.face, 0);
+    kg.position.set(wx(p.x), bob + gy(p.x, p.y), wz(p.y)); kg.rotation.set(0, Math.PI / 2 - p.face, 0);
     if (p.dashT > 0) kg.rotateX(0.35);
     const sw = p.swing > 0 ? p.swing / 0.22 : 0;
     // weapons ride on his back (sword hilt over the right shoulder, hatchet head over the left) and come
@@ -963,7 +1034,7 @@
     glow.position.set(kg.position.x, 1.0, kg.position.z); glow.intensity = 0.6 + 2.2 * K.smooth(0.3, 1, AB.World.depth(p.x));
     // villagers
     npcs.forEach((m, n) => { if (!G.npcs.includes(n)) { land.remove(m.g); disposeTree(m.g); npcs.delete(n); } });
-    G.npcs.forEach(n => { const m = npcModel(n); m.g.visible = n.visible !== false; m.g.position.set(wx(n.x), deckY(n.x, n.y), wz(n.y)); const a = Math.atan2(p.y - n.y, p.x - n.x); m.g.rotation.set(0, Math.PI / 2 - a, 0); });
+    G.npcs.forEach(n => { const m = npcModel(n); m.g.visible = n.visible !== false; m.g.position.set(wx(n.x), gy(n.x, n.y), wz(n.y)); const a = Math.atan2(p.y - n.y, p.x - n.x); m.g.rotation.set(0, Math.PI / 2 - a, 0); });
     // enemies
     foes.forEach((m, e) => { if (!G.enemies.includes(e)) { land.remove(m.g); disposeTree(m.g); foes.delete(e); } });
     G.enemies.forEach(e => {
@@ -971,14 +1042,14 @@
       const want = e.aware ? Math.atan2(p.y - e.y, p.x - e.x) : Math.atan2(e.wy || 0.0001, e.wx || 0.0001);
       if (m.kind === 'slime') {
         const hop = e.aware ? Math.abs(Math.sin(e.t * 5)) : Math.abs(Math.sin(e.t * 2.5)) * 0.4, sq = 1 + (e.aware ? Math.sin(e.t * 5) * 0.12 : 0);
-        m.g.position.set(wx(e.x), hop * 0.28 + deckY(e.x, e.y), wz(e.y)); m.g.rotation.set(0, Math.PI / 2 - want, 0); m.body.scale.set(sq, 0.9 / sq, sq);
+        m.g.position.set(wx(e.x), hop * 0.28 + gy(e.x, e.y), wz(e.y)); m.g.rotation.set(0, Math.PI / 2 - want, 0); m.body.scale.set(sq, 0.9 / sq, sq);
         m.body.material.emissive.set(e.flash > 0 ? '#ffffff' : '#000000'); m.body.material.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
       } else if (m.kind === 'wisp' || m.kind === 'human') {
-        m.g.position.set(wx(e.x), (m.kind === 'wisp' ? 0.16 + Math.sin(e.t * 4) * 0.08 : 0) + deckY(e.x, e.y), wz(e.y));
+        m.g.position.set(wx(e.x), (m.kind === 'wisp' ? 0.16 + Math.sin(e.t * 4) * 0.08 : 0) + gy(e.x, e.y), wz(e.y));
         m.g.rotation.set(0, Math.PI / 2 - want, 0);
       } else {
         let d = (want - m.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * Math.min(1, dt * 8);
-        m.g.position.set(wx(e.x), deckY(e.x, e.y), wz(e.y)); m.g.rotation.set(0, -m.yaw, 0);
+        m.g.position.set(wx(e.x), gy(e.x, e.y), wz(e.y)); m.g.rotation.set(0, -m.yaw, 0);
         const run = e.aware || (e.wx || e.wy) ? Math.sin(e.t * 16) * 0.55 : 0;
         m.legs.forEach((l, i) => l.rotation.z = (i % 2 ? run : -run));
         m.body.rotation.z = e.lunge > 0 ? 0.18 : 0; m.tail.rotation.z = 1.0 + Math.sin(e.t * 9) * 0.2;
@@ -987,11 +1058,11 @@
     });
     // bolts
     bolts.forEach(b => b.visible = false); boltLight.intensity = 0;
-    G.bolts.slice(0, bolts.length).forEach((b, i) => { const m = bolts[i]; m.visible = true; m.position.set(wx(b.x), 0.5, wz(b.y)); if (i === 0) { boltLight.position.copy(m.position); boltLight.intensity = 3; } });
+    G.bolts.slice(0, bolts.length).forEach((b, i) => { const m = bolts[i]; m.visible = true; m.position.set(wx(b.x), 0.5 + hAt(b.x, b.y), wz(b.y)); if (i === 0) { boltLight.position.copy(m.position); boltLight.intensity = 3; } });
     enemyBolts.forEach(b => b.visible = false);
     (G.enemyBolts || []).slice(0, enemyBolts.length).forEach((b, i) => {
       const m = enemyBolts[i]; m.visible = true;
-      m.position.set(wx(b.x), 0.5, wz(b.y));
+      m.position.set(wx(b.x), 0.5 + hAt(b.x, b.y), wz(b.y));
       m.material.color.set(b.color || '#ff3b45');
       m.material.emissive.set(b.color || '#ff3b45');
     });
@@ -1001,7 +1072,7 @@
       c.t += dt;
       const pop = K.ease.outBack ? K.ease.outBack(K.clamp(c.t / 0.35)) : K.clamp(c.t / 0.35), out = K.smooth(2.6, 3.0, c.t);
       c.s.g.scale.setScalar(Math.max(0.001, 0.62 * pop * (1 - out)));
-      c.s.g.position.set(kg.position.x + 0.6 + c.slot * 0.35, 0, kg.position.z - 0.3 - c.slot * 1.25);
+      c.s.g.position.set(kg.position.x + 0.6 + c.slot * 0.35, kg.position.y, kg.position.z - 0.3 - c.slot * 1.25);
       c.s.flip.rotation.x = Math.PI * K.smooth(0.35, 0.75, c.t);
     });
     cards = cards.filter(c => { if (c.t > 3.05) { land.remove(c.s.g); disposeTree(c.s.g); return false; } return true; });
@@ -1011,14 +1082,15 @@
   // game pixel position (+ height in model units) -> CSS pixels on screen
   R.project = function (px, py, h = 0) {
     if (!S) return { x: 0, y: 0 };
-    const v = new THREE.Vector3(wx(px), h, wz(py)); camera.updateMatrixWorld(); v.project(camera);
+    const v = new THREE.Vector3(wx(px), h + (R.mode === 'play' ? gy(px, py) : 0), wz(py)); camera.updateMatrixWorld(); v.project(camera);
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, behind: v.z > 1 };
   };
   // CSS pixels -> game pixel position on the ground
   R.ground = function (mx, my) {
     const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(mx / innerWidth * 2 - 1, -(my / innerHeight * 2 - 1)), camera);
     const o = ray.ray.origin, d = ray.ray.direction; if (Math.abs(d.y) < 1e-6) return null;
-    const k = -o.y / d.y, x = o.x + d.x * k, z = o.z + d.z * k;
+    const G0 = AB.Game, py0 = G0 && G0.player && R.mode === 'play' ? gy(G0.player.x, G0.player.y) : 0;
+    const k = (py0 - o.y) / d.y, x = o.x + d.x * k, z = o.z + d.z * k;
     return { x: (x + A.MW / 2) / A.U * T, y: (z + A.MD / 2) / A.U * T };
   };
   // the 2D overlay (particles, floating text, health bars) maps game pixels through this: an affine fit around a point
@@ -1026,5 +1098,5 @@
     const o = R.project(px, py, h), ex = R.project(px + T, py, h), ey = R.project(px, py + T, h);
     return [(ex.x - o.x) / T, (ex.y - o.y) / T, (ey.x - o.x) / T, (ey.y - o.y) / T, o.x - (ex.x - o.x) / T * px - (ey.x - o.x) / T * py, o.y - (ex.y - o.y) / T * px - (ey.y - o.y) / T * py];
   };
-  R.reset = function () { cam.init = false; cards.forEach(c => { land.remove(c.s.g); disposeTree(c.s.g); }); cards = []; cardQueue = []; };
+  R.reset = function () { cam.init = false; cam.y = null; cards.forEach(c => { land.remove(c.s.g); disposeTree(c.s.g); }); cards = []; cardQueue = []; };
 })();
