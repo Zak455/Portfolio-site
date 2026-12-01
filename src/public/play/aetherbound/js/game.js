@@ -1,9 +1,90 @@
 // Aetherbound: main loop, combat, quests and story for Chapter 1 (Childhood).
 (function () {
   const T = AB.TILE, W = AB.World, L = AB.Ledger, U = AB.UI, E = AB.Ent, IN = AB.Input, AU = AB.Audio;
-  const G = { state: 'title', t: 0, enemies: [], npcs: [], bolts: [], cam: { x: 0, y: 0 }, scale: 1, senseT: 0, alive: true, hurtT: 9, fadeA: 0 };
+  const G = { state: 'title', t: 0, enemies: [], npcs: [], bolts: [], enemyBolts: [], rings: [], cam: { x: 0, y: 0 }, scale: 1, senseT: 0, alive: true, hurtT: 9, fadeA: 0 };
   AB.Game = G;
-  let canvas, ctx, vw = 0, vh = 0, dpr = 1, last = 0, saveT = 0, titleT = 0;
+  const DEV_KEY = 'aetherbound_dev_mode';
+  const DEV_SALT = 'ab-dev-v1:';
+  const DEV_HASH = '3986556a6bc79b55a924f12fe619e83094c7b1a49f94e8b254bed328e2d53013';
+  let canvas, ctx, vw = 0, vh = 0, dpr = 1, last = 0, saveT = 0, titleT = 0, devMode = false;
+
+  function sha256Fallback(str) {
+    const bytes = new TextEncoder().encode(str);
+    const l = bytes.length;
+    const words = [];
+    for (let i = 0; i < l; i++) words[i >> 2] |= bytes[i] << (24 - (i & 3) * 8);
+    words[l >> 2] |= 0x80 << (24 - (l & 3) * 8);
+    words[(((l + 8) >> 6) + 1) * 16 - 1] = l * 8;
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ];
+    let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const r = (x, n) => (x >>> n) | (x << (32 - n));
+    const w = new Array(64);
+    for (let i = 0; i < words.length; i += 16) {
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let j = 0; j < 64; j++) {
+        w[j] = j < 16 ? (words[i + j] | 0) : (((r(w[j - 2], 17) ^ r(w[j - 2], 19) ^ (w[j - 2] >>> 10)) + w[j - 7] + (r(w[j - 15], 7) ^ r(w[j - 15], 18) ^ (w[j - 15] >>> 3)) + w[j - 16]) | 0);
+        const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + w[j]) | 0;
+        const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H = [(H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0, (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+    }
+    return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return sha256Fallback(str);
+  }
+  function loadDevMode() {
+    try {
+      const dq = new URLSearchParams(location.search).get('dev');
+      if (dq === '0') { localStorage.setItem(DEV_KEY, '0'); return false; }
+      return localStorage.getItem(DEV_KEY) === '1';
+    } catch (e) { return false; }
+  }
+  function setDevMode(on) {
+    devMode = !!on;
+    try { localStorage.setItem(DEV_KEY, devMode ? '1' : '0'); } catch (e) {}
+    document.body.classList.toggle('dev-mode', devMode);
+    for (const id of ['btnDevTitle', 'btnPDev', 'btnDevModal']) {
+      const b = document.getElementById(id);
+      if (!b) continue;
+      b.textContent = devMode ? 'Dev Mode: ON' : 'Dev Mode: OFF';
+      b.classList.toggle('on', devMode);
+      b.setAttribute('aria-pressed', devMode ? 'true' : 'false');
+    }
+    const hudCh = document.getElementById('btnHudChapters'); if (hudCh) hudCh.hidden = !devMode;
+    const pCh = document.getElementById('btnPChapters'); if (pCh) pCh.hidden = !devMode;
+    const chModal = document.getElementById('chapters');
+    if (chModal && !chModal.hidden) renderChapterPicker();
+  }
+  function openDevAuth() {
+    const auth = document.getElementById('devAuth'), pwd = document.getElementById('devPwd'), err = document.getElementById('devErr');
+    if (!auth) return;
+    if (err) err.textContent = '';
+    if (pwd) pwd.value = '';
+    auth.hidden = false;
+    setTimeout(() => { if (pwd) pwd.focus(); }, 20);
+  }
+  function closeDevAuth() {
+    const auth = document.getElementById('devAuth'), pwd = document.getElementById('devPwd'), err = document.getElementById('devErr');
+    if (pwd) pwd.value = '';
+    if (err) err.textContent = '';
+    if (auth) auth.hidden = true;
+  }
+  G.isDevMode = () => devMode;
 
   // ---------- Setup ----------
   G.boot = function () {
@@ -18,22 +99,154 @@
     document.getElementById('btnNew').addEventListener('click', () => newGame());
     const cont = document.getElementById('btnContinue');
     cont.hidden = !L.hasSave();
-    // with a save, Continue is the main (red) button; a first visit only has New life, so that one is red
     if (cont.hidden) document.getElementById('btnNew').classList.remove('ghost');
     cont.addEventListener('click', () => continueGame());
-    document.getElementById('btnSkip').addEventListener('click', () => AB.Intro.skip());
+    document.getElementById('btnSkip').addEventListener('click', () => {
+      if (G.state === 'cutscene2' && AB.Cutscene2) AB.Cutscene2.skip();
+      else AB.Intro.skip();
+    });
     document.getElementById('btnRestart').addEventListener('click', () => { L.wipe(); location.reload(); });
-    document.getElementById('btnCh2').addEventListener('click', () => beginChapter2());
-    // a save past Chapter 1 continues into Chapter 2: say so on the title card
+    document.getElementById('btnCh2').addEventListener('click', () => {
+      if (AB.Chapters && AB.Chapters._nextAction) return AB.Chapters.nextAction();
+      beginChapter2();
+    });
+    document.getElementById('btnChapters').addEventListener('click', () => openChapterPicker());
+    document.getElementById('btnChClose').addEventListener('click', () => { document.getElementById('chapters').hidden = true; });
+    for (const id of ['btnDevTitle', 'btnDevModal', 'btnPDev']) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => {
+        if (devMode) setDevMode(false);
+        else openDevAuth();
+      });
+    }
+    const devForm = document.getElementById('devAuthForm');
+    if (devForm) devForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const pwd = document.getElementById('devPwd'), err = document.getElementById('devErr');
+      const digest = await sha256Hex(DEV_SALT + (pwd ? pwd.value : ''));
+      if (digest === DEV_HASH) {
+        closeDevAuth();
+        setDevMode(true);
+        try { AU.sfx('level'); } catch (er) {}
+      } else {
+        if (err) err.textContent = 'Incorrect password.';
+        if (pwd) { pwd.focus(); pwd.select(); }
+        try { AU.sfx('glitch'); } catch (er) {}
+      }
+    });
+    const devCancel = document.getElementById('btnDevCancel');
+    if (devCancel) devCancel.addEventListener('click', closeDevAuth);
+    const devAuthEl = document.getElementById('devAuth');
+    if (devAuthEl) devAuthEl.addEventListener('click', e => { if (e.target.id === 'devAuth') closeDevAuth(); });
+    for (const id of ['btnHudChapters', 'btnPChapters']) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => { if (G.paused) G.setPaused(false); openChapterPicker(); });
+    }
+    document.getElementById('chapters').addEventListener('click', e => { if (e.target.id === 'chapters') document.getElementById('chapters').hidden = true; });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const da = document.getElementById('devAuth');
+      if (da && !da.hidden) { e.preventDefault(); closeDevAuth(); return; }
+      if (G.state !== 'play') {
+        const cm = document.getElementById('chapters');
+        if (cm && !cm.hidden) cm.hidden = true;
+      }
+    });
+    setDevMode(loadDevMode());
+    // a save past Chapter 1 continues into its saved chapter tag on the title card
     const pk = L.peek();
-    if (pk && ((pk.chapter || 1) >= 2 || (pk.quests && pk.quests.q_mira === 'done'))) { document.getElementById('titleTag').textContent = 'CHAPTER 2 · YOUTH'; document.title = 'Aetherbound · Chapter 2: Youth'; }
-    canvas.addEventListener('pointerdown', () => { if (G.state === 'intro') AB.Intro.input(); });
-    // Debug/screenshot hooks: ?scene=play|intro|end&lvl=n
+    if (pk) {
+      const m = (pk.chapter || 1) === 2 && (pk.part || 1) >= 2 ? AB.CHAPTERS.find(c => c.id === '2p2')
+        : (pk.chapter || 1) >= 3 ? AB.CHAPTERS.find(c => c.id === String(pk.chapter))
+        : ((pk.chapter || 1) >= 2 || (pk.quests && pk.quests.q_mira === 'done')) ? AB.CHAPTERS.find(c => c.id === '2p1') : null;
+      if (m) { document.getElementById('titleTag').textContent = m.tag; document.title = `Aetherbound · ${m.title}`; }
+    }
+    canvas.addEventListener('pointerdown', () => {
+      if (G.state === 'intro') AB.Intro.input();
+      else if (G.state === 'cutscene2' && AB.Cutscene2) AB.Cutscene2.input();
+    });
+    // Debug/screenshot/chapter hooks: ?scene=play|intro|cutscene2&lvl=n&ch=id
     const q = new URLSearchParams(location.search);
-    if (q.get('scene') === 'play') { setTimeout(() => startPlay(true, q), 50); }
+    if (q.get('scene') === 'play') {
+      const ch = q.get('ch');
+      if (ch && AB.Chapters) setTimeout(() => { AU.init(); AB.Chapters.setupChapter(ch, { fromJump: true }); }, 50);
+      else setTimeout(() => startPlay(true, q), 50);
+    }
     if (q.get('scene') === 'intro') setTimeout(() => newGame(), 50);
+    if (q.get('scene') === 'cutscene2') setTimeout(() => {
+      AU.init();
+      const S = L.S;
+      if ((S.chapter || 1) < 2) { S.chapter = 2; S.part = 1; S.age = 12; }
+      playChapter2Cutscene();
+    }, 50);
     requestAnimationFrame(loop);
   };
+
+  function openChapterPicker() { renderChapterPicker(); document.getElementById('chapters').hidden = false; }
+  function renderChapterPicker() {
+    const list = document.getElementById('chList'), unlocked = L.unlockedChapters();
+    const ep = { id: 'epilogue', tag: 'EPILOGUE · UNWRITTEN', title: 'Thornwick Epilogue', sub: 'Free of the Ledger · Age 24' };
+    const rows = devMode ? [
+      AB.CHAPTERS[0],
+      { id: '1_play', title: 'Chapter 1: Childhood (Skip Intro)', sub: 'Direct spawn in Thornwick · Age 6 · Dev', devOnly: true },
+      { id: 'cutscene2', title: 'Chapter 2: Opening Cutscene', sub: 'Play 4-beat transition into expanded Ch 2 · Dev', devOnly: true },
+      ...AB.CHAPTERS.slice(1),
+      ep,
+    ] : [...AB.CHAPTERS, ep];
+    list.innerHTML = rows.map(c => {
+      const ok = devMode || unlocked.includes(c.id);
+      return `<button class="btn ghost chbtn${ok ? '' : ' locked'}${c.devOnly ? ' dev-only' : ''}" ${ok ? '' : 'disabled'} data-ch="${c.id}"><span><b>${c.title}</b><small>${c.sub}</small></span><span>${ok ? 'Play' : 'Locked'}</span></button>`;
+    }).join('');
+    list.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.ch;
+      document.getElementById('chapters').hidden = true;
+      G.setPaused(false);
+      if (U.ledgerOpen && U.ledgerOpen()) U.closeLedger();
+      document.getElementById('dialogue').hidden = true;
+      document.body.classList.remove('dlg');
+      document.getElementById('offer').hidden = true;
+      document.getElementById('end').hidden = true;
+      document.getElementById('btnSkip').hidden = true;
+      G.alive = true;
+      AU.init();
+      if (id === '1') return newGame();
+      if (id === '1_play') {
+        const keep = L.unlockedChapters();
+        L.wipe(); L.S.unlockedCh = keep;
+        document.body.classList.remove('unwritten');
+        G.player = null;
+        W.loadZone('thornwick');
+        if (AB.R3 && AB.R3.ok) { AB.R3.rebuildZone(); AB.R3.reset(); }
+        document.getElementById('titleTag').textContent = 'CHAPTER 1 · CHILDHOOD';
+        document.title = 'Aetherbound · Chapter 1: Childhood';
+        return startPlay(false, null, true);
+      }
+      if (id === 'cutscene2') {
+        const keep = L.unlockedChapters();
+        L.wipe(); L.S.unlockedCh = keep;
+        document.body.classList.remove('unwritten');
+        const S = L.S;
+        S.chapter = 2; S.part = 1; S.age = 12; S.zone = 'thornwick'; S.pos = null;
+        S.level = 7; S.statPts = 4; S.weaponTier = 1;
+        S.flags = { swordUp: true, hatchet: true, wellClean: true, ch2Intro: false };
+        S.hp = L.maxHp(); S.mp = L.maxMp();
+        G.player = null;
+        return playChapter2Cutscene();
+      }
+      const keep = L.unlockedChapters();
+      let extBefore = null;
+      try { extBefore = localStorage.getItem('aetherbound.unlocked.v1'); } catch (e) {}
+      AB.Chapters.setupChapter(id, { fromJump: true });
+      if (devMode) {
+        L.S.unlockedCh = keep;
+        try {
+          if (extBefore === null) localStorage.removeItem('aetherbound.unlocked.v1');
+          else localStorage.setItem('aetherbound.unlocked.v1', extBefore);
+          L.save();
+        } catch (e) {}
+      }
+    }));
+  }
 
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -46,6 +259,11 @@
   function newGame() {
     AU.init();
     L.wipe();
+    document.body.classList.remove('unwritten');
+    if (W.zone !== 'thornwick' || W.theme !== 'normal') {
+      W.loadZone('thornwick');
+      if (AB.R3 && AB.R3.ok) AB.R3.rebuildZone();
+    }
     document.getElementById('title').hidden = true;
     document.getElementById('btnSkip').hidden = false;
     G.state = 'intro';
@@ -55,8 +273,26 @@
     AU.init();
     L.load();
     document.getElementById('title').hidden = true;
+    if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.setupChapter(AB.Chapters.currentId(), { loaded: true });
     if (L.S.quests.q_mira === 'done' && (L.S.chapter || 1) < 2) return beginChapter2();
     startPlay(false, null, true);
+  }
+
+  function playChapter2Cutscene() {
+    document.getElementById('end').hidden = true;
+    document.getElementById('title').hidden = true;
+    document.getElementById('hud').hidden = true;
+    document.getElementById('touch').hidden = true;
+    document.getElementById('btnSkip').hidden = false;
+    document.getElementById('titleTag').textContent = 'CHAPTER 2 · YOUTH'; document.title = 'Aetherbound · Chapter 2: Youth';
+    const enterCh2 = () => {
+      document.getElementById('btnSkip').hidden = true;
+      W.loadZone('thornwick', { expanded: true });
+      if (AB.R3 && AB.R3.ok) { AB.R3.rebuildZone(); AB.R3.reset(); }
+      startPlay(false, null, true);
+    };
+    if (AB.Cutscene2) { G.state = 'cutscene2'; AB.Cutscene2.start(enterCh2); }
+    else enterCh2();
   }
 
   // ---------- Chapter 2 · Youth ----------
@@ -64,19 +300,36 @@
   function beginChapter2() {
     AU.init();
     const S = L.S;
-    S.chapter = 2; S.age = 12; S.pos = null; S.statPts += 2;
+    S.chapter = 2; S.part = 1; S.age = 12; S.zone = 'thornwick'; S.pos = null; S.statPts += 2;
     S.flags.ch2Intro = false; S.debt = 0;
     S.hp = L.maxHp(); S.mp = L.maxMp();
+    L.unlockChapter('2p1');
+    G.player = null;
     L.save();
+    playChapter2Cutscene();
+  }
+  G.beginChapter2Jump = function () {
+    const S = L.S;
+    S.chapter = 2; S.part = 1; S.age = 12; S.zone = 'thornwick'; S.pos = null;
+    S.flags.ch2Intro = false; S.debt = 0;
+    S.hp = L.maxHp(); S.mp = L.maxMp();
+    G.player = null;
+    W.loadZone('thornwick', { expanded: true });
+    if (AB.R3 && AB.R3.ok) { AB.R3.rebuildZone(); AB.R3.reset(); }
     document.getElementById('end').hidden = true;
+    document.getElementById('title').hidden = true;
     document.getElementById('titleTag').textContent = 'CHAPTER 2 · YOUTH'; document.title = 'Aetherbound · Chapter 2: Youth';
     startPlay(false, null, true);
-  }
+  };
   const ch2 = () => (L.S.chapter || 1) >= 2;
 
   function startPlay(debug, q, loaded) {
     document.getElementById('title').hidden = true;
     const S = L.S;
+    if (W.zone === 'thornwick' && ch2() && !W.expanded && !(AB.Chapters && AB.Chapters.isManaged()) && !S.flags.epilogue) {
+      W.loadZone('thornwick', { expanded: true });
+      if (AB.R3 && AB.R3.ok) { AB.R3.rebuildZone(); AB.R3.reset(); }
+    }
     if (debug) {
       AU.init();
       const lvl = +(q.get('lvl') || 1);
@@ -134,6 +387,10 @@
     slimes.forEach(([x, y]) => { if (!ash.some(([a, b]) => a === x && b === y)) G.enemies.push(new E.Enemy('slime', (x + 0.5) * T, (y + 0.5) * T)); });
     ash.forEach(([x, y]) => G.enemies.push(new E.Enemy('ashslime', (x + 0.5) * T, (y + 0.5) * T)));
     const wolves = [[66, 20], [70, 28], [68, 48], [74, 33], [80, 26], [63, 41], [83, 50]];
+    if (ch2() && W.expanded) {
+      [[62, 57], [90, 48], [97, 53]].forEach(([x, y]) => G.enemies.push(new E.Enemy('ashslime', (x + 0.5) * T, (y + 0.5) * T)));
+      wolves.push([88, 36], [94, 48], [104, 43]);
+    }
     wolves.forEach(([x, y], i) => G.enemies.push(new E.Enemy(ch2() && i % 2 === 0 ? 'blightwolf' : 'wolf', (x + 0.5) * T, (y + 0.5) * T)));
   }
 
@@ -168,9 +425,10 @@
     if (id === 'q2_ash') { f.ashBase = c.ash || 0; f.dirLeft = DIR_TIME; }
     if (id === 'q2_steel') f.steelKills = 0;
   }
-  const DIR_TIME = 150, DUSK = { x: 58.5, y: 27.5 };
+  const DIR_TIME = 150, DUSK = { x: 84.5, y: 42.5 };
   const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
   G.questProgress = function (id) {
+    if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.questProgress(id);
     const c = L.S.counts, f = L.S.flags;
     if (id === 'q_water') return `Cast Water Bolt: ${Math.min(10, c.casts - (f.castBase || 0))} / 10`;
     if (id === 'q_sword') return `Dummy hits: ${Math.min(20, c.dummy - (f.dummyBase || 0))} / 20`;
@@ -199,6 +457,7 @@
   }
 
   G.npcMarker = function (id) {
+    if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.npcMarker(id);
     const done = x => Q(x) === 'done';
     if (ch2()) {
       const f = L.S.flags;
@@ -218,6 +477,7 @@
 
   // The quest shown in the tracker, and where it points.
   G.currentQuest = function () {
+    if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.currentQuest();
     const order = ['q2_ash', 'q2_dusk', 'q2_letter', 'q2_steel', 'q_mira', 'q_walk', 'q_water', 'q_slime', 'q_sword', 'q_hesk', 'q_fever'];
     for (const id of order) if (Q(id) === 'active') { const q = AB.QUESTS.find(x => x.id === id); return Object.assign({}, q, { progress: ready(id) ? 'Done. Report back.' : G.questProgress(id) }); }
     const avail = G.npcs.find(n => G.npcMarker(n.id) === '!');
@@ -225,6 +485,7 @@
     return null;
   };
   G.questTarget = function () {
+    if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.questTarget();
     const n = G.npcs.find(n => G.npcMarker(n.id));
     if (ch2()) {
       const f = L.S.flags;
@@ -245,6 +506,7 @@
     const S = L.S, f = S.flags, say = (lines, done) => U.showDialogue(lines, done);
     const K = (text, thought) => ({ who: 'Kayden', text, thought });
     const N = text => ({ who: n.name, text });
+    if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.talk(n, say, K, N);
     if (ch2()) return talk2(n, say, K, N);
     if (n.id === 'elowen') {
       if (Q('q_walk') === 'active') return say([
@@ -265,7 +527,7 @@
         N('Green water has always been green water, Kayden.'),
         K('If we boil it first, the fever stops. The heat kills what is in it. Small things. Too small to see.'),
         N('...Where do you learn these things? Fine. I will tell the miller. If it works, I will tell the whole village.'),
-        { who: 'LEDGER', text: '[EARTHBORN] Knowledge applied. Science +. Recorded.' },
+        { who: 'LEDGER', text: '[EARTHBORN] Knowledge applied. Science +. Local mortality draft altered. Recalculating.' },
       ], () => { finishQuest('q_fever'); L.unlockSkill('science'); L.skillXP('science', 60, { key: 'boil' }); f.wellClean = true; L.grantTitle('physician'); });
       return say([N(pick(['Mind the slimes by the river. They sting worse than nettles.', 'Your sister follows you everywhere. Be a good example, will you?', 'Rest when you are hurt. Healing is not weakness.']))]);
     }
@@ -315,9 +577,9 @@
       ], () => startQuest('q_slime'));
       if (ready('q_slime')) return say([
         { who: n.name, text: 'Six. Clean work. You learn faster than anyone I have taught. Faster than is natural.' },
-        { who: n.name, text: 'Whatever is writing about you, child, it is not finished with you.' },
+        { who: n.name, text: 'Whatever is writing about you, child, it is not finished with you. And when it finishes a page, nothing human is left.' },
       ], () => { finishQuest('q_slime'); triggerMira(); });
-      return say([{ who: n.name, text: pick(['Magic is a muscle. Use it until it aches.', 'Mana returns faster when you are still. Breathe.', 'Do not trust anything that offers you power for free.']) }]);
+      return say([{ who: n.name, text: pick(['Magic is a muscle. Use it until it aches.', 'Mana returns faster when you are still. Breathe.', 'Do not trust anything that offers you power for free. I have seen what a finished entry looks like.']) }]);
     }
     if (n.id === 'mira') {
       if (Q('q_mira') === 'active' && f.alphaDead) return endChapter();
@@ -334,12 +596,12 @@
         N('Kayden. This came with the salt trader this morning. Your name, in a very tidy hand.'),
         K('Sable.', true),
         { who: 'Sable Vorne', text: 'Kayden. Six years. I hope you have grown into that head of yours.' },
-        { who: 'Sable Vorne', text: 'Last winter, at Varn\'s Ford, they pulled a man out of a wrecked wagon. He wore dark clothes of a cloth no loom here makes.' },
+        { who: 'Sable Vorne', text: 'Last winter, at Varn\'s Ford, they pulled a grown man out of a wrecked wagon. He wore dark clothes of a cloth no loom here makes, as if the world spat him out whole.' },
         { who: 'Sable Vorne', text: 'He kept asking for a "phone". And for someone called "Dispatch". He had red marks in his eyes, like yours when you think no one is looking.' },
-        { who: 'Sable Vorne', text: 'He died before I reached him, and the Order took the body. You are not the only one who came through, child. Be careful who you tell.' },
+        { who: 'Sable Vorne', text: 'He died before I reached him, and the Order took the body before it was cold. You are not the only one who came through, child, and you are the only one who came clean. Be careful who you tell.' },
         { who: 'Sable Vorne', text: 'Come to me at Ostrel when you are fifteen. Bring your questions. S.V.' },
-        K('A phone. Dispatch. Someone else from that night. From the bus.', true),
-        LED('[EARTHBORN] Cross-reference: subject 2026-Δ. Other entries exist. Access denied.'),
+        K('A phone. Dispatch. Someone from the bus. Torn in as an adult, while I woke up as a baby.', true),
+        LED('[EARTHBORN] Cross-reference: batch 2026-Δ. 7 secondary entries logged. Access denied.'),
         N('You have gone white. Is it bad news?'),
         K('...Just Sable being strange. Is Father in the yard?'),
         N('Where else? He has been waiting all morning to hit you with something.'),
@@ -376,8 +638,8 @@
         N('You did it when you were six! Everyone says so. The Alpha, the stone circle, all of it.'),
         K('She has been living inside my story. That part is my fault.', true),
         N('Kay... past the stone circle the trees are black. At night I can hear them. Like someone humming my name.'),
-        LED('[ENTRY] Kin: Mira Break. Risk: rising. This entry is sealed.'),
-        K('Sealed. From me?', true),
+        LED('[ENTRY] Kin: Mira Break. Index mismatch. Risk: rising. This entry is sealed.'),
+        K('Index mismatch. Sealed from me. That is not a prophecy. That is a database error.', true),
         N('Do not tell Father. Please? I will go straight home. I promise. Probably.'),
       ], () => { f.miraFound2 = true; placeMira(); U.log('Mira is home. Talk to your father.', 'new'); L.save(); });
       return say([N(pick(['Kay! Spar with me! Wood swords, no water. Father\'s rules!', 'I am nine and three quarters. That is basically ten.', 'Hesk says the Alpha was as big as a house. Was it? Was it bigger?']))]);
@@ -394,8 +656,10 @@
       { who: 'LEDGER', text: '[DIRECTIVE] Reach Greyhollow before the snow. Failure: ???' },
       { who: 'Kayden', thought: true, text: 'Greyhollow. And somewhere past it, a man who asked for a phone.' },
     ], () => {
-      finishQuest('q2_dusk'); L.S.flags.ch2Part1 = true; L.save();
-      showEnd('CHAPTER 2 · PART 1 COMPLETE', 'YOUTH', 'Mira is home, for now. The ash is on the river, the Ledger has sealed an entry, and somewhere out there another Earthborn died asking for a phone.', 'Part 2: Greyhollow, on the north road. Coming next.', false);
+      finishQuest('q2_dusk'); L.S.flags.ch2Part1 = true; L.unlockChapter('2p2'); L.save();
+      if (AB.Chapters) AB.Chapters._nextAction = '2p2';
+      showEnd('CHAPTER 2 · PART 1 COMPLETE', 'YOUTH', 'Mira is home, for now. The ash is on the river, the Ledger has sealed an entry, and somewhere out there another Earthborn died asking for a phone.', 'Part 2: Greyhollow, on the north road. Where steel meets the Hollow Stag.', true);
+      document.getElementById('btnCh2').textContent = 'Begin Chapter 2 · Part 2: Greyhollow';
     });
   }
 
@@ -478,11 +742,14 @@
     U.showDialogue([
       { who: 'Mira Break', text: 'Kay... you came. The big one, it was going to... and you... the water...' },
       { who: 'Kayden', text: 'I have you. Hold on to me. We are going home.' },
-      { who: 'LEDGER', text: '[ENTRY] Subject protected kin at risk to self. Unexpected. Revising projections.' },
+      { who: 'LEDGER', text: '[ENTRY] Subject protected kin at risk to self. Unexpected. Kin entry drifted from baseline. Revising projections.' },
       { who: 'Sable Vorne', text: 'Six years old, and an Alpha dead in the stone circle. The Ledger will want to know you much better now.' },
       { who: 'Sable Vorne', text: 'I am leaving Thornwick, child. When you are older, come and find me. I have questions. So will you.' },
     ], () => {
       finishQuest('q_mira');
+      L.unlockChapter('2p1');
+      if (AB.Chapters) AB.Chapters._nextAction = null;
+      document.getElementById('btnCh2').textContent = 'Begin Chapter 2';
       L.save();
       showEnd('CHAPTER 1 COMPLETE', 'CHILDHOOD', 'Mira is home. Sable is gone. And the Ledger has started writing about Kayden Break with something like interest.', 'Chapter 2: Youth. Six years later.', true);
     });
@@ -512,12 +779,16 @@
     setTimeout(() => {
       S.debt = 1; S.hp = L.maxHp(); S.mp = L.maxMp();
       G.player.x = W.HOME.x; G.player.y = W.HOME.y; G.player.secondWindUsed = false;
-      const alpha = G.enemies.find(e => e.d.boss); if (alpha && !alpha.dead) { alpha.hp = alpha.d.hp; alpha.howls = 0; alpha.aware = false; alpha.x = alpha.hx; alpha.y = alpha.hy; }
+      G.enemies.filter(e => e.d.boss && !e.dead).forEach(b => { b.hp = b.d.hp; b.howls = 0; b.phase = 0; b.shield = !!b.d.shielded; b.aware = false; b.x = b.hx; b.y = b.hy; });
       G.enemies = G.enemies.filter(e => !e.summoned);
+      G.enemyBolts = []; G.rings = [];
       G.alive = true;
       U.banner('LEDGER DEBT', 'You woke in your bed. Skills earn 10% less XP until you finish a Directive.', 4200);
     }, 1600);
   }
+
+  G.onShieldBroken = function (e) { if (AB.Chapters && AB.Chapters.onShieldBroken) AB.Chapters.onShieldBroken(e); };
+  G.onRewritePulse = function (x, y, maxR) { if (AB.Chapters && AB.Chapters.onRewritePulse) AB.Chapters.onRewritePulse(x, y, maxR, G); };
 
   G.damageEnemy = function (e, dmg, src, ang) {
     const S = L.S;
@@ -525,12 +796,14 @@
     if (src === 'sword' && L.has('keenEdge') && Math.random() < 0.2) { dmg *= 2; crit = true; }
     if (S.title === 'slimeBane' && e.type === 'slime') dmg *= 1.15;
     if (S.title === 'wolfbane' && e.d.kind === 'beast') dmg *= 1.1;
+    if (e.shield && src !== 'rewrite') dmg = Math.max(1, dmg * 0.5);
     dmg = Math.round(dmg);
     e.hp -= dmg; e.flash = 0.12; e.aware = true; e.lastSrc = src;
     if (e.d.kind === 'slime') AU.sfx('squelch');
     e.kb.x = Math.cos(ang) * (e.d.boss ? 60 : 260); e.kb.y = Math.sin(ang) * (e.d.boss ? 60 : 260);
-    E.float(e.x, e.y - e.r * 2 - 4, (crit ? 'CRIT ' : '') + dmg, crit ? '#e8b04a' : '#ffffff', crit);
+    E.float(e.x, e.y - e.r * 2 - 4, (crit ? 'CRIT ' : '') + dmg, crit ? '#e8b04a' : src === 'rewrite' ? '#7cc6ff' : '#ffffff', crit);
     if (src === 'sword') L.skillXP('oneHand', 5, { target: e.d.lvl, key: 'sword:' + e.type });
+    else if (src === 'rewrite') L.skillXP('science', 8, { target: e.d.lvl, key: 'rw:' + e.type });
     else L.skillXP('water', 6, { target: e.d.lvl, key: 'bolt:' + e.type });
     if (e.hp <= 0) killEnemy(e);
   };
@@ -541,7 +814,6 @@
     E.burst(e.x, e.y - e.r, e.type === 'slime' ? '#7ab85a' : e.type === 'ashslime' ? '#a89cb8' : e.type === 'blightwolf' ? '#6a5a7e' : '#55555e', 20, 120, 0.8);
     if (e.type === 'ashslime') S.counts.ash = (S.counts.ash || 0) + 1;
     if (e.type === 'blightwolf') S.counts.blight = (S.counts.blight || 0) + 1;
-    // Garrick's trial counts blade kills east of the river only
     if (Q('q2_steel') === 'active' && e.lastSrc === 'sword' && e.x / T > W.riverX(e.y / T) + 2) { S.flags.steelKills = (S.flags.steelKills || 0) + 1; if (S.flags.steelKills <= 4) U.log(`Steel, not water: ${S.flags.steelKills} / 4`, 'skill'); }
     if (e.dusk) { S.flags.duskWolfDead = true; U.log('The wolf is down. Talk to Mira.', 'warn'); }
     S.bestiary[e.type] = (S.bestiary[e.type] || 0) + 1;
@@ -550,7 +822,7 @@
     if (e.type === 'wolf') S.counts.wolves++;
     L.charXP(e.d.xp);
     if (e.summoned) G.enemies = G.enemies.filter(x => x !== e);
-    if (e.d.boss) {
+    if (e.type === 'alpha') {
       S.flags.alphaDead = true;
       L.grantTitle('wolfbane');
       U.banner('ASH WOLF ALPHA', 'Slain', 3000);
@@ -558,6 +830,7 @@
       G.enemies.filter(x => x.summoned).forEach(x => { x.dead = true; });
     }
     L.checkTitles();
+    if (AB.Chapters && AB.Chapters.isManaged()) AB.Chapters.onKill(e, G);
   }
 
   function aimAngle() {
@@ -601,8 +874,8 @@
     }
     if (hit) AU.sfx('hit');
     // Dummy.
-    const dm = W.dummy, dd = Math.hypot(dm.x - p.x, dm.y - p.y);
-    if (dd < 52) {
+    const dm = W.dummy, dd = dm ? Math.hypot(dm.x - p.x, dm.y - p.y) : 1e9;
+    if (dm && dd < 52) {
       let da = Math.atan2(dm.y - p.y, dm.x - p.x) - p.face; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (Math.abs(da) < 1.3 || dd < 24) {
         dm.hitFlash = 6; AU.sfx('thud'); S.counts.dummy++;
@@ -660,6 +933,20 @@
     L.checkTitles();
   }
 
+  function rewrite() {
+    const p = G.player, S = L.S;
+    if (!S.flags.reverseWrite || S.unwritten || p.rewriteCd > 0) return;
+    const cost = L.rewriteCost();
+    if (S.mp < cost) { E.float(p.x, p.y - 44, 'No mana', '#7cc6ff'); return; }
+    S.mp -= cost; p.rewriteCd = 1.4;
+    S.counts.rewrites = (S.counts.rewrites || 0) + 1;
+    G.rings.push(new E.Ring(p.x, p.y, 125, 0.45, '#7cc6ff', L.rewriteDmg(), true));
+    E.burst(p.x, p.y - 14, '#7cc6ff', 18, 120, 0.5);
+    AU.sfx('glitch'); AU.sfx('skill');
+    L.skillXP('science', 6, { key: 'rwPulse' });
+    L.skillXP('manaSense', 1.2, {});
+  }
+
   // ---------- Update ----------
   function update(dt) {
     G.t += dt;
@@ -687,7 +974,7 @@
     if (p.dashT > 0) { p.dashT -= dt; E.moveBody(p, Math.cos(p.face) * sp * dt, Math.sin(p.face) * sp * dt, p.r); }
     else E.moveBody(p, ax.x * sp * dt, ax.y * sp * dt, p.r);
     p.t += dt;
-    p.atkCd -= dt; p.castCd -= dt; p.healCd -= dt; p.inv -= dt; p.dashCd -= dt; p.senseCd -= dt;
+    p.atkCd -= dt; p.castCd -= dt; p.healCd -= dt; p.rewriteCd -= dt; p.inv -= dt; p.dashCd -= dt; p.senseCd -= dt;
     if (p.swing > 0) p.swing -= dt;
     if (p.hold > 0) p.hold -= dt;
     G.hurtT += dt;
@@ -696,6 +983,7 @@
     if (IN.take('attack')) attack();
     if (IN.take('cast')) cast();
     if (IN.take('heal')) heal();
+    if (IN.take('rewrite')) rewrite();
     if (IN.take('dash') && L.has('aquaDash') && p.dashCd <= 0 && S.mp >= 8) { S.mp -= 8; p.dashT = 0.16; p.dashCd = 0.6; AU.sfx('splash'); L.skillXP('water', 1, { key: 'dash' }); }
     if (IN.take('ability') && L.has('bloodSense') && p.senseCd <= 0) { G.senseT = 6; p.senseCd = 14; AU.sfx('heartbeat'); U.log('Blood Sense: the forest pulses red.', 'skill'); }
     if (G.senseT > 0) G.senseT -= dt;
@@ -713,9 +1001,10 @@
     let near = null, nd = 56;
     for (const n of G.npcs) { if (!n.visible) continue; const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < nd) { nd = d; near = { type: 'npc', o: n }; } }
     for (const h of W.herbs) { if (!h.alive) continue; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < Math.min(nd, 36)) { nd = d; near = { type: 'herb', o: h }; } }
-    if (Math.hypot(W.well.x - p.x, W.well.y - p.y) < 48 && Q('q_fever') === 'active' && !S.flags.wellSeen) near = { type: 'well' };
+    if (W.well && Math.hypot(W.well.x - p.x, W.well.y - p.y) < 66 && Q('q_fever') === 'active' && !S.flags.wellSeen) near = { type: 'well' };
+    if (!near && W.blackMonolith && Math.hypot(W.blackMonolith.x - p.x, W.blackMonolith.y - p.y) < 58) near = { type: 'monolith' };
     const verb = IN.touch ? 'Tap USE' : 'E';
-    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : `${verb} · Look into the well`) : null);
+    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : `${verb} · Look into the well`) : null);
     if (IN.take('use') && near) {
       if (near.type === 'npc') { AU.sfx('ui'); talk(near.o); }
       else if (near.type === 'herb') {
@@ -731,12 +1020,30 @@
           { who: 'Kayden', thought: true, text: 'Thirty-four years of a useless life, and I still remember one thing from school. Boil your water.' },
           { who: 'LEDGER', text: '[EARTHBORN] Modern knowledge detected. Tell your mother.' },
         ]);
+      } else if (near.type === 'monolith') {
+        AU.sfx('glitch');
+        if (!S.flags.monolithSeen) {
+          S.flags.monolithSeen = true;
+          L.skillXP('science', 25, { key: 'blackMonolith' });
+          L.save();
+          U.showDialogue([
+            { who: 'Kayden', thought: true, text: 'Cold glass, not stone. No chisel marks. Something is vibrating right at the edge of hearing.' },
+            { who: 'Kayden', thought: true, text: 'Like a transformer box humming behind concrete at three in the morning.' },
+            { who: 'LEDGER', text: '[EARTHBORN] Resonance logged. +25 Science XP. East Blackwood perimeter active.' },
+          ]);
+        } else {
+          U.showDialogue([
+            { who: 'Kayden', thought: true, text: 'The fissure still pulses. Whatever buried this under the Blackwood is awake.' },
+          ]);
+        }
       }
     }
 
-    // Enemies, bolts.
+    // Enemies, bolts, rings.
     for (const e of G.enemies) e.update(dt, G);
     G.bolts.forEach(b => b.update(dt, G)); G.bolts = G.bolts.filter(b => !b.dead);
+    G.enemyBolts.forEach(b => b.update(dt, G)); G.enemyBolts = G.enemyBolts.filter(b => !b.dead);
+    G.rings.forEach(r => r.update(dt, G)); G.rings = G.rings.filter(r => !r.dead);
 
     // Stealth: moving close to creatures that have not noticed you.
     G.aggroMult = 1 - Math.min(0.45, S.skills.stealth.lvl * 0.02);
@@ -764,8 +1071,8 @@
       AU.sfx('howl'); U.banner('ASH WOLF ALPHA', 'Level 9 · it stands over Mira', 3000); G.shake = 10;
     }
 
-    // Chapter 2: the Directive offer on first crossing the river, its timer, and Mira going missing at dusk.
-    if (ch2() && !U.dialogueActive()) {
+    // Chapter 2 Part 1 (Thornwick): Directive offer, timer, and Mira going missing at dusk.
+    if (ch2() && !(AB.Chapters && AB.Chapters.isManaged()) && !U.dialogueActive()) {
       const f = S.flags;
       if (Q('q2_letter') === 'done' && !f.dirOffered && p.x / T > W.riverX(p.y / T) + 3) offerDirective();
       if (Q('q2_ash') === 'active') {
@@ -779,6 +1086,7 @@
         AU.sfx('howl'); U.banner('BLIGHTED WOLF', 'It has Mira cornered', 2600); G.shake = 6;
       }
     }
+    if (AB.Chapters && AB.Chapters.isManaged() && !U.dialogueActive()) AB.Chapters.update(dt, G);
 
     // Quest readiness pings.
     for (const id of ['q_water', 'q_sword', 'q_hesk', 'q_slime', 'q2_steel']) if (ready(id) && !S.flags['ping_' + id]) { S.flags['ping_' + id] = true; U.log('Objective complete. Report back.', 'new'); }
@@ -799,13 +1107,14 @@
     if (R3) {
       const rk = G.state === 'intro' && AB.Intro.revealK ? AB.Intro.revealK() : -1;
       R3.revealK = rk;
-      R3.mode = G.state === 'title' ? 'title' : G.state === 'intro' ? (rk >= 0 ? 'reveal' : 'off') : 'play';
+      R3.mode = G.state === 'title' ? 'title' : G.state === 'intro' ? (rk >= 0 ? 'reveal' : 'off') : G.state === 'cutscene2' ? 'off' : 'play';
       R3.frame(G, dt || 1 / 60);
       if (G.state === 'title') { ctx.clearRect(0, 0, vw, vh); return; }
-      if (G.state !== 'intro') return drawOverlay3d(R3);
+      if (G.state !== 'intro' && G.state !== 'cutscene2') return drawOverlay3d(R3);
     }
     if (G.state === 'title') return drawTitle();
     if (G.state === 'intro') { AB.Intro.draw(ctx, vw, vh); return; }
+    if (G.state === 'cutscene2' && AB.Cutscene2) { AB.Cutscene2.draw(ctx, vw, vh); return; }
     const s = G.scale, p = G.player;
     const sw = vw / s, sh = vh / s;
     G.cam.x = Math.max(0, Math.min(W.W * T - sw, p.x - sw / 2));
@@ -825,6 +1134,15 @@
     list.sort((a, b) => a.y - b.y);
     for (const it of list) it.draw(ctx, it.o, st);
     G.bolts.forEach(b => b.draw(ctx));
+    G.enemyBolts.forEach(b => b.draw(ctx));
+    for (const r of G.rings) {
+      const u = Math.min(1, r.t / r.dur);
+      ctx.strokeStyle = r.color; ctx.lineWidth = r.friendly ? 3 : 2;
+      ctx.globalAlpha = r.friendly ? 1 - u : 0.4 + 0.5 * u;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.maxR * (r.friendly ? u : 1), 0, 7); ctx.stroke();
+      if (!r.friendly) { ctx.beginPath(); ctx.arc(r.x, r.y, r.maxR * u, 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
     // Blood Sense outlines through trees.
     if (G.senseT > 0) {
       ctx.strokeStyle = `rgba(255,42,58,${Math.min(1, G.senseT) * 0.8})`; ctx.lineWidth = 2;
@@ -858,7 +1176,19 @@
     const k = Math.hypot(m[0], m[1]);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textAlign = 'center';
-    // Blood Sense: red rings on every enemy, seen through trees
+    // Blood Sense & Reverse-Write / Boss telegraph rings in 3D overlay
+    for (const r of G.rings) {
+      const u = Math.min(1, r.t / r.dur), s = R3.project(r.x, r.y, 0.08);
+      const rad = r.maxR * (r.friendly ? u : 1) * k;
+      ctx.strokeStyle = r.color; ctx.lineWidth = r.friendly ? 3 : 2;
+      ctx.globalAlpha = r.friendly ? Math.max(0, 1 - u) : 0.45 + 0.5 * u;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, rad, rad * 0.72, 0, 0, 7); ctx.stroke();
+      if (!r.friendly) {
+        const inner = r.maxR * u * k;
+        ctx.beginPath(); ctx.ellipse(s.x, s.y, inner, inner * 0.72, 0, 0, 7); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
     if (G.senseT > 0) {
       ctx.strokeStyle = `rgba(200,50,60,${Math.min(1, G.senseT) * 0.9})`; ctx.lineWidth = 2.5;
       G.enemies.forEach(e => { if (e.dead) return; const s = R3.project(e.x, e.y, 0.05); const r = (e.r + 8 + Math.sin(G.t * 8) * 2) * k; ctx.beginPath(); ctx.ellipse(s.x, s.y, r, r * 0.7, 0, 0, 7); ctx.stroke(); });
@@ -866,12 +1196,13 @@
     // enemy health bars and appraise labels
     G.enemies.forEach(e => {
       if (e.dead) return;
-      const showBar = e.hp < e.d.hp || L.has('appraise') || e.d.boss;
+      const showBar = e.hp < e.d.hp || L.has('appraise') || e.d.boss || e.shield;
       if (!showBar) return;
       const s = R3.project(e.x, e.y, e.type === 'slime' ? 0.55 : (e.d.boss ? 1.25 : 0.95));
       const w = e.d.boss ? 64 : 34, y = s.y - 8;
       ctx.fillStyle = 'rgba(246,241,231,0.95)'; roundRect(s.x - w / 2 - 2, y - 2, w + 4, 8, 4); ctx.fill();
-      ctx.fillStyle = '#c8323c'; roundRect(s.x - w / 2, y, Math.max(2, w * Math.max(0, e.hp / e.d.hp)), 4, 2); ctx.fill();
+      ctx.fillStyle = e.shield ? '#ff7a82' : '#c8323c'; roundRect(s.x - w / 2, y, Math.max(2, w * Math.max(0, e.hp / e.d.hp)), 4, 2); ctx.fill();
+      if (e.shield) { ctx.strokeStyle = '#ff3b45'; ctx.lineWidth = 1.5; roundRect(s.x - w / 2 - 3, y - 3, w + 6, 10, 5); ctx.stroke(); }
       if (L.has('appraise') || e.d.boss) {
         ctx.font = '600 12px Almendra, Georgia, serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,241,231,0.95)'; ctx.fillStyle = '#1d2530';
         const txt = `${e.d.name} · Lv ${e.d.lvl}`; ctx.strokeText(txt, s.x, y - 6); ctx.fillText(txt, s.x, y - 6);
@@ -931,8 +1262,19 @@
       if (IN.take('dash') || IN.take('confirm') || IN.take('attack') || IN.take('use')) AB.Intro.input();
       if (IN.take('escape')) AB.Intro.skip();
       if (!AB.UI.offerOpen()) AB.Intro.update(dt);
+    } else if (G.state === 'cutscene2' && AB.Cutscene2) {
+      if (IN.take('dash') || IN.take('confirm') || IN.take('attack') || IN.take('use')) AB.Cutscene2.input();
+      if (IN.take('escape')) AB.Cutscene2.skip();
+      AB.Cutscene2.update(dt);
     } else if (G.state === 'play') {
-      if (IN.take('escape') || IN.take('pause')) { if (U.ledgerOpen()) U.closeLedger(); else if (!U.offerOpen()) G.setPaused(!G.paused); }
+      if (IN.take('escape') || IN.take('pause')) {
+        const da = document.getElementById('devAuth');
+        const cm = document.getElementById('chapters');
+        if (da && !da.hidden) closeDevAuth();
+        else if (cm && !cm.hidden) cm.hidden = true;
+        else if (U.ledgerOpen()) U.closeLedger();
+        else if (!U.offerOpen()) G.setPaused(!G.paused);
+      }
       if (!G.paused) update(dt);
       if (Math.floor(G.t * 10) !== Math.floor((G.t - dt) * 10)) { U.updateHud(); U.setQuest(G.currentQuest()); U.drawMinimap(G); }
     }

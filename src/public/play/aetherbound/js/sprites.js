@@ -80,7 +80,10 @@
     const bob = walk ? WALK.bob[wf] : pose === 'idle' ? (idf >= 4 && idf < 9 ? 1 : 0) : crouch ? 5 : (pose === 'dash' || pose === 'hurt') ? 1 : 0;
     const blink = (pose === 'idle' && idf === 10) || pose === 'heal';
     const q = atk ? ((st.atk || 0) < 0.3 ? 0 : (st.atk || 0) < 0.65 ? 1 : 2) : -1;     // swing phase
-    const oy = 7 + bob, ty = oy + 15, hip = oy + 27;                                       // head top, torso top, hip
+    const age = look.ageStage;
+    const baseOy = age == null ? 7 : (age <= 0 ? 9 : age === 1 ? 7 : age === 2 ? 5 : 4);
+    const th = age === 0 ? 10 : age >= 2 ? 13 : 12;
+    const oy = baseOy + bob, ty = oy + 15, hip = ty + th;                                   // head top, torso top, hip
     const lean = side ? (pose === 'dash' ? 2 : pose === 'hurt' ? -1 : q >= 1 ? 1 : 0) : 0;  // upper body lean (side view)
     const armSw = walk ? WALK.arm[wf] : 0;
     const longSkirt = outfit === 'robe', skirt = outfit === 'dress' || outfit === 'apron' || longSkirt;
@@ -93,10 +96,10 @@
         const ax = tx - ux * 2, ay = tyy - uy * 2;
         line(ax + nx, ay + ny, ax + nx * 4, ay + ny * 4, STEEL[1], 3); line(ax + nx * 5 - ux, ay + ny * 5 - uy, ax + nx * 5 + ux * 2, ay + ny * 5 + uy * 2, '#e4e8ec', 1);
       } else {
-        const bl = kind === 'iron' ? ['#eef1f4', '#959ca4'] : ['#dcae72', '#a07648'];
+        const bl = kind === 'steel' ? ['#f5f8fc', '#7a8a9c'] : kind === 'iron' ? ['#eef1f4', '#959ca4'] : ['#dcae72', '#a07648'];
         const gx = hx + ux * 2, gy = hy + uy * 2;
         line(gx + nx, gy + ny, tx + nx * 0.4 - ux, tyy + ny * 0.4 - uy, bl[1], 1); line(gx, gy, tx, tyy, bl[0], 1);
-        line(gx - nx * 2, gy - ny * 2, gx + nx * 2, gy + ny * 2, kind === 'iron' ? GOLD : '#7a5238', 1);
+        line(gx - nx * 2, gy - ny * 2, gx + nx * 2, gy + ny * 2, kind === 'steel' ? '#c8323c' : kind === 'iron' ? GOLD : '#7a5238', 1);
         line(hx - ux, hy - uy, hx, hy, '#5a3a26', 1);
       }
     };
@@ -111,9 +114,10 @@
         return;
       }
       const sh = ['#7a5238', '#5a3a26'];
-      if (front) { line(8, ty - 3, 9, ty + 1, sh[1], 2); P(7, ty - 4, 4, 1, tool === 'iron' ? GOLD : '#7a5238'); }
-      else if (side) { line(10, ty - 2, 8, ty + 12, sh[0], 2); P(9, ty - 3, 3, 1, tool === 'iron' ? GOLD : '#7a5238'); }
-      else { line(23, ty - 3, 11, ty + 13, sh[0], 2); line(24, ty - 2, 12, ty + 14, sh[1], 1); P(22, ty - 4, 4, 1, tool === 'iron' ? GOLD : '#7a5238'); }
+      const guardCol = tool === 'steel' ? '#c8323c' : tool === 'iron' ? GOLD : '#7a5238';
+      if (front) { line(8, ty - 3, 9, ty + 1, sh[1], 2); P(7, ty - 4, 4, 1, guardCol); }
+      else if (side) { line(10, ty - 2, 8, ty + 12, sh[0], 2); P(9, ty - 3, 3, 1, guardCol); }
+      else { line(23, ty - 3, 11, ty + 13, sh[0], 2); line(24, ty - 2, 12, ty + 14, sh[1], 1); P(22, ty - 4, 4, 1, guardCol); }
     };
     const cape = (behind) => {
       if (!look.cape) return;
@@ -169,9 +173,10 @@
         P(tx - kb + sway, bot, tw + 2 * kb, 1, T[1]);
         if (longSkirt && front) P(15, ty + 3, 2, bot - ty - 3, T[1]);
       }
-      P(tx, ty, tw, 12, B[1]); P(tx + 1, ty - 1, tw - 2, 1, B[1]);
-      if (side) { P(tx, ty, 1, 12, B[0]); P(tx + tw - 1, ty + 1, 1, 6, B[2]); }
-      else { P(tx, ty, 1, 12, B[0]); P(tx + tw - 1, ty, 1, 12, B[0]); if (front) P(tx + 2, ty + 1, 2, 6, B[2]); }
+      P(tx, ty, tw, th, B[1]); P(tx + 1, ty - 1, tw - 2, 1, B[1]);
+      if (age >= 3 && !side) { P(tx - 1, ty + 1, 1, 5, B[0]); P(tx + tw, ty + 1, 1, 5, B[0]); }
+      if (side) { P(tx, ty, 1, th, B[0]); P(tx + tw - 1, ty + 1, 1, Math.min(6, th - 2), B[2]); }
+      else { P(tx, ty, 1, th, B[0]); P(tx + tw - 1, ty, 1, th, B[0]); if (front) P(tx + 2, ty + 1, 2, Math.min(6, th - 2), B[2]); }
       if (outfit === 'armor') {
         if (back) { P(tx + 1, ty, tw - 2, 8, STEEL[1]); P(tx + 1, ty, tw - 2, 1, STEEL[2]); }
         else {
@@ -188,12 +193,21 @@
       } else {
         // collar, belt, hem
         if (front) { P(14, ty, 4, 1, T[1]); P(15, ty, 2, 2, S[0]); P(13, ty + 1, 1, 1, T[1]); P(18, ty + 1, 1, 1, T[1]); }
-        if (outfit === 'coat') { P(tx, ty, tw, 2, T[0]); if (front) { P(15, ty + 2, 2, 10, B[0]); P(14, ty + 4, 1, 1, GOLD); P(14, ty + 7, 1, 1, GOLD); } }
+        if (outfit === 'coat') { P(tx, ty, tw, 2, T[0]); if (front) { P(15, ty + 2, 2, th - 2, B[0]); P(14, ty + 4, 1, 1, GOLD); P(14, ty + 7, 1, 1, GOLD); } }
         if (!skirt || outfit === 'apron' || outfit === 'dress') {
-          if (outfit !== 'coat' && !longSkirt) { P(tx, ty + 7, tw, 2, BELT[1]); P(tx, ty + 7, tw, 1, BELT[2]); if (front) P(15, ty + 7, 2, 2, GOLD); }
+          if (outfit !== 'coat' && !longSkirt) { const by = ty + th - 5; P(tx, by, tw, 2, BELT[1]); P(tx, by, tw, 1, BELT[2]); if (front) P(15, by, 2, 2, GOLD); }
         }
-        if (!skirt) P(tx, ty + 11, tw, 1, T[1]);
-        if (outfit === 'coat') P(tx, ty + 11, tw, 3, B[1]), P(tx, ty + 13, tw, 1, B[0]);
+        if (!skirt) P(tx, ty + th - 1, tw, 1, T[1]);
+        if (outfit === 'coat') P(tx, ty + th - 1, tw, 3, B[1]), P(tx, ty + th + 1, tw, 1, B[0]);
+      }
+      if (look.scarf) {
+        const SC = ramp(look.scarf);
+        P(tx - (side ? 0 : 1), ty, tw + (side ? 1 : 2), 2, SC[1]);
+        P(front ? 12 : side ? 12 : 17, ty + 2, 2, 4, SC[0]);
+      }
+      if (look.redGlint) {
+        P(front ? 12 : side ? 16 : 15, ty + 3, 2, 1, '#c8323c');
+        P(side ? 18 : 20, ty + 2, 1, 2, '#e85060');
       }
       if (outfit === 'apron' && !back) {
         if (front) { P(12, ty + 2, 8, 5, T[1]); P(13, ty + 9, 6, FY - 6 - ty - 9, T[1]); P(13, ty + 9, 1, FY - 6 - ty - 9, T[0]); P(12, ty + 2, 8, 1, T[2]); }
@@ -448,10 +462,63 @@
     if (boss) { P(hx + 4, hy - 1, 2, 1, look.eye || '#ff3a2a'); }
   }
 
+  // ------------------------------------------------------------------ wisp (26 x 26 px)
+  function drawWisp(c, look, st) {
+    const g = c.ctx, w = 26, h = 26; g.clearRect(0, 0, w, h);
+    const { P, ell } = pen(g);
+    const Wc = ramp(look.body || '#b7a6d6'), f = st.frame | 0, bob = [0, -1, -2, -1, 0, 1][f % 6];
+    const cx = 13, cy = 13 + bob;
+    P(cx - 1, cy - 8, 2, 3, Wc[2]); P(cx - 3, cy - 6, 6, 3, Wc[1]);
+    ell(cx, cy, 6, 6, Wc[1]); ell(cx, cy, 4, 4, Wc[2]);
+    P(cx - 3, cy + 5, 2, 3, Wc[0]); P(cx + 1, cy + 5, 2, 4, Wc[0]);
+    P(cx - 3, cy - 1, 2, 2, '#1d1624'); P(cx + 1, cy - 1, 2, 2, '#1d1624');
+    P(cx - 2, cy - 1, 1, 1, '#ff4d57'); P(cx + 2, cy - 1, 1, 1, '#ff4d57');
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
+    outline(g, w, h);
+  }
+
+  // ------------------------------------------------------------------ hollow stag (48 x 44 px)
+  function drawStag(c, look, st) {
+    const g = c.ctx, w = 48, h = 44; g.clearRect(0, 0, w, h);
+    const { P, line, ell } = pen(g);
+    const Sc = ramp(look.body || '#463f52'), Ac = ramp('#dcd6c8'), f = st.frame | 0;
+    const run = st.pose === 'walk', atk = st.pose === 'atk', gf = f % 6;
+    const lift = run ? [0, -1, -2, -1, 0, 0][gf] : 0;
+    const leg = (x, dx, col) => { line(x, 27 + lift, x + dx, 40, col, 2); P(x + dx - 1, 40, 3, 2, '#1e1a24'); };
+    const lx = run ? [3, 1, -2, -3, -1, 2][gf] : 0;
+    leg(15, -lx, Sc[0]); leg(31, lx, Sc[0]);
+    // hollowed chest + torso
+    ell(18, 22 + lift, 10, 6, Sc[1]);
+    ell(28, 21 + lift, 8, 7, Sc[1]);
+    // hollow ribcage void & glowing core
+    ell(26, 22 + lift, 4, 4, '#1a1422');
+    P(25, 21 + lift, 3, 3, '#c07aff'); P(26, 22 + lift, 1, 1, '#ffffff');
+    // ribs
+    for (const rx of [23, 26, 29]) line(rx, 18 + lift, rx, 25 + lift, Ac[0], 1);
+    // neck & skull head
+    const hx = atk ? 37 : 34, hy = (atk ? 16 : 12) + lift;
+    line(30, 19 + lift, hx, hy + 2, Sc[1], 5);
+    ell(hx + 3, hy + 1, 5, 4, Ac[1]); P(hx + 6, hy + 1, 4, 3, Ac[2]); P(hx + 9, hy + 2, 2, 2, '#1d1624');
+    P(hx + 4, hy, 2, 2, '#ff3b45');
+    // towering antlers
+    line(hx + 1, hy - 2, hx - 4, hy - 10, Ac[1], 2);
+    line(hx - 4, hy - 10, hx - 9, hy - 13, Ac[2], 1);
+    line(hx - 3, hy - 8, hx - 1, hy - 14, Ac[2], 1);
+    line(hx + 2, hy - 3, hx + 6, hy - 11, Ac[1], 2);
+    line(hx + 6, hy - 11, hx + 10, hy - 14, Ac[2], 1);
+    line(hx + 4, hy - 8, hx + 3, hy - 14, Ac[2], 1);
+    // near legs
+    leg(13, lx, Sc[1]); leg(29, -lx, Sc[1]);
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
+    outline(g, w, h);
+  }
+
   const KINDS = {
     person: { pw: PW, ph: PH, w: 0.72, h: 1.08, draw: drawPerson },
     slime: { pw: 26, ph: 20, w: 0.78, h: 0.6, draw: drawSlime },
     wolf: { pw: 42, ph: 27, w: 1.3, h: 0.84, draw: drawWolf },
+    wisp: { pw: 26, ph: 26, w: 0.8, h: 0.8, draw: drawWisp },
+    stag: { pw: 48, ph: 44, w: 1.65, h: 1.5, draw: drawStag },
   };
 
   // SP.make(THREE, kind, look, scale) -> { mesh, set(state) }
@@ -461,7 +528,9 @@
     c.set = function (st) {
       const key = JSON.stringify(st);
       if (key === c.key) return;
-      c.key = key; K.draw(c, c.look, st);
+      c.key = key;
+      const lk = st.look ? Object.assign({}, c.look, st.look) : c.look;
+      K.draw(c, lk, st);
       // a side view facing left is the same drawing mirrored
       c.tex.repeat.x = st.flip ? -1 : 1; c.tex.offset.x = st.flip ? 1 : 0;
       c.tex.needsUpdate = true;

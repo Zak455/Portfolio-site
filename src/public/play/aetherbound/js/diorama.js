@@ -76,17 +76,17 @@
   // THE TILE --------------------------------------------------------
   // A thick slab cut out of the ground: a grass cap with a soft lip, then the cut side showing topsoil, clay and
   // rock, tapering away underneath so it reads as floating. Returns the group everything else is planted on.
-  function tile(parent, { w, d, r }) {
+  function tile(parent, { w, d, r, grassCol }) {
     const g = new THREE.Group(); parent.add(g);
-    const rr = K.rng(7);
+    const rr = K.rng(7), baseGrass = grassCol || PAL.grass;
     const grass = K.canvasTex(1024, 1024, (ctx, W) => {            // flock: soft blotches of two greens and a fine speckle
-      ctx.fillStyle = PAL.grass; ctx.fillRect(0, 0, W, W);
+      ctx.fillStyle = baseGrass; ctx.fillRect(0, 0, W, W);
       for (let i = 0; i < 90; i++) { const x = rr.range(0, W), y = rr.range(0, W), s = rr.range(60, 190), c = rr.chance(0.5) ? '255,246,190' : '60,120,70'; for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { const gr = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, s); gr.addColorStop(0, `rgba(${c},0.11)`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.fillRect(x + ox - s, y + oy - s, 2 * s, 2 * s); } }
       for (let i = 0; i < 26000; i++) { ctx.fillStyle = rr.chance(0.5) ? 'rgba(255,255,210,0.10)' : 'rgba(40,90,50,0.10)'; ctx.fillRect(rr.range(0, W), rr.range(0, W), 2, 2); }
     }, { repeat: [1 / 5, 1 / 5] });
     const grassMat = new THREE.MeshPhysicalMaterial({ map: grass, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e8f5b0') });
     const cap = put(g, loft(ring(w + 0.18, d + 0.18, r + 0.09, 12), [...lip(0.11, 0), [0, -0.19, Math.PI / 2], [0.1, -0.27, Math.PI]]), [grassMat, grassMat]);
-    cap.material[0] = new THREE.MeshPhysicalMaterial({ color: PAL.grass, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e8f5b0') });   // the lip has no flat UVs, so it gets the plain colour
+    cap.material[0] = new THREE.MeshPhysicalMaterial({ color: baseGrass, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e8f5b0') });   // the lip has no flat UVs, so it gets the plain colour
 
     // the cut: a painted cross-section that wraps twice around the tile
     const H = 1.8, strata = K.canvasTex(2048, 512, (ctx, W, Hh) => {
@@ -228,28 +228,54 @@
 
   // ---------------------------------------------------------------- Aetherbound pieces
   const U = 0.5, TS = 32;                         // one game tile = half a unit
-  const MW = 92 * U, MD = 64 * U;                 // the map slab
-  const wx = (px) => px / TS * U - MW / 2, wz = (py) => py / TS * U - MD / 2;
+  const getMW = () => ((window.AB && AB.World && AB.World.W) || 92) * U;
+  const getMD = () => ((window.AB && AB.World && AB.World.H) || 64) * U;
+  const wx = (px) => px / TS * U - getMW() / 2, wz = (py) => py / TS * U - getMD() / 2;
 
   // the ground: painted from the real tile map (paths, fields, yard, garden, forest floor, the stone clearing)
   function groundTexture(world) {
-    const PX = 24, W = 92 * PX, H = 64 * PX, rr = K.rng(11);
+    const tw = world.W || 92, th = world.H || 64;
+    const PX = 24, W = tw * PX, H = th * PX, rr = K.rng(11), z = world.zone || 'thornwick';
+    const ZCOL = {
+      thornwick: { 0: PAL.grass, 1: PAL.road, 2: '#7fae8c', 3: PAL.road, 4: '#9c7a52', 5: PAL.forest, 6: '#a3a98c', 7: '#d9cdb0', 8: '#c8ac80', 9: '#6e5038' },
+      greyhollow: { 0: '#98a6b2', 1: '#d2dbe2', 2: '#6b8e9e', 3: '#c8b8a2', 4: '#7a756c', 5: '#5a616d', 6: '#7c7e88', 7: '#aeb6be', 8: '#8d949e', 9: '#605852' },
+      ostrel: { 0: '#b8b0a0', 1: '#d2c9b8', 2: '#6f96a6', 3: '#c4baaa', 4: '#9c7a52', 5: '#7d808c', 6: '#8e909c', 7: '#c4bca8', 8: '#aca494', 9: '#6e5038' },
+      ashroads: { 0: '#a89a78', 1: '#cab896', 2: '#6e7278', 3: '#ba9f78', 4: '#887254', 5: '#6d6466', 6: '#7d757a', 7: '#b2a692', 8: '#9b8b6c', 9: '#6e5038' },
+      archive: { 0: '#1c1824', 1: '#d8ceb8', 2: '#7c1a28', 3: '#e8dfc8', 4: '#241f2e', 5: '#16131d', 6: '#282234', 7: '#4a1d2a', 8: '#231f2c', 9: '#2a2434' },
+    };
+    const col = ZCOL[z] || ZCOL.thornwick;
     return K.canvasTex(W, H, (ctx) => {
-      const col = { 0: PAL.grass, 1: PAL.road, 2: '#7fae8c', 3: PAL.road, 4: '#9c7a52', 5: PAL.forest, 6: '#a3a98c', 7: '#d9cdb0', 8: '#c8ac80', 9: '#6e5038' };
-      for (let y = 0; y < 64; y++) for (let x = 0; x < 92; x++) { ctx.fillStyle = col[world.tileAt(x, y)] || PAL.grass; ctx.fillRect(x * PX, y * PX, PX + 1, PX + 1); }
+      for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+        const tv = world.tileAt(x, y);
+        ctx.fillStyle = (z === 'thornwick' && world.expanded && x >= 84 && (tv === 0 || tv === 5)) ? '#2f2b36' : (col[tv] || col[0]);
+        ctx.fillRect(x * PX, y * PX, PX + 1, PX + 1);
+      }
       ctx.filter = 'blur(10px)'; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none';
-      for (let y = 31; y < 40; y += 0.5) { ctx.fillStyle = 'rgba(70,45,25,0.28)'; ctx.fillRect(8 * PX, y * PX, 8 * PX, PX * 0.16); }
-      for (let x = 22; x < 27; x += 0.7) { ctx.fillStyle = 'rgba(120,180,90,0.7)'; for (let y = 16.3; y < 19.7; y += 0.55) { ctx.beginPath(); ctx.arc(x * PX + 6, y * PX, 5, 0, 7); ctx.fill(); } }
-      for (let i = 0; i < 520; i++) { const x = rr.range(0, W), y = rr.range(0, H), s = rr.range(40, 140), c = rr.chance(0.5) ? '255,246,190' : '40,90,60'; const g = ctx.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, `rgba(${c},0.10)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(x - s, y - s, 2 * s, 2 * s); }
-      for (let i = 0; i < 90000; i++) { ctx.fillStyle = rr.chance(0.5) ? 'rgba(255,255,210,0.10)' : 'rgba(30,70,40,0.10)'; ctx.fillRect(rr.range(0, W), rr.range(0, H), 2, 2); }
+      if (z === 'thornwick') {
+        for (let y = 31; y < 40; y += 0.5) { ctx.fillStyle = 'rgba(70,45,25,0.28)'; ctx.fillRect(8 * PX, y * PX, 8 * PX, PX * 0.16); }
+        for (let x = 22; x < 27; x += 0.7) { ctx.fillStyle = 'rgba(120,180,90,0.7)'; for (let y = 16.3; y < 19.7; y += 0.55) { ctx.beginPath(); ctx.arc(x * PX + 6, y * PX, 5, 0, 7); ctx.fill(); } }
+      } else if (z === 'ostrel') {
+        ctx.strokeStyle = 'rgba(70,65,60,0.12)'; ctx.lineWidth = 1;
+        for (let x = 0; x < tw; x += 2) { ctx.beginPath(); ctx.moveTo(x * PX, 0); ctx.lineTo(x * PX, H); ctx.stroke(); }
+        for (let y = 0; y < th; y += 2) { ctx.beginPath(); ctx.moveTo(0, y * PX); ctx.lineTo(W, y * PX); ctx.stroke(); }
+      } else if (z === 'archive') {
+        ctx.strokeStyle = 'rgba(200,50,60,0.16)'; ctx.lineWidth = 1;
+        for (let x = 0; x < tw; x += 3) { ctx.beginPath(); ctx.moveTo(x * PX, 0); ctx.lineTo(x * PX, H); ctx.stroke(); }
+        for (let y = 0; y < th; y += 3) { ctx.beginPath(); ctx.moveTo(0, y * PX); ctx.lineTo(W, y * PX); ctx.stroke(); }
+      }
+      const blotches = Math.round(520 * (tw * th) / (92 * 64));
+      for (let i = 0; i < blotches; i++) { const x = rr.range(0, W), y = rr.range(0, H), s = rr.range(40, 140), c = rr.chance(0.5) ? '255,246,190' : (z === 'archive' ? '200,50,60' : '40,90,60'); const g = ctx.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, `rgba(${c},0.10)`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(x - s, y - s, 2 * s, 2 * s); }
+      const specks = Math.round(90000 * (tw * th) / (92 * 64));
+      for (let i = 0; i < specks; i++) { ctx.fillStyle = rr.chance(0.5) ? 'rgba(255,255,210,0.10)' : 'rgba(30,70,40,0.10)'; ctx.fillRect(rr.range(0, W), rr.range(0, H), 2, 2); }
     });
   }
 
   // a cottage: stone plinth, cream walls with timber, a pitched roof, windows that light up, a door, a chimney
   function cottage(parent, b, rng) {
     const w = b.w / TS * U, d = b.h / TS * U, g = new THREE.Group(); g.position.set(wx(b.x) + w / 2, 0, wz(b.y) + d / 2); parent.add(g);
-    const big = b.name === 'Break house', shed = b.name.includes('shed');
-    const roofCol = big ? PAL.slate : shed ? PAL.thatch : ['#8a5a48', PAL.terracotta, '#5d7f6a', PAL.thatch, '#6b6f86', PAL.terracotta][(b.x / 32 + b.y / 32) % 6 | 0];
+    const big = b.name === 'Break house' || b.name === 'Timber Tavern' || b.name === 'Order Citadel' || b.name === 'March Fort' || b.name === 'Ash Refinery', shed = b.name.includes('shed');
+    const customRoof = /Order|Bind|March|Ash Refinery|Triage|Sable|Watchtower|Smithy|Timber/.test(b.name || '');
+    const roofCol = customRoof ? b.roof : big ? PAL.slate : shed ? PAL.thatch : ['#8a5a48', PAL.terracotta, '#5d7f6a', PAL.thatch, '#6b6f86', PAL.terracotta][(b.x / 32 + b.y / 32) % 6 | 0];
     const wallH = big ? 1.25 : 0.95, dd = d * 0.75, cz = d * 0.12;
     put(g, loft(ring(w + 0.2, dd + 0.2, 0.14), [...lip(0.05, 0.1), [0, 0, Math.PI / 2]]), PAL.stone[1], [0, 0, cz]);
     box(g, w - 0.1, wallH, dd, shed ? PAL.kraft : PAL.cream, [0, wallH / 2 + 0.08, cz], 0.08);
@@ -304,6 +330,15 @@
     return rune;
   }
 
+  function blackMonolith(parent, p) {
+    const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); parent.add(g);
+    put(g, loft(ring(0.95, 0.95, 0.14, 6), [...lip(0.06, 0.12), [0, 0, Math.PI / 2]]), '#231f2e');
+    put(g, K.roundedBox(0.56, 1.85, 0.36, 0.08, 4), '#17131f', [0, 0.96, 0], [0, 0.18, 0]);
+    const fissure = new THREE.MeshStandardMaterial({ color: '#421622', emissive: PAL.mana, emissiveIntensity: 1.8, roughness: 0.4 });
+    decal(g, 0.1, 1.15, 0.04, fissure, [0, 1.0, 0.17]);
+    return { g, fissure };
+  }
+
   // instanced trees: round lollipops in the village, gumdrop firs in the Ashwood, darker ones near the circle
   function forest(parent, trees) {
     const round = trees.filter(t => !t.pine), firs = trees.filter(t => t.pine);
@@ -315,8 +350,8 @@
     const trunks = mk(trunkG, paint(PAL.trunk), trees.length), balls = mk(ballG, paint('#ffffff'), round.length), smalls = mk(small, paint('#ffffff'), round.length), fir = mk(firG, paint('#ffffff'), firs.length);
     const c = new THREE.Color();
     trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95));
-    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), 0, wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
-    firs.forEach((t, i) => { K.place(fir, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s); fir.setColorAt(i, c.set(t.dark ? PAL.leaf[3] : PAL.leaf[1])); });
+    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), 0, wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.blighted ? '#1f1a26' : t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
+    firs.forEach((t, i) => { K.place(fir, i, [wx(t.x), 0, wz(t.y)], [0, t.hue * 6, 0], t.s); fir.setColorAt(i, c.set(t.blighted ? '#2c2338' : t.dark ? PAL.leaf[3] : PAL.leaf[1])); });
     // cutaway: trees standing between the lens and the action sink down to stumps so the player is never hidden
     function cut(cx, cz, r = 3.2) {
       const k = (t) => { const x = wx(t.x) - cx, z = wz(t.y) - cz; if (z < -0.6) return 1; const d = Math.hypot(x * 0.8, z * 0.55); return 0.25 + 0.75 * K.smooth(r * 0.6, r, d); };
@@ -437,5 +472,22 @@
     return { g, body, legs, tail };
   }
 
-  window.AetherDiorama = { PAL, FONT, U, MW, MD, wx, wz, groundTexture, cottage, well, dummy, campfire, fence, standingStone, forest, herbs, hero, villager, slime, wolf, helpers: { ring, loft, lip, prism, paint, lampPaint, put, box, decal, tile, ribbon, gable, windowPane, peg, tree, sign, puffs, trap, hop } };
+  // drifting Archive pages hovering around the Root Archive slab
+  function floatingPages(parent) {
+    const g = new THREE.Group(); parent.add(g);
+    const rr = K.rng(99), sheets = [];
+    const geo = new THREE.PlaneGeometry(0.45, 0.62);
+    const mat = new THREE.MeshStandardMaterial({ color: '#f3ead6', emissive: '#c8323c', emissiveIntensity: 0.2, side: THREE.DoubleSide, roughness: 0.85 });
+    for (let i = 0; i < 42; i++) {
+      const m = new THREE.Mesh(geo, mat);
+      const x = rr.range(-MW * 0.48, MW * 0.48), z = rr.range(-MD * 0.45, MD * 0.45), y = rr.range(0.4, 3.6);
+      m.position.set(x, y, z);
+      m.rotation.set(rr.range(-0.6, 0.6), rr.range(0, 6.28), rr.range(-0.3, 0.3));
+      g.add(m);
+      sheets.push({ m, x, y, z, ph: rr.range(0, 6.28), sp: rr.range(0.15, 0.4) });
+    }
+    return { g, tick(t) { sheets.forEach(s => { s.m.position.y = 0.5 + ((s.y + t * s.sp) % 3.6); s.m.rotation.y += 0.005; }); } };
+  }
+
+  window.AetherDiorama = { PAL, FONT, U, get MW() { return getMW(); }, get MD() { return getMD(); }, wx, wz, groundTexture, cottage, well, dummy, campfire, fence, standingStone, blackMonolith, forest, herbs, hero, villager, slime, wolf, floatingPages, helpers: { ring, loft, lip, prism, paint, lampPaint, put, box, decal, tile, ribbon, gable, windowPane, peg, tree, sign, puffs, trap, hop } };
 })();

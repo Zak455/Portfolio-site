@@ -29,12 +29,15 @@
     const S = L.S, e = U.el;
     e.name.textContent = S.name;
     e.lvl.textContent = S.level;
-    e.title.textContent = AB.TITLES[S.title].name + (S.debt > 0 ? ' · Ledger debt' : '');
+    const tdef = AB.TITLES[S.title] || AB.TITLES.reborn;
+    e.title.textContent = S.unwritten ? 'Unwritten · Free' : (tdef.name + (S.debt > 0 ? ' · Ledger debt' : ''));
     const mh = L.maxHp(), mm = L.maxMp();
     e.hp.style.width = (S.hp / mh * 100) + '%'; e.hpT.textContent = `${Math.ceil(S.hp)} / ${mh}`;
     e.mp.style.width = (S.mp / mm * 100) + '%'; e.mpT.textContent = `${Math.floor(S.mp)} / ${mm}`;
     e.xp.style.width = (S.xp / L.levelNeed(S.level) * 100) + '%';
     const pend = S.statPts > 0;
+    const stage = (S.flags && S.flags.epilogue) ? 'epilogue' : S.chapter >= 5 ? '3' : S.chapter >= 3 ? '2' : S.chapter >= 2 ? '1' : '0';
+    if (document.body.dataset.ageStage !== stage) document.body.dataset.ageStage = stage;
     e.badge.hidden = !pend;
     if (pend) e.badge.textContent = `+${S.statPts} stat point${S.statPts > 1 ? 's' : ''} · open LEDGER`;
     // Hotbar state.
@@ -42,13 +45,15 @@
     slots[2].classList.toggle('locked', !S.skills.healing.unlocked);
     slots[3].classList.toggle('locked', !(L.has('aquaDash')));
     slots[4].classList.toggle('locked', !(L.has('bloodSense')));
+    if (slots[5]) slots[5].classList.toggle('locked', !S.flags.reverseWrite || !!S.unwritten);
     slots[1].classList.toggle('low', S.mp < 5);
   };
   // cooldown sweeps on the skill slots (called every frame)
-  const cdMax = [0.38, 0.32, 0.8, 0.6, 14], cdLast = [];
+  const cdMax = [0.38, 0.32, 0.8, 0.6, 14, 1.4], cdLast = [];
   U.cooldowns = function (p) {
     if (!p || !U.el.slots.length) return;
-    [p.atkCd, p.castCd, p.healCd, p.dashCd, p.senseCd].forEach((c, i) => {
+    [p.atkCd, p.castCd, p.healCd, p.dashCd, p.senseCd, p.rewriteCd].forEach((c, i) => {
+      if (!U.el.slots[i]) return;
       const v = Math.max(0, Math.min(1, (c || 0) / cdMax[i])).toFixed(2);
       if (cdLast[i] !== v) { cdLast[i] = v; U.el.slots[i].style.setProperty('--cd', v); }
     });
@@ -132,13 +137,16 @@
     let h = '';
     if (ledgerTab === 'status') {
       const stat = (k, label, note) => `<div class="stat"><span>${label}</span><b>${S.stats[k]}</b><em>${note}</em>${S.statPts > 0 ? `<button data-stat="${k}" aria-label="Add a point to ${label}">+</button>` : ''}</div>`;
+      const trait = S.unwritten ? 'Unwritten (free of the Archive)' : S.flags.reverseWrite ? 'Ledger-Marked (two-way write access)' : 'Ledger-Marked (no effect)';
+      const tname = (AB.TITLES[S.title] || AB.TITLES.reborn).name;
       h += `<pre class="status">SUBJECT    ${S.name.toUpperCase()}
 ORIGIN     Earthborn (reborn)
-AGE        ${S.age}
+CHAPTER    ${S.chapter || 1}${S.part === 2 ? ' (Part 2)' : ''} · AGE ${S.age}
 LEVEL      ${S.level}   (${Math.floor(S.xp / L.levelNeed(S.level) * 100)}%)
-TITLE      ${AB.TITLES[S.title].name}
+TITLE      ${tname}
 HP ${Math.ceil(S.hp)}/${L.maxHp()}   MANA ${Math.floor(S.mp)}/${L.maxMp()}
-TRAIT      Ledger-Marked (no effect)</pre>`;
+TRAIT      ${trait}
+DIRECTIVES Complied ${S.compliance || 0} · Refused ${S.refusals || 0}</pre>`;
       h += `<div class="pts">${S.statPts > 0 ? `UNASSIGNED POINTS: ${S.statPts}` : 'Stat points come with each level.'}</div>`;
       h += stat('str', 'STR', 'sword damage') + stat('agi', 'AGI', 'move speed') + stat('int', 'INT', 'mana, spell power') + stat('vit', 'VIT', 'max HP');
       if (S.debt > 0) h += `<p class="warn">LEDGER DEBT: skills earn 10% less XP until you finish a Directive.</p>`;

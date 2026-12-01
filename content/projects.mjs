@@ -797,7 +797,7 @@ export const projects = [
     personal: true,
     company: 'Personal project',
     play: '/play/aetherbound/',
-    glance: [{ n: '9', l: 'skills that level only by use' }, { n: '1 of 3', l: 'ability offers every 5 levels' }, { n: '7', l: 'quests in Chapter 1' }],
+    glance: [{ n: '6', l: 'playable chapters (ages 6 to 24)' }, { n: '9', l: 'skills that level only by use' }, { n: '3', l: 'endings driven by Directives and Science' }],
     // Screenshot of the playable build at /play/aetherbound/, captured Nov 2026.
     shot: { base: '/assets/img/work/aetherbound', alt: 'Aetherbound title screen: a Chapter 1 card beside a 3D diorama of the village, river and forest', caption: 'Aetherbound: title screen, from the playable build on this site, Nov 2026' },
     number: '09',
@@ -819,8 +819,8 @@ export const projects = [
     sections: {
       introduction: {
         body: [
-          'Aetherbound is an original isekai RPG. A man dies in 2026 and is reborn as Kayden Break, a baby in Thornwick, a frontier village at the edge of a monster-haunted forest. He keeps his adult memories, has magic from birth, and sees a cold, slightly sinister System called the Ledger that writes down everything he does.',
-          'Chapter 1 covers his childhood. It plays in the browser on desktop and phone, with keyboard, mouse or touch controls. The world is built as one small floating model, like a tabletop diorama: soft shadows, a tilt-shift camera that keeps Kayden sharp, and light that turns from day to dusk the deeper he goes into the forest.',
+          'Aetherbound is an original six-chapter isekai RPG (spanning ages 6 to 24). A man dies in 2026 and is reborn as Kayden Break, a baby in Thornwick, a frontier village at the edge of a monster-haunted forest. He keeps his adult memories, has magic from birth, and sees a cold System called the Ledger: a reality-preserving Archive holding back an erasing force called the Ashblight by drafting "mostly blank" souls from Earth.',
+          'The full six-chapter saga is playable in the browser across five distinct diorama zones (Thornwick, Greyhollow, Ostrel, the Ash Roads, and the Root Archive), with a Chapter Select for reviewers. It runs on desktop and phone with keyboard, mouse or touch controls. The world is built as one small floating model, like a tabletop diorama: soft shadows, a tilt-shift camera that keeps Kayden sharp, and light that turns from day to dusk the deeper he goes into the forest.',
         ],
       },
       objectives: {
@@ -833,9 +833,11 @@ export const projects = [
       role: { useContribution: true },
       final: {
         body: [
-          'The game opens in a rainy city at night, with a phone at 3% and unanswered messages from his mother. A bus, a kid on the crossing, and then a black void full of floating pages, one for every life. His is almost blank. The Ledger opens a new entry, and he wakes up as a newborn. His first input is clenching a tiny fist, and the Ledger offers him his first ability.',
+          'The game opens in a rainy city at night, with a phone at 3% and unanswered messages from his mother. A bus, a kid on the crossing, and then a black void full of floating pages, one for every life. His is almost blank, while seven others from the crash are logged alongside him. The Ledger opens a new entry, and he wakes up as a newborn. His first input is clenching a tiny fist, and the Ledger offers him his first ability.',
           'Every skill levels only by use: sword hits, Water Bolts, healing real wounds, meditating to refill mana, tracking wolves, sneaking, foraging, chopping wood, and using knowledge from his first life. XP depends on how hard the target is, whether the action is new, and how close you are to dying, so grinding weak targets stops paying. Each skill level feeds the character level, each level gives a stat point, and every five levels the Ledger offers three abilities. You keep one and lose the rest.',
-          'His family teaches the systems: his mother magic and healing, his father the sword, the old family hunter tracking and gathering, and a wandering mage pushes him into the forest. A fever in the village is solved with one piece of modern knowledge. The chapter ends at a stone circle in the deep forest, against the Ash Wolf Alpha that took his sister.',
+          'In Chapter 1, his family teaches the systems: his mother magic and healing, his father the sword, the old family hunter tracking and gathering, and wandering mage Sable Vorne pushes him into the forest. A fever in the village is solved with one piece of modern knowledge, turning Kayden\'s Science skill into the seed of Archive literacy: the ability to read the Ledger as a database rather than sacred fate. The chapter ends at a stone circle in the deep forest against the Ash Wolf Alpha that took his sister Mira.',
+          'Chapter 2 moves from Thornwick at age 12 to Greyhollow on the north road, where refusable timed Directives test free will, Sable\'s letter reveals another 2026 crash casualty taken by the Order, and Garrick falls holding the quarry line against the Hollow Stag.',
+          'Chapters 3 through 6 follow Kayden into adulthood (ages 15 to 24): discovering a frozen Pillar inside Ostrel\'s Citadel to unlock Reverse-Write, confronting fellow 2026 arrivals along the Ash Roads, defending Thornwick against the Final Pruning Directive, and entering the Root Archive to rewrite the Ledger into Living Ink (or fall into one of two dark alternate endings).',
         ],
         media: [
           { src: '/assets/img/work/aetherbound/boot.webp', alt: 'Aetherbound: the Ledger status window drawing itself over the cinematic opening, in a newborn\'s vision', caption: 'First boot: the Ledger appears at birth', width: 1440, height: 900, wide: true },
@@ -849,7 +851,8 @@ export const projects = [
       decisions: {
         list: [
           'Learn by doing, with diminishing returns: XP = base x challenge x novelty x risk, so variety and danger are rewarded',
-          'The System is unsettling on purpose: red log entries, Directives with a hidden "Failure: ???", and a trait that says "no effect"',
+          'The System is unsettling on purpose: red log entries, refusable timed Directives with a hidden "Failure: ???", sealed kin entries, and a birth trait that claims "no effect"',
+          'Kayden\'s Earthborn Science skill bridges grounded survival (boiling well water) and Archive literacy (spotting database flaws in the System itself)',
           'Family members teach the mechanics, so the tutorial is also the story',
           'A three-quarter camera on a long lens, with tilt-shift focus on Kayden, so one build reads on desktop, handheld and phone',
           'Trees between the camera and Kayden sink to stumps, so the forest never hides the player',

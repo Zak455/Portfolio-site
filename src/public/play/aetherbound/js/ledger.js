@@ -2,17 +2,20 @@
 (function () {
   const L = {};
   const SAVE_KEY = 'aetherbound.save.v1';
+  const UNLOCK_KEY = 'aetherbound.unlocked.v1';
 
   L.newState = function () {
     const skills = {};
     Object.keys(AB.SKILLS).forEach(id => skills[id] = { lvl: 1, xp: 0, unlocked: false });
     ['oneHand', 'water', 'manaSense', 'foraging', 'woodcutting', 'stealth'].forEach(id => skills[id].unlocked = true);
     return {
-      name: 'Kayden Break', age: 6, level: 1, xp: 0, statPts: 0,
+      name: 'Kayden Break', age: 6, chapter: 1, part: 1, zone: 'thornwick', level: 1, xp: 0, statPts: 0,
       stats: { str: 3, agi: 3, int: 4, vit: 3 },
       hp: 40, mp: 30, skills, abilities: [], titles: { reborn: true }, title: 'reborn',
-      counts: { casts: 0, slimes: 0, wolves: 0, healed: 0, dummy: 0, herbs: 0, chops: 0, deaths: 0 },
-      quests: {}, flags: {}, debt: 0, bestiary: {}, novelty: {}, entry: 1, offers: [],
+      counts: { casts: 0, slimes: 0, wolves: 0, healed: 0, dummy: 0, herbs: 0, chops: 0, deaths: 0, rewrites: 0 },
+      quests: {}, flags: {}, debt: 0, compliance: 0, refusals: 0, weaponTier: 0,
+      ending: null, unwritten: false, unlockedCh: ['1'],
+      bestiary: {}, novelty: {}, entry: 1, offers: [],
       pos: null, herbsGone: [], deadGone: [], time: 0,
     };
   };
@@ -20,14 +23,37 @@
   L.S = L.newState();
   const S = () => L.S;
 
-  L.maxHp = () => 30 + S().stats.vit * 8 + S().level * 2;
+  L.unlockedChapters = function () {
+    let ext = [];
+    try { ext = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '[]'); } catch (e) {}
+    const set = new Set(['1', ...(S().unlockedCh || []), ...(Array.isArray(ext) ? ext : [])]);
+    return [...set];
+  };
+  L.unlockChapter = function (id) {
+    if (!id) return;
+    if (!Array.isArray(S().unlockedCh)) S().unlockedCh = ['1'];
+    if (!S().unlockedCh.includes(id)) S().unlockedCh.push(id);
+    try {
+      const list = L.unlockedChapters();
+      if (!list.includes(id)) list.push(id);
+      localStorage.setItem(UNLOCK_KEY, JSON.stringify(list));
+    } catch (e) {}
+  };
+
+  L.maxHp = () => Math.round((30 + S().stats.vit * 8 + S().level * 2) * (S().title === 'ashWalker' ? 1.15 : 1));
   L.maxMp = () => 18 + S().stats.int * 5 + S().skills.manaSense.lvl * 2;
   L.speed = () => 118 + S().stats.agi * 4;
   L.has = a => S().abilities.includes(a);
-  L.swordDmg = () => 3 + S().stats.str * 1.2 + S().skills.oneHand.lvl * 0.35 + (S().flags.swordUp ? 3 : 0);
-  L.boltDmg = () => (4 + S().stats.int * 1.3 + S().skills.water.lvl * 0.45) * (S().title === 'prodigy' ? 1.1 : 1);
+  L.weaponBonus = () => {
+    const t = Math.max(S().weaponTier || 0, S().flags.swordUp ? 1 : 0);
+    return t >= 3 ? 15 : t === 2 ? 9 : t === 1 ? 3 : 0;
+  };
+  L.swordDmg = () => (3 + S().stats.str * 1.2 + S().skills.oneHand.lvl * 0.35 + L.weaponBonus()) * (S().title === 'steelBearer' || S().title === 'bridgeKeeper' ? 1.15 : 1);
+  L.boltDmg = () => (4 + S().stats.int * 1.3 + S().skills.water.lvl * 0.45) * (S().title === 'prodigy' ? 1.1 : 1) * (S().title === 'bridgeKeeper' ? 1.15 : 1);
   L.healAmt = () => 10 + S().skills.healing.lvl * 1.5 + S().stats.int;
   L.healCost = () => S().title === 'littleHealer' ? 7 : 10;
+  L.rewriteDmg = () => (10 + S().stats.int * 2.2 + S().skills.science.lvl * 4.5) * (S().title === 'bridgeKeeper' ? 1.15 : 1);
+  L.rewriteCost = () => S().title === 'archiveBreaker' ? 10 : 14;
 
   L.skillNeed = l => Math.round(8 * Math.pow(l, 1.45));
   L.levelNeed = l => 8 + l * 6;
@@ -132,8 +158,14 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       const fresh = L.newState();
-      const st = Object.assign(fresh, JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      const st = Object.assign(fresh, parsed);
+      st.counts = Object.assign(L.newState().counts, parsed.counts || {});
+      st.stats = Object.assign(L.newState().stats, parsed.stats || {});
       Object.keys(AB.SKILLS).forEach(id => { if (!st.skills[id]) st.skills[id] = { lvl: 1, xp: 0, unlocked: false }; });
+      if (!st.zone) st.zone = 'thornwick';
+      if (!st.part) st.part = 1;
+      if (st.flags && st.flags.swordUp && !st.weaponTier) st.weaponTier = 1;
       L.S = st;
       (st.herbsGone || []).forEach(i => { if (AB.World.herbs[i]) AB.World.herbs[i].alive = false; });
       (st.deadGone || []).forEach(i => { if (AB.World.deadTrees[i]) AB.World.deadTrees[i].alive = false; });

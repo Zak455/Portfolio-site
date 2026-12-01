@@ -68,19 +68,21 @@
 
   // ---------- Player ----------
   E.Player = function (x, y) {
-    Object.assign(this, { x, y, r: 9, face: Math.PI / 2, moving: false, atkCd: 0, castCd: 0, healCd: 0, swing: 0, inv: 0, still: 0, dashT: 0, dashCd: 0, senseT: 0, senseCd: 0, secondWindUsed: false, t: 0, hurtFlash: 0 });
+    Object.assign(this, { x, y, r: 9, face: Math.PI / 2, moving: false, atkCd: 0, castCd: 0, healCd: 0, rewriteCd: 0, swing: 0, inv: 0, still: 0, dashT: 0, dashCd: 0, senseT: 0, senseCd: 0, secondWindUsed: false, t: 0, hurtFlash: 0 });
   };
   E.Player.prototype.draw = function (ctx) {
-    const p = this;
-    const sw = p.swing;
+    const p = this, S = L.S, F = S.flags || {}, ch = S.chapter || 1;
+    const sw = p.swing, wt = Math.max(S.weaponTier || 0, F.swordUp ? 1 : 0);
+    const body = F.epilogue ? (S.unwritten ? '#4f6d7a' : '#8a3538') : ch >= 5 ? (S.unwritten ? '#3c5a6a' : '#4a1b24') : ch >= 3 ? (F.pact ? '#2c303e' : '#6e272d') : ch >= 2 ? '#b0383a' : '#7a2a2e';
+    const trim = ch >= 5 && !F.epilogue ? '#c8323c' : '#e8e1d3';
+    const sc = F.epilogue || ch >= 5 ? 0.98 : ch >= 3 ? 0.9 : ch >= 2 ? 0.82 : 0.74;
     E.drawChar(ctx, p.x, p.y, {
-      body: '#7a2a2e', trim: '#e8e1d3', hair: '#2a1d14', scale: 0.82, face: p.face, moving: p.moving, t: p.t, flash: p.inv > 0 && Math.floor(p.t * 20) % 2 === 0,
+      body, trim, hair: '#2a1d14', scale: sc, face: p.face, moving: p.moving, t: p.t, flash: p.inv > 0 && Math.floor(p.t * 20) % 2 === 0,
       extra: (c, s, bob) => {
-        // Wooden sword, swinging through an arc.
         const base = p.face + (sw > 0 ? (sw / 0.22 - 0.5) * 2.2 : 0.9);
         c.save(); c.translate(0, -18 * s + bob); c.rotate(base);
-        c.fillStyle = L.S.flags.swordUp ? '#c9ccd1' : '#8a6a44'; c.fillRect(6, -2, 22, 4);
-        c.fillStyle = '#3a2c20'; c.fillRect(2, -4, 4, 8);
+        c.fillStyle = wt >= 2 ? '#e6eef8' : wt === 1 ? '#c9ccd1' : '#8a6a44'; c.fillRect(6, -2, 22, 4);
+        c.fillStyle = wt >= 2 ? '#c8323c' : '#3a2c20'; c.fillRect(2, -4, 4, 8);
         c.restore();
         if (sw > 0) {
           c.strokeStyle = `rgba(232,225,211,${sw / 0.22 * 0.6})`; c.lineWidth = 3;
@@ -94,25 +96,25 @@
   // ---------- Enemies ----------
   E.Enemy = function (type, x, y) {
     const d = AB.ENEMIES[type];
-    Object.assign(this, { type, d, x, y, hx: x, hy: y, hp: d.hp, r: d.r, state: 'idle', aware: false, wanderT: Math.random() * 2, wx: 0, wy: 0, atkCd: 0, lunge: 0, flash: 0, t: Math.random() * 10, kb: { x: 0, y: 0 }, dead: false, respawn: 0, howls: 0, stealthT: 0 });
+    Object.assign(this, { type, d, x, y, hx: x, hy: y, hp: d.hp, r: d.r, state: 'idle', aware: false, wanderT: Math.random() * 2, wx: 0, wy: 0, atkCd: 0, shootCd: 1.2 + Math.random(), ringCd: 3.2 + Math.random(), lunge: 0, stunT: 0, shield: !!d.shielded, phase: 0, flash: 0, t: Math.random() * 10, kb: { x: 0, y: 0 }, dead: false, respawn: 0, howls: 0, stealthT: 0 });
   };
   E.Enemy.prototype.update = function (dt, g) {
     const e = this, p = g.player;
     e.t += dt;
     if (e.dead) {
-      if (e.d.boss) return;
+      if (e.d.boss || e.noRespawn) return;
       e.respawn -= dt;
-      if (e.respawn <= 0 && Math.hypot(p.x - e.hx, p.y - e.hy) > 420) { e.dead = false; e.hp = e.d.hp; e.x = e.hx; e.y = e.hy; e.aware = false; }
+      if (e.respawn <= 0 && Math.hypot(p.x - e.hx, p.y - e.hy) > 420) { e.dead = false; e.hp = e.d.hp; e.shield = !!e.d.shielded; e.x = e.hx; e.y = e.hy; e.aware = false; }
       return;
     }
     if (e.flash > 0) e.flash -= dt;
-    // Knockback.
     if (Math.abs(e.kb.x) + Math.abs(e.kb.y) > 1) { moveBody(e, e.kb.x * dt, e.kb.y * dt, e.r * 0.6); e.kb.x *= 0.86; e.kb.y *= 0.86; }
+    if (e.stunT > 0) { e.stunT -= dt; return; }
     const dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy);
     const aggro = e.d.aggro * (g.aggroMult || 1);
-    if (!e.aware && dist < aggro && g.alive) { e.aware = true; if (e.d.kind === 'beast') AB.Audio.sfx('howl'); }
-    if (e.aware && dist > aggro * 2.4) e.aware = false;
-    e.atkCd -= dt;
+    if (!e.aware && dist < aggro && g.alive) { e.aware = true; if (e.d.kind === 'beast' || e.d.kind === 'stag') AB.Audio.sfx('howl'); }
+    if (e.aware && dist > aggro * 2.4 && !e.d.boss) e.aware = false;
+    e.atkCd -= dt; e.shootCd -= dt; e.ringCd -= dt;
     let sp = e.d.speed;
     if (!e.aware) {
       e.wanderT -= dt;
@@ -121,7 +123,6 @@
       moveBody(e, e.wx * sp * 0.35 * dt, e.wy * sp * 0.35 * dt, e.r * 0.6);
       return;
     }
-    // Slimes hop.
     if (e.d.kind === 'slime') {
       const hop = (Math.sin(e.t * 5) + 1) / 2;
       sp *= hop * 1.8;
@@ -129,25 +130,63 @@
     if (e.lunge > 0) {
       e.lunge -= dt;
       moveBody(e, e.lx * 330 * dt, e.ly * 330 * dt, e.r * 0.6);
-    } else if (dist > e.r + 12) {
+    } else if (dist > (e.d.ranged && !e.d.boss ? 120 : e.r + 12)) {
       moveBody(e, dx / dist * sp * dt, dy / dist * sp * dt, e.r * 0.6);
     }
-    if (e.d.kind !== 'slime' && e.atkCd <= 0 && dist < 110 && dist > 30 && e.lunge <= 0) {
+    // Ranged projectiles for wisps, archivists, and ranged bosses.
+    if (e.d.ranged && e.shootCd <= 0 && dist < aggro * 1.2 && dist > 48 && g.alive) {
+      const ang = Math.atan2(dy, dx), col = e.d.boltColor || '#ff3b45';
+      const spread = (e.type === 'mara1' || e.type === 'mara2' || e.type === 'archmonolith') ? 3 : 1;
+      for (let i = 0; i < spread; i++) {
+        g.enemyBolts.push(new E.EnemyBolt(e.x, e.y - 12, ang + (i - (spread - 1) / 2) * 0.24, e.d.dmg * 0.85, col));
+      }
+      e.shootCd = e.d.boss ? 2.1 : 2.5;
+      AB.Audio.sfx('cast', 0.4);
+    }
+    // Boss ground telegraphs (Tomas Lind ash-bombs, High Archivist crimson rings).
+    if ((e.type === 'lind' || e.type === 'archmonolith') && e.ringCd <= 0 && dist < 290 && g.alive) {
+      e.ringCd = e.type === 'archmonolith' ? 3.4 : 4.0;
+      const rx = e.type === 'lind' ? p.x : e.x, ry = e.type === 'lind' ? p.y : e.y;
+      g.rings.push(new E.Ring(rx, ry, e.type === 'archmonolith' ? 98 : 68, 1.1, e.d.boltColor || '#ff3b45', e.d.dmg * 1.1, false));
+      AB.Audio.sfx('glitch', 0.5);
+    }
+    if (e.d.kind !== 'slime' && e.d.kind !== 'wisp' && e.atkCd <= 0 && dist < 115 && dist > 30 && e.lunge <= 0 && (!e.d.ranged || e.d.boss)) {
       e.lunge = 0.22; e.lx = dx / dist; e.ly = dy / dist; e.atkCd = e.d.boss ? 1.3 : 1.8;
     }
-    if (dist < e.r + p.r + 4 && (e.d.kind === 'slime' ? e.atkCd <= 0 : e.lunge > 0 || e.atkCd <= 0)) {
+    if (dist < e.r + p.r + 4 && (e.d.kind === 'slime' || e.d.kind === 'wisp' ? e.atkCd <= 0 : e.lunge > 0 || e.atkCd <= 0)) {
       g.hurtPlayer(e.d.dmg, e);
       e.atkCd = Math.max(e.atkCd, e.d.kind === 'slime' ? 1.2 : 0.9);
       e.lunge = 0;
     }
-    // Alpha calls the pack at 60% and 30%.
-    if (e.d.boss && e.howls < 2 && e.hp < e.d.hp * (e.howls === 0 ? 0.6 : 0.3)) {
+    // Boss phases.
+    if (e.type === 'alpha' && e.howls < 2 && e.hp < e.d.hp * (e.howls === 0 ? 0.6 : 0.3)) {
       e.howls++;
       AB.Audio.sfx('howl');
       AB.UI.log('The Alpha calls its pack.', 'warn');
       for (let i = 0; i < 2; i++) {
         const w = new E.Enemy('wolf', e.x + (i ? 80 : -80), e.y + 60);
         w.aware = true; w.summoned = true; g.enemies.push(w);
+      }
+    } else if (e.type === 'stag') {
+      if (e.phase === 0 && e.hp < e.d.hp * 0.65) {
+        e.phase = 1; AB.Audio.sfx('howl'); AB.UI.log('The Hollow Stag exhales Ash Wisps.', 'warn');
+        for (let i = 0; i < 2; i++) { const w = new E.Enemy('wisp', e.x + (i ? 70 : -70), e.y + 40); w.aware = true; w.summoned = true; g.enemies.push(w); }
+      }
+      if (e.phase < 2 && e.hp < e.d.hp * 0.4) {
+        e.phase = 2; AB.Chapters && AB.Chapters.onBossPhase && AB.Chapters.onBossPhase(e, 'manaDrain');
+      }
+    } else if (e.type === 'lind' && e.phase === 0 && e.hp < e.d.hp * 0.5) {
+      e.phase = 1; AB.Audio.sfx('glitch'); AB.UI.log('Tomas Lind activates the Ash Constructs.', 'warn');
+      for (let i = 0; i < 2; i++) { const w = new E.Enemy('golem', e.x + (i ? 75 : -75), e.y + 45); w.aware = true; w.summoned = true; g.enemies.push(w); }
+    } else if ((e.type === 'mara1' || e.type === 'mara2') && e.phase === 0 && e.hp < e.d.hp * 0.5) {
+      e.phase = 1; e.shield = true; AB.Audio.sfx('glitch'); AB.Chapters && AB.Chapters.onBossPhase && AB.Chapters.onBossPhase(e, 'shieldUp');
+    } else if (e.type === 'archmonolith') {
+      if (e.phase === 0 && e.hp < e.d.hp * 0.65) {
+        e.phase = 1; AB.Audio.sfx('glitch'); AB.UI.log('The High Archivist summons Archive Redactors.', 'warn');
+        for (let i = 0; i < 2; i++) { const w = new E.Enemy('redactor', e.x + (i ? 80 : -80), e.y + 50); w.aware = true; w.summoned = true; g.enemies.push(w); }
+      }
+      if (e.phase === 1 && e.hp < e.d.hp * 0.35) {
+        e.phase = 2; e.shield = true; AB.Audio.sfx('glitch'); AB.UI.log('Root Shield restored. Break it with Reverse-Write [R]!', 'warn');
       }
     }
   };
@@ -163,33 +202,39 @@
       ctx.beginPath(); ctx.ellipse(0, -e.r * 0.8 / sq, e.r * sq, e.r * 0.85 / sq, 0, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(-4, -e.r * 1.1, 3, 0, 7); ctx.fill();
       ctx.fillStyle = '#101010'; ctx.fillRect(-4, -e.r * 0.9, 2, 3); ctx.fillRect(2, -e.r * 0.9, 2, 3);
+    } else if (e.d.kind === 'wisp') {
+      const bob = Math.sin(e.t * 5) * 4;
+      ctx.fillStyle = fl ? '#ffffff' : e.d.color;
+      ctx.beginPath(); ctx.arc(0, -16 + bob, 10, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ff3b45'; ctx.fillRect(-4, -18 + bob, 2, 3); ctx.fillRect(2, -18 + bob, 2, 3);
+    } else if (e.d.kind === 'human') {
+      const lk = e.d.look || {};
+      E.drawChar(ctx, 0, 0, { body: lk.body || e.d.color, trim: lk.trim, hair: lk.hair || '#1a1416', skin: lk.skin, scale: e.d.boss ? 1.1 : 0.96, face: Math.atan2(g.player.y - e.y, g.player.x - e.x), t: e.t, moving: e.aware, flash: fl });
     } else {
       const dir = g.player.x < e.x ? -1 : 1;
       const k = e.r / 13;
       ctx.scale(dir * k, k);
       const run = e.aware ? Math.sin(e.t * 16) * 3 : 0;
       ctx.fillStyle = fl ? '#e8e1d3' : e.d.color;
-      // Body.
       ctx.beginPath(); ctx.ellipse(0, -12, 16, 8, 0, 0, 7); ctx.fill();
-      // Head.
       ctx.beginPath(); ctx.moveTo(10, -18); ctx.lineTo(24, -14); ctx.lineTo(22, -8); ctx.lineTo(10, -8); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(12, -18); ctx.lineTo(14, -26); ctx.lineTo(17, -18); ctx.fill();
-      // Tail and legs.
       ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(-26, -20 + run); ctx.lineTo(-14, -10); ctx.fill();
       ctx.fillRect(-10, -6, 3, 6 + run); ctx.fillRect(-4, -6, 3, 6 - run); ctx.fillRect(4, -6, 3, 6 + run); ctx.fillRect(9, -6, 3, 6 - run);
-      // Ash streaks.
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-8, -18, 12, 2);
-      // Eye.
       ctx.fillStyle = '#ff2a3a'; ctx.fillRect(18, -15, 2.5, 2.5);
       if (e.d.boss) { ctx.fillStyle = 'rgba(255,42,58,0.25)'; ctx.beginPath(); ctx.arc(19, -14, 6, 0, 7); ctx.fill(); }
     }
+    if (e.shield) {
+      ctx.strokeStyle = 'rgba(255,77,87,0.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, -e.r * 0.7, e.r + 6, e.r + 8, 0, 0, 7); ctx.stroke();
+    }
     ctx.restore();
-    // HP bar + appraise label.
-    const showBar = e.hp < e.d.hp || L.has('appraise') || e.d.boss;
+    const showBar = e.hp < e.d.hp || L.has('appraise') || e.d.boss || e.shield;
     if (showBar) {
       const w = e.d.boss ? 60 : 28, y = e.y - e.r * 2 - 14;
       ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(e.x - w / 2 - 1, y - 1, w + 2, 5);
-      ctx.fillStyle = '#c8323c'; ctx.fillRect(e.x - w / 2, y, w * Math.max(0, e.hp / e.d.hp), 3);
+      ctx.fillStyle = e.shield ? '#ff7a82' : '#c8323c'; ctx.fillRect(e.x - w / 2, y, w * Math.max(0, e.hp / e.d.hp), 3);
       if (L.has('appraise') || e.d.boss) {
         ctx.font = '700 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8e1d3';
         ctx.fillText(`${e.d.name} · Lv ${e.d.lvl}`, e.x, y - 4);
@@ -197,7 +242,7 @@
     }
   };
 
-  // ---------- Projectiles ----------
+  // ---------- Projectiles & Rings ----------
   E.Bolt = function (x, y, a, dmg) { Object.assign(this, { x, y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, dmg, life: 0.9, dead: false }); };
   E.Bolt.prototype.update = function (dt, g) {
     const b = this;
@@ -214,11 +259,55 @@
       }
     }
     const d = W.dummy;
-    if (Math.hypot(d.x - b.x, d.y - 18 - b.y) < 14) { b.dead = true; d.hitFlash = 6; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); L.skillXP('water', 2, { target: 1 }); }
+    if (d && Math.hypot(d.x - b.x, d.y - 18 - b.y) < 14) { b.dead = true; d.hitFlash = 6; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); L.skillXP('water', 2, { target: 1 }); }
   };
   E.Bolt.prototype.draw = function (ctx) {
     ctx.fillStyle = 'rgba(124,198,255,0.3)'; ctx.beginPath(); ctx.arc(this.x, this.y, 9, 0, 7); ctx.fill();
     ctx.fillStyle = '#e6f6ff'; ctx.beginPath(); ctx.arc(this.x, this.y, 4, 0, 7); ctx.fill();
+  };
+
+  E.EnemyBolt = function (x, y, a, dmg, color) {
+    Object.assign(this, { x, y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, dmg, color: color || '#ff3b45', life: 1.5, dead: false });
+  };
+  E.EnemyBolt.prototype.update = function (dt, g) {
+    const b = this, p = g.player;
+    b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.life <= 0) { b.dead = true; return; }
+    if (W.solidAt(b.x, b.y + 8, 2) && !W.inWater(b.x, b.y + 8)) { b.dead = true; E.burst(b.x, b.y, b.color, 6, 45); return; }
+    if (Math.hypot(p.x - b.x, p.y - 12 - b.y) < p.r + 7) {
+      b.dead = true; g.hurtPlayer(b.dmg, b); E.burst(b.x, b.y, b.color, 10, 80);
+    }
+  };
+  E.EnemyBolt.prototype.draw = function (ctx) {
+    ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff4ec'; ctx.beginPath(); ctx.arc(this.x, this.y, 2.5, 0, 7); ctx.fill();
+  };
+
+  E.Ring = function (x, y, maxR, dur, color, dmg, friendly) {
+    Object.assign(this, { x, y, maxR, dur, t: 0, color: color || '#7cc6ff', dmg: dmg || 0, friendly: !!friendly, hit: false, dead: false });
+  };
+  E.Ring.prototype.update = function (dt, g) {
+    const r = this, p = g.player;
+    r.t += dt;
+    if (r.friendly && !r.hit) {
+      r.hit = true;
+      for (const e of g.enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.x - r.x, e.y - r.y) <= r.maxR + e.r) {
+          if (e.shield) { e.shield = false; E.float(e.x, e.y - e.r * 2 - 18, 'UNBOUND', '#7cc6ff', true); g.onShieldBroken && g.onShieldBroken(e); }
+          e.stunT = Math.max(e.stunT || 0, 1.4);
+          g.damageEnemy(e, r.dmg, 'rewrite', Math.atan2(e.y - r.y, e.x - r.x));
+        }
+      }
+      g.onRewritePulse && g.onRewritePulse(r.x, r.y, r.maxR);
+    }
+    if (r.t >= r.dur) {
+      if (!r.friendly && !r.hit && g.alive && Math.hypot(p.x - r.x, p.y - r.y) <= r.maxR + p.r) {
+        g.hurtPlayer(r.dmg, r);
+      }
+      E.burst(r.x, r.y, r.color, 16, 110, 0.5);
+      r.dead = true;
+    }
   };
 
   // ---------- NPCs ----------

@@ -7,11 +7,13 @@
 
   const map = {
     KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-    KeyJ: 'attack', KeyK: 'cast', KeyH: 'heal', KeyE: 'use', KeyF: 'use', Enter: 'confirm', Space: 'dash', KeyQ: 'ability',
+    KeyJ: 'attack', KeyK: 'cast', KeyH: 'heal', KeyE: 'use', KeyF: 'use', Enter: 'confirm', Space: 'dash', KeyQ: 'ability', KeyR: 'rewrite',
     Tab: 'ledger', KeyI: 'ledger', KeyL: 'ledger', Escape: 'escape', KeyP: 'pause', KeyM: 'mute',
   };
 
   addEventListener('keydown', e => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     const a = map[e.code];
     if (!a) return;
     if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
