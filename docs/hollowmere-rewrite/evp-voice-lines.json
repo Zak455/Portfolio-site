@@ -1,88 +1,29 @@
 [
-  {
-    "key": "c1-evp-0",
-    "parts": [
-      {
-        "speaker": "narr",
-        "profile": "Male Voice 3",
-        "say": "A dry, steady scraping sound comes down the chimney above the fireplace."
-      }
-    ],
-    "tape": false
-  },
-  {
-    "key": "c1-evp-1",
-    "parts": [
-      {
-        "speaker": "sfx",
-        "say": "Three muffled wooden door knocks"
-      },
-      {
-        "speaker": "julian",
-        "profile": "Gemini TTS (Puck)",
-        "instruct": "Worried, earnest, slightly breathless young British man pleading through a heavy locked door",
-        "say": "Uncle? It's Julian. Please, I just want to talk."
-      },
-      {
-        "speaker": "narr",
-        "profile": "Male Voice 3",
-        "say": "Then Agnes:"
-      },
-      {
-        "speaker": "agnes",
-        "profile": "Narrator Woman 2",
-        "say": "Come away, Master Julian. He won't open the door."
-      }
-    ],
-    "tape": true
-  },
-  {
-    "key": "c1-evp-2",
-    "parts": [
-      {
-        "speaker": "narr",
-        "profile": "Male Voice 3",
-        "say": "Vane gasps in the dark."
-      },
-      {
-        "speaker": "vane",
-        "profile": "Gemini TTS (Algenib)",
-        "instruct": "Frail, terrified 71-year-old British gentleman waking startled in pitch blackness",
-        "say": "Who's there?! ... Cordelia?!"
-      },
-      {
-        "speaker": "vane",
-        "profile": "Gemini TTS (Algenib)",
-        "instruct": "Same frail 71-year-old British man groaning painfully and slurring as he collapses",
-        "say": "Ughh... My head..."
-      },
-      {
-        "speaker": "sfx",
-        "say": "Heavy body thud onto floorboards followed by loud mirror shatter"
-      },
-      {
-        "speaker": "narr",
-        "profile": "Male Voice 3",
-        "say": "Then a loud crack as the gold mirror shatters."
-      }
-    ],
-    "tape": true
-  },
-  {
-    "key": "c1-evp-3",
-    "parts": [
-      {
-        "speaker": "narr",
-        "profile": "Male Voice 3",
-        "say": "A woman's whisper, right against the microphone. Nobody alive was in the room."
-      },
-      {
-        "speaker": "cordelia",
-        "profile": "Gemini TTS (Aoede) + dark EVP echo",
-        "instruct": "Ultra-soft, icy, trembling ghostly woman's whisper pressed against the microphone",
-        "say": "Look up... He has blocked the chimney."
-      }
-    ],
-    "tape": true
-  }
+  { "key": "c1-evp-0", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "A dry, steady scraping sound comes down the chimney above the fireplace." }], "tape": false },
+  { "key": "c1-evp-1", "parts": [{ "speaker": "sfx", "say": "Three muffled wooden door knocks" }, { "speaker": "julian", "profile": "Gemini TTS (Puck)", "say": "Uncle? It's Julian. Please, I just want to talk." }, { "speaker": "narr", "profile": "Male Voice 3", "say": "Then Agnes:" }, { "speaker": "agnes", "profile": "Narrator Woman 2", "say": "Come away, Master Julian. He won't open the door." }], "tape": true },
+  { "key": "c1-evp-2", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Vane gasps in the dark." }, { "speaker": "vane", "profile": "Gemini TTS (Algenib)", "say": "Who's there?! ... Cordelia?!" }, { "speaker": "vane", "profile": "Gemini TTS (Algenib)", "say": "Ughh... My head..." }, { "speaker": "sfx", "say": "Body collapse thud and mirror shatter" }, { "speaker": "narr", "profile": "Male Voice 3", "say": "Then a loud crack as the gold mirror shatters." }], "tape": true },
+  { "key": "c1-evp-3", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "A woman's whisper, right against the microphone. Nobody alive was in the room." }, { "speaker": "cordelia", "profile": "Gemini TTS (Aoede) + EVP echo", "say": "Look up... He has blocked the chimney." }], "tape": true },
+
+  { "key": "f1-evp-0", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "A woman's wail floods the cell vent. Every forty-seven seconds, the exact same scream repeats: one hundred and forty-six times." }], "tape": true },
+  { "key": "f1-evp-1", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Dr. Crane, sobbing from the floor of cell fourteen." }, { "speaker": "crane", "profile": "Gemini TTS (Algenib)", "say": "Ivy... I'm sorry... Get off the ice." }], "tape": true },
+  { "key": "f1-evp-2", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Under the wailing loop, a little girl softly hums four notes of a lullaby. There was no child in Blackwater Prison." }, { "speaker": "ivy", "profile": "4-note child lullaby hum", "say": "[humming four notes]" }], "tape": true },
+
+  { "key": "f5-evp-0", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "The tape is gone, but its last seconds remain in the player. Margot shouts behind the lens." }, { "speaker": "margot", "profile": "Gemini TTS (Kore)", "say": "Keep rolling! Stay on the kids!" }], "tape": true },
+  { "key": "f5-evp-1", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "A small girl cries out across the frozen pond." }, { "speaker": "ivy", "profile": "Gemini TTS (Leda)", "say": "Wait for me! It's thin here!" }, { "speaker": "sfx", "say": "Cracking ice and splash" }, { "speaker": "narr", "profile": "Male Voice 3", "say": "Then the sharp crack of breaking ice." }], "tape": true },
+  { "key": "f5-evp-2", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Beneath the wind, a child hums four slow notes. In nineteen ninety-nine, there was no humming on this tape." }, { "speaker": "ivy", "profile": "4-note child lullaby hum", "say": "[humming four notes]" }], "tape": true },
+
+  { "key": "f4-spk-0", "parts": [{ "speaker": "sfx", "say": "Bluetooth chime over reedbed water" }, { "speaker": "narr", "profile": "Male Voice 3", "say": "A waterproof speaker hidden in a child's lifejacket wakes in the reeds. Paired at twenty-three fifty-eight to a device named Lantern." }], "tape": true },
+  { "key": "f4-spk-1", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Ines's own voice from the nineteen ninety-eight film plays across the reservoir on a loop." }, { "speaker": "ines", "profile": "Gemini TTS (Aoede)", "say": "Ay, mis hijos... where are my children?" }], "tape": true },
+
+  { "key": "f4-evp-0", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Wooden oars feather in the dark. Something heavy slips over the gunwale into the reservoir." }, { "speaker": "sfx", "say": "Oars, splash, underwater submerge" }], "tape": true },
+  { "key": "f4-evp-1", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "A quiet man's voice drifts across the dark water." }, { "speaker": "quill", "profile": "CV Aiden", "say": "She laughed while we ran. Now she can watch the water." }], "tape": true },
+  { "key": "f4-evp-2", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "From inside the drowned church, a child hums four notes." }, { "speaker": "ivy", "profile": "4-note child lullaby hum", "say": "[humming four notes]" }, { "speaker": "sfx", "say": "Sunken iron bell toll" }, { "speaker": "narr", "profile": "Male Voice 3", "say": "One minute later, an iron bell tolls. That bell was removed in nineteen fifty-one." }], "tape": true },
+
+  { "key": "f7-evp-0", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "Gideon Marlowe screams into the gale, gasping for air." }, { "speaker": "marlowe", "profile": "Gemini TTS (Fenrir)", "say": "Get it away from me! I held him back, I only held him back!" }], "tape": true },
+  { "key": "f7-evp-1", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "One sharp bark in the storm." }, { "speaker": "sfx", "say": "Hound bark, heavy fall on shingle" }, { "speaker": "narr", "profile": "Male Voice 3", "say": "A heavy impact on the shingle below the wall. Then dead static." }], "tape": true },
+  { "key": "f7-evp-2", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "At one thirty-three, with the lifeboat radio switched off, a child hums four notes and whispers." }, { "speaker": "ivy", "profile": "4-note hum + Female - Sinister Creepy Voice", "say": "Let him go." }], "tape": true },
+
+  { "key": "f9-evp-0", "parts": [{ "speaker": "sfx", "say": "Hospital call button double-tone" }, { "speaker": "narr", "profile": "Male Voice 3", "say": "Dr. Sallow presses his bedside button, voice frail and shaking." }, { "speaker": "sallow", "profile": "Male - Your Personal Storyteller", "say": "Is that you? Have you come for me at last?" }], "tape": true },
+  { "key": "f9-evp-1", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "A man answers gently from the foot of the bed." }, { "speaker": "quill", "profile": "CV Aiden", "say": "Not me, Doctor. You signed her name. I thought you should see her before you go." }], "tape": true },
+  { "key": "f9-evp-2", "parts": [{ "speaker": "narr", "profile": "Male Voice 3", "say": "After both are gone, a little girl hums four notes through the call speaker." }, { "speaker": "ivy", "profile": "4-note hum + Female - Sinister Creepy Voice", "say": "One more, Silas. Then come home. I'll leave the lights on." }], "tape": true }
 ]
