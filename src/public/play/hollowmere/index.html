@@ -1169,6 +1169,24 @@ var C = lt(Rt()),
   Sa = (a) => Object.assign(uv, a),
   OA = (typeof window < "u" && window.HOLLOWMERE_ART_BASE) || "art/",
   ff = {};
+var hmKeep = [];
+function hmPre(a) {
+  if (ff[a] !== void 0 || typeof Image > "u") return;
+  ff[a] = "loading";
+  let t = new Image();
+  (hmKeep.push(t),
+    (t.onload = () => {
+      (t.decode ? t.decode() : Promise.resolve())
+        .catch(() => {})
+        .then(() => {
+          ff[a] = !0;
+        });
+    }),
+    (t.onerror = () => {
+      ff[a] = !1;
+    }),
+    (t.src = OA + a));
+}
 function HA(a) {
   let [, e] = Ia.default.useState(0);
   return (
@@ -1176,8 +1194,13 @@ function HA(a) {
       if (ff[a] !== void 0 || typeof Image > "u") return;
       ff[a] = "loading";
       let t = new Image();
-      ((t.onload = () => {
-        ((ff[a] = !0), e((n) => n + 1));
+      (hmKeep.push(t),
+      (t.onload = () => {
+        (t.decode ? t.decode() : Promise.resolve())
+          .catch(() => {})
+          .then(() => {
+            ((ff[a] = !0), e((n) => n + 1));
+          });
       }),
         (t.onerror = () => {
           ((ff[a] = !1), e((n) => n + 1));
@@ -9441,8 +9464,8 @@ var $o = (a) => `
     .hm-js-after { opacity:0; filter: grayscale(1) brightness(1.5) blur(3px); mix-blend-mode: screen; animation: hmJsAfter .7s ease-out calc(var(--pre) + 1.55s) forwards; }
     @keyframes hmJsShakeF { 0%,100%{transform:none} 4%{transform:translate(-22px,12px)} 8%{transform:translate(18px,-14px)} 12%{transform:translate(-14px,8px)} 18%{transform:translate(10px,-6px)} 26%{transform:translate(-6px,4px)} 34%{transform:translate(3px,-2px)} 40%{transform:none} 62%{transform:translate(20px,10px)} 66%{transform:translate(-18px,-12px)} 70%{transform:translate(12px,6px)} 76%{transform:translate(-6px,-3px)} 84%{transform:none} }
     .hm-js-shakef { animation: hmJsShakeF 1.55s linear var(--pre) both; }
-    @keyframes hmJsBlip { 0%{opacity:0} 6%{opacity:.9} 50%{opacity:.75} 58%{opacity:0} 100%{opacity:0} }
-    .hm-js-blip { opacity:0; animation: hmJsBlip .34s steps(1) forwards; background: radial-gradient(ellipse at var(--bx,50%) 50%, #000c, transparent 65%); }
+    @keyframes hmJsBlip { 0%{opacity:0} 4%{opacity:.95} 60%{opacity:.8} 70%{opacity:0} 100%{opacity:0} }
+    .hm-js-blip { opacity:0; animation: hmJsBlip .62s steps(1) forwards; background: radial-gradient(ellipse at var(--bx,50%) 50%, #000c, transparent 65%); }
     .hm-js-blipface { filter: contrast(1.4) brightness(1.15); transform: scale(var(--bs,1)) rotate(var(--br,0deg)); }
     @keyframes hmJsShake { 0%,100%{transform:none} 10%{transform:translate(-14px,8px) rotate(-1deg)} 20%{transform:translate(12px,-10px) rotate(1deg)} 30%{transform:translate(-10px,6px)} 45%{transform:translate(8px,-4px)} 60%{transform:translate(-5px,3px)} 80%{transform:translate(2px,-1px)} }
     .hm-js-shake { animation: hmJsShake .7s ease-out .55s; }
@@ -12739,6 +12762,7 @@ function u2({
     [hmFx, setHmFx] = (0, tt.useState)(null),
     xt = (0, tt.useRef)(!0);
   xt.current = i;
+  (hmPre(`creatures/${a.monster || "widow"}.jpg`), hmPre("creatures/widow.jpg"));
   let At = (0, tt.useRef)(!1),
     We = (0, tt.useRef)(100),
     Gt = (0, tt.useRef)(new Set()),
@@ -12812,7 +12836,7 @@ function u2({
     );
   ((0, tt.useEffect)(() => {
     if (!Ae) return;
-    let k = setTimeout(() => pt(null), Ae.big ? f0(td) : 360);
+    let k = setTimeout(() => pt(null), Ae.big ? f0(td) : 660);
     return () => clearTimeout(k);
   }, [Ae]),
     (0, tt.useEffect)(() => {
@@ -13750,12 +13774,12 @@ function u2({
       ],
     });
   return (0, E.jsxs)("div", {
-    className: `hm-root relative min-h-screen bg-[#06080D] text-slate-200 font-sans overflow-x-hidden ${Ae && Ae.big ? "hm-js-shake" : ""}`,
+    className: `hm-root relative min-h-screen bg-[#06080D] text-slate-200 font-sans overflow-x-hidden`,
     children: [
       (0, E.jsx)("style", { children: Lc }),
       I,
       (0, E.jsxs)("div", {
-        className: `relative z-10 ${it ? "hm-shake" : ""}`,
+        className: `relative z-10 ${it ? "hm-shake" : Ae && Ae.big && !M ? "hm-js-shake" : ""}`,
         children: [
           (0, E.jsxs)("header", {
             className:
