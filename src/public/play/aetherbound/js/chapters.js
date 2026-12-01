@@ -218,19 +218,19 @@
     if (id === '2p2') {
       G.npcs = AB.ZONE_NPCS.greyhollow.map(d => new E.NPC(d));
       G.enemies = [
-        ['wisp', 52, 18], ['wisp', 56, 26], ['miner', 54, 22], ['miner', 60, 29],
-        ['miner', 64, 34], ['wisp', 68, 38], ['blightwolf', 59, 14],
+        ['wisp', 42, 19], ['wisp', 50, 22], ['miner', 45, 16], ['miner', 54, 24],
+        ['miner', 37, 20], ['wisp', 56, 17], ['blightwolf', 64, 32],
       ].map(([t, x, y]) => new E.Enemy(t, (x + 0.5) * T, (y + 0.5) * T));
     } else if (id === '3') {
       G.npcs = AB.ZONE_NPCS.ostrel.map(d => new E.NPC(d));
       G.enemies = [
-        ['warden', 53, 19], ['warden', 57, 25], ['archivist', 60, 20], ['warden', 64, 29],
-        ['archivist', 69, 34], ['warden', 72, 39],
+        ['warden', 46, 27], ['warden', 52, 30], ['archivist', 62, 28], ['warden', 66, 34],
+        ['archivist', 72, 40], ['warden', 78, 30],
       ].map(([t, x, y]) => new E.Enemy(t, (x + 0.5) * T, (y + 0.5) * T));
     } else if (id === '4') {
       G.npcs = AB.ZONE_NPCS.ashroads.map(d => new E.NPC(d));
       G.enemies = [
-        ['enforcer', 52, 22], ['enforcer', 57, 26], ['golem', 61, 29], ['enforcer', 64, 34], ['golem', 69, 37],
+        ['enforcer', 60, 27], ['enforcer', 63, 19], ['golem', 66, 32], ['enforcer', 72, 38], ['golem', 78, 30],
       ].map(([t, x, y]) => new E.Enemy(t, (x + 0.5) * T, (y + 0.5) * T));
     } else if (id === '5') {
       G.npcs = AB.ZONE_NPCS.thornwick_siege.map(d => new E.NPC(d));
@@ -241,7 +241,7 @@
     } else if (id === '6') {
       G.npcs = AB.ZONE_NPCS.archive.map(d => new E.NPC(d));
       G.enemies = [
-        ['redactor', 54, 19], ['redactor', 59, 32], ['redactor', 67, 24], ['redactor', 72, 36],
+        ['redactor', 39, 16], ['redactor', 41, 48], ['redactor', 58, 30], ['redactor', 63, 13],
       ].map(([t, x, y]) => new E.Enemy(t, (x + 0.5) * T, (y + 0.5) * T));
     }
   };
@@ -269,7 +269,7 @@
     const f = S().flags;
     if (id === 'q2_fort') return 'Talk to Garrick Break at the fort.';
     if (id === 'q2_mines') { const n = Math.min(5, f.mineKills || 0); return n >= 5 ? 'Done. Report back to Garrick.' : `Mine approaches cleared: ${n} / 5`; }
-    if (id === 'q2_stag') return 'Cross into the deep quarry (east) and slay the Hollow Stag.';
+    if (id === 'q2_stag') return 'Cross the east bridge into the blighted wood and slay the Hollow Stag.';
     if (id === 'q3_ostrel') return 'Talk to Sable Vorne in Ostrel West Alley.';
     if (id === 'q3_dir') { const n = Math.min(4, f.calKills || 0); return `Order Wardens engaged: ${n} / 4 · ${mmss(f.dirLeft)} left`; }
     if (id === 'q3_vault') return 'Reach the Under-Vault (southeast) and inspect Frozen Pillar 2026-Delta-03.';
@@ -304,11 +304,11 @@
     if (cur === 'epilogue') return null;
     const n = G.npcs.find(x => C.npcMarker(x.id));
     if (n) return n;
-    if (Q('q2_mines') === 'active') return { x: 56 * T, y: 24 * T };
+    if (Q('q2_mines') === 'active') return { x: 44 * T, y: 18 * T };
     if (Q('q2_stag') === 'active') return W.CIRCLE;
-    if (Q('q3_dir') === 'active') return { x: 56 * T, y: 22 * T };
+    if (Q('q3_dir') === 'active') return { x: 50 * T, y: 28 * T };
     if (Q('q3_vault') === 'active') return W.CIRCLE;
-    if (Q('q3_write') === 'active') { const s = W.seals.find(x => !x.broken); return s || { x: 64 * T, y: 30 * T }; }
+    if (Q('q3_write') === 'active') { const s = W.seals.find(x => !x.broken); return s || W.CIRCLE; }
     if (Q('q3_mara') === 'active') return W.CIRCLE;
     if (Q('q4_lind') === 'active') return W.CIRCLE;
     if (Q('q5_siege') === 'active') return { x: 52 * T, y: 21 * T };

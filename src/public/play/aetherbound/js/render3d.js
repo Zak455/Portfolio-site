@@ -115,6 +115,8 @@
   };
 
   // ---------------------------------------------------------------- the model
+  const WALLCOL = { greyhollow: ['#8d939c', '#a7adb5'], ostrel: ['#b9ab92', '#cfc3ab'], ashroads: ['#7a6a60', '#958476'], thornwick: ['#9a9a90', '#b0b0a6'] };
+  const ROCKCOL = { greyhollow: '#868c96', ostrel: '#a39a8a', ashroads: '#6e625c', archive: '#3a3346' };
   function makeWorld() {
     const Wd = AB.World, zp = zonePal(), isInk = Wd.zone === 'archive';
     worldRoot = new THREE.Group(); scene.add(worldRoot);
@@ -132,7 +134,8 @@
     land.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.map && m.map.repeat && m.map.repeat.x === 2) m.map.repeat.set(9, 1); });
     const groundMat = new THREE.MeshPhysicalMaterial({ map: A.groundTexture(Wd), roughness: 0.95, sheen: isInk ? 0.1 : 0.6, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e8f5b0') });
     H.put(land, new THREE.PlaneGeometry(A.MW, A.MD), groundMat, [0, 0.004, 0], [-Math.PI / 2, 0, 0], false);
-    // river
+    // river (the Archive has none)
+    if (!Wd.noRiver) {
     const maxY = (Wd.H || 64) - 0.1;
     const pts = []; for (let y = -0.4; y <= (Wd.H || 64) + 0.4; y += 2) pts.push([wx(Wd.riverX(Math.min(maxY, Math.max(0, y))) * T), wz(y * T)]);
     const flat = (hex) => K.canvasTex(64, 64, (ctx) => { ctx.fillStyle = hex; ctx.fillRect(0, 0, 64, 64); });
@@ -145,9 +148,10 @@
       const rt = new THREE.WebGLRenderTarget(Math.round(S.W * 0.5), Math.round(S.H * 0.5), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
       waterMirror.tMirror.value = rt.texture; waterMirror.uMirrorMatrix.value = new THREE.Matrix4();
       S.mirrors.push({ mesh: water, rt, u: waterMirror, y: wy, rough: 0, cam: new THREE.PerspectiveCamera() }); }
+    }
     // bridges
     bridges = [];
-    const bridgeRows = (Wd.H || 64) > 64 ? [21, 51] : [21];
+    const bridgeRows = Wd.bridgeRows || [];
     const slope = x => Math.atan(-1.0 * x / (1.62 * 1.62));
     bridgeRows.forEach(by => {
       const bridge = new THREE.Group(); bridge.position.set(wx(Wd.riverX(by) * T), 0, wz((by + 0.5) * T)); land.add(bridge); bridges.push([bridge.position.x, bridge.position.z]);
@@ -170,6 +174,21 @@
       else if (p.type === 'dummy') A.dummy(land, p);
       else if (p.type === 'fence') A.fence(land, p);
       else if (p.type === 'monolith' && A.blackMonolith) monoliths.push(A.blackMonolith(land, p));
+      else if (p.type === 'wall') {
+        const w = p.w / T * A.U, d = p.d / T * A.U, x = wx(p.x), z = wz(p.y - p.d / 2), wc = WALLCOL[Wd.zone] || WALLCOL.greyhollow;
+        H.box(land, w, 0.82, d, wc[0], [x, 0.41, z], 0.03);
+        H.box(land, w + 0.05, 0.08, d + 0.07, wc[1], [x, 0.86, z], 0.02);
+      }
+      else if (p.type === 'rock') {
+        const s = p.s || 1, g = H.put(land, new THREE.DodecahedronGeometry(0.34 * s, 0), ROCKCOL[Wd.zone] || PAL.stone[1], [wx(p.x), 0.2 * s, wz(p.y)], [p.x * 0.013, p.y * 0.021, 0.2]);
+        g.scale.set(1.15, 0.78, 1);
+      }
+      else if (p.type === 'tent') {
+        const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g);
+        H.put(g, new THREE.ConeGeometry(0.5, 0.78, 4), p.col || '#7a6a52', [0, 0.39, 0], [0, Math.PI / 4, 0]);
+        H.box(g, 0.2, 0.3, 0.03, '#2a211c', [0, 0.15, 0.33], 0.01);
+        H.box(g, 0.04, 0.95, 0.04, PAL.timber, [0, 0.47, 0], 0.01);
+      }
     });
     if (Wd.campfire) fire = A.campfire(land, Wd.campfire);
     runes = Wd.props.filter(p => p.type === 'stone').map((p, i) => A.standingStone(land, p, i));
@@ -239,17 +258,17 @@
     boltLight = new THREE.PointLight(PAL.mana, 0, 4, 2); land.add(boltLight);
     glow = new THREE.PointLight(PAL.mana, 0, 5, 2); land.add(glow);
     if (Wd.zone === 'thornwick' && Wd.theme !== 'siege') makeLife();
-    if (Wd.zone === 'thornwick' || Wd.zone === 'ostrel') makeLanterns();
+    if (Wd.lamps || Wd.zone === 'thornwick') makeLanterns(Wd.lamps);
     pixelize(worldRoot);
   }
 
 
 
   // lantern posts along the village lanes: warm practicals with a breathing flame and a glow card for bloom
-  function makeLanterns() {
+  function makeLanterns(spots) {
     const glowTex = K.canvasTex(64, 64, (ctx) => { const gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(0.35, 'rgba(255,170,80,0.45)'); gr.addColorStop(1, 'rgba(255,140,60,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64); });
     const flame = new THREE.MeshStandardMaterial({ color: '#ffcf7a', emissive: '#ffb04a', emissiveIntensity: 3.2 });
-    [[20.2, 16.5], [22.1, 22.6], [19.6, 28.3], [27.4, 21.9], [32.2, 15.8], [41.6, 20.2], [16.4, 30.2]].forEach(([x, y]) => {
+    (spots || [[20.2, 16.5], [22.1, 22.6], [19.6, 28.3], [27.4, 21.9], [32.2, 15.8], [41.6, 20.2], [16.4, 30.2]]).forEach(([x, y]) => {
       const g = new THREE.Group(); g.position.set(wx(x * T), 0, wz(y * T)); land.add(g);
       H.box(g, 0.06, 0.9, 0.06, PAL.timber, [0, 0.45, 0], 0.015); H.box(g, 0.22, 0.04, 0.04, PAL.timber, [0.08, 0.88, 0], 0.01);
       H.box(g, 0.13, 0.04, 0.13, '#3b3430', [0.16, 0.86, 0], 0.01); H.box(g, 0.11, 0.14, 0.11, '#3b3430', [0.16, 0.74, 0], 0.01);

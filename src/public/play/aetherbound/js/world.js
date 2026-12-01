@@ -2,7 +2,7 @@
 (function () {
   const T = AB.TILE;
   let W = 92, H = 64;
-  const G = 0, PATH = 1, WATER = 2, BRIDGE = 3, FIELD = 4, FOREST = 5, STONE = 6, BANK = 7, YARD = 8, GARDEN = 9;
+  const G = 0, PATH = 1, WATER = 2, BRIDGE = 3, FIELD = 4, FOREST = 5, STONE = 6, BANK = 7, YARD = 8, GARDEN = 9, VOID = 10;
 
   // Seeded RNG so each world is deterministic.
   function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -24,7 +24,10 @@
   const idx = (x, y) => y * W + x;
   const setT = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) world.tiles[idx(x, y)] = v; };
   world.tileAt = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : world.tiles[idx(x, y)];
-  function riverX(y) { return 45 + Math.sin(y * 0.18) * 1.6 + Math.sin(y * 0.05 + 1) * 1.2; }
+  // every zone lays its own river (or none): riverFn is swapped by the zone builder
+  const defaultRiver = (y) => 45 + Math.sin(y * 0.18) * 1.6 + Math.sin(y * 0.05 + 1) * 1.2;
+  let riverFn = defaultRiver;
+  function riverX(y) { return riverFn(y); }
   world.riverX = riverX;
 
   function line(points, half, v, under) {
@@ -50,9 +53,11 @@
     world.herbs = []; world.deadTrees = []; world.tracks = [];
     world.seals = []; world.colliders = [];
     world.well = null; world.dummy = null; world.campfire = null; world.blackMonolith = null;
+    world.noRiver = false; world.bridgeRows = []; world.lamps = null; world.canyonX = null; riverFn = defaultRiver;
   }
 
   function addBridgeAndRails(cyTile) {
+    world.bridgeRows.push(cyTile);
     const bx = riverX(cyTile) * T, cy = (cyTile + 0.5) * T, half = 3.3 * T, inner = 0.72 * T + 9;
     for (let x = Math.floor(riverX(cyTile) - 3); x <= Math.ceil(riverX(cyTile) + 3); x++) {
       for (let y = cyTile - 1; y <= cyTile + 1; y++) setT(x, y, BRIDGE);
@@ -200,10 +205,16 @@
     }
   }
 
-  function buildGreyhollow() {
-    const r = rng(3012);
-    world.HOME = { x: 20.5 * T, y: 21.5 * T };
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, x > riverX(y) + 3 ? FOREST : G);
+  // ---------- shared helpers for the hand-laid zones ----------
+  const fillR = (x0, y0, x1, y1, v) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) setT(x, y, v); };
+  function blob(cx, cy, r, v, wob, seed) {
+    for (let y = Math.floor(cy - r - 3); y <= cy + r + 3; y++) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, a = Math.atan2(dy, dx);
+      const rr = r + (wob ? Math.sin(a * 3 + (seed || 0)) * wob + Math.sin(a * 5 + (seed || 0) * 2) * wob * 0.5 : 0);
+      if (Math.hypot(dx, dy) < rr) setT(x, y, v);
+    }
+  }
+  function carveRiver() {
     for (let y = 0; y < H; y++) {
       const rx = riverX(y);
       for (let x = Math.floor(rx - 3); x <= Math.ceil(rx + 3); x++) {
@@ -211,130 +222,213 @@
         if (d < 1.6) setT(x, y, WATER); else if (d < 2.6) setT(x, y, BANK);
       }
     }
-    for (let y = 18; y < 27; y++) for (let x = 14; x < 26; x++) setT(x, y, YARD);
-    line([[8, 21], [24, 21], [42, 21]], 0, PATH);
-    line([[21, 14], [21, 30]], 0, PATH);
-    addBridgeAndRails(21);
-    line([[48, 21], [56, 22], [62, 28], [66, 34], [72, 40], [76, 44]], 1, PATH, true);
-    addStandingCircle(77, 45, 9);
-
-    const B = (x, y, w, h, roof, name) => world.buildings.push({ x: x * T, y: y * T, w: w * T, h: h * T, roof, name });
-    B(16, 12, 7, 4, '#3e4856', 'March Fort');
-    B(26, 14, 5, 3, '#4a4f5a', 'Barracks');
-    B(13, 27, 5, 3, '#4d4640', 'Smithy');
-    B(28, 26, 4, 3, '#4b4540', 'Supply shed');
-    B(52, 16, 4, 3, '#3b3842', 'Minehead');
+  }
+  const Bld = (x, y, w, h, roof, name) => world.buildings.push({ x: x * T, y: y * T, w: w * T, h: h * T, roof, name });
+  const Prop = (type, tx, ty, extra) => { const p = Object.assign({ type, x: tx * T, y: ty * T }, extra || {}); world.props.push(p); return p; };
+  // a stone wall along a row or a column, in 2-tile pieces (so 2D culling and sorting stay right); the tiles under it turn to stone
+  function wall(x0, y0, x1, y1, skip) {
+    const horiz = y0 === y1, a = horiz ? x0 : y0, b = horiz ? x1 : y1, th = 0.7 * T;
+    for (let s = a; s < b; s += 2) {
+      const e = Math.min(b, s + 2);
+      if (skip && skip(s, e)) continue;
+      for (let k = s; k < e; k++) setT(horiz ? k : x0, horiz ? y0 : k, STONE);
+      const p = horiz
+        ? { type: 'wall', x: (s + e) / 2 * T, y: (y0 + 0.5) * T + th / 2, w: (e - s) * T, d: th }
+        : { type: 'wall', x: (x0 + 0.5) * T, y: e * T, w: th, d: (e - s) * T };
+      world.props.push(p);
+      world.colliders.push({ type: 'rect', x: p.x - p.w / 2, y: p.y - p.d, w: p.w, d: p.d, h: p.d });
+    }
+  }
+  const rock = (tx, ty, s) => Prop('rock', tx, ty, { r: 12 * (s || 1), s: s || 1 });
+  function finishColliders() {
     world.buildings.forEach(b => world.colliders.push({ type: 'rect', x: b.x + 4, y: b.y + 18, w: b.w - 8, h: b.h - 18 }));
-
-    const P = (type, tx, ty, extra) => { const p = Object.assign({ type, x: tx * T, y: ty * T }, extra || {}); world.props.push(p); return p; };
-    world.campfire = P('campfire', 23.0, 23.5, { r: 10 });
-    world.dummy = P('dummy', 15.5, 22.0, { r: 10, hp: 9999, hitFlash: 0 });
     world.props.filter(p => p.r).forEach(p => world.colliders.push({ type: 'circle', x: p.x, y: p.y, r: p.r }));
-    for (let x = 14; x < 25; x++) { P('fence', x + 0.5, 17.4); P('fence', x + 0.5, 27.6); }
+  }
+  function plantTree(tx, ty, pine, s) {
+    const t = { x: tx * T, y: ty * T, s: s || 0.9, pine: !!pine, dark: false, blighted: false, hue: (tx * 7 + ty * 3) % 10 / 10 };
+    world.trees.push(t); return t;
+  }
+  function deadTreesAt(spots) {
+    spots.forEach(([x, y]) => {
+      if (world.tileAt(x, y) === VOID || world.tileAt(x, y) === WATER) return;
+      const d = { x: (x + 0.5) * T, y: (y + 0.5) * T, hp: 3, alive: true };
+      world.deadTrees.push(d);
+      world.colliders.push({ type: 'circle', x: d.x, y: d.y, r: 9, dead: d });
+    });
+  }
 
-    scatterTrees(r, 0.85, 0.22, 0.48, 0.14, 0.015);
+  // Greyhollow: a walled border fort in the south-west, a mine cut into the northern ridge, the river far east
+  function buildGreyhollow() {
+    const r = rng(3012);
+    riverFn = (y) => 72 + Math.sin(y * 0.12) * 2.2 + Math.sin(y * 0.04 + 2) * 1.4;
+    world.HOME = { x: 19.5 * T, y: 47.5 * T };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, x > riverX(y) + 3 ? FOREST : G);
+    // the ridge: bare rock across the north
+    for (let x = 0; x < W; x++) { const edge = 7 + Math.sin(x * 0.31) * 1.4 + Math.sin(x * 0.11 + 1) * 1.2; for (let y = 0; y < edge; y++) if (x < riverX(y) - 3) setT(x, y, STONE); }
+    blob(40, 14, 5.5, STONE, 0.8, 1); blob(49, 19, 3.5, STONE, 0.6, 2); blob(32, 16, 3, STONE, 0.5, 3); blob(55, 13, 3, STONE, 0.6, 4);
+    carveRiver();
+    fillR(9, 33, 34, 56, YARD);
+    line([[20, 32], [20, 25], [30, 19], [38, 15], [40, 12]], 0, PATH);
+    line([[20, 33], [20, 46]], 0, PATH);
+    line([[14, 44], [33, 44]], 0, PATH);
+    line([[34, 44], [46, 43], [58, 41], [riverX(40) - 3, 40]], 0, PATH);
+    line([[46, 43], [52, 34], [58, 29]], 0, PATH);
+    addBridgeAndRails(40);
+    line([[riverX(40) + 3, 40], [82, 44], [85, 48]], 0, PATH, true);
+    addStandingCircle(85, 48, 9);
+
+    Bld(11, 34, 7, 4, '#3e4856', 'March Fort');
+    Bld(24, 34, 5, 3, '#4a4f5a', 'Barracks');
+    Bld(11, 40, 4, 3, '#5a4c46', 'Infirmary');
+    Bld(11, 49, 5, 3, '#4d4640', 'Smithy');
+    Bld(26, 49, 4, 3, '#4b4540', 'Supply shed');
+    Bld(37, 8, 6, 3, '#3b3842', 'Minehead');
+    Bld(57, 25, 4, 3, '#4a3a2c', "Hunter's lodge");
+    // the fort walls: a north gate to the mine road and an east gate to the bridge road
+    wall(8, 32, 35, 32, (s, e) => e > 18 && s < 22);
+    wall(8, 56, 35, 56);
+    wall(8, 33, 8, 56);
+    wall(34, 33, 34, 56, (s, e) => e > 42 && s < 46);
+
+    world.campfire = Prop('campfire', 22.5, 45.5, { r: 10 });
+    world.dummy = Prop('dummy', 28.5, 41.5, { r: 10, hp: 9999, hitFlash: 0 });
+    // scree and boulders around the mine mouth, and rock all along the ridge
+    [[34, 12, 1.3], [44, 11, 1.1], [46, 15, 0.9], [36, 18, 0.8], [43, 19, 1.0], [51, 17, 1.2], [53, 21, 0.8], [30, 15, 0.9], [57, 12, 1.0], [48, 9, 1.4]].forEach(([x, y, s]) => rock(x + 0.5, y + 0.5, s));
+    for (let x = 2; x < 66; x += 2.6) { const edge = 7 + Math.sin(x * 0.31) * 1.4 + Math.sin(x * 0.11 + 1) * 1.2; if (x > 35 && x < 44) continue; rock(x + r(), Math.max(1.5, edge - 1.5 - r() * 3), 1.1 + r() * 0.7); }
+    finishColliders();
+    world.lamps = [[18.6, 31.2], [22.4, 31.2], [35.2, 41.6], [35.2, 46.4], [16.4, 39.2], [25.5, 47.4], [39.4, 12.4]];
+
+    scatterTrees(r, 0.85, 0.22, 0.48, 0.12, 0.02);
+    deadTreesAt([[44, 30], [52, 46], [62, 36], [38, 50], [66, 18]]);
     scatterHerbs(r, 18);
   }
 
+  // Ostrel: a canal city. A tight street grid of houses in the west, the walled Order Citadel and a stone plaza in the east
   function buildOstrel() {
     const r = rng(4015);
-    world.HOME = { x: 16.5 * T, y: 21.5 * T };
+    riverFn = (y) => 31 + Math.sin(y * 0.05) * 0.4;
+    world.HOME = { x: 25.5 * T, y: 36.5 * T };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, x > riverX(y) + 3 ? STONE : YARD);
-    for (let y = 0; y < H; y++) {
-      const rx = riverX(y);
-      for (let x = Math.floor(rx - 3); x <= Math.ceil(rx + 3); x++) {
-        const d = Math.abs(x - rx);
-        if (d < 1.6) setT(x, y, WATER); else if (d < 2.6) setT(x, y, BANK);
-      }
-    }
-    for (let y = 16; y < 27; y++) for (let x = 14; x < 24; x++) setT(x, y, PATH);
-    line([[8, 21], [22, 21], [42, 21]], 1, PATH);
-    line([[20, 14], [20, 32]], 0, PATH);
-    addBridgeAndRails(21);
-    line([[48, 21], [58, 21], [66, 28], [72, 36], [76, 44]], 1, PATH, true);
-    addStandingCircle(76.5, 44.5, 10);
+    carveRiver();
+    // west quarter: a street grid
+    blob(19.5, 43, 4.2, G, 0.4, 2);                                  // a little green square
+    for (const x of [7, 15, 23]) line([[x, 5], [x, 60]], 0, PATH);
+    for (const y of [12, 24, 36, 50]) line([[4, y], [28, y]], 0, PATH);
+    // east: avenues from both bridges, the Citadel courtyard and the vault yard
+    addBridgeAndRails(16);
+    addBridgeAndRails(44);
+    line([[28, 16], [riverX(16) - 3, 16]], 0, PATH); line([[28, 44], [riverX(44) - 3, 44]], 0, PATH);
+    line([[riverX(16) + 3, 16], [38, 23], [50, 24], [56, 24]], 1, PATH);
+    line([[56, 22], [56, 44]], 1, PATH);
+    line([[riverX(44) + 3, 44], [72, 44], [78, 50]], 1, PATH);
+    line([[56, 32], [86, 32]], 0, PATH);
+    fillR(41, 5, 74, 21, YARD);
+    addStandingCircle(79, 50, 10);
 
-    const B = (x, y, w, h, roof, name) => world.buildings.push({ x: x * T, y: y * T, w: w * T, h: h * T, roof, name });
-    B(16, 13, 6, 4, '#2b2440', "Sable's bookshop");
-    B(26, 14, 5, 3, '#5a4a3c', 'Guild hall');
-    B(12, 26, 5, 3, '#4c4640', 'Inn');
-    B(30, 26, 5, 3, '#523836', 'Gatehouse');
-    B(56, 14, 7, 4, '#5d2228', 'Order Citadel');
-    B(66, 22, 6, 4, '#4c1e24', 'Bind Hall');
-    world.buildings.forEach(b => world.colliders.push({ type: 'rect', x: b.x + 4, y: b.y + 18, w: b.w - 8, h: b.h - 18 }));
-
-    const P = (type, tx, ty, extra) => { const p = Object.assign({ type, x: tx * T, y: ty * T }, extra || {}); world.props.push(p); return p; };
-    world.campfire = P('campfire', 23.0, 22.8, { r: 10 });
-    world.props.filter(p => p.r).forEach(p => world.colliders.push({ type: 'circle', x: p.x, y: p.y, r: p.r }));
+    const houseRows = [[14, 19], [26, 31], [38, 44], [52, 56]], cols = [9, 17, 24];
+    const ROOFS = ['#6b3a32', '#3c4a5c', '#5d4a2e', '#4a3a52', '#6a5638'];
+    let k = 0;
+    houseRows.forEach((ys, ri) => cols.forEach((x, ci) => ys.forEach((y, yi) => {
+      if (ri === 2 && ci === 1) return;                                // the green square
+      if (ri === 1 && ci === 0) return;                                // Sable's shop takes this block
+      if ((ri + ci + yi) % 4 === 3) return;                             // a few gaps so it reads as streets, not a wall
+      Bld(x, y, 4, 3, ROOFS[k++ % ROOFS.length], ri === 0 && ci === 1 && yi === 0 ? 'Guild hall' : ri === 3 && ci === 2 && yi === 0 ? 'Inn' : 'House');
+    })));
+    Bld(8, 26, 5, 3, '#2b2440', "Sable's bookshop");
+    Bld(50, 7, 9, 5, '#5d2228', 'Order Citadel');
+    Bld(62, 12, 6, 4, '#4c1e24', 'Bind Hall');
+    Bld(43, 11, 5, 4, '#4a2a30', 'Records hall');
+    Bld(62, 36, 5, 3, '#3c3a44', 'Gatehouse');
+    // the Citadel wall, with its gate on the avenue
+    wall(40, 4, 75, 4);
+    wall(40, 21, 75, 21, (s, e) => e > 53 && s < 59);
+    wall(40, 5, 40, 21);
+    wall(74, 5, 74, 21);
+    world.well = Prop('well', 56.5, 36.5, { r: 30 });
+    world.campfire = Prop('campfire', 20.5, 42.6, { r: 10 });
+    finishColliders();
+    // avenue trees in little planters
+    for (let y = 26; y <= 42; y += 4) for (const x of [53.6, 58.4]) { if (Math.abs(y - 36.5) < 2.5) continue; setT(Math.floor(x), Math.floor(y), GARDEN); const t = plantTree(x, y + 0.3, false, 0.85); world.colliders.push({ type: 'circle', x: t.x, y: t.y, r: 8 }); }
+    for (const [x, y] of [[18, 41.5], [21.5, 45.5], [17.2, 45], [22, 40.8]]) { const t = plantTree(x, y, false, 0.95); world.colliders.push({ type: 'circle', x: t.x, y: t.y, r: 8 }); }
+    world.lamps = [[15.6, 23.2], [7.6, 35.2], [23.6, 35.2], [15.6, 49.2], [28.4, 15.2], [28.4, 43.2], [34.6, 15.2], [34.6, 43.2], [53.2, 22.2], [59, 22.2], [55, 31.2], [70, 31.2], [74, 46]];
 
     world.seals = [
-      { id: 'seal_1', x: 56 * T, y: 27 * T, label: 'Citadel Seal I', broken: false },
-      { id: 'seal_2', x: 64 * T, y: 36 * T, label: 'Vault Seal II', broken: false },
-      { id: 'seal_3', x: 72 * T, y: 30 * T, label: 'Pillar Seal III', broken: false },
+      { id: 'seal_1', x: 56 * T, y: 26 * T, label: 'Citadel Seal I', broken: false },
+      { id: 'seal_2', x: 67 * T, y: 41 * T, label: 'Vault Seal II', broken: false },
+      { id: 'seal_3', x: 82 * T, y: 30 * T, label: 'Pillar Seal III', broken: false },
     ];
-    scatterTrees(r, 0.2, 0.06, 0.35, 0.04, 0.01);
+    scatterTrees(r, 0.2, 0.0, 0.25, 0.0, 0.0);
   }
 
+  // Ash Roads: burnt plains split by a canyon. The refugee camp sits south-west, the walled refinery north-east
   function buildAshroads() {
     const r = rng(5018);
-    world.HOME = { x: 16.5 * T, y: 24.5 * T };
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, x > riverX(y) + 3 ? FOREST : G);
-    for (let y = 0; y < H; y++) {
-      const rx = riverX(y);
-      for (let x = Math.floor(rx - 3); x <= Math.ceil(rx + 3); x++) {
-        const d = Math.abs(x - rx);
-        if (d < 1.6) setT(x, y, WATER); else if (d < 2.6) setT(x, y, BANK);
-      }
-    }
-    for (let y = 24; y < 32; y++) for (let x = 13; x < 24; x++) setT(x, y, YARD);
-    line([[8, 24], [24, 24], [34, 21], [42, 21]], 1, PATH);
-    addBridgeAndRails(21);
-    line([[48, 21], [58, 25], [66, 33], [74, 41]], 1, PATH, true);
-    addStandingCircle(76, 42, 8);
+    riverFn = (y) => 5 + Math.sin(y * 0.2) * 0.9;
+    const canyonX = (y) => 50 + Math.sin(y * 0.11) * 4 + Math.sin(y * 0.05) * 2;
+    world.canyonX = canyonX;
+    world.HOME = { x: 30.5 * T, y: 26.5 * T };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, x > canyonX(y) + 4 ? FOREST : G);
+    carveRiver();
+    for (let y = 0; y < H; y++) { const cx = canyonX(y); for (let x = Math.floor(cx - 5); x <= Math.ceil(cx + 5); x++) { const d = Math.abs(x + 0.5 - cx); if (d < 3.2) setT(x, y, VOID); else if (d < 4.3) setT(x, y, BANK); } }
+    // two land crossings over the canyon
+    for (const [a, b] of [[27, 31], [51, 55]]) for (let y = a; y < b; y++) { const cx = canyonX(y); for (let x = Math.floor(cx - 4); x <= Math.ceil(cx + 4); x++) setT(x, y, STONE); }
+    fillR(11, 40, 28, 56, YARD);
+    // craters
+    for (const [x, y, rr] of [[31, 32, 2.4], [40, 45, 3], [64, 41, 2.6], [71, 33, 2], [34, 12, 2.2], [80, 50, 2.6]]) blob(x, y, rr, STONE, 0.4, x);
+    line([[19, 40], [26, 35], [36, 31], [canyonX(29) - 4, 29]], 1, PATH);
+    line([[canyonX(29) + 4, 29], [62, 26], [68, 25], [72, 23]], 1, PATH, true);
+    line([[27, 52], [canyonX(53) - 4, 53]], 0, PATH);
+    line([[canyonX(53) + 4, 53], [64, 54]], 0, PATH, true);
+    line([[28, 34], [33, 23], [34, 21]], 0, PATH);
+    fillR(65, 5, 88, 24, YARD);
+    addStandingCircle(80, 15, 8);
 
-    const B = (x, y, w, h, roof, name) => world.buildings.push({ x: x * T, y: y * T, w: w * T, h: h * T, roof, name });
-    B(14, 20, 5, 3, '#3b6a64', 'Triage tent');
-    B(22, 20, 5, 3, '#5a4e3e', 'Camp store');
-    B(12, 31, 4, 3, '#4c443a', 'Shelter');
-    B(58, 16, 6, 4, '#5a3a26', 'Waystation');
-    B(67, 29, 7, 4, '#443c38', 'Ash Refinery');
-    world.buildings.forEach(b => world.colliders.push({ type: 'rect', x: b.x + 4, y: b.y + 18, w: b.w - 8, h: b.h - 18 }));
+    Bld(14, 44, 5, 3, '#3b6a64', 'Triage tent');
+    Bld(21, 44, 5, 3, '#5a4e3e', 'Camp store');
+    Bld(62, 49, 6, 4, '#5a3a26', 'Waystation');
+    Bld(66, 6, 7, 4, '#443c38', 'Ash Refinery');
+    Bld(66, 15, 4, 3, '#3e3632', 'Slag shed');
+    // the refinery wall, gate facing the camp road
+    wall(64, 4, 89, 4);
+    wall(64, 24, 89, 24, (s, e) => e > 69 && s < 75);
+    wall(64, 5, 64, 24);
+    wall(88, 5, 88, 24);
+    Prop('monolith', 34.5, 20.2, { r: 16, h: 40 });
+    [[32.6, 21.6, 0.8], [36.8, 19.4, 0.7], [33.2, 18.8, 0.6], [36.2, 22.4, 0.9]].forEach(([x, y, s]) => rock(x, y, s));
+    for (const [x, y] of [[12.5, 41.6], [25.5, 41.6], [12.5, 52.5], [25.5, 53.5], [16, 54.6]]) Prop('tent', x, y, { r: 15, col: ['#7a6a52', '#5a6a5c', '#6a5040'][Math.floor(x + y) % 3] });
+    world.campfire = Prop('campfire', 19.5, 47.6, { r: 10 });
+    [[40, 46, 1.1], [42, 44, 0.8], [63, 42, 0.9], [72, 34, 1.0], [81, 51, 1.2], [29, 31, 0.8], [58, 12, 1.3], [24, 14, 1.1], [45, 8, 1.2], [84, 36, 1.0]].forEach(([x, y, s]) => rock(x, y, s));
+    finishColliders();
+    for (let x = 11; x < 28; x++) { if (x >= 18 && x <= 20) continue; Prop('fence', x + 0.5, 39.6); Prop('fence', x + 0.5, 56.4); }
+    world.lamps = [[17.4, 39.3], [21.4, 39.3], [18, 50.4], [69.4, 24.6], [75.4, 24.6], [62.4, 53.2]];
 
-    const P = (type, tx, ty, extra) => { const p = Object.assign({ type, x: tx * T, y: ty * T }, extra || {}); world.props.push(p); return p; };
-    world.campfire = P('campfire', 20.5, 26.5, { r: 10 });
-    world.props.filter(p => p.r).forEach(p => world.colliders.push({ type: 'circle', x: p.x, y: p.y, r: p.r }));
-
-    scatterTrees(r, 0.7, 0.14, 0.4, 0.1, 0.015);
+    scatterTrees(r, 0.7, 0.1, 0.35, 0.08, 0.006);
+    deadTreesAt([[30, 38], [38, 26], [42, 36], [44, 58], [8, 30], [12, 20], [26, 26], [60, 34], [70, 44], [78, 40], [58, 58], [84, 60], [36, 56], [18, 30], [56, 20]]);
     scatterHerbs(r, 20);
   }
 
+  // The Root Archive: stone islands adrift in the void, joined by walkways of pale page-stone
   function buildArchive() {
-    const r = rng(6024);
-    world.HOME = { x: 16.5 * T, y: 21.5 * T };
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, STONE);
-    for (let y = 0; y < H; y++) {
-      const rx = riverX(y);
-      for (let x = Math.floor(rx - 3); x <= Math.ceil(rx + 3); x++) {
-        const d = Math.abs(x - rx);
-        if (d < 1.6) setT(x, y, WATER); else if (d < 2.6) setT(x, y, BANK);
-      }
-    }
-    line([[10, 21], [27, 21], [42, 21]], 1, PATH);
-    addBridgeAndRails(21);
-    line([[48, 21], [58, 21], [66, 30], [74, 41]], 1, PATH, true);
-    addStandingCircle(77, 44, 12);
-
-    const P = (type, tx, ty, extra) => { const p = Object.assign({ type, x: tx * T, y: ty * T }, extra || {}); world.props.push(p); return p; };
-    for (let i = 0; i < 6; i++) {
-      const s = P('stone', 18 + i * 4, (i % 2 ? 15 : 27), { r: 12, h: 36 });
-      world.colliders.push({ type: 'circle', x: s.x, y: s.y, r: 11 });
-    }
+    world.noRiver = true;
+    riverFn = () => -40;
+    world.HOME = { x: 13.5 * T, y: 32.5 * T };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, VOID);
+    const isles = [[16, 32, 8, 1], [34, 32, 4, 2], [38, 14, 5.5, 3], [40, 50, 5.5, 4], [60, 32, 6, 5], [78, 46, 8.5, 6], [62, 12, 3.5, 7]];
+    // walkways first, then the islands on top so their edges stay ragged
+    const links = [[[22, 32], [31, 32]], [[34, 29], [37, 19]], [[34, 35], [39, 45]], [[37, 32], [55, 32]], [[64, 35], [72, 41]], [[43, 14], [59, 12]], [[62, 15], [60, 27]]];
+    links.forEach(([a, b]) => line([a, b], 1, PATH));
+    isles.forEach(([x, y, rr, s]) => blob(x, y, rr, STONE, 0.9, s));
+    links.forEach(([a, b]) => line([a, b], 0, PATH));
+    addStandingCircle(78, 46, 12);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; Prop('stone', 16 + Math.cos(a) * 6, 32 + Math.sin(a) * 5.2, { r: 12, h: 30 + (i % 3) * 6 }); }
+    [[31.6, 29.6], [36.4, 34.6]].forEach(([x, y]) => Prop('stone', x, y, { r: 12, h: 40 }));
+    [[62.5, 11, 1.0], [57, 36, 0.8], [43, 51, 0.9], [36, 12, 0.8]].forEach(([x, y, s]) => rock(x, y, s));
+    finishColliders();
     world.seals = [
-      { id: 'root_1', x: 56 * T, y: 17 * T, label: 'Root Seal Alpha', broken: false },
-      { id: 'root_2', x: 60 * T, y: 34 * T, label: 'Root Seal Beta', broken: false },
-      { id: 'root_3', x: 70 * T, y: 24 * T, label: 'Root Seal Gamma', broken: false },
+      { id: 'root_1', x: 38 * T, y: 14 * T, label: 'Root Seal Alpha', broken: false },
+      { id: 'root_2', x: 40 * T, y: 50 * T, label: 'Root Seal Beta', broken: false },
+      { id: 'root_3', x: 60 * T, y: 32 * T, label: 'Root Seal Gamma', broken: false },
     ];
-    void r;
   }
 
   function bucketize() {
@@ -352,7 +446,7 @@
   world.solidAt = function (x, y, rad) {
     const tx = Math.floor(x / T), ty = Math.floor(y / T);
     const t = world.tileAt(tx, ty);
-    if (t === -1 || t === WATER) return true;
+    if (t === -1 || t === WATER || t === VOID) return true;
     for (const c of world.near(x, y)) {
       if (c.dead && !c.dead.alive) continue;
       if (c.type === 'circle') { if (Math.hypot(c.x - x, c.y - y) < c.r + rad) return true; }
@@ -361,6 +455,8 @@
     return false;
   };
   world.inWater = (x, y) => world.tileAt(Math.floor(x / T), Math.floor(y / T)) === WATER;
+  // open gaps that bolts fly over: water and the void
+  world.overGap = (x, y) => { const t = world.tileAt(Math.floor(x / T), Math.floor(y / T)); return t === WATER || t === VOID; };
 
   let buckets = null;
   const BS = 4 * T;
@@ -396,17 +492,17 @@
     ostrel: {
       [G]: ['#6b655a', '#706a5e', '#655f54'], [FOREST]: ['#383a44', '#3c3e48', '#343640'], [PATH]: ['#8f8778', '#968e7e', '#888071'],
       [WATER]: ['#1c3442', '#203a49', '#182e3b'], [BRIDGE]: ['#7a7266', '#82796d', '#726a5e'], [STONE]: ['#43444e', '#484a55', '#3e3f48'],
-      [BANK]: ['#58564e', '#5e5c53', '#525048'], [YARD]: ['#736c60', '#797265', '#6d665a'],
+      [BANK]: ['#58564e', '#5e5c53', '#525048'], [YARD]: ['#736c60', '#797265', '#6d665a'], [GARDEN]: ['#4a5a36', '#4e5e39', '#465632'],
     },
     ashroads: {
       [G]: ['#5d5442', '#635946', '#574e3d'], [FOREST]: ['#332e32', '#373236', '#2f2a2e'], [PATH]: ['#766954', '#7d6f59', '#6f634f'],
       [WATER]: ['#2a2c30', '#2e3035', '#26282c'], [BRIDGE]: ['#5b4b38', '#63523d', '#534433'], [STONE]: ['#3b363a', '#403b3f', '#363135'],
-      [BANK]: ['#4d463e', '#524b42', '#484139'], [YARD]: ['#685c48', '#6e624d', '#625643'],
+      [BANK]: ['#4d463e', '#524b42', '#484139'], [YARD]: ['#685c48', '#6e624d', '#625643'], [VOID]: ['#140d0e', '#170f10', '#110b0c'],
     },
     archive: {
       [G]: ['#14121c', '#16141f', '#121019'], [FOREST]: ['#100e16', '#121019', '#0e0c14'], [PATH]: ['#6b6254', '#726859', '#645b4e'],
-      [WATER]: ['#4a1018', '#54121c', '#400d14'], [BRIDGE]: ['#9c907c', '#a69a85', '#928673'], [STONE]: ['#1a1722', '#1d1a26', '#17141e'],
-      [BANK]: ['#2c1c24', '#301e27', '#281920'], [YARD]: ['#1f1c28', '#231f2d', '#1b1823'],
+      [WATER]: ['#4a1018', '#54121c', '#400d14'], [BRIDGE]: ['#9c907c', '#a69a85', '#928673'], [STONE]: ['#3c3550', '#403955', '#38314a'],
+      [BANK]: ['#2c1c24', '#301e27', '#281920'], [YARD]: ['#1f1c28', '#231f2d', '#1b1823'], [VOID]: ['#050409', '#06050b', '#040308'],
     },
   };
   const activePal = () => ZPALS[world.zone] || ZPALS.thornwick;
@@ -429,6 +525,7 @@
         else if (t === FIELD) { g.fillStyle = i % 2 ? '#6a7d34' : '#55662a'; g.fillRect(x * T + i * 5 + 2, y * T + 6 + (i % 3) * 8, 2, 6); }
         else if (t === BRIDGE) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x * T + (i * 6), y * T, 1, T); }
         else if (t === STONE) { g.fillStyle = 'rgba(255,255,255,0.04)'; g.fillRect(px, py, 3, 3); }
+        else if (t === VOID) { if (n > 0.8) { g.fillStyle = world.zone === 'archive' ? 'rgba(220,60,80,0.35)' : 'rgba(255,120,40,0.35)'; g.fillRect(px, py, 2, 2); } }
         else if (t === GARDEN) { g.fillStyle = i % 2 ? '#4c6b2e' : '#7a5a8a'; g.beginPath(); g.arc(x * T + 5 + i * 4, y * T + 8 + (i % 2) * 12, 2.5, 0, 7); g.fill(); }
       }
     }
@@ -442,7 +539,7 @@
       g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
     g.globalAlpha = 0.25;
-    for (let y = 0; y < H; y++) { const rx = riverX(y) * T; g.fillStyle = world.zone === 'archive' ? '#c8323c' : '#9ab'; g.fillRect(rx - 1.6 * T, y * T, 2, T); g.fillRect(rx + 1.6 * T - 2, y * T, 2, T); }
+    if (!world.noRiver) for (let y = 0; y < H; y++) { const rx = riverX(y) * T; g.fillStyle = world.zone === 'archive' ? '#c8323c' : '#9ab'; g.fillRect(rx - 1.6 * T, y * T, 2, T); g.fillRect(rx + 1.6 * T - 2, y * T, 2, T); }
     g.globalAlpha = 1;
     g.strokeStyle = 'rgba(200,50,60,0.25)'; g.lineWidth = 2;
     g.beginPath(); g.ellipse(world.CIRCLE.x, world.CIRCLE.y, 3.2 * T, 2.8 * T, 0, 0, 7); g.stroke();
@@ -466,7 +563,7 @@
     ctx.translate(-cam.x, -cam.y);
     ctx.strokeStyle = world.zone === 'archive' ? 'rgba(220,70,80,0.2)' : 'rgba(160,200,220,0.12)'; ctx.lineWidth = 1;
     const y0 = Math.floor(cam.y / T), y1 = Math.ceil((cam.y + vh) / T);
-    for (let y = y0; y <= y1; y++) {
+    for (let y = y0; y <= y1 && !world.noRiver; y++) {
       const rx = riverX(y) * T;
       if (rx < cam.x - 80 || rx > cam.x + vw + 80) continue;
       for (let k = 0; k < 2; k++) {
@@ -487,7 +584,7 @@
     const inView = (x, y, m) => x > cam.x - m && x < cam.x + vw + m && y > cam.y - m && y < cam.y + vh + m + 40;
     for (const tr of world.trees) if (inView(tr.x, tr.y, 70)) out.push({ y: tr.y, draw: drawTree, o: tr });
     for (const b of world.buildings) if (inView(b.x + b.w / 2, b.y + b.h, b.w)) out.push({ y: b.y + b.h, draw: drawBuilding, o: b });
-    for (const p of world.props) if (inView(p.x, p.y, 40)) out.push({ y: p.y, draw: drawProp, o: p });
+    for (const p of world.props) if (inView(p.x, p.y, p.w ? 40 + p.w : 40)) out.push({ y: p.y, draw: drawProp, o: p });
     for (const d of world.deadTrees) if (d.alive && inView(d.x, d.y, 50)) out.push({ y: d.y, draw: drawDead, o: d });
     return out;
   };
@@ -566,6 +663,21 @@
       ctx.fillStyle = '#5a5852'; ctx.fillRect(x - 8, y - p.h, 16, p.h);
       ctx.fillStyle = '#6a6862'; ctx.fillRect(x - 8, y - p.h, 5, p.h);
       ctx.fillStyle = `rgba(200,50,60,${0.35 + Math.sin(st.t * 2 + x) * 0.25})`; ctx.fillRect(x - 2, y - p.h + 8, 4, 8);
+    } else if (p.type === 'wall') {
+      const x0 = x - p.w / 2, hh = 28, top = world.zone === 'ostrel' ? '#8c8270' : world.zone === 'ashroads' ? '#6a5c50' : '#6c7078';
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + 5, y - 2, p.w, 9);
+      ctx.fillStyle = '#3e3d40'; ctx.fillRect(x0, y - hh, p.w, hh);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; for (let yy = y - hh + 7; yy < y; yy += 7) ctx.fillRect(x0, yy, p.w, 1);
+      ctx.fillStyle = top; ctx.fillRect(x0, y - hh - p.d, p.w, p.d);
+    } else if (p.type === 'rock') {
+      const s = p.s || 1;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 2, 15 * s, 6 * s, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#55524c'; ctx.beginPath(); ctx.ellipse(x, y - 7 * s, 14 * s, 11 * s, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#6c6962'; ctx.beginPath(); ctx.ellipse(x - 4 * s, y - 11 * s, 7 * s, 5 * s, 0, 0, 7); ctx.fill();
+    } else if (p.type === 'tent') {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 2, 20, 7, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = p.col || '#6a5a44'; ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.lineTo(x, y - 30); ctx.lineTo(x + 20, y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x, y - 14); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill();
     } else if (p.type === 'monolith') {
       ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 3, 18, 7, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#1b1824'; ctx.fillRect(x - 11, y - p.h, 22, p.h);
