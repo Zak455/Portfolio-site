@@ -104,6 +104,7 @@
         for (let i = 0; i < 6; i++) tone(80 + Math.random() * 1600, 0.05, 'square', 0.05, 1, i * 0.04);
         break;
       case 'ui': tone(660, 0.06, 'square', 0.04, 1); break;
+      case 'system': tone(1318, 0.09, 'sine', 0.07, 1); tone(1760, 0.14, 'sine', 0.06, 1, 0.07); tone(2637, 0.22, 'sine', 0.03, 1, 0.13); break;
       case 'howl': tone(300, 1.6, 'sawtooth', 0.06, 2.2); tone(310, 1.6, 'sine', 0.06, 2.1, 0.05); break;
       case 'brake': noise(1.2, 0.35, 2600, 6); tone(1800, 1.0, 'sawtooth', 0.04, 0.8); break;
       case 'impact': noise(0.6, 0.6, 200, 0.6); tone(60, 0.6, 'sine', 0.3, 0.5); break;

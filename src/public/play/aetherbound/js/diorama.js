@@ -480,7 +480,7 @@
     const mat = new THREE.MeshStandardMaterial({ color: '#f3ead6', emissive: '#c8323c', emissiveIntensity: 0.2, side: THREE.DoubleSide, roughness: 0.85 });
     for (let i = 0; i < 42; i++) {
       const m = new THREE.Mesh(geo, mat);
-      const x = rr.range(-MW * 0.48, MW * 0.48), z = rr.range(-MD * 0.45, MD * 0.45), y = rr.range(0.4, 3.6);
+      const MW = getMW(), MD = getMD(), x = rr.range(-MW * 0.48, MW * 0.48), z = rr.range(-MD * 0.45, MD * 0.45), y = rr.range(0.4, 3.6);
       m.position.set(x, y, z);
       m.rotation.set(rr.range(-0.6, 0.6), rr.range(0, 6.28), rr.range(-0.3, 0.3));
       g.add(m);

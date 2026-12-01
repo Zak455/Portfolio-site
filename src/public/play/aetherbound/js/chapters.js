@@ -104,13 +104,15 @@
       document.title = 'Aetherbound · Unwritten';
       AU.ambience('forest');
       U.updateHud();
-      U.banner('THORNWICK · MORNING', 'No System. Only the people who know your name.', 4800);
-      setTimeout(() => U.showDialogue([
+      const epLines = () => U.showDialogue([
         { who: 'Kayden', thought: true, text: 'No red text in the corner of my eye. No projections. Just cold river air and the smell of bread from the mill.' },
         { who: 'Mira Break', text: 'Kay! Stop staring at the sky. Mother says breakfast is getting cold.' },
         { who: 'Kayden', text: 'Coming. Tell her I am right behind you.' },
-      ]), 1000);
+      ]);
       L.save();
+      if (!opts.loaded && C.playFilm('ep', () => setTimeout(epLines, 400))) return;
+      U.banner('THORNWICK · MORNING', 'No System. Only the people who know your name.', 4800);
+      setTimeout(epLines, 1000);
       return;
     }
 
@@ -141,7 +143,25 @@
     initChapterQuests(chId);
     U.updateHud();
     L.save();
+    const film = { '2p2': 'c2p2', '3': 'c3', '4': 'c4', '5': 'c5', '6': 'c6' }[chId];
+    if (film && !opts.loaded && C.playFilm(film, () => showChapterIntro(chId, true))) return;
     showChapterIntro(chId);
+  };
+
+  // Plays a chapter film in the same 3D cinematic style as the opening, then hands back to play.
+  // Returns false (and does nothing) when there is no film for that id.
+  C.playFilm = function (id, after) {
+    const G = AB.Game, F = AB.Film;
+    if (!F || !F.has(id)) return false;
+    const el = (x) => document.getElementById(x);
+    el('hud').hidden = true; el('touch').hidden = true; el('btnSkip').hidden = false;
+    G.state = 'cutscene2';
+    F.play(id, () => {
+      el('btnSkip').hidden = true; el('hud').hidden = false; el('touch').hidden = false;
+      G.state = 'play';
+      after && after();
+    });
+    return true;
   };
 
   function initChapterQuests(chId) {
@@ -152,37 +172,39 @@
     if (chId === '6' && !Q('q6_echo')) S().quests.q6_echo = 'active';
   }
 
-  function showChapterIntro(chId) {
+  function showChapterIntro(chId, afterFilm) {
+    const banner = afterFilm ? () => {} : U.banner;
+    const delay = afterFilm ? 400 : 800;
     if (chId === '2p2') {
-      U.banner('GREYHOLLOW · AGE 12', 'The north march fort and the blighted mines', 4200);
+      banner('GREYHOLLOW · AGE 12', 'The north march fort and the blighted mines', 4200);
       setTimeout(() => U.showDialogue([
         { who: 'Kayden', thought: true, text: 'First frost came early on the north road. Ash drifts through the snow like grey soot.' },
         { who: 'Kayden', thought: true, text: 'Father is already at the fort ahead. Time to report in.' },
-      ]), 800);
+      ]), delay);
     } else if (chId === '3') {
-      U.banner('OSTREL · AGE 15', 'Three years after Greyhollow', 4200);
+      banner('OSTREL · AGE 15', 'Three years after Greyhollow', 4200);
       setTimeout(() => U.showDialogue([
         { who: 'Kayden', thought: true, text: 'Three years carrying Father\'s steel. Mira still slips out of people\'s minds when I am away too long.' },
         { who: 'Kayden', thought: true, text: 'Sable\'s West Alley bookshop is just west of the plaza. Let us see what she found.' },
-      ]), 800);
+      ]), delay);
     } else if (chId === '4') {
-      U.banner('THE ASH ROADS · AGE 18', 'Six years since Thornwick. The march is fraying.', 4200);
+      banner('THE ASH ROADS · AGE 18', 'Six years since Thornwick. The march is fraying.', 4200);
       setTimeout(() => U.showDialogue([
         { who: 'Kayden', thought: true, text: 'With Reverse-Write, I can feel the Ledger\'s seams now. Every broken Pillar leaves another scar along these roads.' },
         { who: 'Kayden', thought: true, text: 'Sable tracked another 2026 survivor to a triage camp southwest of here. Nadia Okafor.' },
-      ]), 800);
+      ]), delay);
     } else if (chId === '5') {
-      U.banner('THE PRUNING · AGE 21', 'Thornwick under ash-crimson skies', 4400);
+      banner('THE PRUNING · AGE 21', 'Thornwick under ash-crimson skies', 4400);
       setTimeout(() => U.showDialogue([
         { who: 'Kayden', thought: true, text: 'We made it back just as the sky tore open. The Order\'s vanguard is already crossing the eastern woods.' },
         { who: 'Mira Break', text: 'Kay! Over here by the lane! Hold the bridge first, then we push them back from the Stone Circle!' },
-      ]), 800);
+      ]), delay);
     } else if (chId === '6') {
-      U.banner('THE ROOT ARCHIVE · AGE 24', 'Inside the void of floating pages', 4600);
+      banner('THE ROOT ARCHIVE · AGE 24', 'Inside the void of floating pages', 4600);
       setTimeout(() => U.showDialogue([
         { who: 'Kayden', thought: true, text: 'I remember this dark. Twelve years and two lives ago, I stood here looking at a mostly blank page.' },
         { who: 'Sable Vorne', text: 'Your original page is floating just ahead on the bridge path, Kayden. Face it first, then help me rewrite the three Root Seals.' },
-      ]), 800);
+      ]), delay);
     }
   }
 
