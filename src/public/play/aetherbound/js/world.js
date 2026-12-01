@@ -56,6 +56,7 @@
     world.well = null; world.dummy = null; world.campfire = null; world.blackMonolith = null;
     world.noRiver = false; world.bridgeRows = []; world.lamps = null; world.canyonX = null; riverFn = defaultRiver;
     world.hgt.fill(0); world.ramps = []; world.cliffs = []; world.caches = []; world.bridgeH = 0;
+    world.life = null;
   }
 
   // ---------- height: terraces, cliffs and ramps ----------
@@ -343,6 +344,19 @@
   const timber = (tx, ty) => Prop('timber', tx, ty, { r: 7 });
   const cart = (tx, ty) => Prop('cart', tx, ty, { r: 14 });
   function rail(pts) { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; world.props.push({ type: 'rail', x0: a[0] * T, y0: a[1] * T, x1: b[0] * T, y1: b[1] * T, x: (a[0] + b[0]) / 2 * T, y: Math.max(a[1], b[1]) * T, w: Math.abs(a[0] - b[0]) * T + T }); } }
+  // low dry-stone field walls: knee high, they block like a fence but the tiles under them stay grass
+  function dyke(x0, y0, x1, y1, skip) {
+    const horiz = y0 === y1, a = horiz ? x0 : y0, b = horiz ? x1 : y1, th = 0.45 * T;
+    for (let s = a; s < b; s += 2) {
+      const e = Math.min(b, s + 2);
+      if (skip && skip(s, e)) continue;
+      const p = horiz
+        ? { type: 'dyke', x: (s + e) / 2 * T, y: (y0 + 0.5) * T + th / 2, w: (e - s) * T, d: th }
+        : { type: 'dyke', x: (x0 + 0.5) * T, y: e * T, w: th, d: (e - s) * T };
+      world.props.push(p);
+      world.colliders.push({ type: 'rect', x: p.x - p.w / 2, y: p.y - p.d, w: p.w, d: p.d, h: p.d });
+    }
+  }
   function cache(id, tx, ty, label, xp, herbs) { const c = { id, x: tx * T, y: ty * T, label, xp: xp || 60, herbs: herbs || 3 }; world.caches.push(c); Prop('cache', tx, ty, { id, r: 10 }); return c; }
 
   // Greyhollow: the border fort on its stone terrace, a switchback road up the quarry shelves to the mine,
@@ -426,6 +440,42 @@
     cache('oreCut', 28.3, 9.7, 'Collapsed side cut', 80, 2);
     cache('lodge', 65.2, 23.3, "Behind the hunter's lodge", 60, 4);
     cache('overlook', 66.5, 58.2, 'Gorge overlook', 60, 3);
+
+    // ---- the lived-in valley ----
+    // the old chapel and its graveyard under the wooded rise, reached by a lane off the north gate road
+    Bld(10, 15, 4, 3, '#4a4650', 'Chapel');
+    line([[20, 28], [17, 26.5], [12.5, 26.5], [12.5, 18]], 0, PATH);
+    dyke(8, 20, 17, 20, (s, e) => s < 14 && e > 11); dyke(8, 25, 17, 25, (s, e) => s < 14 && e > 11);
+    dyke(8, 20, 8, 25); dyke(17, 20, 17, 25);
+    for (const y of [21.4, 23.3]) for (const x of [9.6, 10.9, 14.3, 15.6]) Prop('grave', x + (y > 22 ? 0.3 : 0), y, { r: 6, k: Math.round(x * 3 + y) % 3 });
+    plantTree(16.2, 18.6, true, 1.05).dark = true; plantTree(8.8, 18.8, true, 0.9).dark = true;
+    // a crofter's farmstead: house, a barley field, a sheep pen inside dry-stone walls, hay and a scarecrow
+    Bld(43, 21, 4, 3, '#6a4a38', 'Croft');
+    fillR(49, 23, 57, 32, FIELD);
+    line([[45, 24.5], [45, 33], [44, 38], [41, 44]], 0, PATH);
+    dyke(36, 27, 42, 27); dyke(36, 34, 42, 34); dyke(36, 27, 36, 34); dyke(42, 27, 42, 34, (s, e) => s < 32 && e > 30);
+    Prop('hay', 47.6, 22.6, { r: 9 }); Prop('hay', 48.2, 23.9, { r: 9 }); Prop('hay', 41.2, 23.2, { r: 9 });
+    Prop('scarecrow', 53, 27.5, { r: 6 }); cart(47.8, 26.2); barrel(42.6, 24.6);
+    // refugees from the blighted east camp under the fort's east wall
+    line([[41, 44], [41.5, 49]], 0, PATH);
+    [[39, 48.9, '#7a6a52'], [42.8, 48.4, '#6a5a48'], [45.6, 50.8, '#8a7a5e'], [38.6, 53.6, '#5e5a4c'], [44.2, 54.6, '#7a6a52']].forEach(([x, y, col]) => Prop('tent', x, y, { r: 12, col }));
+    Prop('firepit', 41.8, 51.6, { r: 8 }); Prop('bedroll', 40.2, 50.6); Prop('bedroll', 43.4, 52.6); Prop('wash', 39.6, 55.6, { x1: 42.4 });
+    cart(47, 53); crate(46.6, 54.4, 0.9); barrel(37.6, 51.2);
+    // the woodcutter's yard down in the south valley
+    Bld(54, 57, 4, 3, '#5a4632', "Woodcutter's hut");
+    line([[44, 55.5], [48, 58], [53, 59.4]], 0, PATH);
+    Prop('logs', 48.6, 59.8, { r: 14 }); Prop('logs', 51, 61.6, { r: 14 }); Prop('block', 51.6, 58.6, { r: 6 }); Prop('sawhorse', 49.6, 57.6, { r: 7 });
+    // a ruined watchtower on the plateau above the gorge: the landmark you see from the bridge
+    Prop('tower', 64.5, 52.5, { r: 44 });
+    [[62.6, 50.2, 0.8], [66.6, 54.6, 1.0], [63, 55.2, 0.7], [66.8, 50.4, 0.6]].forEach(([x, y, s]) => rock(x, y, s));
+    line([[61, 43], [62.5, 47], [63.5, 49.6]], 0, PATH);
+    // fort dressing: market stalls by the fire, the training yard, the smith's anvil, hay by the barracks
+    Prop('stall', 26.2, 47.3, { r: 16, col: '#a8453a' }); Prop('stall', 30.4, 47.3, { r: 16, col: '#3a6a8a' });
+    Prop('target', 31.8, 37.8, { r: 8 }); Prop('target', 31.8, 40.4, { r: 8 }); Prop('rack', 25.6, 39.4, { r: 8 });
+    Prop('anvil', 13.6, 53.6, { r: 8 }); Prop('hay', 31.4, 35.2, { r: 9 }); Prop('bench', 22.5, 47.3); Prop('bench', 24.6, 45.6, { rot: 1 });
+    // signposts at the forks
+    Prop('sign', 40.3, 45.4, { r: 5 }); Prop('sign', 32.2, 25.2, { r: 5 }); Prop('sign', 60.4, 44, { r: 5 });
+    Prop('jetty', 69.2, 30);
     finishColliders();
     world.lamps = [[17.4, 31.2], [22.6, 31.2], [35.4, 40.6], [35.4, 47.4], [16.4, 39.2], [25.5, 47.4], [38.2, 7.6], [41.8, 7.6], [45.6, 5.8], [55.2, 12.4], [61.6, 39.4], [66.2, 41.6]];
 
@@ -433,8 +483,42 @@
     world.trees = world.trees.filter(t => !rampAt(Math.floor(t.x / T), Math.floor(t.y / T)));
     world.colliders = world.colliders.filter(c => !(c.type === 'circle' && c.r < 20 && !c.dead && rampAt(Math.floor(c.x / T), Math.floor(c.y / T)) && !world.props.some(p => p.x === c.x && p.y === c.y)));
     const ring = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2; ring.push([Math.round(85 + Math.cos(a) * 6.6), Math.round(48 + Math.sin(a) * 6.2)]); }
-    deadTreesAt(ring.concat([[44, 30], [52, 50], [64, 50], [38, 52], [13, 22]]));
+    deadTreesAt(ring.concat([[44, 35], [52, 50], [61, 48], [50, 46.5], [19, 22]]));
+    // autumn on the highland: the broadleaf trees turn; the firs and the blighted wood stay as they are
+    const AUT = ['#c8642a', '#d89a34', '#a8452c', '#7f8a3a', '#b8782a', '#e0b04a'];
+    world.trees.forEach(t => { if (!t.pine && !t.blighted && !t.dark) t.col = AUT[Math.floor(t.hue * AUT.length * 0.999)]; });
     scatterHerbs(r, 18);
+    // who lives here (tile coordinates; all of it is visual, drawn by js/dressing.js)
+    world.life = {
+      leaves: ['#c8642a', '#d89a34', '#a8452c', '#e0b04a'],
+      people: [
+        { look: 'guard', act: 'spar', at: [26.4, 41.6], to: [27.6, 41.6] },
+        { look: 'guard2', act: 'spar2', at: [27.6, 41.6], to: [26.4, 41.6] },
+        { look: 'smith', act: 'smith', at: [14.5, 53.9], to: [13.6, 53.6] },
+        { look: 'guard', act: 'walk', path: [[21, 33.5], [21, 43], [32, 43], [32, 45], [21, 45], [21, 54], [17, 54.6], [17, 45], [21, 45]], speed: 1.2 },
+        { look: 'guard2', act: 'walk', path: [[36.5, 44.2], [41, 44.2], [48, 42.2], [56, 40.2], [61, 40.3], [56, 40.2], [48, 42.2], [41, 44.2]], speed: 1.1 },
+        { look: 'guard', act: 'idle', at: [19.2, 30.4], to: [19.2, 29] },
+        { look: 'guard2', act: 'idle', at: [37.4, 42.4], to: [38.4, 42.6] },
+        { look: 'merchant', act: 'idle', at: [26.2, 48.1], to: [26.2, 46.5] },
+        { look: 'merchant2', act: 'idle', at: [30.4, 48.1], to: [30.4, 46.5] },
+        { look: 'woman', act: 'walk', path: [[16, 44.6], [24.5, 44.6], [27, 46.4], [24.5, 44.6], [20.6, 41], [16.4, 43.6]], speed: 0.8 },
+        { look: 'old', act: 'walk', path: [[21.2, 36], [21.2, 42], [26, 43.2], [30.4, 46.4], [26, 43.2], [21.2, 42]], speed: 0.55 },
+        { look: 'refugee', act: 'sit', at: [40.5, 51.9], to: [41.8, 51.6] },
+        { look: 'refugee2', act: 'sit', at: [43.1, 52.0], to: [41.8, 51.6] },
+        { look: 'refugee3', act: 'stir', at: [41.8, 50.7], to: [41.8, 51.6] },
+        { look: 'child', act: 'walk', path: [[40, 50], [43.6, 50.2], [44.4, 52.4], [40.4, 53.2]], speed: 1.5, pause: 0.4 },
+        { look: 'refugee', act: 'walk', path: [[41.6, 49.6], [41.2, 45.2], [37.2, 44.3], [41.2, 45.2]], speed: 0.7 },
+        { look: 'farmer', act: 'hoe', rect: [49.6, 24, 56.2, 31] },
+        { look: 'shepherd', act: 'idle', at: [43, 31], to: [39, 30.5], look2: true },
+        { look: 'woodcutter', act: 'chop', at: [52.3, 59], to: [51.6, 58.6] },
+        { look: 'mourner', act: 'kneel', at: [14.3, 22.2], to: [14.3, 21.4] },
+        { look: 'old', act: 'walk', path: [[12.5, 18.8], [12.5, 25.6], [17, 26.6], [12.5, 25.6]], speed: 0.45, pause: 3 },
+      ],
+      sheep: { rect: [36.8, 27.8, 41.6, 33.4], n: 7 },
+      hens: { at: [45.4, 25.6], n: 4 },
+      crows: [[52, 33.5], [15.8, 26.8], [50, 47], [33, 20.5]],
+      fires: [[41.8, 51.6]], forge: [13.2, 53.2],
+    };
   }
 
   // Ostrel: a canal city. A tight street grid of houses in the west, the walled Order Citadel and a stone plaza in the east
@@ -621,9 +705,9 @@
       [STONE]: ['#33322f', '#383733', '#2f2e2b'], [BANK]: ['#3a3a2a', '#3e3d2c', '#363627'], [YARD]: ['#4b402f', '#4f4431', '#473c2c'], [GARDEN]: ['#3a2f22', '#3e3324', '#362c20'],
     },
     greyhollow: {
-      [G]: ['#4d5863', '#525e6a', '#48525d'], [FOREST]: ['#252a32', '#282d36', '#22262e'], [PATH]: ['#7a828c', '#828a94', '#727a84'],
-      [WATER]: ['#203746', '#243d4e', '#1c313f'], [BRIDGE]: ['#5a4939', '#614e3d', '#534334'], [STONE]: ['#3b3c44', '#40424a', '#36373f'],
-      [BANK]: ['#4c545c', '#505860', '#484f57'], [YARD]: ['#5c616a', '#626770', '#565b63'],
+      [G]: ['#4a5636', '#4e5a39', '#465232'], [FOREST]: ['#263022', '#293424', '#232c1f'], [PATH]: ['#7a6a50', '#806f54', '#74654c'],
+      [WATER]: ['#203746', '#243d4e', '#1c313f'], [BRIDGE]: ['#5a4939', '#614e3d', '#534334'], [STONE]: ['#4a4a48', '#4e4e4c', '#464644'],
+      [BANK]: ['#55543e', '#5a5942', '#504f3a'], [YARD]: ['#605a50', '#665f55', '#5a544b'], [FIELD]: ['#7a6630', '#806b33', '#74602d'],
     },
     ostrel: {
       [G]: ['#6b655a', '#706a5e', '#655f54'], [FOREST]: ['#383a44', '#3c3e48', '#343640'], [PATH]: ['#8f8778', '#968e7e', '#888071'],
@@ -806,7 +890,7 @@
       ctx.fillStyle = '#5a5852'; ctx.fillRect(x - 8, y - p.h, 16, p.h);
       ctx.fillStyle = '#6a6862'; ctx.fillRect(x - 8, y - p.h, 5, p.h);
       ctx.fillStyle = `rgba(200,50,60,${0.35 + Math.sin(st.t * 2 + x) * 0.25})`; ctx.fillRect(x - 2, y - p.h + 8, 4, 8);
-    } else if (p.type === 'wall') {
+    } else if (p.type === 'wall' || p.type === 'dyke') {
       const x0 = x - p.w / 2, hh = 28, top = world.zone === 'ostrel' ? '#8c8270' : world.zone === 'ashroads' ? '#6a5c50' : '#6c7078';
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + 5, y - 2, p.w, 9);
       ctx.fillStyle = '#3e3d40'; ctx.fillRect(x0, y - hh, p.w, hh);
