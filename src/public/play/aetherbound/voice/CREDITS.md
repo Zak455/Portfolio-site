@@ -10,3 +10,18 @@ Generated 2026-12-01 with Voicebox (local Qwen3-TTS), one line per take, normali
 - Mira (stand-in): "Narrator Woman 1"
 - Garrick: "Male Voice 2"
 - Sable: "Female - Sinister Creepy Voice"
+
+## In-game dialogue (d_*.mp3)
+
+Generated 2026-12-01 with Voicebox (local Qwen3-TTS), same mastering as the films. Each file is named `d_` + the first 8 hex chars of the SHA-1 of the exact UTF-8 line text; `dialogue.json` maps line text to file name. Ledger/system lines are not voiced.
+
+- Kayden (speech and thoughts): "Male - Your Personal Storyteller"
+- Garrick: "Male Voice 2"
+- Sable: "Female - Sinister Creepy Voice"
+- Mira (stand-in): "Narrator Woman 1"
+- Elowen: "Female Calm Narrator"
+- Mara Solis: "Narrator Woman 2"
+- Old Hesk: "Male Voice 4"
+- Bren the Miller, refugee: "Male Voice 1"
+- Tomas Lind, Bram: "Male Voice 5"
+- Nadia Okafor: Voicebox preset "CV Serena"
