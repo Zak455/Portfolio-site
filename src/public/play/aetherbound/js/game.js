@@ -23,6 +23,10 @@
     cont.addEventListener('click', () => continueGame());
     document.getElementById('btnSkip').addEventListener('click', () => AB.Intro.skip());
     document.getElementById('btnRestart').addEventListener('click', () => { L.wipe(); location.reload(); });
+    document.getElementById('btnCh2').addEventListener('click', () => beginChapter2());
+    // a save past Chapter 1 continues into Chapter 2: say so on the title card
+    const pk = L.peek();
+    if (pk && ((pk.chapter || 1) >= 2 || (pk.quests && pk.quests.q_mira === 'done'))) { document.getElementById('titleTag').textContent = 'CHAPTER 2 · YOUTH'; document.title = 'Aetherbound · Chapter 2: Youth'; }
     canvas.addEventListener('pointerdown', () => { if (G.state === 'intro') AB.Intro.input(); });
     // Debug/screenshot hooks: ?scene=play|intro|end&lvl=n
     const q = new URLSearchParams(location.search);
@@ -51,8 +55,24 @@
     AU.init();
     L.load();
     document.getElementById('title').hidden = true;
+    if (L.S.quests.q_mira === 'done' && (L.S.chapter || 1) < 2) return beginChapter2();
     startPlay(false, null, true);
   }
+
+  // ---------- Chapter 2 · Youth ----------
+  // Six years pass. Level, skills, abilities and titles carry over; the body grows (+2 stat points).
+  function beginChapter2() {
+    AU.init();
+    const S = L.S;
+    S.chapter = 2; S.age = 12; S.pos = null; S.statPts += 2;
+    S.flags.ch2Intro = false; S.debt = 0;
+    S.hp = L.maxHp(); S.mp = L.maxMp();
+    L.save();
+    document.getElementById('end').hidden = true;
+    document.getElementById('titleTag').textContent = 'CHAPTER 2 · YOUTH'; document.title = 'Aetherbound · Chapter 2: Youth';
+    startPlay(false, null, true);
+  }
+  const ch2 = () => (L.S.chapter || 1) >= 2;
 
   function startPlay(debug, q, loaded) {
     document.getElementById('title').hidden = true;
@@ -77,6 +97,7 @@
     W.herbs.forEach(h => { if (!h.alive) h.regrow = 40; });
     W.deadTrees.forEach(d => { if (!d.alive) d.regrow = 120; });
     if (!S.quests.q_walk) S.quests.q_walk = 'active';
+    if (ch2()) { if (!S.quests.q2_letter) S.quests.q2_letter = 'active'; const sb = G.npcs.find(n => n.id === 'sable'); if (sb) sb.visible = false; }
     placeMira();
     G.state = 'play'; if (AB.R3 && AB.R3.ok) AB.R3.reset();
     document.getElementById('hud').hidden = false;
@@ -91,19 +112,34 @@
         { who: 'LEDGER', text: '[DIRECTIVE] Stand on your own feet. Walk to your mother in the garden.' },
         { who: 'Kayden', thought: true, text: 'WASD or arrow keys to move. E to talk and gather. Tab opens the Ledger.' },
       ]), 900);
-    } else if (loaded) U.banner('THORNWICK', 'The Ledger remembers', 2600);
+    } else if (ch2() && !S.flags.ch2Intro) {
+      S.flags.ch2Intro = true; L.save();
+      U.banner('CHAPTER 2 · YOUTH', 'Thornwick · Age 12 · six years later', 4600);
+      setTimeout(() => U.showDialogue([
+        { who: 'Kayden', thought: true, text: 'Six more years. I can swing a real sword now, and Mira can beat me to the river.' },
+        { who: 'Kayden', thought: true, text: 'Sable never came back. No word. Just what she said in the stone circle: come and find me.' },
+        { who: 'LEDGER', text: '[ENTRY 2] Subject: Kayden Break. Age 12. Projections revised.' },
+        { who: 'LEDGER', text: 'Directives will now carry a time limit. Directives may be refused. Refusal is also recorded.' },
+        { who: 'Kayden', thought: true, text: 'The first time it has ever told me I have a choice. I trust that even less.' },
+        { who: 'LEDGER', text: 'Six years of growth: +2 stat points. Open the Ledger with Tab to spend them.' },
+      ]), 1200);
+    } else if (loaded) U.banner(ch2() ? 'THORNWICK · AGE 12' : 'THORNWICK', 'The Ledger remembers', 2600);
   }
 
   function spawnEnemies() {
     G.enemies = [];
     const slimes = [[51, 9], [53, 14], [50, 27], [55, 31], [52, 36], [57, 24], [58, 9], [54, 40], [17, 45], [12, 46]];
-    slimes.forEach(([x, y]) => G.enemies.push(new E.Enemy('slime', (x + 0.5) * T, (y + 0.5) * T)));
+    // Chapter 2: the ash has reached the east bank; most of the bog slimes there have greyed into Ashen Slimes
+    const ash = ch2() ? [[51, 9], [53, 14], [50, 27], [55, 31], [57, 24], [58, 9], [54, 40], [56, 17]] : [];
+    slimes.forEach(([x, y]) => { if (!ash.some(([a, b]) => a === x && b === y)) G.enemies.push(new E.Enemy('slime', (x + 0.5) * T, (y + 0.5) * T)); });
+    ash.forEach(([x, y]) => G.enemies.push(new E.Enemy('ashslime', (x + 0.5) * T, (y + 0.5) * T)));
     const wolves = [[66, 20], [70, 28], [68, 48], [74, 33], [80, 26], [63, 41], [83, 50]];
-    wolves.forEach(([x, y]) => G.enemies.push(new E.Enemy('wolf', (x + 0.5) * T, (y + 0.5) * T)));
+    wolves.forEach(([x, y], i) => G.enemies.push(new E.Enemy(ch2() && i % 2 === 0 ? 'blightwolf' : 'wolf', (x + 0.5) * T, (y + 0.5) * T)));
   }
 
   function placeMira() {
     const S = L.S, mira = G.npcs.find(n => n.id === 'mira');
+    if (ch2()) { const out = S.quests.q2_dusk === 'active' && !S.flags.miraFound2; mira.x = (out ? DUSK.x : 22.5) * T; mira.y = (out ? DUSK.y : 18.8) * T; return; }
     if (S.quests.q_mira === 'active' && !S.flags.alphaDead) { mira.x = W.CIRCLE.x + 20; mira.y = W.CIRCLE.y - 10; }
     else if (S.flags.alphaDead) { mira.x = 22.5 * T; mira.y = 18.8 * T; }
   }
@@ -129,7 +165,11 @@
     if (id === 'q_sword') f.dummyBase = c.dummy;
     if (id === 'q_hesk') { f.herbBase = c.herbs; f.chopBase = c.chops; }
     if (id === 'q_slime') f.slimeBase = c.slimes;
+    if (id === 'q2_ash') { f.ashBase = c.ash || 0; f.dirLeft = DIR_TIME; }
+    if (id === 'q2_steel') f.steelKills = 0;
   }
+  const DIR_TIME = 150, DUSK = { x: 58.5, y: 27.5 };
+  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
   G.questProgress = function (id) {
     const c = L.S.counts, f = L.S.flags;
     if (id === 'q_water') return `Cast Water Bolt: ${Math.min(10, c.casts - (f.castBase || 0))} / 10`;
@@ -139,6 +179,10 @@
     if (id === 'q_fever') return f.wellSeen ? 'Tell your mother what you found at the well.' : 'Ask around, then look at the village well.';
     if (id === 'q_mira') return f.alphaDead ? 'Bring Mira home.' : 'Follow the red tracks east to the stone circle.';
     if (id === 'q_walk') return 'Walk to your mother in the garden.';
+    if (id === 'q2_letter') return 'Talk to your mother at the house.';
+    if (id === 'q2_steel') return `Sword kills east of the river: ${Math.min(4, f.steelKills || 0)} / 4 · no magic`;
+    if (id === 'q2_ash') return `Ashen Slimes: ${Math.min(6, (c.ash || 0) - (f.ashBase || 0))} / 6 · ${mmss(f.dirLeft)} left`;
+    if (id === 'q2_dusk') return f.miraFound2 ? 'Mira is home. Talk to your father.' : f.duskWolfDead ? 'Talk to Mira.' : 'Search the Ashwood edge, east of the bridge.';
     return null;
   };
   function ready(id) {
@@ -149,11 +193,20 @@
     if (id === 'q_hesk') return c.herbs - f.herbBase >= 6 && c.chops - f.chopBase >= 3;
     if (id === 'q_slime') return c.slimes - f.slimeBase >= 6;
     if (id === 'q_fever') return !!f.wellSeen;
+    if (id === 'q2_steel') return (f.steelKills || 0) >= 4;
+    if (id === 'q2_ash') return (c.ash || 0) - (f.ashBase || 0) >= 6;
     return false;
   }
 
   G.npcMarker = function (id) {
     const done = x => Q(x) === 'done';
+    if (ch2()) {
+      const f = L.S.flags;
+      if (id === 'elowen' && Q('q2_letter') === 'active') return '!';
+      if (id === 'garrick') { if (done('q2_letter') && !Q('q2_steel')) return '!'; if (ready('q2_steel')) return '?'; if (Q('q2_dusk') === 'active' && f.miraFound2) return '!'; }
+      if (id === 'mira' && Q('q2_dusk') === 'active' && f.duskWolfDead && !f.miraFound2) return '?';
+      return null;
+    }
     if (id === 'elowen') { if (Q('q_walk') === 'active') return '!'; if (ready('q_water') || ready('q_fever')) return '?'; }
     if (id === 'garrick') { if (done('q_water') && !Q('q_sword')) return '!'; if (ready('q_sword')) return '?'; }
     if (id === 'hesk') { if (done('q_water') && !Q('q_hesk')) return '!'; if (ready('q_hesk')) return '?'; }
@@ -165,7 +218,7 @@
 
   // The quest shown in the tracker, and where it points.
   G.currentQuest = function () {
-    const order = ['q_mira', 'q_walk', 'q_water', 'q_slime', 'q_sword', 'q_hesk', 'q_fever'];
+    const order = ['q2_ash', 'q2_dusk', 'q2_letter', 'q2_steel', 'q_mira', 'q_walk', 'q_water', 'q_slime', 'q_sword', 'q_hesk', 'q_fever'];
     for (const id of order) if (Q(id) === 'active') { const q = AB.QUESTS.find(x => x.id === id); return Object.assign({}, q, { progress: ready(id) ? 'Done. Report back.' : G.questProgress(id) }); }
     const avail = G.npcs.find(n => G.npcMarker(n.id) === '!');
     if (avail) return { kind: 'World', title: 'Someone needs you', progress: `Talk to ${avail.name} (marked !)` };
@@ -173,6 +226,13 @@
   };
   G.questTarget = function () {
     const n = G.npcs.find(n => G.npcMarker(n.id));
+    if (ch2()) {
+      const f = L.S.flags;
+      if (Q('q2_dusk') === 'active' && !f.duskWolfDead) return { x: DUSK.x * T, y: DUSK.y * T };
+      if (n) return n;
+      if (Q('q2_ash') === 'active' || Q('q2_steel') === 'active') return { x: 54 * T, y: 22 * T };
+      return null;
+    }
     if (Q('q_mira') === 'active' && !L.S.flags.alphaDead) return W.CIRCLE;
     if (n) return n;
     if (Q('q_slime') === 'active') return { x: 54 * T, y: 22 * T };
@@ -185,6 +245,7 @@
     const S = L.S, f = S.flags, say = (lines, done) => U.showDialogue(lines, done);
     const K = (text, thought) => ({ who: 'Kayden', text, thought });
     const N = text => ({ who: n.name, text });
+    if (ch2()) return talk2(n, say, K, N);
     if (n.id === 'elowen') {
       if (Q('q_walk') === 'active') return say([
         N('There you are. Walking on your own already, and without falling into the herb bed. I am impressed.'),
@@ -265,6 +326,143 @@
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+  // Chapter 2 conversations. Same people, six years older.
+  function talk2(n, say, K, N) {
+    const f = L.S.flags, LED = text => ({ who: 'LEDGER', text });
+    if (n.id === 'elowen') {
+      if (Q('q2_letter') === 'active') return say([
+        N('Kayden. This came with the salt trader this morning. Your name, in a very tidy hand.'),
+        K('Sable.', true),
+        { who: 'Sable Vorne', text: 'Kayden. Six years. I hope you have grown into that head of yours.' },
+        { who: 'Sable Vorne', text: 'Last winter, at Varn\'s Ford, they pulled a man out of a wrecked wagon. He wore dark clothes of a cloth no loom here makes.' },
+        { who: 'Sable Vorne', text: 'He kept asking for a "phone". And for someone called "Dispatch". He had red marks in his eyes, like yours when you think no one is looking.' },
+        { who: 'Sable Vorne', text: 'He died before I reached him, and the Order took the body. You are not the only one who came through, child. Be careful who you tell.' },
+        { who: 'Sable Vorne', text: 'Come to me at Ostrel when you are fifteen. Bring your questions. S.V.' },
+        K('A phone. Dispatch. Someone else from that night. From the bus.', true),
+        LED('[EARTHBORN] Cross-reference: subject 2026-Δ. Other entries exist. Access denied.'),
+        N('You have gone white. Is it bad news?'),
+        K('...Just Sable being strange. Is Father in the yard?'),
+        N('Where else? He has been waiting all morning to hit you with something.'),
+      ], () => finishQuest('q2_letter'));
+      return say([N(pick(['Mira copies everything you do, Kayden. Everything.', 'The river slimes have gone grey. Wash your hands when you come in.', 'You were a strange baby. You are a stranger boy. I would not trade either.']))]);
+    }
+    if (n.id === 'garrick') {
+      if (Q('q2_letter') === 'done' && !Q('q2_steel')) return say([
+        N('Twelve, and your mother says you can empty a pond with a flick. Fine. Show me what you do when the pond is dry.'),
+        N('Past the bridge the slimes have gone grey. Ashen. Kill four of anything out there with the blade. No spells. None.'),
+        N('Mana runs out. Steel does not. I have buried men who forgot that.'),
+        K('He still thinks magic is a trick I lean on. Maybe he is right.', true),
+        LED('Trial: four sword kills east of the river. Casting Water Bolt resets the count.'),
+      ], () => startQuest('q2_steel'));
+      if (ready('q2_steel')) return say([
+        N('Four, with steel. Good. You fight like a mage who has been told he cannot cheat. That is a compliment.'),
+        N('Keep the habit. The day the water runs dry, you will be glad of it.'),
+        LED('One-Handed Sword: trial complete. Bonus experience.'),
+      ], () => { finishQuest('q2_steel'); L.skillXP('oneHand', 40, { key: 'steelTrial' }); });
+      if (Q('q2_dusk') === 'active' && f.miraFound2) return endPart1();
+      return say([N(pick(['Feet apart. Swing from the hips. Still.', 'Your sister has been "borrowing" your old wooden sword. Have a word.', 'There is more ash on the wind every week. I do not like it.']))]);
+    }
+    if (n.id === 'hesk') return say([N(pick([
+      'Eh? Young master! You have grown! Or I have shrunk. Both, probably.',
+      'Those grey slimes taste of ash. Do not ask me how I know.',
+      'My knees predict rain. My nose predicts trouble. Both are twitching.',
+      'Hunted forty years and never saw a black tree. Saw one last week. Did not like it. Went home.',
+    ]))]);
+    if (n.id === 'villager') return say([N(pick(['Six years, and the well water is still boiled every morning. Thank you, boy.', 'The trader says the north road is full of soldiers. Never a good sign.']))]);
+    if (n.id === 'mira') {
+      if (Q('q2_dusk') === 'active' && f.duskWolfDead && !f.miraFound2) return say([
+        N('Kay! Did you see? I hit it! Twice! ...Then it hit me back.'),
+        K('You took a wooden sword into the Ashwood. At dusk. Alone.'),
+        N('You did it when you were six! Everyone says so. The Alpha, the stone circle, all of it.'),
+        K('She has been living inside my story. That part is my fault.', true),
+        N('Kay... past the stone circle the trees are black. At night I can hear them. Like someone humming my name.'),
+        LED('[ENTRY] Kin: Mira Break. Risk: rising. This entry is sealed.'),
+        K('Sealed. From me?', true),
+        N('Do not tell Father. Please? I will go straight home. I promise. Probably.'),
+      ], () => { f.miraFound2 = true; placeMira(); U.log('Mira is home. Talk to your father.', 'new'); L.save(); });
+      return say([N(pick(['Kay! Spar with me! Wood swords, no water. Father\'s rules!', 'I am nine and three quarters. That is basically ten.', 'Hesk says the Alpha was as big as a house. Was it? Was it bigger?']))]);
+    }
+  }
+
+  // Chapter 2, part 1 ends: the ash is not only in Thornwick's forest, and the family is called north
+  function endPart1() {
+    U.showDialogue([
+      { who: 'Garrick Break', text: 'She is home. A scraped knee and a big mouth. Like someone else I know.' },
+      { who: 'Garrick Break', text: 'The ash on those slimes. The black trees. It is not just our forest. A rider came from Greyhollow today. The blight is in the mines there, and the march needs swords.' },
+      { who: 'Garrick Break', text: 'My company rides north at first frost. I want you with me. Steel first. But bring the water too. I have seen what it does.' },
+      { who: 'Kayden', thought: true, text: 'Magic and steel, both. That is the first time he has said it.' },
+      { who: 'LEDGER', text: '[DIRECTIVE] Reach Greyhollow before the snow. Failure: ???' },
+      { who: 'Kayden', thought: true, text: 'Greyhollow. And somewhere past it, a man who asked for a phone.' },
+    ], () => {
+      finishQuest('q2_dusk'); L.S.flags.ch2Part1 = true; L.save();
+      showEnd('CHAPTER 2 · PART 1 COMPLETE', 'YOUTH', 'Mira is home, for now. The ash is on the river, the Ledger has sealed an entry, and somewhere out there another Earthborn died asking for a phone.', 'Part 2: Greyhollow, on the north road. Coming next.', false);
+    });
+  }
+
+  // the Ledger interrupts with the first refusable Directive the first time Kayden crosses the river
+  function offerDirective() {
+    L.S.flags.dirOffered = true;
+    AU.sfx('glitch');
+    U.showDialogue([
+      { who: 'LEDGER', text: '[DIRECTIVE] Purge the ash. Kill 6 Ashen Slimes in 2:30.' },
+      { who: 'LEDGER', text: 'Reward: +1 stat point. Failure: ???' },
+      { who: 'Kayden', thought: true, text: 'Six in under three minutes. Faster with Water Bolt. And Father said no magic.' },
+    ], () => U.showChoice('[LEDGER] Directive', 'Accept or refuse.', 'Accepted Directives are timed. Refusing is allowed. Both are recorded.', [
+      { key: 'accept', type: 'Accept', name: 'Purge the ash', desc: 'Kill 6 Ashen Slimes in 2:30. Reward: +1 stat point. Failure: ???' },
+      { key: 'refuse', type: 'Refuse', name: 'Not today', desc: 'Ignore the Directive. The Ledger will remember that you said no.' },
+    ], k => {
+      if (k === 'accept') { startQuest('q2_ash'); U.banner('DIRECTIVE ACCEPTED', 'Purge the ash · 2:30', 2400); }
+      else {
+        L.S.quests.q2_ash = 'refused'; L.S.flags.refusedDirective = (L.S.flags.refusedDirective || 0) + 1;
+        U.showDialogue([
+          { who: 'LEDGER', text: 'Refusal recorded. Subject retains free will.' },
+          { who: 'LEDGER', text: 'For now.' },
+          { who: 'Kayden', thought: true, text: 'For now. Of course.' },
+        ]);
+        L.save();
+      }
+    }));
+  }
+  function failDirective() {
+    const S = L.S;
+    S.quests.q2_ash = 'failed'; S.debt = 1; AU.sfx('glitch');
+    U.showDialogue([
+      { who: 'LEDGER', text: '[DIRECTIVE FAILED] Purge the ash.' },
+      { who: 'LEDGER', text: 'Failure: Ledger Debt. Skills earn 10% less experience until a Directive is completed.' },
+      { who: 'Kayden', thought: true, text: 'So that is what the question marks were hiding. A fine, not a death sentence. This time.' },
+    ]);
+    L.save();
+  }
+  // dusk: once Garrick's trial is done and the Directive is settled either way, Mira is missing
+  function triggerDusk() {
+    setTimeout(() => {
+      U.showDialogue([
+        { who: 'Elowen Break', text: 'Kayden! Is Mira with you? She took your old wooden sword after lunch. It is nearly dark.' },
+        { who: 'Kayden', thought: true, text: 'The Ashwood edge. She has talked about nothing else for weeks.' },
+        { who: 'LEDGER', text: '[ENTRY] Kin: Mira Break. Location: outside safe radius.' },
+      ], () => { startQuest('q2_dusk'); placeMira(); });
+    }, 500);
+  }
+
+  // shared end card: Chapter 1 complete, or a part of Chapter 2
+  function showEnd(tag, h, p, next, ch2Button) {
+    G.state = 'end';
+    const S = L.S;
+    const sk = Object.keys(S.skills).filter(k => S.skills[k].unlocked).map(k => `${AB.SKILLS[k].name} ${S.skills[k].lvl}`).join(' · ');
+    const kills = S.counts.slimes + S.counts.wolves + (S.counts.ash || 0) + (S.counts.blight || 0) + (S.flags.alphaDead ? 1 : 0);
+    document.getElementById('endTag').textContent = tag; document.getElementById('endH').textContent = h;
+    document.getElementById('endP').textContent = p; document.getElementById('endNext').textContent = next;
+    document.getElementById('btnCh2').hidden = !ch2Button;
+    document.getElementById('endStats').innerHTML = `
+        <div><b>${S.level}</b><span>Level</span></div><div><b>${kills}</b><span>Creatures slain</span></div>
+        <div><b>${Object.keys(S.titles).length}</b><span>Titles</span></div><div><b>${S.counts.deaths}</b><span>Deaths</span></div>`;
+    document.getElementById('endSkills').textContent = sk;
+    document.getElementById('endAbilities').textContent = S.abilities.map(a => AB.ABILITIES[a].name).join(' · ') || 'None';
+    document.getElementById('end').hidden = false;
+    document.getElementById('hud').hidden = true;
+    document.getElementById('touch').hidden = true;
+  }
+
   function triggerMira() {
     setTimeout(() => {
       AU.sfx('howl');
@@ -286,17 +484,7 @@
     ], () => {
       finishQuest('q_mira');
       L.save();
-      G.state = 'end';
-      const S = L.S;
-      const sk = Object.keys(S.skills).filter(k => S.skills[k].unlocked).map(k => `${AB.SKILLS[k].name} ${S.skills[k].lvl}`).join(' · ');
-      document.getElementById('endStats').innerHTML = `
-        <div><b>${S.level}</b><span>Level</span></div><div><b>${S.counts.slimes + S.counts.wolves + 1}</b><span>Creatures slain</span></div>
-        <div><b>${Object.keys(S.titles).length}</b><span>Titles</span></div><div><b>${S.counts.deaths}</b><span>Deaths</span></div>`;
-      document.getElementById('endSkills').textContent = sk;
-      document.getElementById('endAbilities').textContent = S.abilities.map(a => AB.ABILITIES[a].name).join(' · ') || 'None';
-      document.getElementById('end').hidden = false;
-      document.getElementById('hud').hidden = true;
-      document.getElementById('touch').hidden = true;
+      showEnd('CHAPTER 1 COMPLETE', 'CHILDHOOD', 'Mira is home. Sable is gone. And the Ledger has started writing about Kayden Break with something like interest.', 'Chapter 2: Youth. Six years later.', true);
     });
   }
 
@@ -338,8 +526,8 @@
     if (S.title === 'slimeBane' && e.type === 'slime') dmg *= 1.15;
     if (S.title === 'wolfbane' && e.d.kind === 'beast') dmg *= 1.1;
     dmg = Math.round(dmg);
-    e.hp -= dmg; e.flash = 0.12; e.aware = true;
-    if (e.type === 'slime') AU.sfx('squelch');
+    e.hp -= dmg; e.flash = 0.12; e.aware = true; e.lastSrc = src;
+    if (e.d.kind === 'slime') AU.sfx('squelch');
     e.kb.x = Math.cos(ang) * (e.d.boss ? 60 : 260); e.kb.y = Math.sin(ang) * (e.d.boss ? 60 : 260);
     E.float(e.x, e.y - e.r * 2 - 4, (crit ? 'CRIT ' : '') + dmg, crit ? '#e8b04a' : '#ffffff', crit);
     if (src === 'sword') L.skillXP('oneHand', 5, { target: e.d.lvl, key: 'sword:' + e.type });
@@ -349,8 +537,13 @@
 
   function killEnemy(e) {
     const S = L.S;
-    e.dead = true; e.respawn = e.type === 'slime' ? 35 : 55;
-    E.burst(e.x, e.y - e.r, e.type === 'slime' ? '#7ab85a' : '#55555e', 20, 120, 0.8);
+    e.dead = true; e.respawn = e.d.kind === 'slime' ? 35 : 55;
+    E.burst(e.x, e.y - e.r, e.type === 'slime' ? '#7ab85a' : e.type === 'ashslime' ? '#a89cb8' : e.type === 'blightwolf' ? '#6a5a7e' : '#55555e', 20, 120, 0.8);
+    if (e.type === 'ashslime') S.counts.ash = (S.counts.ash || 0) + 1;
+    if (e.type === 'blightwolf') S.counts.blight = (S.counts.blight || 0) + 1;
+    // Garrick's trial counts blade kills east of the river only
+    if (Q('q2_steel') === 'active' && e.lastSrc === 'sword' && e.x / T > W.riverX(e.y / T) + 2) { S.flags.steelKills = (S.flags.steelKills || 0) + 1; if (S.flags.steelKills <= 4) U.log(`Steel, not water: ${S.flags.steelKills} / 4`, 'skill'); }
+    if (e.dusk) { S.flags.duskWolfDead = true; U.log('The wolf is down. Talk to Mira.', 'warn'); }
     S.bestiary[e.type] = (S.bestiary[e.type] || 0) + 1;
     if (S.bestiary[e.type] === 1) U.log(`Bestiary: ${e.d.name} recorded`, 'new');
     if (e.type === 'slime') S.counts.slimes++;
@@ -438,6 +631,7 @@
     if (p.castCd > 0) return;
     if (S.mp < 5) { if (!G._oom || G.t - G._oom > 2) { G._oom = G.t; E.float(p.x, p.y - 44, 'No mana', '#7cc6ff'); } return; }
     S.mp -= 5; p.castCd = 0.32;
+    if (Q('q2_steel') === 'active' && (S.flags.steelKills || 0) > 0 && (S.flags.steelKills || 0) < 4) { S.flags.steelKills = 0; U.log("Garrick's trial: magic used. Count reset.", 'warn'); }
     const a = aimAngle(); p.face = a;
     const n = L.has('splitBolt') ? 3 : 1;
     for (let i = 0; i < n; i++) G.bolts.push(new E.Bolt(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, a + (i - (n - 1) / 2) * 0.22, L.boltDmg()));
@@ -570,8 +764,24 @@
       AU.sfx('howl'); U.banner('ASH WOLF ALPHA', 'Level 9 · it stands over Mira', 3000); G.shake = 10;
     }
 
+    // Chapter 2: the Directive offer on first crossing the river, its timer, and Mira going missing at dusk.
+    if (ch2() && !U.dialogueActive()) {
+      const f = S.flags;
+      if (Q('q2_letter') === 'done' && !f.dirOffered && p.x / T > W.riverX(p.y / T) + 3) offerDirective();
+      if (Q('q2_ash') === 'active') {
+        if (ready('q2_ash')) { finishQuest('q2_ash'); U.banner('DIRECTIVE COMPLETE', 'Purge the ash · +1 stat point', 2600); }
+        else { f.dirLeft -= dt; if (f.dirLeft <= 0) failDirective(); }
+      }
+      const settled = ['done', 'failed', 'refused'].includes(Q('q2_ash'));
+      if (Q('q2_steel') === 'done' && settled && !Q('q2_dusk') && !f.duskCalled) { f.duskCalled = true; triggerDusk(); }
+      if (Q('q2_dusk') === 'active' && !f.duskWolfDead && !G.enemies.some(e => e.dusk) && Math.hypot(p.x - DUSK.x * T, p.y - DUSK.y * T) < 300) {
+        const w = new E.Enemy('blightwolf', (DUSK.x + 2.5) * T, (DUSK.y + 1) * T); w.aware = true; w.summoned = true; w.dusk = true; G.enemies.push(w);
+        AU.sfx('howl'); U.banner('BLIGHTED WOLF', 'It has Mira cornered', 2600); G.shake = 6;
+      }
+    }
+
     // Quest readiness pings.
-    for (const id of ['q_water', 'q_sword', 'q_hesk', 'q_slime']) if (ready(id) && !S.flags['ping_' + id]) { S.flags['ping_' + id] = true; U.log('Objective complete. Report back.', 'new'); }
+    for (const id of ['q_water', 'q_sword', 'q_hesk', 'q_slime', 'q2_steel']) if (ready(id) && !S.flags['ping_' + id]) { S.flags['ping_' + id] = true; U.log('Objective complete. Report back.', 'new'); }
 
     E.updateFx(dt);
     if (G.shake > 0) G.shake -= dt * 30;

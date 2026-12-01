@@ -327,11 +327,84 @@
     }
     return { trunks, balls, smalls, fir, round, firs, cut };
   }
+  // foraged herbs, each a small plant that sits in the world: Silverleaf (a silvery rosette with white flowers),
+  // Duskberry (a dark leafy bush hung with purple berries), Bellcap (a cluster of red, white-spotted mushrooms).
+  // Instanced by part; slots[j] lists [mesh, index, matrix] for herb j so a picked one can be hidden.
+  // spark: two billboard stars per herb that render3d blinks now and then so they are easy to spot.
   function herbs(parent, list) {
-    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), paint('#ffffff', 0.8), Math.max(1, list.length * 5)); m.castShadow = m.receiveShadow = true; parent.add(m);
-    const rr = K.rng(5), cols = ['#e8f0ff', '#9a5fc8', '#f0b040'];
-    list.forEach((h, j) => { for (let i = 0; i < 5; i++) { const a = rr.range(0, 6.3), d = rr.range(0.02, 0.16), s = rr.range(0.04, 0.06); K.place(m, j * 5 + i, [wx(h.x) + Math.cos(a) * d, s * 0.7, wz(h.y) + Math.sin(a) * d], null, [s, s * 0.7, s]); m.setColorAt(j * 5 + i, new THREE.Color(cols[h.k])); } });
-    return m;
+    const leafG = new THREE.SphereGeometry(1, 10, 6); leafG.scale(0.36, 0.09, 1); leafG.translate(0, 0, 1);
+    const stemG = new THREE.CylinderGeometry(0.5, 0.65, 1, 6); stemG.translate(0, 0.5, 0);
+    const ballG = new THREE.SphereGeometry(1, 12, 8);
+    const capG = new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    const parts = { leaf: [leafG, 0.75], stem: [stemG, 0.8], clump: [ballG, 0.85], bead: [ballG, 0.3], cap: [capG, 0.5] };
+    const items = {}; Object.keys(parts).forEach(k => items[k] = []);
+    const slots = list.map(() => []), sparkAt = [];
+    const HS = 1.6; // plant scale: big enough to read at the play camera next to Kayden
+    const rr = K.rng(5), root = new THREE.Object3D(), o = new THREE.Object3D(); o.rotation.order = 'YXZ';
+    const add = (j, part, pos, rot, sc, col) => {
+      o.position.set(pos[0], pos[1], pos[2]); o.rotation.set(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0);
+      if (typeof sc === 'number') o.scale.setScalar(sc); else o.scale.set(sc[0], sc[1], sc[2]);
+      o.updateMatrix(); items[part].push({ j, m: new THREE.Matrix4().multiplyMatrices(root.matrix, o.matrix), c: new THREE.Color(col) });
+    };
+    const pick = (a) => a[Math.floor(rr.range(0, a.length * 0.999))];
+    list.forEach((h, j) => {
+      root.position.set(wx(h.x), 0, wz(h.y)); root.rotation.set(0, rr.range(0, 6.283), 0); root.scale.setScalar(HS); root.updateMatrix();
+      let top = 0.3;
+      if (h.k === 0) {
+        // Silverleaf: an outer rosette of grey-green leaves, an upright silvery heart, three white flowers
+        for (let i = 0; i < 8; i++) add(j, 'leaf', [0, 0.012, 0], [-rr.range(0.3, 0.55), i / 8 * 6.283 + rr.range(-0.2, 0.2), 0], rr.range(0.07, 0.09), i % 2 ? '#a9c3a3' : '#8aae86');
+        for (let i = 0; i < 5; i++) add(j, 'leaf', [0, 0.02, 0], [-rr.range(0.85, 1.1), i / 5 * 6.283 + 0.4, 0], rr.range(0.05, 0.06), '#d3e3cf');
+        for (let f = 0; f < 3; f++) {
+          const a = f / 3 * 6.283 + rr.range(-0.3, 0.3), d = rr.range(0.03, 0.06), x = Math.cos(a) * d, z = Math.sin(a) * d, ht = rr.range(0.15, 0.23);
+          add(j, 'stem', [x, 0, z], null, [0.012, ht, 0.012], '#86a77e');
+          for (let p = 0; p < 5; p++) { const b = p / 5 * 6.283; add(j, 'bead', [x + Math.cos(b) * 0.022, ht, z + Math.sin(b) * 0.022], null, [0.018, 0.011, 0.018], '#f6f7ff'); }
+          add(j, 'bead', [x, ht + 0.006, z], null, 0.011, '#f2c94c');
+          top = Math.max(top, ht + 0.08);
+        }
+      } else if (h.k === 1) {
+        // Duskberry: low leaves, a mound of dark foliage, berries in little bunches across the top
+        for (let i = 0; i < 5; i++) add(j, 'leaf', [0, 0.01, 0], [-0.2, i / 5 * 6.283 + rr.range(-0.3, 0.3), 0], rr.range(0.06, 0.075), '#4a7541');
+        for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + rr.range(-0.3, 0.3), d = rr.range(0.05, 0.09), s = rr.range(0.065, 0.09); add(j, 'clump', [Math.cos(a) * d, s * 0.75, Math.sin(a) * d], null, [s, s * 0.85, s], pick(['#3c6838', '#4c7a44', '#335e36'])); }
+        add(j, 'clump', [0, 0.13, 0], null, [0.08, 0.07, 0.08], '#467340');
+        for (let b = 0; b < 4; b++) {
+          const a = rr.range(0, 6.283), pp = rr.range(0.45, 1.25), cx = Math.cos(a) * Math.sin(pp) * 0.12, cy = 0.09 + Math.cos(pp) * 0.11, cz = Math.sin(a) * Math.sin(pp) * 0.12;
+          for (let i = 0; i < 3; i++) add(j, 'bead', [cx + rr.range(-0.02, 0.02), cy + rr.range(-0.015, 0.015), cz + rr.range(-0.02, 0.02)], null, rr.range(0.02, 0.027), pick(['#5b2b7a', '#7b3f9e', '#4a2266']));
+        }
+        top = 0.32;
+      } else {
+        // Bellcap: two or three toadstools of different sizes with pale gills and white spots, a tuft of grass
+        for (let i = 0; i < 4; i++) add(j, 'leaf', [rr.range(-0.04, 0.04), 0.01, rr.range(-0.04, 0.04)], [-rr.range(0.9, 1.2), rr.range(0, 6.283), 0], rr.range(0.045, 0.06), '#6f9a5a');
+        const shrooms = [[0, 0, 0.16, 0.075], [0.075, 0.035, 0.1, 0.052], [-0.06, 0.055, 0.07, 0.038]];
+        shrooms.forEach(([x, z, ht, r], n) => {
+          if (n === 2 && rr.chance(0.35)) return;
+          x += rr.range(-0.01, 0.01); z += rr.range(-0.01, 0.01); ht *= rr.range(0.9, 1.1);
+          const cy = ht - r * 0.15;
+          add(j, 'stem', [x, 0, z], null, [r * 0.36, ht, r * 0.36], '#efe5cc');
+          add(j, 'clump', [x, cy, z], null, [r * 0.92, r * 0.1, r * 0.92], '#e2cfa8');
+          add(j, 'cap', [x, cy, z], null, [r, r * 0.72, r], pick(['#c4432c', '#cf4f2e', '#b83a2a']));
+          for (let s = 0; s < 4; s++) { const a = s / 4 * 6.283 + rr.range(-0.4, 0.4), pp = rr.range(0.3, 1.0); add(j, 'bead', [x + Math.sin(pp) * Math.cos(a) * r, cy + Math.cos(pp) * r * 0.72, z + Math.sin(pp) * Math.sin(a) * r], null, [r * 0.17, r * 0.08, r * 0.17], '#fff6e6'); }
+        });
+        top = 0.26;
+      }
+      sparkAt.push({ x: root.position.x, y: top * HS, z: root.position.z, per: rr.range(2.6, 4.6), off: rr.range(0, 5) });
+    });
+    const meshes = Object.keys(parts).filter(k => items[k].length).map(k => {
+      const m = new THREE.InstancedMesh(parts[k][0], paint('#ffffff', parts[k][1]), items[k].length); m.castShadow = m.receiveShadow = true; parent.add(m);
+      items[k].forEach((it, i) => { m.setMatrixAt(i, it.m); m.setColorAt(i, it.c); slots[it.j].push([m, i, it.m]); });
+      return m;
+    });
+    // the glitter: a four-point star with a soft core, drawn additively so it blooms
+    const star = K.canvasTex(64, 64, (ctx) => {
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 20); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,248,210,0.85)'); g.addColorStop(0.6, 'rgba(255,230,160,0.25)'); g.addColorStop(1, 'rgba(255,230,160,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+      const ray = (ang, len, wd) => { ctx.save(); ctx.translate(32, 32); ctx.rotate(ang); const lg = ctx.createLinearGradient(-len, 0, len, 0); lg.addColorStop(0, 'rgba(255,240,190,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,1)'); lg.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-len, 0); ctx.lineTo(0, -wd); ctx.lineTo(len, 0); ctx.lineTo(0, wd); ctx.closePath(); ctx.fill(); ctx.restore(); };
+      ray(0, 31, 3.4); ray(Math.PI / 2, 31, 3.4); ray(Math.PI / 4, 16, 2.2); ray(-Math.PI / 4, 16, 2.2);
+    });
+    const spark = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: star, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), Math.max(1, list.length * 2));
+    spark.frustumCulled = false; spark.renderOrder = 10; spark.castShadow = spark.receiveShadow = false; parent.add(spark);
+    const zero = new THREE.Matrix4().makeScale(0, 0, 0), black = new THREE.Color(0, 0, 0);
+    for (let i = 0; i < spark.count; i++) { spark.setMatrixAt(i, zero); spark.setColorAt(i, black); }
+    return { meshes, slots, spark, sparkAt };
   }
 
   // characters ------------------------------------------------------
