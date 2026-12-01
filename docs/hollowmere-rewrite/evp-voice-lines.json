@@ -14,14 +14,23 @@
     "key": "c1-evp-1",
     "parts": [
       {
+        "speaker": "sfx",
+        "say": "Three muffled wooden door knocks"
+      },
+      {
         "speaker": "julian",
-        "profile": "CV Ryan",
-        "instruct": "Young British man knocking at a locked door, worried and pleading, slightly muffled",
+        "profile": "Gemini TTS (Puck)",
+        "instruct": "Worried, earnest, slightly breathless young British man pleading through a heavy locked door",
         "say": "Uncle? It's Julian. Please, I just want to talk."
       },
       {
+        "speaker": "narr",
+        "profile": "Male Voice 3",
+        "say": "Then Agnes:"
+      },
+      {
         "speaker": "agnes",
-        "profile": "Narrator Woman 1",
+        "profile": "Narrator Woman 2",
         "say": "Come away, Master Julian. He won't open the door."
       }
     ],
@@ -31,9 +40,30 @@
     "key": "c1-evp-2",
     "parts": [
       {
+        "speaker": "narr",
+        "profile": "Male Voice 3",
+        "say": "Vane gasps in the dark."
+      },
+      {
         "speaker": "vane",
-        "profile": "Male Voice 1",
-        "say": "Who's there? ... Cordelia? ... My head..."
+        "profile": "Gemini TTS (Algenib)",
+        "instruct": "Frail, terrified 71-year-old British gentleman waking startled in pitch blackness",
+        "say": "Who's there?! ... Cordelia?!"
+      },
+      {
+        "speaker": "vane",
+        "profile": "Gemini TTS (Algenib)",
+        "instruct": "Same frail 71-year-old British man groaning painfully and slurring as he collapses",
+        "say": "Ughh... My head..."
+      },
+      {
+        "speaker": "sfx",
+        "say": "Heavy body thud onto floorboards followed by loud mirror shatter"
+      },
+      {
+        "speaker": "narr",
+        "profile": "Male Voice 3",
+        "say": "Then a loud crack as the gold mirror shatters."
       }
     ],
     "tape": true
@@ -42,10 +72,15 @@
     "key": "c1-evp-3",
     "parts": [
       {
+        "speaker": "narr",
+        "profile": "Male Voice 3",
+        "say": "A woman's whisper, right against the microphone. Nobody alive was in the room."
+      },
+      {
         "speaker": "cordelia",
-        "profile": "CV Vivian",
-        "instruct": "Breathy, eerie, slow whisper from a woman, very close to the microphone, ghostly and cold",
-        "say": "Look up. He has blocked the chimney."
+        "profile": "Gemini TTS (Aoede) + dark EVP echo",
+        "instruct": "Ultra-soft, icy, trembling ghostly woman's whisper pressed against the microphone",
+        "say": "Look up... He has blocked the chimney."
       }
     ],
     "tape": true
