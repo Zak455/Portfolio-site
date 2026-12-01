@@ -1100,10 +1100,11 @@ function DA() {
         u("scrape", { vol: 0.55, dur: 2.2, fade: 0.9, rate: 0.85 }) ||
           te(0, 1.1, 0.08, "bandpass", 1200, 5);
       },
-      brush(N = 0.6) {
-        let W = Math.max(0.2, Math.min(1, N)),
+      brush(N = 0.75) {
+        if (e.state === "suspended") e.resume().catch(() => {});
+        let W = Math.max(0.35, Math.min(1, N)),
           V = r(),
-          dur = 0.055 + Math.random() * 0.025,
+          dur = 0.075 + Math.random() * 0.03,
           mk = (type, freq, Q, peak, d) => {
             let src = e.createBufferSource();
             src.buffer = n;
@@ -1113,16 +1114,17 @@ function DA() {
               (flt.Q.value = Q));
             let gn = e.createGain();
             (gn.gain.setValueAtTime(1e-4, V),
-              gn.gain.linearRampToValueAtTime(peak * W, V + 0.012),
+              gn.gain.linearRampToValueAtTime(peak * W, V + 0.01),
               gn.gain.exponentialRampToValueAtTime(1e-4, V + d),
               src.connect(flt),
               flt.connect(gn),
               gn.connect(t),
-              src.start(V, Math.random() * 0.8),
-              src.stop(V + d + 0.02));
+              src.start(V, Math.random() * 1.4),
+              src.stop(V + d + 0.03));
           };
-        (mk("bandpass", 2000 + Math.random() * 750, 1.5, 0.055, dur),
-          mk("highpass", 4100 + Math.random() * 900, 0.8, 0.018, dur * 0.75));
+        (mk("bandpass", 1650 + Math.random() * 650, 1.1, 0.28, dur),
+          mk("bandpass", 3400 + Math.random() * 1000, 1.4, 0.14, dur * 0.8),
+          mk("bandpass", 650 + Math.random() * 250, 1.2, 0.12, dur * 0.75));
       },
       gore(N = "splat", W = 0.55) {
         let V =
@@ -13161,6 +13163,7 @@ function HmScratch({
   const [won, setWon] = hmUS(false);
   const down = hmUR(false);
   const lastPt = hmUR(null);
+  const strokeDist = hmUR(0);
   const lastSfx = hmUR(0);
   hmUE(() => {
     const c = cv.current,
@@ -13186,17 +13189,20 @@ function HmScratch({
     const c = cv.current,
       q = hmPt(e, c),
       x = c.getContext("2d");
-    const dist = lastPt.current ? Math.hypot(q.x - lastPt.current.x, q.y - lastPt.current.y) : 14;
+    const step = lastPt.current ? Math.hypot(q.x - lastPt.current.x, q.y - lastPt.current.y) : 14;
     lastPt.current = q;
+    strokeDist.current += step;
     x.globalCompositeOperation = "destination-out";
     x.fillStyle = "#000";
     x.beginPath();
     x.arc(q.x, q.y, 22, 0, Math.PI * 2);
     x.fill();
     const now = Date.now();
-    if (dist >= 10 && now - lastSfx.current >= 65) {
+    if (strokeDist.current >= 14 && now - lastSfx.current >= 55) {
+      const speed = Math.min(1, 0.45 + strokeDist.current / 55);
+      strokeDist.current = 0;
       lastSfx.current = now;
-      sfx("brush", Math.min(1, 0.35 + dist / 45));
+      sfx("brush", speed);
     }
     if (Math.random() < 0.28) {
       const data = x.getImageData(0, 0, 400, 260).data;
@@ -13233,15 +13239,18 @@ function HmScratch({
         onPointerDown: (e) => {
           down.current = true;
           lastPt.current = null;
+          strokeDist.current = 18;
           rub(e);
         },
         onPointerUp: () => {
           down.current = false;
           lastPt.current = null;
+          strokeDist.current = 0;
         },
         onPointerLeave: () => {
           down.current = false;
           lastPt.current = null;
+          strokeDist.current = 0;
         },
         onPointerMove: rub,
         style: {
