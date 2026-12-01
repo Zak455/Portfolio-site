@@ -8401,6 +8401,88 @@ function H6(a, e, t, n) {
       return null;
     }
   };
+  (l.sconce = (pos, opts = {}) => {
+    let g = new l.THREE.Group();
+    g.position.copy(pos);
+    if (opts.rot) g.rotation.set(...opts.rot);
+    a.add(g);
+    let mBr = l.mat(opts.metal || "#785A28", { metal: 0.85, rough: 0.35 }),
+      mGl = l.mat("#FEF3C7", { emissive: opts.color || "#FBBF24", ei: 1.4, rough: 0.2 }),
+      plate = new Nt(new li(0.14, 0.24, 0.04), mBr),
+      arm = new Nt(new li(0.03, 0.03, 0.14), mBr),
+      shade = new Nt(new Oi(0.055, 0.085, 0.14, 10), mGl);
+    plate.position.set(0, 0, 0);
+    arm.position.set(0, -0.02, 0.08);
+    shade.position.set(0, 0.07, 0.14);
+    g.add(plate, arm, shade);
+    let worldOff = new P(0, 0.08, 0.24);
+    if (opts.rot) worldOff.applyEuler(new l.THREE.Euler(...opts.rot));
+    return (
+      opts.light !== !1 &&
+        l.light(opts.color || "#FBBF24", pos.clone().add(worldOff), {
+          i: opts.i ?? 1.8,
+          dist: opts.dist ?? 4.2,
+          bulb: !1,
+          flicker: opts.flicker ?? 0.22,
+        }),
+      g
+    );
+  }),
+    (l.pipes = (p0, p1, opts = {}) => {
+      let dist = p0.distanceTo(p1),
+        mid = p0.clone().lerp(p1, 0.5),
+        dir = p1.clone().sub(p0).normalize(),
+        cyl = l.cyl(opts.r ?? 0.04, opts.r ?? 0.04, dist, l.mat(opts.color || "#64748B", { metal: 0.82, rough: 0.38 }), mid, { center: !0, seg: 10 });
+      cyl.quaternion.setFromUnitVectors(new P(0, 1, 0), dir);
+      return cyl;
+    }),
+    (l.puddle = (pos, rx = 0.65, rz = 0.45, opts = {}) => {
+      let m = l.mesh(
+        new l.THREE.CircleGeometry(rx, 24),
+        l.mat(opts.color || "#16202C", { rough: 0.04, metal: 0.78, opacity: opts.opacity ?? 0.72 }),
+        pos.clone().add(new P(0, 0.012, 0)),
+        [-Math.PI / 2, 0, 0],
+      );
+      m.scale.z = rz / rx;
+      return m;
+    }),
+    (l.arch = (pos, w = 1.05, h = 2.15, opts = {}) => {
+      let mat = l.mat(opts.color || "#2A1B12", { rough: 0.82 }),
+        vo = l.mat("#030406", { rough: 1 }),
+        r = opts.rotY || 0,
+        addP = (pw, ph, pd, m, lx, ly, lz) => {
+          let off = new P(lx, ly, lz).applyAxisAngle(new P(0, 1, 0), r),
+            bx = l.box(pw, ph, pd, m, pos.clone().add(off));
+          bx.rotation.y = r;
+          return bx;
+        };
+      addP(w * 0.92, h * 0.96, 0.06, vo, 0, 0, 0);
+      addP(0.1, h, 0.14, mat, -w / 2, 0, 0.04);
+      addP(0.1, h, 0.14, mat, w / 2, 0, 0.04);
+      addP(w + 0.18, 0.12, 0.16, mat, 0, h, 0.04);
+    }),
+    (l.ladder = (pos, h = 2.5, w = 0.5, opts = {}) => {
+      let mat = l.mat(opts.color || "#523A28", { rough: 0.82 }),
+        tilt = opts.tilt ?? -0.32,
+        rotY = opts.rotY || 0,
+        grp = new l.THREE.Group();
+      grp.position.copy(pos);
+      grp.rotation.set(tilt, rotY, 0);
+      a.add(grp);
+      [-w / 2, w / 2].forEach((rx) => {
+        let rail = new Nt(new li(0.05, h, 0.06), mat);
+        rail.position.set(rx, h / 2, 0);
+        rail.castShadow = !0;
+        grp.add(rail);
+      });
+      for (let k = 0; k < 7; k++) {
+        let rung = new Nt(new li(w - 0.04, 0.04, 0.04), mat);
+        rung.position.set(0, 0.25 + k * ((h - 0.45) / 6), 0);
+        rung.castShadow = !0;
+        grp.add(rung);
+      }
+      return grp;
+    });
   l.beam = (pos, rot, w, h, color = "#93C5FD", opacity = 0.09) => {
     let cv = document.createElement("canvas");
     cv.width = 64;
@@ -9097,12 +9179,14 @@ function j3({
         h = new va(38, Tp / Ux, 0.1, 300),
         p = H6(c, h, f, { gore: i, still: r });
       p.cam([0, 9, 14], [0, 0, 0]);
-      let x = new hl("#FFE9C7", 650, 140, 0.32, 0.58, 1.2);
+      let x = new hl("#FFE9C7", 1550, 140, 0.32, 0.52, 1.15);
       ((x.castShadow = !0),
         x.shadow.mapSize.set(2048, 2048),
         (x.shadow.bias = -6e-4),
         c.add(x),
         c.add(x.target));
+      let bounce = new pl("#FFE4B5", 2.4, 5.6, 1.45);
+      c.add(bounce);
       try {
         a.set3d(p);
       } catch (F) {
@@ -9155,13 +9239,14 @@ function j3({
             h.lookAt(m),
             b.copy(p.at(X.x * Tp, X.y * Ux, 0)));
           let ue = d.current;
+          let tgtC = toolColors[curT] || toolColors.torch;
           (x.position.copy(h.position).add(new P(0.6, -0.8, -0.5)),
-            x.target.position.lerp(b, 0.28),
-            x.color.lerp(toolColors[curT] || toolColors.torch, 0.18),
+            x.target.position.lerp(b, 0.3),
+            x.color.lerp(tgtC, 0.18),
             (x.angle =
-              (curT === "uv" ? 0.135 : 0.11) + (0.075 * R) / 100));
+              (curT === "uv" ? 0.145 : 0.115) + (0.052 * R) / 100));
           let baseI =
-            curT === "uv" ? 860 : curT === "emf" ? 560 : curT === "evp" ? 540 : 720;
+            curT === "uv" ? 1850 : curT === "emf" ? 1050 : curT === "evp" ? 1050 : 1550;
           let q = ue || curT !== "torch" ? baseI : 0;
           (ue &&
             R < 45 &&
@@ -9171,9 +9256,19 @@ function j3({
               curSig > 0.25 &&
               (q *= 0.85 + 0.35 * Math.sin(K * (12 + curSig * 26))),
             (x.intensity = q),
+            bounce.position.lerp(new P(b.x, Math.max(0.55, b.y + 0.55), b.z), 0.3),
+            bounce.color.lerp(tgtC, 0.2),
+            (bounce.intensity =
+              ue || curT !== "torch"
+                ? curT === "uv"
+                  ? 3.3
+                  : curT === "torch"
+                    ? 2.6
+                    : 1.7
+                : 0),
             p.amb &&
               ((p.amb.intensity =
-                p.amb.userData.base * (ue || curT !== "torch" ? 1.15 : 3.2)),
+                p.amb.userData.base * (ue || curT !== "torch" ? 0.58 : 2.35)),
               p.amb.color.lerp(
                 curT === "uv"
                   ? uvAmbColor
@@ -9273,6 +9368,7 @@ function d2({
     c = (0, Vi.useRef)({ x: 0.5, y: 0.55 }),
     [h, p] = (0, Vi.useState)(1),
     [hv, setHv] = (0, Vi.useState)(null),
+    [nearTool, setNearTool] = (0, Vi.useState)(null),
     [meter, setMeter] = (0, Vi.useState)({ emf: 0, evp: 0, uv: 0, lockId: null, lockPct: 0 }),
     sigRef = (0, Vi.useRef)(0),
     sweepRef = (0, Vi.useRef)({ id: null, t0: 0 }),
@@ -9324,7 +9420,9 @@ function d2({
         py = ny * 440,
         maxProx = { emf: 0, evp: 0, uv: 0 },
         bestMatch = null,
-        bestDist = 66;
+        bestDist = 68,
+        nearOther = null,
+        nearOtherDist = 56;
       for (let k of m) {
         if (isDisc(k)) continue;
         let ev = y[k],
@@ -9337,12 +9435,16 @@ function d2({
         if (tl === activeTool && dist < bestDist) {
           bestDist = dist;
           bestMatch = k;
+        } else if (activeTool === "torch" && tl !== "torch" && dist < nearOtherDist) {
+          nearOtherDist = dist;
+          nearOther = tl;
         }
       }
+      setNearTool(nearOther);
       sigRef.current = activeTool === "emf" ? maxProx.emf : activeTool === "evp" ? maxProx.evp : 0;
       if (!bestMatch || activeTool === "torch") {
-        // Torch discovers immediately on close sweep or hover
-        if (bestMatch && activeTool === "torch" && bestDist < 54 && onDiscover) {
+        // Torch discovers immediately when the beam passes over physical clues
+        if (bestMatch && activeTool === "torch" && bestDist < 64 && onDiscover) {
           onDiscover(bestMatch, "torch");
         }
         sweepRef.current = { id: null, t0: 0 };
@@ -9352,9 +9454,9 @@ function d2({
       let now = performance.now();
       if (sweepRef.current.id !== bestMatch) {
         sweepRef.current = { id: bestMatch, t0: now };
-        setMeter({ ...maxProx, lockId: bestMatch, lockPct: 0.15 });
+        setMeter({ ...maxProx, lockId: bestMatch, lockPct: 0.18 });
       } else {
-        let pct = Math.min(1, (now - sweepRef.current.t0) / 280);
+        let pct = Math.min(1, (now - sweepRef.current.t0) / 240);
         setMeter({ ...maxProx, lockId: bestMatch, lockPct: pct });
         if (pct >= 1 && onDiscover) {
           sweepRef.current = { id: null, t0: 0 };
@@ -9478,12 +9580,13 @@ function d2({
                   isH = hv === b,
                   dist = Math.hypot(c.current.x * 880 - M.x, c.current.y * 440 - M.y),
                   isLocking = meter.lockId === b,
-                  nearMatch = !known && matchActive && dist < 170;
+                  inBeam = !known && matchActive && dist < 96,
+                  beamAlpha = inBeam ? Math.max(0.12, 1 - dist / 96) : 0;
                 return (0, Dt.jsxs)(
                   "g",
                   {
                     transform: `translate(${M.x} ${M.y})`,
-                    className: "cursor-pointer hm-hot",
+                    className: known || inBeam ? "cursor-pointer hm-hot" : "hm-hot",
                     role: "button",
                     tabIndex: 0,
                     "aria-label": known
@@ -9547,31 +9650,26 @@ function d2({
                                   }),
                                 ],
                               })
-                            : matchActive
+                            : inBeam
                               ? (0, Dt.jsxs)(Dt.Fragment, {
                                   children: [
-                                    nearMatch &&
-                                      (0, Dt.jsx)("circle", {
-                                        r: tl === "uv" ? "20" : "16",
-                                        fill: tlInfo.glow,
-                                        stroke: tlInfo.color,
-                                        strokeWidth: isLocking ? "2.4" : "1.2",
-                                        strokeDasharray: isLocking ? `${(meter.lockPct * 100).toFixed(0)} 100` : "4 4",
-                                        opacity: tl === "uv" ? Math.max(0.2, 1 - dist / 170) : 0.85,
-                                      }),
                                     (0, Dt.jsx)("circle", {
-                                      r: nearMatch ? "5" : "3.2",
+                                      r: tl === "uv" ? "20" : "16",
+                                      fill: tlInfo.glow,
+                                      stroke: tlInfo.color,
+                                      strokeWidth: isLocking ? "2.4" : "1.3",
+                                      strokeDasharray: isLocking ? `${(meter.lockPct * 100).toFixed(0)} 100` : "4 4",
+                                      opacity: beamAlpha,
+                                    }),
+                                    (0, Dt.jsx)("circle", {
+                                      r: "4.2",
                                       fill: tlInfo.color,
-                                      opacity: nearMatch ? "0.92" : "0.45",
+                                      opacity: Math.min(0.95, beamAlpha + 0.15),
                                       className: "hm-glint",
                                     }),
                                   ],
                                 })
-                              : (0, Dt.jsx)("circle", {
-                                  r: "2.4",
-                                  fill: "#94A3B8",
-                                  opacity: "0.28",
-                                }),
+                              : null,
                       }),
                     ],
                   },
@@ -9862,7 +9960,7 @@ function d2({
           children: FIELD_TOOLS.map((fl) => {
             let active = activeTool === fl.id,
               rem = undiscByTool[fl.id] || 0,
-              hinted = hintTool === fl.id,
+              hinted = hintTool === fl.id || nearTool === fl.id,
               Ico = fl.id === "torch" ? Ao : fl.id === "uv" ? ws : fl.id === "emf" ? Tr : Gn;
             return (0, Dt.jsxs)(
               "button",
@@ -15831,9 +15929,7 @@ function u2({
     [cin, setCin] = (0, tt.useState)(null),
     [hmFx, setHmFx] = (0, tt.useState)(null),
     [activeTool, setActiveTool] = (0, tt.useState)("torch"),
-    [discovered, setDiscovered] = (0, tt.useState)(
-      () => new Set(Object.keys(c).filter((k) => k === "body" || k === "hearth")),
-    ),
+    [discovered, setDiscovered] = (0, tt.useState)(() => new Set()),
     [fieldToast, setFieldToast] = (0, tt.useState)(null),
     [hintTool, setHintTool] = (0, tt.useState)(null),
     xt = (0, tt.useRef)(!0);
@@ -17252,7 +17348,7 @@ function u2({
                                     "flex items-center gap-2 text-amber-300/80",
                                   children: [
                                     (0, E.jsx)(Ao, { size: 14 }),
-                                    "Switch field tools [Q/W/E/R] and sweep across the scene to uncover hidden traces before bagging them.",
+                                    "Sweep your Torch [Q] and tools [W/E/R] through the dark to uncover hidden clues.",
                                   ],
                                 }),
                               (0, E.jsxs)("span", {
@@ -29396,17 +29492,44 @@ Kn.f4 = (a) => {
     size: 0.03,
     opacity: 0.35,
   });
+
+  // Hero upgrades: low drifting lake mist, timber jetty bollards & boat bow lantern, cottage porch light & eaves, dam bollards
+  let { v: _v, at: _at } = a,
+    jet = _at(640, 332, 0),
+    cot = _at(116, 256, 0),
+    dam = _at(792, 214, 0),
+    spr = _at(440, 236, 0);
+  // Thick drifting moonlit reservoir mist
+  a.particles("dust", 90, [0, 0.22, -2, 16, 1.2, 10], { color: "#CBD5E1", size: 0.14, opacity: 0.2 });
+  // Wooden jetty pilings + coiled rope + glowing amber boat bow lantern
+  [
+    [-0.9, -0.7],
+    [0.9, -0.7],
+    [-0.9, 0.8],
+    [0.9, 0.8],
+  ].forEach(([dx, dz]) =>
+    a.cyl(0.09, 0.11, 1.25, "#2C1D14", jet.clone().add(_v(dx, -0.2, dz)), { seg: 8 }),
+  );
+  a.lantern(682, 334, { i: 2.0, dist: 4.5, r: 0.05 });
+  // Cottage stone chimney & amber frosted bathroom light spilling onto wet rocks
+  a.box(0.45, 1.35, 0.45, a.mat("#57534E", { rough: 0.95 }), cot.clone().add(_v(-0.65, 1.5, -0.25)));
+  a.light("#FDE68A", cot.clone().add(_v(0.65, 1.0, 1.15)), { i: 2.2, dist: 5.5, r: 0.05, flicker: 0.12 });
+  // Sunken spire arched bell-opening highlight & water cable
+  a.pipes(_v(spr.x, 1.35, spr.z), _v(spr.x + 1.2, -0.05, spr.z + 1.2), { r: 0.018, color: "#111827" });
+  // Dam safety concrete bollards
+  for (let b = 0; b < 5; b++)
+    a.cyl(0.06, 0.06, 0.65, "#94A3B8", dam.clone().add(_v(-1.4 + b * 0.65, 0, 0.85)), { seg: 8 });
 };
 var Ac = (a, e = {}) => {
     (a.cam(e.cam || [0, 22, 26], e.look || [0, 0, -1], e.fov || 19),
       a.fog(e.fog || "#07080B", e.fogD ?? 0.008),
       (a.scene.background = new a.THREE.Color("#030405")),
-      a.ambient(e.sky || "#8090A8", "#2A2420", (e.amb ?? 0.55) * 2.6),
+      a.ambient(e.sky || "#8090A8", "#2A2420", (e.amb ?? 0.55) * 1.75),
       e.dust !== !1 &&
-        a.particles("dust", 70, [0, 0.3, -1, 9, 3, 6], {
+        a.particles("dust", 95, [0, 0.3, -1, 9, 3, 6], {
           color: "#E2E8F0",
           size: 0.025,
-          opacity: 0.25,
+          opacity: 0.24,
         }));
   },
   Dn = (a, e, t, n, i, r = {}) => {
@@ -29425,11 +29548,23 @@ var Ac = (a, e = {}) => {
       a.v((d + u) / 2, -0.12, (f + c) / 2),
     );
     let h = r.h ?? 3,
-      p = a.mat(r.wall || "#3A3632", { rough: 0.95 });
+      sh = r.sideH ?? 0.35,
+      p = a.mat(r.wall || "#3A3632", { rough: 0.95 }),
+      capM = a.mat("#090B10", { rough: 0.85 }),
+      trimM = a.mat("#1B191C", { rough: 0.72 });
     return (
-      r.back !== !1 && a.wall(a.v(d, 0, f), a.v(u, 0, f), h, p),
-      r.left !== !1 && a.wall(a.v(d, 0, f), a.v(d, 0, c), r.sideH ?? 0.35, p),
-      r.right && a.wall(a.v(u, 0, f), a.v(u, 0, c), r.sideH ?? 0.35, p),
+      r.back !== !1 &&
+        (a.wall(a.v(d, 0, f), a.v(u, 0, f), h, p),
+        a.box(u - d + 0.16, 0.06, 0.2, capM, a.v((d + u) / 2, h, f)),
+        a.box(u - d, 0.14, 0.06, trimM, a.v((d + u) / 2, 0, f + 0.08))),
+      r.left !== !1 &&
+        (a.wall(a.v(d, 0, f), a.v(d, 0, c), sh, p),
+        a.box(0.2, 0.06, c - f + 0.16, capM, a.v(d, sh, (f + c) / 2)),
+        a.box(0.22, h + 0.05, 0.22, trimM, a.v(d, 0, f))),
+      r.right &&
+        (a.wall(a.v(u, 0, f), a.v(u, 0, c), sh, p),
+        a.box(0.2, 0.06, c - f + 0.16, capM, a.v(u, sh, (f + c) / 2)),
+        a.box(0.22, h + 0.05, 0.22, trimM, a.v(u, 0, f))),
       r.ceilingLight &&
         a.light(r.ceilingLight, a.v((d + u) / 2, h - 0.2, (f + c) / 2), {
           i: r.li ?? 5,
@@ -29860,6 +29995,50 @@ Kn.c1 = (a) => {
     ],
   });
   a.blood(m.clone().add(e(0, 0.03, -0.55)), 0.35, { drops: 7 });
+
+  // Hero upgrades: carved wainscoting rails, fireplace fender/andirons, twin sconce lights, grand clock & fuller corridor/attic dressing
+  let { v: _v, at: _at } = a,
+    stX0 = _at(40, 330, 0).x,
+    stX1 = _at(650, 330, 0).x,
+    stZ0 = _at(345, 40, 0).z,
+    fpX = _at(300, 74, 0).x;
+  a.sconce(_v(fpX - 1.05, 2.35, stZ0 + 0.14), { color: "#FBBF24", i: 1.6, dist: 3.6 });
+  a.sconce(_v(fpX + 1.05, 2.35, stZ0 + 0.14), { color: "#FBBF24", i: 1.6, dist: 3.6 });
+  // Brass fireplace fender + wrought-iron andirons + coal grate
+  a.box(1.9, 0.12, 0.08, a.mat("#C59D5F", { metal: 0.85, rough: 0.3 }), _v(fpX, 0, stZ0 + 1.08));
+  [-0.92, 0.92].forEach((dx) =>
+    a.box(0.08, 0.12, 0.42, a.mat("#C59D5F", { metal: 0.85, rough: 0.3 }), _v(fpX + dx, 0, stZ0 + 0.88)),
+  );
+  // Curtain rail & finials over Gothic study window
+  let winZ = (_at(345, 40, 0).z + _at(345, 330, 0).z) / 2;
+  a.cyl(0.025, 0.025, 3.1, a.mat("#B08D57", { metal: 0.85, rough: 0.3 }), _v(stX0 + 0.16, 2.72, winZ), { center: !0, rot: [Math.PI / 2, 0, 0], seg: 8 });
+  // Standing grandfather clock in north-west corner + globe by bookshelves
+  a.box(0.55, 2.35, 0.42, "#24160E", _v(stX0 + 0.55, 0, stZ0 + 0.45));
+  a.cyl(0.18, 0.18, 0.04, "#EAE0C8", _v(stX0 + 0.55, 1.92, stZ0 + 0.67), { rot: [Math.PI / 2, 0, 0], center: !0, seg: 16 });
+  a.cyl(0.05, 0.24, 0.72, "#2A1B12", _v(stX1 - 0.55, 0, stZ0 + 1.15), { seg: 10 });
+  a.sphere(0.24, a.mat("#3B6978", { metal: 0.2, rough: 0.5 }), _v(stX1 - 0.55, 0.98, stZ0 + 1.15));
+  // Servants' corridor: oak plank floor overlay, hallway runner, doorway arch, conduit pipes, coal scuttle
+  let corrMin = _at(650, 440, 0),
+    corrMax = _at(880, 300, 0),
+    brk = _at(724, 360, 0);
+  a.box(corrMax.x - corrMin.x - 0.1, 0.02, corrMin.z - corrMax.z - 0.1, a.mat("#5C4332", { map: a.tex("wood", { rx: 2, ry: 2 }), rough: 0.72 }), _v((corrMin.x + corrMax.x) / 2, 0.005, (corrMin.z + corrMax.z) / 2));
+  a.box(corrMax.x - corrMin.x - 0.9, 0.028, 0.95, "#4E161B", _v((corrMin.x + corrMax.x) / 2, 0.016, (corrMin.z + corrMax.z) / 2 + 0.15), { rough: 0.94 });
+  a.arch(_v(corrMin.x + 0.04, 0, (corrMin.z + corrMax.z) / 2), 1.05, 2.15, { rotY: Math.PI / 2, color: "#1E140E" });
+  a.pipes(brk.clone().add(_v(-0.14, 1.38, -0.58)), brk.clone().add(_v(-0.14, 2.55, -0.58)), { r: 0.024 });
+  a.pipes(brk.clone().add(_v(0.14, 1.38, -0.58)), brk.clone().add(_v(1.4, 1.38, -0.58)), { r: 0.024 });
+  a.cyl(0.16, 0.2, 0.36, a.mat("#27272A", { metal: 0.8, rough: 0.45 }), _v(corrMax.x - 0.45, 0, corrMax.z + 0.42), { seg: 10 });
+  // Upper landing attic: oak floor, recessed ceiling hatch, real runged ladder, copper piping, bare bulb cone, trunks
+  let attMin = _at(650, 200, 0),
+    attMax = _at(880, 50, 0),
+    attP = _at(762, 128, 0);
+  a.box(attMax.x - attMin.x - 0.1, 0.02, attMin.z - attMax.z - 0.1, a.mat("#68503D", { map: a.tex("wood", { rx: 2, ry: 2 }), rough: 0.8 }), _v((attMin.x + attMax.x) / 2, 0.005, (attMin.z + attMax.z) / 2));
+  a.box(1.1, 0.08, 0.85, "#050608", attP.clone().add(_v(0.2, 2.55, -0.45)));
+  a.ladder(attP.clone().add(_v(0.2, 0, 0.15)), 2.55, 0.52, { tilt: -0.36, color: "#5C402C" });
+  a.pipes(attP.clone().add(_v(-0.75, 1.35, -0.6)), attP.clone().add(_v(0.95, 1.35, -0.82)), { r: 0.032, color: "#9A6242" });
+  a.beam(attP.clone().add(_v(0, 1.4, -0.1)), [0.1, 0, 0], 1.8, 2.6, "#FDE68A", 0.085);
+  a.light("#FDE68A", attP.clone().add(_v(0, 2.45, -0.1)), { i: 2.2, dist: 4.5, r: 0.045, flicker: 0.25 });
+  a.box(0.85, 0.46, 0.52, "#362518", attP.clone().add(_v(-1.45, 0, -0.55)));
+  a.box(0.55, 0.34, 0.4, "#4A3221", attP.clone().add(_v(-1.35, 0.46, -0.55)));
 };
 Kn.f1 = (a) => {
   let { v: e, at: t } = a,
@@ -30007,6 +30186,43 @@ Kn.f1 = (a) => {
       t(650 + (x % 3) * 70, 220 + Math.floor(x / 3) * 40, 0.45),
     );
   }
+
+  // Hero upgrades: fluorescent cage lights, prison door lock/cross-brace, wall conduits, EXIT sign, corkboard, stained-glass prayer beam & pews
+  let { v: _v, at: _at } = a,
+    ofMin = _at(20, 330, 0),
+    ofMax = _at(270, 60, 0),
+    cMin = _at(290, 380, 0),
+    cMax = _at(600, 70, 0),
+    prMin = _at(620, 330, 0),
+    prMax = _at(870, 60, 0),
+    vnt = _at(476, 118, 0);
+  // Horizontal cell bar rails & locking plate
+  a.box(cMax.x - cMin.x - 0.5, 0.07, 0.07, a.mat("#4B5563", { metal: 0.85 }), _v((cMin.x + cMax.x) / 2, 1.3, cMin.z - 0.1));
+  a.box(0.28, 0.38, 0.12, a.mat("#1F2937", { metal: 0.9 }), _v(cMin.x + 0.55, 1.2, cMin.z - 0.08));
+  // Overhead cell & wing fluorescent tubes + downward cold beams
+  [
+    [(ofMin.x + ofMax.x) / 2, (ofMin.z + ofMax.z) / 2, "#E0F2FE", 0.06],
+    [(cMin.x + cMax.x) / 2, (cMin.z + cMax.z) / 2, "#BAE6FD", 0.075],
+  ].forEach(([fx, fz, col, op]) => {
+    a.box(1.4, 0.06, 0.18, a.mat("#F8FAFC", { emissive: col, ei: 1.4 }), _v(fx, 2.72, fz));
+    a.beam(_v(fx, 1.4, fz), [0, 0, 0], 1.8, 2.7, col, op);
+  });
+  // Industrial pipes & EXIT sign in wing/cell
+  a.pipes(_v(vnt.x + 0.4, 2.3, cMax.z + 0.12), _v(prMin.x + 0.8, 2.3, prMax.z + 0.12), { r: 0.035 });
+  a.box(0.55, 0.22, 0.06, a.mat("#991B1B", { emissive: "#EF4444", ei: 1.5 }), _v(ofMax.x - 0.55, 2.25, ofMax.z + 0.12));
+  // Officers' station divider & corkboard
+  let dsk = _at(170, 250, 0);
+  a.box(1.4, 0.08, 0.72, "#2A241E", dsk.clone().add(_v(0, 0.72, 0)));
+  a.box(1.1, 0.75, 0.05, "#785333", _v((ofMin.x + ofMax.x) / 2, 1.25, ofMax.z + 0.12));
+  // Prayer room stained-glass narrow lancet beam & altar cloth
+  let pxP = _at(702, 286, 0),
+    altP = _v((prMin.x + prMax.x) / 2, 0, prMax.z + 0.55);
+  a.box(1.5, 0.88, 0.65, "#261B14", altP);
+  a.box(1.1, 0.04, 0.68, "#E2E8F0", altP.clone().add(_v(0, 0.88, 0)));
+  a.box(0.08, 0.52, 0.05, a.mat("#D4AF37", { metal: 0.9 }), altP.clone().add(_v(0, 1.1, -0.2)));
+  a.box(0.28, 0.07, 0.05, a.mat("#D4AF37", { metal: 0.9 }), altP.clone().add(_v(0, 1.32, -0.2)));
+  a.beam(altP.clone().add(_v(0, 1.4, 0.5)), [0.35, 0, 0], 0.9, 2.5, "#60A5FA", 0.085);
+  a.sconce(pxP.clone().add(_v(-0.55, 1.5, -0.5)), { color: "#FDBA74", i: 1.3, dist: 3.2 });
 };
 var zx = (a, e) => {
     (a.cam(e.cam || [0, 9, 38], e.look || [0, 0, -4], e.fov || 30),
@@ -30383,6 +30599,30 @@ Kn.f5 = (a) => {
       );
   (a.box(0.3, 0.01, 0.22, "#EDE7DA", t(810, 330, 0.8)),
     Zr(a, t(810, 340, 0), 1, 0.6, 0.78, "#2A1A12"));
+
+  // Hero upgrades: wet floor reflections, twin vanity sconces, exposed copper pipes under sink, cupboard hatch cavity & edit desk lamp
+  let { v: _v, at: _at } = a,
+    bMin = _at(190, 430, 0),
+    bMax = _at(600, 90, 0),
+    mir = _at(400, 150, 0),
+    bas = _at(470, 238, 0),
+    hat = _at(304, 306, 0),
+    ed = _at(720, 244, 0);
+  // Twin brass vanity sconces flanking the cracked gilt mirror
+  a.sconce(_v(mir.x - 1.35, 1.55, bMax.z + 0.12), { color: "#FDBA74", i: 1.5, dist: 3.2, flicker: 0.55 });
+  a.sconce(_v(mir.x + 1.35, 1.55, bMax.z + 0.12), { color: "#FDBA74", i: 1.5, dist: 3.2, flicker: 0.55 });
+  // Wet glossy floor puddles reflecting crimson/amber light across the chequered tiles
+  a.puddle(_v(mir.x - 0.1, 0, bMax.z + 1.4), 0.95, 0.58, { color: "#1A1216" });
+  a.puddle(_v(bas.x + 0.15, 0, bas.z + 0.35), 0.52, 0.38, { color: "#141016" });
+  // Spliced live jumper wire & copper pipe loop under the basin
+  a.pipes(_v(bas.x - 0.18, 0.72, bMax.z + 0.38), _v(bas.x - 0.18, 0.05, bMax.z + 0.38), { r: 0.028, color: "#B45309" });
+  a.box(0.28, 0.18, 0.06, "#374151", _v(bas.x, 0.42, bMax.z + 0.14));
+  a.light("#EF4444", _v(bas.x + 0.08, 0.46, bMax.z + 0.2), { i: 0.5, dist: 1.1, r: 0.025, flicker: 0.8 });
+  // Recessed dark airing cupboard void & archway into edit suite
+  a.arch(_v(bMax.x - 0.04, 0, (bMin.z + bMax.z) / 2), 0.95, 2.15, { rotY: Math.PI / 2, color: "#2A1F18" });
+  a.box(0.7, 0.95, 0.12, "#030405", hat.clone().add(_v(-0.2, 0.5, -0.35)));
+  // Edit suite warm banker desk lamp + tape stacks
+  a.light("#F59E0B", ed.clone().add(_v(0.75, 1.1, 0.15)), { i: 1.6, dist: 3.2, r: 0.045, flicker: 0.1 });
 };
 Kn.f6 = (a) => {
   let { v: e, at: t } = a;
@@ -30676,6 +30916,29 @@ Kn.f7 = (a) => {
       opacity: 0.4,
       wind: 3,
     }));
+
+  // Hero upgrades: white sea foam surf strips, tilted churchyard headstones, ember scorch on north door, lookout roof beacon, kennel rail
+  let { v: _v, at: _at } = a,
+    dr = _at(150, 236, 0),
+    ht = _at(720, 206, 0),
+    kn = _at(88, 336, 0);
+  // Surf foam crests breaking below sea wall
+  for (let s = 0; s < 5; s++)
+    a.box(a.rnd(4.5, 9), 0.04, 0.25, a.mat("#CBD5E1", { emissive: "#94A3B8", ei: 0.22, opacity: 0.55 }), _v(-10 + s * 5.2, -0.46, _at(440, 352, 0).z - 0.85));
+  // Tilted slate headstones beside St. Botolph's church wall
+  for (let g = 0; g < 6; g++) {
+    let hs = a.box(0.32, 0.62, 0.08, "#4B5563", dr.clone().add(_v(-1.3 + (g % 3) * 0.9, 0, 1.3 + Math.floor(g / 3) * 0.8)));
+    hs.rotation.z = (g % 2 ? 1 : -1) * 0.14;
+  }
+  // Faint smoldering coal-rake scorch glow on north oak door
+  a.light("#FB923C", dr.clone().add(_v(0, 1.05, 0.35)), { i: 0.9, dist: 2.2, bulb: !1, flicker: 0.65 });
+  // Coastguard lookout mast red warning light
+  a.cyl(0.035, 0.045, 1.8, a.mat("#64748B", { metal: 0.85 }), ht.clone().add(_v(0, 1.6, 0)), { seg: 8 });
+  a.light("#EF4444", ht.clone().add(_v(0, 3.45, 0)), { i: 1.6, dist: 3.8, r: 0.045, flicker: 0.85 });
+  // Kennel fence posts down the lane
+  [-0.9, 0, 0.9].forEach((dx) =>
+    a.cyl(0.035, 0.035, 1.15, "#52525B", kn.clone().add(_v(dx, 0, 0.55)), { seg: 6 }),
+  );
 };
 Kn.f8 = (a) => {
   let { v: e, at: t } = a;
@@ -30944,6 +31207,24 @@ Kn.f9 = (a) => {
       skin: "#050507",
       rot: -0.6,
     }));
+
+  // Hero upgrades: glossy hospice corridor floor reflection, red emergency light, chapel violet beam, Room 9 IV pole bottle & ECG trace
+  let { v: _v, at: _at } = a,
+    coMin = _at(20, 420, 0),
+    coMax = _at(290, 80, 0),
+    ch = _at(222, 318, 0),
+    rmMin = _at(430, 420, 0),
+    rmMax = _at(870, 90, 0),
+    bed = _at(480, 330, 0);
+  // Corridor red emergency floor beacon & guide stripe
+  a.box(coMax.x - coMin.x - 0.6, 0.025, 0.16, "#1E40AF", _v((coMin.x + coMax.x) / 2, 0.014, (coMin.z + coMax.z) / 2));
+  a.light("#EF4444", _v(coMin.x + 1.4, 2.55, coMax.z + 0.18), { i: 1.1, dist: 3.0, r: 0.035, flicker: 0.85 });
+  // Hospice chapel violet stained-glass cross beam & doorway arch into Room 9
+  a.beam(ch.clone().add(_v(0, 1.2, -0.35)), [0.28, 0, 0], 1.2, 2.4, "#C084FC", 0.085);
+  a.arch(_v(rmMin.x + 0.04, 0, (rmMin.z + rmMax.z) / 2), 1.05, 2.15, { rotY: Math.PI / 2, color: "#475569" });
+  // Room 9 bedside ECG glow & potassium syringe trace on IV stand
+  a.screen(0.36, 0.24, "#10B981", bed.clone().add(_v(1.05, 1.15, -0.65)), { i: 1.1, rot: [0, -0.4, 0] });
+  a.puddle(_v((rmMin.x + rmMax.x) / 2, 0, bed.z + 0.3), 1.1, 0.65, { color: "#141D28", opacity: 0.45 });
 };
 Kn.pond = (a, e = {}) => {
   let { v: t, at: n, THREE: i } = a;
@@ -31118,6 +31399,15 @@ Kn.pond = (a, e = {}) => {
     size: 0.06,
     opacity: 0.7,
   });
+
+  // Hero upgrades: eerie cyan sub-ice volumetric glow rising through the fracture & snow-laden willow arches around bank
+  let { v: _v, at: _at } = a,
+    cent = _at(440, 330, 0);
+  a.beam(cent.clone().add(_v(0, 0.65, 0)), [Math.PI, 0, 0], 2.4, 2.2, "#22D3EE", 0.09);
+  a.light("#06B6D4", cent.clone().add(_v(0, 0.18, 0)), { i: 2.8, dist: 6.5, bulb: !1, flicker: 0.35 });
+  [-11, 11].forEach((gx) =>
+    a.tree(cent.clone().add(_v(gx, 0, 1.5)), { h: 5.5, n: 6, spread: 1.5, bare: !0 }),
+  );
 };
 function xI(a) {
   return (
