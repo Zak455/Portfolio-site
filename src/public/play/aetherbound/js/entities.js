@@ -68,6 +68,7 @@
 
   // ---------- Player ----------
   E.Player = function (x, y) {
+    [x, y] = E.freeSpot(x, y, 9);           // an old save may stand where a wall now is
     Object.assign(this, { x, y, r: 9, face: Math.PI / 2, moving: false, atkCd: 0, castCd: 0, healCd: 0, rewriteCd: 0, swing: 0, inv: 0, still: 0, dashT: 0, dashCd: 0, senseT: 0, senseCd: 0, secondWindUsed: false, t: 0, hurtFlash: 0 });
   };
   E.Player.prototype.draw = function (ctx) {
@@ -262,7 +263,7 @@
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
     if (Math.random() < 0.7) E.particles.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.3, max: 0.3, color: 'rgba(124,198,255,0.8)', r: 3 });
     if (b.life <= 0) { b.dead = true; return; }
-    if (W.solidAt(b.x, b.y + 8, 2) && !W.inWater(b.x, b.y + 8)) { b.dead = true; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); return; }
+    if (W.solidAt(b.x, b.y + 8, 2) && !(W.overGap ? W.overGap(b.x, b.y + 8) : W.inWater(b.x, b.y + 8))) { b.dead = true; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); return; }
     for (const e of g.enemies) {
       if (e.dead) continue;
       if (Math.hypot(e.x - b.x, e.y - e.r - b.y) < e.r + 6) {
@@ -286,7 +287,7 @@
     const b = this, p = g.player;
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.life <= 0) { b.dead = true; return; }
-    if (W.solidAt(b.x, b.y + 8, 2) && !W.inWater(b.x, b.y + 8)) { b.dead = true; E.burst(b.x, b.y, b.color, 6, 45); return; }
+    if (W.solidAt(b.x, b.y + 8, 2) && !(W.overGap ? W.overGap(b.x, b.y + 8) : W.inWater(b.x, b.y + 8))) { b.dead = true; E.burst(b.x, b.y, b.color, 6, 45); return; }
     if (Math.hypot(p.x - b.x, p.y - 12 - b.y) < p.r + 7) {
       b.dead = true; g.hurtPlayer(b.dmg, b); E.burst(b.x, b.y, b.color, 10, 80);
     }
