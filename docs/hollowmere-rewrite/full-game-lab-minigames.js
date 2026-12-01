@@ -535,6 +535,8 @@ function HmScratch({
   const [pct, setPct] = hmUS(0);
   const [won, setWon] = hmUS(false);
   const down = hmUR(false);
+  const lastPt = hmUR(null);
+  const lastSfx = hmUR(0);
   hmUE(() => {
     const c = cv.current,
       x = c.getContext("2d");
@@ -559,18 +561,24 @@ function HmScratch({
     const c = cv.current,
       q = hmPt(e, c),
       x = c.getContext("2d");
+    const dist = lastPt.current ? Math.hypot(q.x - lastPt.current.x, q.y - lastPt.current.y) : 14;
+    lastPt.current = q;
     x.globalCompositeOperation = "destination-out";
     x.fillStyle = "#000";
     x.beginPath();
     x.arc(q.x, q.y, 22, 0, Math.PI * 2);
     x.fill();
+    const now = Date.now();
+    if (dist >= 10 && now - lastSfx.current >= 65) {
+      lastSfx.current = now;
+      sfx("brush", Math.min(1, 0.35 + dist / 45));
+    }
     if (Math.random() < 0.28) {
       const data = x.getImageData(0, 0, 400, 260).data;
       let clear = 0;
       for (let i = 3; i < data.length; i += 64) if (data[i] < 40) clear++;
       const p = clear / (data.length / 64);
       setPct(p);
-      if (Math.random() < 0.35) sfx("scrape", 0.08);
       if (p > 0.52) {
         setWon(true);
         sfx("scanDone");
@@ -599,10 +607,17 @@ function HmScratch({
         ref: cv,
         onPointerDown: (e) => {
           down.current = true;
+          lastPt.current = null;
           rub(e);
         },
-        onPointerUp: () => (down.current = false),
-        onPointerLeave: () => (down.current = false),
+        onPointerUp: () => {
+          down.current = false;
+          lastPt.current = null;
+        },
+        onPointerLeave: () => {
+          down.current = false;
+          lastPt.current = null;
+        },
         onPointerMove: rub,
         style: {
           position: "absolute",
