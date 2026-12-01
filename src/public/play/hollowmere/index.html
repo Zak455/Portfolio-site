@@ -9667,9 +9667,20 @@ function d2({
         }),
       fieldToast &&
         (0, Dt.jsxs)("div", {
-          className:
-            "pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-30 rounded-full border bg-[#06080D]/90 backdrop-blur-md px-4 py-1.5 shadow-[0_8px_28px_#000] flex items-center gap-2 hm-pop whitespace-nowrap",
-          style: { borderColor: fieldToast.warn ? "#F59E0B88" : (TOOL_MAP[fieldToast.tool]?.color || "#10B981") + "88" },
+          className: "pointer-events-none flex items-center gap-2 hm-pop whitespace-nowrap",
+          style: {
+            position: "absolute",
+            top: 12,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 35,
+            borderRadius: 9999,
+            border: `1px solid ${fieldToast.warn ? "#F59E0B88" : (TOOL_MAP[fieldToast.tool]?.color || "#10B981") + "88"}`,
+            background: "rgba(6, 8, 13, 0.94)",
+            backdropFilter: "blur(10px)",
+            padding: "6px 14px",
+            boxShadow: "0 8px 28px rgba(0, 0, 0, 0.88)",
+          },
           children: [
             (0, Dt.jsx)("span", {
               className: "h-2 w-2 rounded-full animate-pulse",
@@ -9686,18 +9697,36 @@ function d2({
           let mg = (0.4 + meter.emf * 19.4).toFixed(1),
             bars = Math.min(5, Math.floor(meter.emf * 5.6));
           return (0, Dt.jsxs)("div", {
-            className:
-              "pointer-events-none hidden sm:flex items-center gap-2.5 absolute left-3 bottom-14 z-20 rounded-lg border border-emerald-500/40 bg-[#06080D]/88 backdrop-blur px-3 py-1.5 font-mono text-[11px]",
+            className: "pointer-events-none",
+            style: {
+              position: "absolute",
+              top: 12,
+              left: 12,
+              zIndex: 30,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              borderRadius: 8,
+              border: "1px solid rgba(16, 185, 129, 0.45)",
+              background: "rgba(6, 8, 13, 0.9)",
+              backdropFilter: "blur(8px)",
+              padding: "6px 11px",
+              fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+              fontSize: 11,
+              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.65)",
+            },
             children: [
-              (0, Dt.jsx)("span", { className: "text-emerald-400 tracking-widest", children: "EMF" }),
+              (0, Dt.jsx)("span", { style: { color: "#34D399", letterSpacing: "0.14em" }, children: "EMF" }),
               (0, Dt.jsx)("div", {
-                className: "flex items-center gap-1",
+                style: { display: "flex", alignItems: "center", gap: 4 },
                 children: [0, 1, 2, 3, 4].map((b) =>
                   (0, Dt.jsx)(
                     "span",
                     {
-                      className: "h-3 w-1.5 rounded-sm transition-colors",
                       style: {
+                        height: 12,
+                        width: 6,
+                        borderRadius: 2,
                         background:
                           b < bars
                             ? b >= 4
@@ -9713,7 +9742,10 @@ function d2({
                 ),
               }),
               (0, Dt.jsxs)("span", {
-                className: meter.emf > 0.6 ? "text-red-400 font-bold" : "text-slate-200",
+                style: {
+                  color: meter.emf > 0.6 ? "#F87171" : "#E2E8F0",
+                  fontWeight: meter.emf > 0.6 ? 700 : 500,
+                },
                 children: [mg, " mG"],
               }),
             ],
@@ -9724,18 +9756,36 @@ function d2({
           let hot = meter.evp > 0.42,
             whisp = EVP_WHISPERS[a.id] || "...static...";
           return (0, Dt.jsxs)("div", {
-            className:
-              "pointer-events-none hidden sm:flex items-center gap-2.5 absolute left-3 bottom-14 z-20 rounded-lg border border-sky-500/40 bg-[#06080D]/88 backdrop-blur px-3 py-1.5 font-mono text-[11px]",
+            className: "pointer-events-none",
+            style: {
+              position: "absolute",
+              top: 12,
+              left: 12,
+              zIndex: 30,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              borderRadius: 8,
+              border: "1px solid rgba(56, 189, 248, 0.45)",
+              background: "rgba(6, 8, 13, 0.9)",
+              backdropFilter: "blur(8px)",
+              padding: "6px 11px",
+              fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+              fontSize: 11,
+              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.65)",
+            },
             children: [
-              (0, Dt.jsx)("span", { className: "text-sky-400 tracking-widest", children: "EVP" }),
+              (0, Dt.jsx)("span", { style: { color: "#38BDF8", letterSpacing: "0.14em" }, children: "EVP" }),
               (0, Dt.jsx)("div", {
-                className: "flex items-end gap-0.5 h-3.5",
+                style: { display: "flex", alignItems: "flex-end", gap: 2, height: 14 },
                 children: [0.3, 0.7, 0.5, 0.9, 0.4, 0.8, 0.35].map((wt, idx) =>
                   (0, Dt.jsx)(
                     "span",
                     {
-                      className: "w-1 rounded-full transition-all duration-100",
                       style: {
+                        width: 4,
+                        borderRadius: 999,
+                        transition: "height 0.1s",
                         height: `${Math.max(20, Math.round((0.25 + meter.evp * wt) * 100))}%`,
                         background: meter.evp > 0.65 ? "#F43F5E" : "#38BDF8",
                       },
@@ -9745,7 +9795,10 @@ function d2({
                 ),
               }),
               (0, Dt.jsx)("span", {
-                className: hot ? "text-sky-200 italic" : "text-slate-500",
+                style: {
+                  color: hot ? "#BAE6FD" : "#64748B",
+                  fontStyle: hot ? "italic" : "normal",
+                },
                 children: hot ? whisp : "listening...",
               }),
             ],
@@ -9753,22 +9806,57 @@ function d2({
         })(),
       activeTool === "uv" &&
         (0, Dt.jsxs)("div", {
-          className:
-            "pointer-events-none hidden sm:flex items-center gap-2 absolute left-3 bottom-14 z-20 rounded-lg border border-violet-500/40 bg-[#06080D]/88 backdrop-blur px-3 py-1.5 font-mono text-[11px]",
+          className: "pointer-events-none",
+          style: {
+            position: "absolute",
+            top: 12,
+            left: 12,
+            zIndex: 30,
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            borderRadius: 8,
+            border: "1px solid rgba(168, 85, 247, 0.45)",
+            background: "rgba(6, 8, 13, 0.9)",
+            backdropFilter: "blur(8px)",
+            padding: "6px 11px",
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            fontSize: 11,
+            boxShadow: "0 6px 20px rgba(0, 0, 0, 0.65)",
+          },
           children: [
-            (0, Dt.jsx)("span", { className: "h-2 w-2 rounded-full bg-violet-400 animate-pulse" }),
-            (0, Dt.jsx)("span", { className: "text-violet-300 tracking-wider", children: "UV 365nm SWEEP" }),
+            (0, Dt.jsx)("span", {
+              className: "animate-pulse",
+              style: { width: 8, height: 8, borderRadius: 999, background: "#C084FC" },
+            }),
+            (0, Dt.jsx)("span", { style: { color: "#D8B4FE", letterSpacing: "0.08em" }, children: "UV 365nm SWEEP" }),
             meter.uv > 0.35 &&
               (0, Dt.jsx)("span", {
-                className: "text-violet-200 font-semibold",
+                style: { color: "#F3E8FF", fontWeight: 600 },
                 children: "· FLUORESCENCE NEAR",
               }),
           ],
         }),
       setTool &&
         (0, Dt.jsx)("div", {
-          className:
-            "absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-xl border border-white/15 bg-[#06080D]/88 backdrop-blur-md p-1 shadow-[0_10px_30px_#000] max-w-[96%] overflow-x-auto",
+          style: {
+            position: "absolute",
+            bottom: 12,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 30,
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+            borderRadius: 12,
+            border: "1px solid rgba(255, 255, 255, 0.16)",
+            background: "rgba(6, 8, 13, 0.92)",
+            backdropFilter: "blur(10px)",
+            padding: 5,
+            boxShadow: "0 10px 30px rgba(0, 0, 0, 0.88)",
+            maxWidth: "96%",
+            overflowX: "auto",
+          },
           children: FIELD_TOOLS.map((fl) => {
             let active = activeTool === fl.id,
               rem = undiscByTool[fl.id] || 0,
@@ -9783,8 +9871,27 @@ function d2({
                   setTool(fl.id);
                 },
                 title: `${fl.label} [${fl.key}] · ${fl.desc}`,
-                className: `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${active ? "text-white shadow-inner" : "text-slate-400 hover:text-white hover:bg-white/5"} ${hinted ? "ring-2 ring-amber-400 animate-pulse" : ""}`,
-                style: active ? { background: fl.glow, boxShadow: `inset 0 0 0 1px ${fl.color}88` } : void 0,
+                className: hinted ? "animate-pulse" : void 0,
+                style: {
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  borderRadius: 8,
+                  padding: "6px 10px",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  cursor: "pointer",
+                  border: "none",
+                  transition: "background 0.15s, color 0.15s, box-shadow 0.15s",
+                  color: active ? "#FFFFFF" : "#94A3B8",
+                  background: active ? fl.glow : "transparent",
+                  boxShadow: hinted
+                    ? "0 0 0 2px #F59E0B"
+                    : active
+                      ? `inset 0 0 0 1px ${fl.color}99`
+                      : "none",
+                },
                 children: [
                   (0, Dt.jsx)(Ico, { size: 14, style: { color: active ? fl.color : void 0 } }),
                   (0, Dt.jsx)("span", { children: fl.label }),
@@ -9821,8 +9928,9 @@ function d2({
           if (!known && hvTool !== activeTool) return null;
           return (0, Dt.jsxs)("div", {
             className:
-              "pointer-events-none absolute z-20 rounded-lg border border-white/15 bg-[#06080D]/90 backdrop-blur-md px-3 py-1.5 shadow-[0_10px_30px_#000] transition-opacity duration-150",
+              "pointer-events-none absolute rounded-lg border border-white/15 bg-[#06080D]/90 backdrop-blur-md px-3 py-1.5 shadow-[0_10px_30px_#000] transition-opacity duration-150",
             style: {
+              zIndex: 30,
               left: `${px}%`,
               top: `${py}%`,
               transform: `translate(${flipX ? "-108%" : "14px"}, ${flipY ? "14px" : "-115%"})`,
