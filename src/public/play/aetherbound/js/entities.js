@@ -327,6 +327,7 @@
     const mark = g.npcMarker(this.id);
     if (mark) {
       const y = this.y - (child ? 40 : 52) + Math.sin(g.t * 4) * 3;
+      if (AB.Sys) { AB.Sys.marker(ctx, this.x, y - 12, mark, g.t); return; }
       ctx.font = '800 16px Cinzel, serif'; ctx.textAlign = 'center';
       ctx.fillStyle = '#000'; ctx.fillText(mark, this.x + 1, y + 1);
       ctx.fillStyle = mark === '!' ? '#e8b04a' : '#c8323c'; ctx.fillText(mark, this.x, y);

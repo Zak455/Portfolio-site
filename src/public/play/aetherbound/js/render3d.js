@@ -722,7 +722,8 @@
   function hookLog() {
     const orig = AB.UI.log;
     AB.UI.log = function (text, kind) {
-      try { if (R.mode === 'play' && ['skill', 'level', 'title', 'new'].includes(kind)) cardQueue.push(cardFor(text, kind)); } catch (e) {}
+      // System windows (system.js) now announce these; the 3D flip-sign cards are retired.
+      try { if (!AB.Sys && R.mode === 'play' && ['skill', 'level', 'title', 'new'].includes(kind)) cardQueue.push(cardFor(text, kind)); } catch (e) {}
       return orig.apply(this, arguments);
     };
   }
