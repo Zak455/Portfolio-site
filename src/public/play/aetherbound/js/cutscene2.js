@@ -4,9 +4,9 @@
   const END = 23.5;
   let t = 0, done = null, cues = {}, particles = [], flakes = [];
 
-  const display = () => '"Fraunces", "Cormorant Garamond", Georgia, serif';
-  const textF = () => '"Cormorant Garamond", Georgia, serif';
-  const monoF = () => '"JetBrains Mono", monospace';
+  const display = () => '"Fraunces", Almendra, Georgia, serif';
+  const textF = () => 'Almendra, Georgia, serif';
+  const monoF = () => 'Almendra, Georgia, serif';
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const fadeIn = (x, a, b) => clamp((x - a) / (b - a));
   const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };

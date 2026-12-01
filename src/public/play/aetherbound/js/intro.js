@@ -124,7 +124,7 @@
 
   function subtitle(ctx, w, h, s, al) {
     ctx.globalAlpha = Math.max(0, al);
-    ctx.font = `italic ${Math.max(15, Math.min(22, w / 45))}px "Cormorant Garamond", Georgia, serif`;
+    ctx.font = `italic ${Math.max(15, Math.min(22, w / 45))}px Almendra, Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     const tw = ctx.measureText(s).width;
@@ -159,7 +159,7 @@
     // Streetlight + neon sign.
     ctx.fillStyle = 'rgba(255,190,110,0.08)'; ctx.beginPath(); ctx.moveTo(w * 0.15, h * 0.3); ctx.lineTo(w * 0.05, h); ctx.lineTo(w * 0.27, h); ctx.fill();
     ctx.fillStyle = `rgba(200,50,60,${0.5 + Math.sin(t * 9) * 0.2 * (Math.random() < 0.05 ? 0 : 1)})`;
-    ctx.font = '700 22px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.fillText('OPEN 24H', w * 0.68, h * 0.42);
+    ctx.font = '700 22px Almendra, Georgia, serif'; ctx.textAlign = 'left'; ctx.fillText('OPEN 24H', w * 0.68, h * 0.42);
     // Kid on the crossing and the man.
     if (t > 13) {
       ctx.fillStyle = '#1b1b22';
@@ -188,15 +188,15 @@
       const pw = Math.min(260, w * 0.34), ph = pw * 1.25, px = w - pw - 30, py = h - ph - 110;
       ctx.fillStyle = 'rgba(12,12,16,0.92)'; ctx.fillRect(px, py, pw, ph);
       ctx.strokeStyle = '#2a2a33'; ctx.strokeRect(px, py, pw, ph);
-      ctx.font = '12px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+      ctx.font = '12px Almendra, Georgia, serif'; ctx.textAlign = 'left';
       ctx.fillStyle = '#c8323c'; ctx.fillText('3%', px + pw - 34, py + 18);
       ctx.fillStyle = '#9a958c'; ctx.fillText('23:47 · Wed', px + 12, py + 18);
       let ny = py + 40;
       for (const [at, who, msg] of notes) {
         if (t < at) continue;
         ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(px + 10, ny, pw - 20, 44);
-        ctx.fillStyle = who === 'System' ? '#c8323c' : '#e8e1d3'; ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.fillText(who, px + 18, ny + 17);
-        ctx.fillStyle = '#b8b2a6'; ctx.font = '12px "JetBrains Mono", monospace'; ctx.fillText(msg, px + 18, ny + 34);
+        ctx.fillStyle = who === 'System' ? '#c8323c' : '#e8e1d3'; ctx.font = '700 12px Almendra, Georgia, serif'; ctx.fillText(who, px + 18, ny + 17);
+        ctx.fillStyle = '#b8b2a6'; ctx.font = '12px Almendra, Georgia, serif'; ctx.fillText(msg, px + 18, ny + 34);
         ny += 52;
       }
     }
@@ -213,7 +213,7 @@
     ctx.fillStyle = hot ? '#e8e1d3' : 'rgba(232,225,211,0.16)'; ctx.fillRect(-30, -40, 60, 80);
     ctx.fillStyle = hot ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.35)';
     for (let i = 0; i < 9; i++) ctx.fillRect(-22, -30 + i * 7, 30 + ((i * 13) % 14), 2);
-    if (label) { ctx.fillStyle = '#c8323c'; ctx.font = '700 7px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(label, 0, 36); }
+    if (label) { ctx.fillStyle = '#c8323c'; ctx.font = '700 7px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText(label, 0, 36); }
     ctx.restore();
   }
 
@@ -240,7 +240,7 @@
       if (lt < at) continue;
       const n = Math.min(s.length, Math.floor((lt - at) * 28));
       const glitch = Math.random() < 0.04;
-      ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.font = '700 16px Almendra, Georgia, serif';
       ctx.fillStyle = glitch ? '#e8e1d3' : '#c8323c';
       ctx.fillText(s.slice(0, n) + (n < s.length ? '█' : ''), w / 2 + (glitch ? rand(-4, 4) : 0), y);
       y += 26;
@@ -269,7 +269,7 @@
     // Unknown words.
     if (lt > 5) {
       ctx.globalAlpha = Math.min(1, (lt - 5));
-      ctx.font = '24px "Cormorant Garamond", Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#3a2418';
+      ctx.font = '24px Almendra, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#3a2418';
       ctx.fillText('ᚲᚨᛃᛞᛖᚾ · ᛗᛁ ᛚᛁᛏᛚᛖ ᛚᛁᚷᚺᛏ', w / 2, h * 0.16);
       ctx.globalAlpha = 1;
     }
@@ -296,7 +296,7 @@
       '╚══════════════════════════════════════╝',
     ];
     const fs = Math.max(12, Math.min(18, w / 42));
-    ctx.font = `${fs}px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+    ctx.font = `${fs}px Almendra, Georgia, serif`; ctx.textAlign = 'left';
     const bw = ctx.measureText(lines[0]).width;
     const x0 = w / 2 - bw / 2, y0 = h * 0.26;
     lines.forEach((s, i) => {
@@ -311,11 +311,11 @@
       ctx.textAlign = 'center';
       if (fistT < 0) {
         ctx.globalAlpha = 0.6 + Math.sin(t * 4) * 0.4;
-        ctx.fillStyle = '#c8323c'; ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#c8323c'; ctx.font = `700 ${fs}px Almendra, Georgia, serif`;
         ctx.fillText(AB.Input.touch ? '[DIRECTIVE] Clench your fist. (tap)' : '[DIRECTIVE] Clench your fist. (Space / click)', w / 2, y0 + 11 * fs * 1.5);
         ctx.globalAlpha = 1;
       } else {
-        ctx.fillStyle = '#7cc6ff'; ctx.font = `700 ${fs + 2}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#7cc6ff'; ctx.font = `700 ${fs + 2}px Almendra, Georgia, serif`;
         ctx.fillText('[Mana Sense +1]   A faint warmth answers.', w / 2, y0 + 11 * fs * 1.5);
         ctx.fillStyle = 'rgba(124,198,255,0.2)';
         ctx.beginPath(); ctx.arc(w / 2, h * 0.86, 30 + fistT * 40, 0, 7); ctx.fill();
@@ -333,8 +333,8 @@
     ctx.fillStyle = '#050506'; ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = Math.max(0, al);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#c8323c'; ctx.font = `800 ${Math.min(56, w / 12)}px Cinzel, serif`; ctx.fillText(cur[1].toUpperCase(), w / 2, h * 0.45);
-    ctx.fillStyle = '#e8e1d3'; ctx.font = `italic ${Math.max(16, Math.min(24, w / 40))}px "Cormorant Garamond", Georgia, serif`; ctx.fillText(cur[2], w / 2, h * 0.45 + 48);
+    ctx.fillStyle = '#c8323c'; ctx.font = `800 ${Math.min(56, w / 12)}px Almendra, Georgia, serif`; ctx.fillText(cur[1].toUpperCase(), w / 2, h * 0.45);
+    ctx.fillStyle = '#e8e1d3'; ctx.font = `italic ${Math.max(16, Math.min(24, w / 40))}px Almendra, Georgia, serif`; ctx.fillText(cur[2], w / 2, h * 0.45 + 48);
     ctx.globalAlpha = 1;
     if (montageT > MONTAGE_END - 0.9) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, (montageT - MONTAGE_END + 0.9) / 0.9)})`; ctx.fillRect(0, 0, w, h); }
   }
@@ -344,7 +344,7 @@
   // letterbox, the phone, the Ledger's typed lines, the boot window and the chapter cards.
   let dispFont = null;
   function display() {
-    if (!dispFont) { try { dispFont = getComputedStyle(document.documentElement).getPropertyValue('--display').trim(); } catch (e) {} dispFont = dispFont || 'Cinzel, serif'; }
+    if (!dispFont) { try { dispFont = getComputedStyle(document.documentElement).getPropertyValue('--display').trim(); } catch (e) {} dispFont = dispFont || 'Almendra, Georgia, serif'; }
     return dispFont;
   }
   function barH(w, h) { const asp = w / h; return (asp > 1.2 ? Math.max(0, Math.min(0.12, (1 - asp / 2.39) / 2)) : 0.05) * h; }
@@ -390,7 +390,7 @@
       if (sa > 0) {
         ctx.save(); ctx.globalAlpha = sa; ctx.textAlign = 'left'; ctx.fillStyle = '#e8e1d3';
         const fs = Math.max(11, Math.min(14, w / 90)), x = Math.max(20, w * 0.05), y = bh + Math.max(34, h * 0.07);
-        ctx.font = `600 ${fs}px "JetBrains Mono", monospace`; ctx.fillText('EARTH · 2026', x, y);
+        ctx.font = `600 ${fs}px Almendra, Georgia, serif`; ctx.fillText('EARTH · 2026', x, y);
         ctx.fillStyle = '#9aa3b5'; ctx.fillText('WEDNESDAY, 23:47', x, y + fs * 1.6);
         ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y + fs * 2.4, 34, 2);
         ctx.restore();
@@ -399,7 +399,7 @@
       if (t < 1.5) {
         ctx.save(); ctx.fillStyle = `rgba(0,0,0,${1 - fadeIn(t, 1.1, 1.5)})`; ctx.fillRect(0, 0, w, h);
         const s0 = '[LEDGER] Subject located.', n = Math.min(s0.length, Math.floor(t * 34));
-        ctx.globalAlpha = 1 - fadeIn(t, 1.1, 1.5); ctx.textAlign = 'center'; ctx.font = `700 ${Math.round(Math.max(16, Math.min(24, w / 50)))}px "JetBrains Mono", monospace`;
+        ctx.globalAlpha = 1 - fadeIn(t, 1.1, 1.5); ctx.textAlign = 'center'; ctx.font = `700 ${Math.round(Math.max(16, Math.min(24, w / 50)))}px Almendra, Georgia, serif`;
         ctx.shadowColor = 'rgba(255,60,70,0.8)'; ctx.shadowBlur = 12; ctx.fillStyle = '#ff5a62'; ctx.fillText(s0.slice(0, n) + (n < s0.length ? '█' : ''), w / 2, h / 2);
         ctx.restore();
       }
@@ -408,12 +408,12 @@
         const fs = Math.round(Math.max(16, Math.min(30, w / 40))), x = Math.max(16, w * 0.05), y = bh + Math.max(18, h * 0.04) + (t > 1.6 && t < 7 ? fs * 2.6 : 0) * Math.min(1, 1 - fadeIn(t, 6.0, 7.0));
         const sec = Math.floor(rem), cs = Math.floor((rem - sec) * 100), txt = `00:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
         ctx.save(); ctx.globalAlpha = al; ctx.textAlign = 'left';
-        ctx.font = `800 ${fs}px "JetBrains Mono", monospace`; const tw = ctx.measureText(txt).width;
+        ctx.font = `800 ${fs}px Almendra, Georgia, serif`; const tw = ctx.measureText(txt).width;
         const bw = Math.max(tw, fs * 7.4) + 28, jit = late ? rand(-1.5, 1.5) : 0;
         ctx.fillStyle = 'rgba(10,6,10,0.84)'; rr(ctx, x, y, bw, fs * 2.5, 6); ctx.fill();
         ctx.strokeStyle = late && Math.sin(t * 20) > 0 ? '#ff4d57' : 'rgba(255,77,87,0.65)'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = '#ffb3b7'; ctx.font = `700 ${Math.round(fs * 0.42)}px "JetBrains Mono", monospace`; ctx.fillText('LEDGER · TIME REMAINING', x + 14, y + fs * 0.75);
-        ctx.font = `800 ${fs}px "JetBrains Mono", monospace`; ctx.shadowColor = 'rgba(255,60,70,0.9)'; ctx.shadowBlur = late ? 16 : 8;
+        ctx.fillStyle = '#ffb3b7'; ctx.font = `700 ${Math.round(fs * 0.42)}px Almendra, Georgia, serif`; ctx.fillText('LEDGER · TIME REMAINING', x + 14, y + fs * 0.75);
+        ctx.font = `800 ${fs}px Almendra, Georgia, serif`; ctx.shadowColor = 'rgba(255,60,70,0.9)'; ctx.shadowBlur = late ? 16 : 8;
         ctx.fillStyle = late ? '#ff3b45' : '#fff4ec'; ctx.fillText(txt, x + 14 + jit, y + fs * 1.95);
         ctx.restore();
       }
@@ -423,7 +423,7 @@
         const pw = Math.min(320, Math.max(220, w * 0.3)), x = w - pw - Math.max(16, w * 0.05);
         let y = bh + Math.max(28, h * 0.06);
         ctx.save(); ctx.globalAlpha = pa;
-        ctx.font = `700 14px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+        ctx.font = `700 14px Almendra, Georgia, serif`; ctx.textAlign = 'left';
         ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
         ctx.fillStyle = '#fffaf0'; ctx.fillText('23:47', x + 4, y); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a5f'; ctx.fillText('▮ 3%', x + pw - 4, y); ctx.textAlign = 'left';
         y += 12;
@@ -436,8 +436,8 @@
           ctx.fillStyle = 'rgba(16,18,26,0.9)'; rr(ctx, x, yy, pw, nh, 14); ctx.fill();
           ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
           ctx.fillStyle = who === 'System' ? '#ff5a5f' : '#7cc6ff'; ctx.beginPath(); ctx.arc(x + 20, yy + 21, 7, 0, 7); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.font = `800 15px "Nunito Sans", system-ui, sans-serif`; ctx.fillText(who, x + 36, yy + 26);
-          ctx.fillStyle = '#e9edf5'; ctx.font = `600 15px "Nunito Sans", system-ui, sans-serif`; ctx.fillText(msg, x + 16, yy + 49, pw - 28);
+          ctx.fillStyle = '#ffffff'; ctx.font = `800 15px Almendra, Georgia, serif`; ctx.fillText(who, x + 36, yy + 26);
+          ctx.fillStyle = '#e9edf5'; ctx.font = `600 15px Almendra, Georgia, serif`; ctx.fillText(msg, x + 16, yy + 49, pw - 28);
           y += nh + 10;
         }
         ctx.restore();
@@ -455,13 +455,13 @@
         ctx.fillStyle = 'rgba(10,6,10,0.86)'; rr(ctx, x, y0, pw, lh * (shown + 1.4), 6); ctx.fill();
         ctx.strokeStyle = 'rgba(255,77,87,0.8)'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y0, pw, lh * 0.9);
-        ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${Math.round(fs * 0.8)}px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+        ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${Math.round(fs * 0.8)}px Almendra, Georgia, serif`; ctx.textAlign = 'left';
         ctx.fillText('LEDGER · NOTICE', x + 12, y0 + lh * 0.62);
         let y = y0 + lh * 1.75;
         for (const [at, s] of lines) {
           if (lt < at) continue;
           const n = Math.min(s.length, Math.floor((lt - at) * 28)), glitch = Math.random() < 0.04;
-          ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+          ctx.font = `700 ${fs}px Almendra, Georgia, serif`;
           ctx.shadowColor = 'rgba(255,60,70,0.6)'; ctx.shadowBlur = 8;
           ctx.fillStyle = s[0] === '[' ? '#ff6b73' : glitch ? '#ff6b73' : '#fff4ec';
           ctx.fillText(s.slice(0, n) + (n < s.length ? '█' : ''), x + 14 + (glitch ? rand(-3, 3) : 0), y, pw - 24);
@@ -473,7 +473,7 @@
       const lt = t - 36;
       if (lt > 5 && lt < 10) {
         ctx.save(); ctx.globalAlpha = Math.min(1, lt - 5, (10 - lt) * 1.5) * 0.85;
-        ctx.font = `${Math.max(18, Math.min(28, w / 40))}px "Cormorant Garamond", Georgia, serif`; ctx.textAlign = 'center';
+        ctx.font = `${Math.max(18, Math.min(28, w / 40))}px Almendra, Georgia, serif`; ctx.textAlign = 'center';
         ctx.shadowColor = 'rgba(255,190,120,0.8)'; ctx.shadowBlur = 16; ctx.fillStyle = '#fff1dc';
         ctx.fillText('ᚲᚨᛃᛞᛖᚾ · ᛗᛁ ᛚᛁᛏᛚᛖ ᛚᛁᚷᚺᛏ', w / 2, bh + h * 0.12);
         ctx.restore();
@@ -512,14 +512,14 @@
     ctx.fillStyle = 'rgba(8,6,10,0.9)'; rr(ctx, x, y, pw, ph * (0.2 + 0.8 * open), 6); ctx.fill();
     ctx.strokeStyle = 'rgba(200,50,60,0.85)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y, pw, lh * 1.25);
-    ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff2ea'; ctx.font = `700 ${fs}px Almendra, Georgia, serif`; ctx.textAlign = 'left';
     ctx.fillText('LEDGER', x + 14, y + lh * 0.85); ctx.textAlign = 'right'; ctx.fillText('SUBJECT 2026-Δ-00', x + pw - 14, y + lh * 0.85);
     ctx.textAlign = 'left';
     rows.forEach(([k, v], i) => {
       const at = 0.4 + i * 0.4; if (lt < at) return;
       const n = Math.min(v.length, Math.floor((lt - at) * 50)), glitch = Math.random() < 0.03, ry = y + lh * (2.2 + i);
-      ctx.fillStyle = '#cbbd98'; ctx.font = `700 ${fs * 0.85}px "JetBrains Mono", monospace`; ctx.fillText(k, x + 16, ry);
-      ctx.fillStyle = k === 'TRAIT' ? '#ffc65c' : '#fffaf0'; ctx.font = `${fs}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = '#cbbd98'; ctx.font = `700 ${fs * 0.85}px Almendra, Georgia, serif`; ctx.fillText(k, x + 16, ry);
+      ctx.fillStyle = k === 'TRAIT' ? '#ffc65c' : '#fffaf0'; ctx.font = `${fs}px Almendra, Georgia, serif`;
       ctx.fillText(v.slice(0, n), x + 16 + fs * 6.2 + (glitch ? rand(-3, 3) : 0), ry);
     });
     ctx.restore();
@@ -528,7 +528,7 @@
       const py = y + ph + lh * 1.9;
       if (fistT < 0) {
         const msg = AB.Input.touch ? 'Clench your fist.  Tap' : 'Clench your fist.  Space / click';
-        ctx.font = `800 ${fs + 1}px "JetBrains Mono", monospace`;
+        ctx.font = `800 ${fs + 1}px Almendra, Georgia, serif`;
         const mw = ctx.measureText('[DIRECTIVE]  ' + msg).width + 40, pulse = 0.75 + Math.sin(t * 4) * 0.25;
         ctx.fillStyle = 'rgba(10,6,10,0.9)'; rr(ctx, w / 2 - mw / 2, py - fs * 1.4, mw, fs * 2.3, 8); ctx.fill();
         ctx.strokeStyle = `rgba(255,77,87,${pulse})`; ctx.lineWidth = 2; ctx.stroke();
@@ -536,7 +536,7 @@
         ctx.fillStyle = '#ff5a62'; ctx.fillText('[DIRECTIVE]  ', tx, py); tx += ctx.measureText('[DIRECTIVE]  ').width;
         ctx.fillStyle = '#fffaf0'; ctx.fillText(msg, tx, py);
       } else {
-        ctx.fillStyle = '#9fd8ff'; ctx.font = `700 ${fs + 2}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#9fd8ff'; ctx.font = `700 ${fs + 2}px Almendra, Georgia, serif`;
         ctx.shadowColor = 'rgba(124,198,255,0.9)'; ctx.shadowBlur = 14;
         ctx.fillText('[Mana Sense +1]   A faint warmth answers.', w / 2, py);
         const g = ctx.createRadialGradient(w / 2, h, 0, w / 2, h, 60 + fistT * 260);
@@ -574,7 +574,7 @@
       ctx.shadowColor = 'rgba(40,20,10,0.7)'; ctx.shadowBlur = 24;
       ctx.fillStyle = '#fff4dc'; ctx.font = `800 ${big}px ${display()}`;
       spaced(ctx, 'THORNWICK', w / 2, y, big * 0.08 * (1 + (1 - fadeIn(lt, 1.4, 4)) * 0.6));
-      ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px Almendra, Georgia, serif`;
       spaced(ctx, 'AGE 6 · CHAPTER 1 · CHILDHOOD', w / 2, y + big * 0.55, 3);
       ctx.fillStyle = '#fff8ec'; ctx.font = `italic 500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
       ctx.fillText('A frontier village at the edge of the Ashwood.', w / 2, y + big * 0.55 + 34);
