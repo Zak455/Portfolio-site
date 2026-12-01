@@ -1209,13 +1209,10 @@
       }
     });
     // quest markers over villagers
-    ctx.font = '600 22px Almendra, Georgia, serif';
     G.npcs.forEach(n => {
       if (n.visible === false) return; const mark = G.npcMarker(n.id); if (!mark) return;
-      const s = R3.project(n.x, n.y, n.id === 'mira' ? 1.05 : 1.5); const y = s.y - 6 + Math.sin(G.t * 4) * 3;
-      ctx.fillStyle = '#f6f1e7'; ctx.beginPath(); ctx.arc(s.x, y - 7, 13, 0, 7); ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = mark === '!' ? '#d99a2b' : '#c8323c'; ctx.stroke();
-      ctx.fillStyle = mark === '!' ? '#d99a2b' : '#c8323c'; ctx.fillText(mark, s.x, y + 1);
+      const s = R3.project(n.x, n.y, n.id === 'mira' ? 1.05 : 1.5);
+      if (AB.Sys) AB.Sys.marker(ctx, s.x, s.y - 22, mark, G.t);
     });
     // floating numbers and words
     for (const t of E.texts) {
