@@ -1100,6 +1100,30 @@ function DA() {
         u("scrape", { vol: 0.55, dur: 2.2, fade: 0.9, rate: 0.85 }) ||
           te(0, 1.1, 0.08, "bandpass", 1200, 5);
       },
+      brush(N = 0.6) {
+        let W = Math.max(0.2, Math.min(1, N)),
+          V = r(),
+          dur = 0.055 + Math.random() * 0.025,
+          mk = (type, freq, Q, peak, d) => {
+            let src = e.createBufferSource();
+            src.buffer = n;
+            let flt = e.createBiquadFilter();
+            ((flt.type = type),
+              (flt.frequency.value = freq),
+              (flt.Q.value = Q));
+            let gn = e.createGain();
+            (gn.gain.setValueAtTime(1e-4, V),
+              gn.gain.linearRampToValueAtTime(peak * W, V + 0.012),
+              gn.gain.exponentialRampToValueAtTime(1e-4, V + d),
+              src.connect(flt),
+              flt.connect(gn),
+              gn.connect(t),
+              src.start(V, Math.random() * 0.8),
+              src.stop(V + d + 0.02));
+          };
+        (mk("bandpass", 2000 + Math.random() * 750, 1.5, 0.055, dur),
+          mk("highpass", 4100 + Math.random() * 900, 0.8, 0.018, dur * 0.75));
+      },
       gore(N = "splat", W = 0.55) {
         let V =
           { splat: "splat", bone: "bone", flesh: "flesh", down: "goreDown" }[
@@ -13028,6 +13052,8 @@ function HmScratch({
   const [pct, setPct] = hmUS(0);
   const [won, setWon] = hmUS(false);
   const down = hmUR(false);
+  const lastPt = hmUR(null);
+  const lastSfx = hmUR(0);
   hmUE(() => {
     const c = cv.current,
       x = c.getContext("2d");
@@ -13052,18 +13078,24 @@ function HmScratch({
     const c = cv.current,
       q = hmPt(e, c),
       x = c.getContext("2d");
+    const dist = lastPt.current ? Math.hypot(q.x - lastPt.current.x, q.y - lastPt.current.y) : 14;
+    lastPt.current = q;
     x.globalCompositeOperation = "destination-out";
     x.fillStyle = "#000";
     x.beginPath();
     x.arc(q.x, q.y, 22, 0, Math.PI * 2);
     x.fill();
+    const now = Date.now();
+    if (dist >= 10 && now - lastSfx.current >= 65) {
+      lastSfx.current = now;
+      sfx("brush", Math.min(1, 0.35 + dist / 45));
+    }
     if (Math.random() < 0.28) {
       const data = x.getImageData(0, 0, 400, 260).data;
       let clear = 0;
       for (let i = 3; i < data.length; i += 64) if (data[i] < 40) clear++;
       const p = clear / (data.length / 64);
       setPct(p);
-      if (Math.random() < 0.35) sfx("scrape", 0.08);
       if (p > 0.52) {
         setWon(true);
         sfx("scanDone");
@@ -13092,10 +13124,17 @@ function HmScratch({
         ref: cv,
         onPointerDown: (e) => {
           down.current = true;
+          lastPt.current = null;
           rub(e);
         },
-        onPointerUp: () => (down.current = false),
-        onPointerLeave: () => (down.current = false),
+        onPointerUp: () => {
+          down.current = false;
+          lastPt.current = null;
+        },
+        onPointerLeave: () => {
+          down.current = false;
+          lastPt.current = null;
+        },
         onPointerMove: rub,
         style: {
           position: "absolute",
