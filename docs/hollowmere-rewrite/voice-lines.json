@@ -1,0 +1,1605 @@
+[
+ {
+  "key": "f1-open-0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "If you hear a woman keening at night, do not open the door.",
+  "say": "If you hear a woman wailing at night, do not open the door."
+ },
+ {
+  "key": "f1-open-1",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "For two hours last night, every prisoner on C-Wing heard a woman keening.",
+  "say": "Last night, every prisoner on C-Wing heard a woman wailing for two hours."
+ },
+ {
+  "key": "f1-open-3",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "At dawn, Dr. Lionel Crane, held on remand for the murder of Ambrose Vane, is found dead in a locked cell.",
+  "say": "At dawn, Dr. Lionel Crane is found dead in his locked cell. He was waiting for trial for murder."
+ },
+ {
+  "key": "f1-open-4",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "His hands are clamped over his ears, his nails red to the quick. On his pillow lies a silver comb.",
+  "say": "His hands are clamped over his ears. On his pillow lies a silver comb."
+ },
+ {
+  "key": "f1-open-5",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "The night officer heard him screaming at three. She never opened the door. Nobody ever opens the door.",
+  "say": "The officer heard him scream at three. She never opened the door."
+ },
+ {
+  "key": "rusk-q0",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "A woman. Keening, like at a wake my nan took me to in Mayo. From two until near four. I checked every door on the landing with my torch. Every one was locked and every man was in his bunk.",
+  "say": "A woman, wailing. Like at a funeral in Ireland when I was little. From two till nearly four. I checked every door with my torch. All locked. Every man in his bunk."
+ },
+ {
+  "key": "rusk-q1",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Only the new chaplain, Father Gray. Gave him communion in his cell at nine and left at twenty to ten. Signed in, signed out. Polite man. Cold hands.",
+  "say": "Only the new chaplain, Father Gray. Gave him communion at nine, left at twenty to ten. Polite man. Wore gloves the whole time. Cold hands, even through them."
+ },
+ {
+  "key": "rusk-q2",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "they're coming in order, and I'm first.",
+  "say": "He begged to be moved, every day. Kept saying, \"They're coming in order, and I'm first.\""
+ },
+ {
+  "key": "rusk-p-keysafe",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "All right. I took the yard key at two and went out for a cigarette. Twenty minutes. That noise was getting in my teeth. But the wing gate was locked behind me and the log proves nobody used it. Nobody came in. Nobody.",
+  "say": "All right. I took the yard key at two and went out for a smoke. Twenty minutes. That noise was in my teeth. But the gate was locked behind me. The log proves it. Nobody came in."
+ },
+ {
+  "key": "rusk-p-comb",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "That comb wasn't on his bunk at the quarter-to-nine count. I'd have bagged it. The only person in that cell after me was the chaplain.",
+  "say": "That comb wasn't on his bunk at my quarter-to-nine check. Only the chaplain went in after me."
+ },
+ {
+  "key": "rusk-p-body",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Poison? In here? Everything he ate came off the same trolley as forty other men.",
+  "say": "Poison? Everything he ate came off the same trolley as forty other men."
+ },
+ {
+  "key": "rusk-d0",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Not my department.",
+  "say": "Not my problem."
+ },
+ {
+  "key": "rusk-d1",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "I've a wing to run, Detective.",
+  "say": "I've got a wing to run."
+ },
+ {
+  "key": "rusk-d2",
+  "speaker": "rusk",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Write it in your report.",
+  "say": "Put it in your report."
+ },
+ {
+  "key": "tully-q0",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "Nothing. Foam plugs, mate. Best kip I've had in months.",
+  "say": "Nothing. Earplugs, mate. Best sleep in months."
+ },
+ {
+  "key": "tully-q1",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "Posh. Terrified. Wrote letters all day and tore them up. Asked me once if I believed in ghosts. I said only the ones that owe me money.",
+  "say": "Posh. Scared stiff. Wrote letters all day and tore them up. Once asked me if I believed in ghosts."
+ },
+ {
+  "key": "tully-q2",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "I said I'd see him off the library rota. Which I did. That's not a threat, that's admin.",
+  "say": "I said I'd get him off the library rota. And I did. That's not a threat."
+ },
+ {
+  "key": "tully-p-vent",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "Ivy, I'm sorry. It was only meant to be a show. Get off the ice.",
+  "say": "Fine. I heard it. It was coming out of the wall. But under the screaming there was something else. A kid, humming. And Crane, talking to someone who wasn't there. \"Ivy, I'm sorry. Get off the ice.\" Over and over, till he stopped."
+ },
+ {
+  "key": "tully-p-ductspeaker",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "The God room backs onto our pipes, yeah. Friday prayers come through clear as a radio.",
+  "say": "The prayer room shares our pipes, yeah. You can hear Friday prayers clear as a radio."
+ },
+ {
+  "key": "tully-p-letter",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "Lantern Night? Never heard him say it. But he went white as a sheet whenever the telly showed snow.",
+  "say": "Lantern Night? Never heard it. But he went white whenever the telly showed snow."
+ },
+ {
+  "key": "tully-d0",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "What's that, then? Evidence of nothing.",
+  "say": "So what? That proves nothing."
+ },
+ {
+  "key": "tully-d1",
+  "speaker": "tully",
+  "guess_profile": "CV Ryan",
+  "old": "Ask my brief.",
+  "say": "Ask my lawyer."
+ },
+ {
+  "key": "gray-q0",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "I gave Dr. Crane the sacrament and heard his confession. What a man tells God through me stays with God. He took the host the way a frightened child takes medicine.",
+  "say": "I gave Dr. Crane communion and heard his confession. What he told God stays with God. He took the wafer like a scared child takes medicine."
+ },
+ {
+  "key": "gray-q1",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "The bean sídhe never killed anyone, Detective. She only keens for the ones already marked. Somebody marked Lionel Crane a long time before last night.",
+  "say": "The banshee never killed anyone, Detective. She only cries for people who are already marked. Someone marked Lionel Crane a long time ago."
+ },
+ {
+  "key": "gray-q2",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "To the multi-faith room, to pray. Then home. I sign every book they put in front of me.",
+  "say": "To the prayer room, to pray. Then home. I sign every book they give me."
+ },
+ {
+  "key": "gray-q3",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "A common enough name. I'll pray for her as well. Whoever she was, she must have been very cold.",
+  "say": "A common name. I'll pray for her too. Whoever she was, she must have been very cold."
+ },
+ {
+  "key": "gray-p-visitor",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "The diocese is a slow animal, Detective. Paperwork goes astray. I go where I'm sent.",
+  "say": "The church loses paperwork all the time, Detective. I go where I'm sent."
+ },
+ {
+  "key": "gray-p-pyx",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "He took it from my hand and I watched him swallow. Monkshood grows wild at the edge of a millpond I know. A little girl used to pick it there, not knowing what it was. He knew exactly what he'd done to her. All I did was give the night a voice.",
+  "say": "He took it from my hand. I watched him swallow. Monkshood grows wild by a pond I know. A little girl used to pick it there. He knew what he did to her. All I did was give the night a voice."
+ },
+ {
+  "key": "gray-p-ductspeaker",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "A speaker in a chapel? Prisoners are endlessly inventive.",
+  "say": "A speaker in a prayer room? Prisoners are very clever."
+ },
+ {
+  "key": "gray-p-comb",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "In Ireland they say never pick up a comb you find on the ground. It belongs to her. Did you pick it up, Detective?",
+  "say": "In Ireland they say never pick up a comb you find. It belongs to her. Did you pick it up, Detective?"
+ },
+ {
+  "key": "gray-d0",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "God sees that too, I'm sure.",
+  "say": "God sees that too."
+ },
+ {
+  "key": "gray-d1",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "That is of no interest to me, or to Him.",
+  "say": "That means nothing to me."
+ },
+ {
+  "key": "gray-d2",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "You are looking in the wrong world, Detective.",
+  "say": "You're looking in the wrong place, Detective."
+ },
+ {
+  "key": "gray-crack",
+  "speaker": "gray",
+  "guess_profile": "CV Aiden",
+  "old": "One,",
+  "say": "One."
+ },
+ {
+  "key": "f5-open-2",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "At three in the morning a neighbour sees the vestry's bathroom light pulse, and pulse, and go dark.",
+  "say": "At three in the morning, a neighbour sees the bathroom light flash, and flash, and go dark."
+ },
+ {
+  "key": "f5-open-3",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Margot lies on the wet tiles beneath the mirror, streaked red with tears. Across the glass, three times: MARY.",
+  "say": "Margot lies on the wet tiles under the mirror, with tears of blood. On the glass, three times: MARY."
+ },
+ {
+  "key": "f5-open-4",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Say her name three times, children used to say, and she will show you who is standing behind you.",
+  "say": "Say her name three times, children say, and she shows you who is standing behind you."
+ },
+ {
+  "key": "f5-open-5",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "She clawed her own cheeks raw trying to wipe the paint off before her heart stopped.",
+  "say": "She tore at her own face trying to wipe the red away."
+ },
+ {
+  "key": "saffron-q0",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "At Jodie's. In town. We watched films. I haven't been to Mum's in weeks, we weren't speaking.",
+  "say": "At Jodie's. In town. Watching films. I haven't been to Mum's in weeks. We weren't speaking."
+ },
+ {
+  "key": "saffron-q1",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "Money, and that tape. She was going to put it on telly. Lantern Night. She said it was the only good thing she'd ever do with her life and she was going to do it before she died.",
+  "say": "Money. And that tape. She wanted to put it on TV. Lantern Night. She said it was the only good thing she'd ever do."
+ },
+ {
+  "key": "saffron-q2",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "I believe in 31,000 people watching me pretend to. That's rent.",
+  "say": "I believe in 31,000 people watching me pretend to. That pays the rent."
+ },
+ {
+  "key": "saffron-p-ringlight",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "Okay. OKAY. I did the stream there. Mum's bathroom is the creepiest room in England, the views are mental. I let myself in at ten, did the challenge, wrote on the mirror, screamed a bit. I was out by quarter to eleven. She was asleep. I didn't even go in her room.",
+  "say": "Okay. OKAY. I did the stream there. Mum's bathroom is the creepiest room ever, the views are mad. I let myself in at ten, did the challenge, wrote on the mirror, screamed a bit. I left at quarter to eleven. She was asleep."
+ },
+ {
+  "key": "saffron-p-camera",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "There was a camera behind the MIRROR? In my mum's bathroom? Who does that? Who has been watching that room?",
+  "say": "There was a camera behind the MIRROR? In my mum's bathroom? Who has been watching that room?"
+ },
+ {
+  "key": "saffron-p-body",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "That's my blood. My fake blood. I didn't put it on her. I swear I didn't put it on her.",
+  "say": "That's my fake blood. But I didn't put it on her. I swear I didn't."
+ },
+ {
+  "key": "saffron-d2",
+  "speaker": "saffron",
+  "guess_profile": "CV Vivian",
+  "old": "That's not content, that's just sad.",
+  "say": "That's not content. That's just sad."
+ },
+ {
+  "key": "dennis-q0",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "We were filming a Christmas special. Seven grown-ups dressed as monsters to scare the kids for the camera. Margot wanted screams. We got screams.",
+  "say": "We were filming a Christmas TV special. Seven adults dressed as monsters to scare the kids for the camera. Margot wanted screams. We got screams."
+ },
+ {
+  "key": "dennis-q1",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "The bit after. When the costumes stopped being funny. The little girl ran out onto the pond. We had the light on her. I had the boom on her. Nobody moved. We were waiting to see what would make better television.",
+  "say": "The part after. When the costumes stopped being funny. A little girl ran onto the pond. We had the light on her. I had the microphone on her. Nobody moved. We were waiting to see what made better TV."
+ },
+ {
+  "key": "dennis-q2",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "Margot, me, a lighting boy called Rowan who held the lamp, a runner. The kids from the home were watching from the bank. One of the boys tried to go after her. The warden held him back by the collar.",
+  "say": "Margot, me, a lighting boy called Rowan, a runner. The kids from the home watched from the bank. One boy ran after her onto the ice. The warden dragged him back by the collar."
+ },
+ {
+  "key": "dennis-p-tape",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "All right. I came over at one. I have a key, I always have. I was going to take it, or beg her, I don't know. The deck was warm and the box was empty. It was already gone. I stood in that room and I could hear someone breathing, and I ran. I didn't even look in the bathroom.",
+  "say": "All right. I came over at one. I've always had a key. I wanted to take the tape, or beg her. But the box was already empty and the player was warm. I heard someone breathing in that room. I ran. I never looked in the bathroom."
+ },
+ {
+  "key": "dennis-p-letter",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "The quiet one. God. There was a boy who never cried. Stood at the edge of everything. You forget the quiet ones. That's the point of them.",
+  "say": "The boy who watched. That's what we all said afterwards, to make ourselves feel better. It's a lie. He went out on the ice for her. We're the ones who watched."
+ },
+ {
+  "key": "dennis-p-light",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "I'm a sound man. I couldn't wire a plug. Ask whoever put that mirror in.",
+  "say": "I'm a sound man. I can't even wire a plug. Ask whoever fitted that mirror."
+ },
+ {
+  "key": "dennis-d2",
+  "speaker": "dennis",
+  "guess_profile": "Male Voice 2",
+  "old": "I just held the microphone.",
+  "say": "I only held the microphone."
+ },
+ {
+  "key": "lowe-q0",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "Nine days ago. A private client paid cash to surprise Margot with a big lit glass and a cavity box for some ghost-hunt documentary she was finishing. I didn't ask questions. I needed the work.",
+  "say": "Nine days ago. A man paid cash for a big lit mirror and a hidden camera space. He said Margot was making a ghost film. I didn't ask. I needed the work."
+ },
+ {
+  "key": "lowe-q1",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "She left a voicemail about a star crack in the glass. I walked up the path and saw your tape across the door.",
+  "say": "She left me a message about a crack in the glass. I came up the path and saw your police tape."
+ },
+ {
+  "key": "lowe-q2",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "I was nineteen on her crew in ninety-eight. I carried her batteries up to St. Brigid's millpond and pointed the floodlight where she told me to point it.",
+  "say": "I was 19, on her crew in '98. I carried her batteries to the millpond and pointed the light where she told me."
+ },
+ {
+  "key": "lowe-q3",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "Tall, polite, quiet voice. Kept his left hand in his coat pocket. Wore a little brass lantern pin on his lapel. He knew every word of Camera A.",
+  "say": "Tall. Polite. Quiet voice. Kept his left hand in his pocket. Wore a little brass lantern pin. He knew every second of that tape."
+ },
+ {
+  "key": "lowe-p-light",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "Lowe stares at the scorched copper pipe and goes grey. \"No. Look at the solder on the earth bridge - that's left-handed! I put a low-voltage flicker timer in so she'd see herself in the dark and confess on camera. I didn't cut the earth! He told me it was only to frighten her!\"",
+  "say": "No. Look at that join, it's left-handed work! I fitted a little flicker timer so she'd get scared and confess on camera. I never cut the safety wire! He said it was only to frighten her!"
+ },
+ {
+  "key": "lowe-p-camera",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "He drops the photo onto the table as if it burned his fingers. \"That isn't me! Look at the lapel - the brass lantern! He must have let himself into the airing cupboard while I was asleep in Wexcombe and stood behind my glass watching her burn!\"",
+  "say": "That's not me! Look at the coat, the brass lantern! He let himself in and stood behind my glass, watching her die!"
+ },
+ {
+  "key": "lowe-p-tape",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "I held the floodlight straight on that little girl while Margot shouted keep rolling. He played that tape in my van two weeks ago. I couldn't sleep after. I'd have wired anything he asked.",
+  "say": "I held the light on that little girl while Margot shouted keep rolling. He played me that tape in my van. I couldn't sleep after. I'd have done anything he asked."
+ },
+ {
+  "key": "lowe-p-letter",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "He read Vane's letter out loud to me in the pub car park. Word for word. I didn't know a man could sound that quiet and still mean death.",
+  "say": "He read Vane's letter out loud to me, word for word. I didn't know a voice that quiet could sound so cold."
+ },
+ {
+  "key": "lowe-d1",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "Check my solder, I'm right-handed!",
+  "say": "I'm right-handed! Check the wiring!"
+ },
+ {
+  "key": "lowe-d2",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "You don't understand what he showed me on that tape.",
+  "say": "You didn't see what he showed me on that tape."
+ },
+ {
+  "key": "lowe-crack",
+  "speaker": "lowe",
+  "guess_profile": "CV Ryan",
+  "old": "I held the lamp in ninety-eight and I fitted the glass for him tonight. God help me - tell me how many of us he's got left.",
+  "say": "I held the light in ninety-eight, and I fitted the glass for him now. He said he'd spare me if I helped. Tell me how many of us he has left."
+ },
+ {
+  "key": "f4-open-1",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "In the drought the water has fallen so far that the spire of drowned Lowmoor church stands clear of it again.",
+  "say": "It hasn't rained for months. The water has dropped so low that the spire of a sunken church sticks out again."
+ },
+ {
+  "key": "f4-open-2",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Mis hijos.",
+  "say": "From midnight to two, the whole valley hears a woman weeping on the water. Mis hijos. My children."
+ },
+ {
+  "key": "f4-open-3",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "At first light, Inés Calloway is found face down in the shallows in a dress of black lace.",
+  "say": "At first light, Inés Calloway is found face down in the shallows, in a black lace dress."
+ },
+ {
+  "key": "rafael-q0",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "London. Our flat. I called her at eleven, we said goodnight. That is all.",
+  "say": "London. Our flat. I called her at eleven. We said goodnight. That's all."
+ },
+ {
+  "key": "rafael-q1",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "Lies, written by a woman who had stopped sleeping. She thought the water was talking to her. She thought children were standing in her garden.",
+  "say": "Lies, from a woman who had stopped sleeping. She thought the water was talking to her. She saw children standing in her garden."
+ },
+ {
+  "key": "rafael-q2",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "Once. She said they paid her two thousand pounds to wail at orphans in a lace dress, and a girl ran off into the dark because of it. She gave every penny of her career after that to water safety. Guilt is very good for charities.",
+  "say": "Once. She said they paid her two thousand pounds to wail at orphans in a lace dress, and a little girl ran into the dark because of it. She gave everything to water safety after that."
+ },
+ {
+  "key": "rafael-p-phone",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "Eleven minutes. Fine. I was not in London, I was in the car outside her cottage. She would not let me in. I told her the book would ruin us both and she said good. I drove away at midnight. She was alive and screaming at me from the window.",
+  "say": "Eleven minutes. Fine. I wasn't in London. I was in my car outside her cottage. She wouldn't let me in. I said the book would ruin us both. She said good. I left at midnight. She was alive, shouting at me from the window."
+ },
+ {
+  "key": "rafael-p-bath",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "Lavender. She took a bath every night at half past midnight, like a nun. Anyone who knew her for a week would know that.",
+  "say": "Lavender. She had a bath every night at half past twelve, like clockwork. Anyone who knew her would know that."
+ },
+ {
+  "key": "rafael-p-lace",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "That is not her dress. The real one is in a glass case at her charity. She would rather have drowned than put it on again.",
+  "say": "That's not her dress. The real one is in a glass case at her charity. She'd rather drown than wear it again."
+ },
+ {
+  "key": "rafael-d0",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "I have nothing to say about that.",
+  "say": "Nothing to say."
+ },
+ {
+  "key": "rafael-d2",
+  "speaker": "rafael",
+  "guess_profile": "Male Voice 4",
+  "old": "Do you know who she was? Do you know who I am?",
+  "say": "Do you know who she was?"
+ },
+ {
+  "key": "ffion-q0",
+  "speaker": "ffion",
+  "guess_profile": "Narrator Woman 2",
+  "old": "Mis hijos.",
+  "say": "A woman crying across the water from midnight. Mis hijos. My mother told me about her. She walks where water has taken children."
+ },
+ {
+  "key": "ffion-q1",
+  "speaker": "ffion",
+  "guess_profile": "Narrator Woman 2",
+  "old": "My grandparents are in that churchyard. When the water is low I can see the lychgate. They want to take even that.",
+  "say": "My grandparents are buried in that churchyard. When the water is low, I can see the gate. They want to take even that."
+ },
+ {
+  "key": "ffion-q2",
+  "speaker": "ffion",
+  "guess_profile": "Narrator Woman 2",
+  "old": "The Authority boat went out with no lights on, around one. It never goes out at night. Never.",
+  "say": "The water company boat went out with no lights, around one. It never goes out at night. Never."
+ },
+ {
+  "key": "ffion-p-speaker",
+  "speaker": "ffion",
+  "guess_profile": "Narrator Woman 2",
+  "old": "Yes. I lied. I was not in bed. I row out to the spire most nights to talk to them. I heard her crying and I followed it into the reeds, and there was that little jacket. I thought there was a child in it. I thought, God forgive me, she has found another one. I left it there and rowed home and locked the door.",
+  "say": "Yes, I lied. I wasn't in bed. Most nights I row out to the spire to talk to my family. I heard her crying and followed it into the reeds. I found that little jacket. I thought there was a child inside. I rowed home and locked the door."
+ },
+ {
+  "key": "ffion-p-spire",
+  "speaker": "ffion",
+  "guess_profile": "Narrator Woman 2",
+  "old": "The bell. You heard the bell. They took it down before they flooded us. My mother said on some nights you can still hear it ring for the ones who could not be moved.",
+  "say": "The bell. You heard the bell. They took it away before the flood. My mother said some nights it still rings for the ones who couldn't be moved."
+ },
+ {
+  "key": "ffion-d1",
+  "speaker": "ffion",
+  "guess_profile": "Narrator Woman 2",
+  "old": "I am an old woman. Ask the young.",
+  "say": "I'm an old woman. Ask the young."
+ },
+ {
+  "key": "ashby-q0",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Asleep in the valve tower. We do a night in the tower when the levels are low. Nothing to see but the water.",
+  "say": "Asleep on the dam. We take turns staying over when the water is low. Nothing to see but water."
+ },
+ {
+  "key": "ashby-q1",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Everyone round the reservoir knows her. She gives talks to schools about not swimming here. The children love her. She does a voice.",
+  "say": "Everyone here knows her. She gives talks at schools about not swimming here. The kids love her. She does a voice."
+ },
+ {
+  "key": "ashby-q3",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "I like water. Still water. You always know where you stand with it, until you don't.",
+  "say": "I like water. Still water. You always know where you stand with it. Until you don't."
+ },
+ {
+  "key": "ashby-p-launch",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Turbidity, That means how clear the water is. How far down you can see. On Lantern Night you could see the whole way down.",
+  "say": "Water samples. To see how clear the water is. How far down you can see. On Lantern Night you could see all the way down."
+ },
+ {
+  "key": "ashby-p-locker",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Dorm three. Nine beds. You could hear the millpond from the window, in winter, when it froze. It sings, ice. Did you know that? It sings right before it breaks.",
+  "say": "Dorm three. Nine beds. In winter you could hear the pond freeze from the window. Ice sings, did you know? It sings right before it breaks."
+ },
+ {
+  "key": "ashby-p-bath",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Everyone has a bath, Detective. It's the most dangerous room in the house. More drownings in baths than in all the reservoirs of England. She used to tell the children that.",
+  "say": "Everyone has a bath, Detective. It's the most dangerous room in the house. She used to tell the children that."
+ },
+ {
+  "key": "ashby-p-speaker",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Lovely voice. She did it for us. For them. For the children. Two thousand pounds, I heard.",
+  "say": "Lovely voice. She did it for us. For the children. Two thousand pounds, I heard."
+ },
+ {
+  "key": "ashby-d1",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "That's not one for the sampling log.",
+  "say": "That's not for the logbook."
+ },
+ {
+  "key": "ashby-crack",
+  "speaker": "ashby",
+  "guess_profile": "CV Aiden",
+  "old": "Three, I know. She sounded just like that. I'm sorry you had to hear it again.",
+  "say": "Three. I know. She sounded just like that. I'm sorry you had to hear it again."
+ },
+ {
+  "key": "f7-open-1",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "On 4 August 1577, in a storm, Black Shuck burst into the church at Blythburgh and left his claw marks burned into the north door.",
+  "say": "Long ago, on 4 August 1577, a giant black dog called Black Shuck burst into a church in a storm. He left burn marks on its door."
+ },
+ {
+  "key": "f7-open-2",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Tonight, on the anniversary, a storm hits Dunsmere.",
+  "say": "Tonight, on the same date, a storm hits Dunsmere."
+ },
+ {
+  "key": "f7-open-3",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "In the lightning, half the village sees it on the sea wall: a black dog the size of a calf, its eyes like coals.",
+  "say": "In the lightning, half the village sees it on the sea wall: a black dog as big as a calf, eyes like hot coals."
+ },
+ {
+  "key": "f7-open-4",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "At dawn Gideon Marlowe, once warden of St. Brigid's, is found broken on the shingle below.",
+  "say": "At dawn, Gideon Marlowe, once the warden of St. Brigid's, is found broken on the stones below."
+ },
+ {
+  "key": "f7-open-5",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Every bone below his knees is snapped. The pawprints on the wall are a foot across.",
+  "say": "The paw prints on the wall are a foot wide."
+ },
+ {
+  "key": "mags-q0",
+  "speaker": "mags",
+  "guess_profile": "Narrator Woman 1",
+  "old": "In his run. Locked. He's worth more than my house, I don't let him roam.",
+  "say": "In his pen. Locked. He's worth more than my house. I don't let him wander."
+ },
+ {
+  "key": "mags-q1",
+  "speaker": "mags",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Anything you want on camera. Chase you down a lane, stop dead at a whistle. He's done three horror films. He's soft as butter. He has never bitten a soul.",
+  "say": "Anything you want on camera. Chase you down a lane, stop dead at a whistle. He's done three horror films. He's soft as butter. Never bitten anyone."
+ },
+ {
+  "key": "mags-q2",
+  "speaker": "mags",
+  "guess_profile": "Narrator Woman 1",
+  "old": "A cold old man who liked rules more than people. You know he ran a children's home? You could tell.",
+  "say": "A cold old man who loved rules more than people. You know he ran a children's home? You could tell."
+ },
+ {
+  "key": "mags-p-kennel",
+  "speaker": "mags",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Yes, all right. A man rang. Night shoot on the coast, storm footage, the big dog running along the wall. Four hundred cash. Tall, polite, quiet voice. Paid with his right hand because his left was bound in clean white linen. When he slipped the lead over Brutus's neck I saw it - missing the tip of his left little finger. I didn't ask. I needed the money.",
+  "say": "All right. A man rang. A night shoot on the coast, the big dog running along the wall in the storm. Four hundred, cash. Tall, polite, quiet voice. He paid with his right hand. His left was wrapped in a white bandage, and I saw it: the tip of his little finger was missing. I didn't ask questions. I needed the money."
+ },
+ {
+  "key": "mags-p-prints",
+  "speaker": "mags",
+  "guess_profile": "Narrator Woman 1",
+  "old": "That's him, that's Brutus. At heel at the end. He only walks like that for someone he trusts. Someone who's worked him before.",
+  "say": "That's Brutus. Walking calm at the end. He only walks like that for someone he trusts. Someone who's worked with him before."
+ },
+ {
+  "key": "mags-p-body",
+  "speaker": "mags",
+  "guess_profile": "Narrator Woman 1",
+  "old": "Scratches, no bites. That's my dog. Doing exactly what he was trained for. God forgive me.",
+  "say": "Scratches, no bites. That's my dog. Doing exactly what he was trained to do. God forgive me."
+ },
+ {
+  "key": "thorley-p-silver",
+  "speaker": "thorley",
+  "guess_profile": "Male Voice 1",
+  "old": "I wasn't asleep. I went to the church at a quarter to one, in the storm, because I knew the letter would reach the bishop today and I thought, if I sold the chalice, I could put it back before anyone looked. I was in the vestry when I heard it. Something huge, panting, running along the wall past the window. And a man laughing. Not a cruel laugh. A tired one.",
+  "say": "I wasn't asleep. I went to the church at a quarter to one, in the storm. The letter was reaching the bishop today. I thought if I sold the cup, I could pay the money back in time. I was in there when I heard it. Something huge, panting, running past the window. And a man laughing. Not cruel. Tired."
+ },
+ {
+  "key": "thorley-p-door",
+  "speaker": "thorley",
+  "guess_profile": "Male Voice 1",
+  "old": "I touched it this morning. It was still warm. That is not 1577, whatever the village says.",
+  "say": "I touched that door this morning. It was still warm. That's no legend."
+ },
+ {
+  "key": "thorley-p-register",
+  "speaker": "thorley",
+  "guess_profile": "Male Voice 1",
+  "old": "Ashdown. Ivy. He had a little brass plate made with that name on it. It is screwed under the pew where he sat. I always wondered.",
+  "say": "Ashdown. Ivy. He had a little brass plate made with that name. It's screwed under his seat in the church. I always wondered."
+ },
+ {
+  "key": "thorley-d2",
+  "speaker": "thorley",
+  "guess_profile": "Male Voice 1",
+  "old": "That is a question for the bishop.",
+  "say": "Ask the bishop."
+ },
+ {
+  "key": "hythe-q0",
+  "speaker": "hythe",
+  "guess_profile": "CV Aiden",
+  "old": "Rain. Lightning. Sea. Nothing on the wall. I logged it.",
+  "say": "Rain. Lightning. Sea. Nothing on the wall. I wrote it down."
+ },
+ {
+  "key": "hythe-q1",
+  "speaker": "hythe",
+  "guess_profile": "CV Aiden",
+  "old": "At five, on patrol. I called it in. I stayed with him until they came. Somebody should.",
+  "say": "At five, on patrol. I called it in. I stayed with him until they came. Someone should."
+ },
+ {
+  "key": "hythe-q2",
+  "speaker": "hythe",
+  "guess_profile": "CV Aiden",
+  "old": "He used to stand on the wall every night at one and look at the sea. Never went down onto the beach. Never went near the water. You notice a man like that.",
+  "say": "He used to stand on the wall every night at one, staring at the sea. Never went down to the beach. Never went near the water. You notice a man like that."
+ },
+ {
+  "key": "hythe-p-hut",
+  "speaker": "hythe",
+  "guess_profile": "CV Aiden",
+  "old": "St. Brigid's boiler house, Kept the dormitory pipes warm in winter, until Marlowe turned it off at night. Nothing to report. That was true, you know. He never reported anything either.",
+  "say": "St. Brigid's boiler house. It kept our dorm warm in winter. Until Marlowe turned it off at night to save money. Nothing to report. He never reported anything either."
+ },
+ {
+  "key": "hythe-p-register",
+  "speaker": "hythe",
+  "guess_profile": "CV Aiden",
+  "old": "Ashdown, Silas. Aged twelve. He held me by the collar so hard my feet came off the ground. He said, there's nothing you can do, son. He was right. That's the thing. He was right.",
+  "say": "Ashdown, Silas. Aged eleven. He held me by the collar so hard my feet left the ground. He said, there's nothing you can do, son. And he was right. That's the worst part. He was right."
+ },
+ {
+  "key": "hythe-crack",
+  "speaker": "hythe",
+  "guess_profile": "CV Aiden",
+  "old": "Four, I won't. Not yet. Not until it's finished.",
+  "say": "Four. I won't. Not yet. Not until it's finished."
+ },
+ {
+  "key": "f9-open-1",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "For twenty years Dr. Edwin Sallow was the doctor at St. Brigid's Home. He signed every certificate.",
+  "say": "For twenty years, Dr. Edwin Sallow was the doctor at St. Brigid's Home. He signed every certificate."
+ },
+ {
+  "key": "f9-open-2",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "He is dying now, and he is afraid of only one thing: three o'clock in the morning.",
+  "say": "Now he is dying, and he is afraid of only one thing: three o'clock in the morning."
+ },
+ {
+  "key": "f9-open-3",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "At two minutes to three the alarm in Room 9 sounds. On the stroke of three, every clock in the building stops.",
+  "say": "At two minutes to three, the alarm in Room 9 goes off. At exactly three, every clock in the building stops."
+ },
+ {
+  "key": "f9-open-4",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "His hourglass has run out. The night nurse swears she saw a tall hooded figure in the corridor, walking very slowly away.",
+  "say": "His hourglass has run out. The night nurse swears she saw a tall hooded figure walking slowly away."
+ },
+ {
+  "key": "f9-open-5",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "In the morning the cat will not come out from under his bed.",
+  "say": "In the morning, the cat will not come out from under his bed."
+ },
+ {
+  "key": "priya-q0",
+  "speaker": "priya",
+  "guess_profile": "CV Vivian",
+  "old": "The alarm in Room 9 went at 02:58. I ran. He was gone. And every clock on the wall said three o'clock and stayed there.",
+  "say": "The alarm in Room 9 went at 02:58. I ran. He was gone. And every clock on the wall said three o'clock, and stayed there."
+ },
+ {
+  "key": "priya-q1",
+  "speaker": "priya",
+  "guess_profile": "CV Vivian",
+  "old": "In the corridor, just before. A tall figure in a long black hood, walking away from Room 9, very slow. No face, in the dark. I thought, God help me, I thought: so that is what he looks like.",
+  "say": "In the corridor, just before. A tall figure in a long black hood, walking away from Room 9, very slowly. No face. I thought, God help me: so that's what he looks like."
+ },
+ {
+  "key": "priya-q2",
+  "speaker": "priya",
+  "guess_profile": "CV Vivian",
+  "old": "Frightened. Of three o'clock. He made us check on him at three every night. He said that was when they come.",
+  "say": "Scared. Of three o'clock. He made us check on him at three every night. He said that's when they come."
+ },
+ {
+  "key": "priya-p-pharmacy",
+  "speaker": "priya",
+  "guess_profile": "CV Vivian",
+  "old": "I wasn't at the desk. I'd done two shifts back to back and I went into the relatives' room at half two and fell asleep sitting up. The alarm woke me. My code is written on a card in my locker because I can never remember it. Anyone who works here could know that.",
+  "say": "I wasn't at the desk. I'd worked two shifts in a row. I sat down in the family room at half two and fell asleep. The alarm woke me. My code is written on a card in my locker, because I always forget it. Anyone here could know that."
+ },
+ {
+  "key": "priya-p-clocks",
+  "speaker": "priya",
+  "guess_profile": "CV Vivian",
+  "old": "All of them. At once. You don't forget a thing like that. It was like the building held its breath.",
+  "say": "All of them. At once. It was like the building held its breath."
+ },
+ {
+  "key": "priya-p-monitor",
+  "speaker": "priya",
+  "guess_profile": "CV Vivian",
+  "old": "Who was he talking to? There was nobody in there when I got there. Only the cat.",
+  "say": "Who was he talking to? There was nobody in there when I arrived. Only the cat."
+ },
+ {
+  "key": "julian2-q1",
+  "speaker": "julian2",
+  "guess_profile": "Male Voice 5",
+  "old": "He was the home's doctor for twenty years. One Christmas, when I was small, he came home and locked himself in his study for three days. Mother said a child had died and Daddy had to write it down properly.",
+  "say": "He was the home's doctor for twenty years. One Christmas, when I was small, he came home and locked himself in his study for three days. Mum said a child had died, and Dad had to write it down properly."
+ },
+ {
+  "key": "julian2-p-ticket",
+  "speaker": "julian2",
+  "guess_profile": "Male Voice 5",
+  "old": "All right. I sat in the car park until two, ringing the clinic, trying to get them to take him before Christmas. He wanted to go, at the end. He said he didn't want to be here at three o'clock on the 23rd. I didn't go back in. I couldn't face him.",
+  "say": "All right. I sat in the car park until two, calling the clinic, begging them to take him before Christmas. He wanted to go. He said he didn't want to be here at three o'clock on the twenty-third. I didn't go back in. I couldn't face him."
+ },
+ {
+  "key": "julian2-p-file",
+  "speaker": "julian2",
+  "guess_profile": "Male Voice 5",
+  "old": "At the Society's request. accident",
+  "say": "Because the Society asked. My God. Seven grown adults standing on the bank. And he wrote accident."
+ },
+ {
+  "key": "julian2-p-hourglass",
+  "speaker": "julian2",
+  "guess_profile": "Male Voice 5",
+  "old": "That isn't his. He hated clocks, at the end. He had us take the one off his wall.",
+  "say": "That's not his. He hated clocks at the end. He made us take the one off his wall."
+ },
+ {
+  "key": "julian2-d1",
+  "speaker": "julian2",
+  "guess_profile": "Male Voice 5",
+  "old": "Speak to my office.",
+  "say": "Call my office."
+ },
+ {
+  "key": "hollis-q0",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "In the chapel. On my knees. It is the hour I keep for the ones who are going.",
+  "say": "In the chapel. On my knees. It's the hour I keep for the ones who are leaving."
+ },
+ {
+  "key": "hollis-q1",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "Every night. He asked me once if God forgives a man who writes down the wrong word. I told him God isn't the one he should ask.",
+  "say": "Every night. Once he asked me if God forgives a man who writes down the wrong word. I told him God isn't the one he should ask."
+ },
+ {
+  "key": "hollis-q2",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "I don't sleep, Detective. I haven't for a long time. You learn to make use of the dark.",
+  "say": "I don't sleep, Detective. I haven't for a long time. You learn to use the dark."
+ },
+ {
+  "key": "hollis-q3",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "I've known you a long time. I've read every one of your reports. Your spelling is better than most.",
+  "say": "I've known you a long time. I've read every one of your reports. And poured you more cups of tea than you could count."
+ },
+ {
+  "key": "hollis-p-chapel",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "The Society bought seven masks from a theatrical costumier in 1998. Sallow's was the cheapest. A hood and a cloak and a plastic scythe. He kept the scythe on the bank all night. He never put it down to reach for her.",
+  "say": "The Society bought seven costumes from a theatre shop in 1998. Sallow's was the cheapest. A hood, a cloak, a plastic scythe. He held that scythe on the bank all night. He never put it down to reach for her."
+ },
+ {
+  "key": "hollis-p-file",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "Elliot Silas Quill. Hale let me keep the middle name. Eleven years of tea in that cellar, Detective. Every margin note in your files told you how I did it before you ever walked the scene.",
+  "say": "Elliot Silas Quill. Hale let me keep my middle name. Eleven years of tea in that basement, Detective. Every note I wrote in your files told you how I did it."
+ },
+ {
+  "key": "hollis-p-monitor",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "Leave the lights on, She always said that. She was afraid of the dark. That was the joke, you see. That was why they chose the dark.",
+  "say": "Leave the lights on. She always said that. She was scared of the dark. That was the joke, you see. That's why they chose the dark."
+ },
+ {
+  "key": "hollis-p-hourglass",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "From the infirmary. I had measles there in 1998. She sat by my bed with that glass and turned it every half hour so I'd know how long until morning.",
+  "say": "From the sick room. I had measles there in 1998. She sat by my bed with that glass and turned it every half hour, so I'd know how long until morning."
+ },
+ {
+  "key": "hollis-d1",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "That is between him and his maker now.",
+  "say": "That's between him and God now."
+ },
+ {
+  "key": "hollis-crack",
+  "speaker": "hollis",
+  "guess_profile": "CV Aiden",
+  "old": "Five, Only Cordelia Marsh left now. And then the lights. Twenty-third of December, Detective. Saint Brigid's. Bring a torch.",
+  "say": "Five. Only Cordelia Marsh left now. And then the lights. Twenty-third of December, Detective. St. Brigid's. Bring a torch."
+ },
+ {
+  "key": "marsh-q0",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "The Grey Widow came through. Knocks in the walls, the cold breath, her hand upon the glass. Ambrose wept like a child. She was warning him.",
+  "say": "The Grey Widow came through. Knocks in the walls, the cold breath, her hand on the glass. Ambrose cried like a child. She was warning him."
+ },
+ {
+  "key": "marsh-q1",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "He tested me for months. Tied my wrists, sealed the closet with wax. I passed every test he set.",
+  "say": "He tested me for months. Tied my wrists, sealed the closet with wax. I passed every test."
+ },
+ {
+  "key": "marsh-q2",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "Look up.",
+  "say": "At twenty past eleven, a whisper came that none of us made. Look up. I did not make that sound, Detective. I swear it."
+ },
+ {
+  "key": "marsh-p-closet",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "Fine. The gloves, the line, the bellows. I worked the sitting from inside that closet and re-sealed the wax myself. Ambrose would have ruined me. But a fraud is not a murderer: I was out by half eleven like everyone. And since we're confessing, at dinner Lionel asked Agnes which flue the study fire shared. I thought it a strange thing to ask.",
+  "say": "Fine. The gloves, the line, the bellows. I ran the séance from inside that closet and sealed the wax again myself. Ambrose would have ruined me. But a fake is not a killer. I left at half eleven like everyone. And since we're being honest: at dinner, Lionel asked Agnes which chimney the study fire used. I thought it was a strange question."
+ },
+ {
+  "key": "marsh-p-mirror",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "The hand was mine. Luminous paint. But I never broke that glass. It was whole when we filed out at half past eleven.",
+  "say": "The hand was mine. Glow paint. But I never broke that glass. It was whole when we left at half past eleven."
+ },
+ {
+  "key": "marsh-p-recorder",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "Look up.",
+  "say": "Look up. That's her. No, it's too small for the Widow. It's a child's voice. Oh God. It's real. She was real all along."
+ },
+ {
+  "key": "marsh-d0",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "The spirits find that object… uninteresting.",
+  "say": "The spirits find that object... boring."
+ },
+ {
+  "key": "marsh-d1",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "You are disturbing the veil for nothing.",
+  "say": "You are disturbing the spirits for nothing."
+ },
+ {
+  "key": "marsh-d2",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "I sense nothing from it. Truly nothing.",
+  "say": "I feel nothing from it. Nothing at all."
+ },
+ {
+  "key": "julian-q0",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "Gone. Stormed out at ten, drove to the Crow & Lantern, slept in the car like a tramp. Didn't set foot in this mausoleum again.",
+  "say": "Gone. Stormed out at ten, drove to the pub, slept in the car. Never set foot back in this place."
+ },
+ {
+  "key": "julian-q1",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "I asked for money. He said no, in front of everyone. Then he and Lionel went off for brandy and came back looking like a funeral.",
+  "say": "I asked for money. He said no, in front of everyone. Then he and Lionel went off for a drink and came back looking like a funeral."
+ },
+ {
+  "key": "julian-q2",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "Me. Mostly. Look, I know exactly how that sounds.",
+  "say": "Me. Mostly. Look, I know how that sounds."
+ },
+ {
+  "key": "julian-p-recorder",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "All right! I came back. Agnes let me in at the scullery and I knocked. He didn't answer. He never answered me. While I stood there something was scraping inside the wall, like rats in the chimney. Going out by the back stairs at about 01:40 I passed someone coming down from the attic landing. Tall. Quick on his feet. Too dark for a face. I thought it was a ghost.",
+  "say": "All right! I came back. Agnes let me in the back door and I knocked. He didn't answer. He never answered me. While I stood there, something was scraping inside the wall, like rats in the chimney. Going down the back stairs at about 01:40, I passed someone coming down from the attic. Tall. Quick. Too dark to see a face. I thought it was a ghost."
+ },
+ {
+  "key": "julian-p-journal",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "Forged? Lionel's tapes? The man built his whole career on those recordings. Uncle would have buried him.",
+  "say": "Fake? Lionel's tapes? His whole career is built on those tapes. Uncle would have destroyed him."
+ },
+ {
+  "key": "julian-p-hearth",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "Fumes? The chimney killed him? Then it's an accident, surely. Isn't it?",
+  "say": "Fumes? The chimney killed him? Then it's an accident. Isn't it?"
+ },
+ {
+  "key": "julian-d0",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "Riveting. Can I go now?",
+  "say": "Fascinating. Can I go now?"
+ },
+ {
+  "key": "julian-d1",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "I don't know what that is and I don't care.",
+  "say": "No idea what that is. Don't care."
+ },
+ {
+  "key": "julian-d2",
+  "speaker": "julian",
+  "guess_profile": "?",
+  "old": "Ask my solicitor.",
+  "say": "Ask my lawyer."
+ },
+ {
+  "key": "pell-q0",
+  "speaker": "pell",
+  "guess_profile": "?",
+  "old": "Lit the master's fire at ten and banked it low, same as every night for forty-one years. Abed by midnight. Heard nothing till I went up at half six.",
+  "say": "Lit the master's fire at ten and kept it low, same as every night for forty-one years. In bed by midnight. Heard nothing till I went up at half six."
+ },
+ {
+  "key": "pell-q1",
+  "speaker": "pell",
+  "guess_profile": "?",
+  "old": "Lady Hollowmere. Her husband was found dead in that very study in 1887, fire out, door locked, same as the master. She has walked ever since. I lay the salt for her myself.",
+  "say": "Lady Hollowmere. Her husband was found dead in that very study in 1887. Fire out, door locked, just like the master. She has walked these halls ever since. I lay the salt for her myself."
+ },
+ {
+  "key": "pell-q2",
+  "speaker": "pell",
+  "guess_profile": "?",
+  "old": "Every flue runs up past the water tank in the attic. You get there by the hatch on the upper landing. Dr. Crane asked me about it at dinner. Said his room was draughty.",
+  "say": "Every chimney runs up past the water tank in the attic. You get there by the hatch on the upstairs landing. Dr. Crane asked me about it at dinner. Said his room was draughty."
+ },
+ {
+  "key": "pell-p-hearth",
+  "speaker": "pell",
+  "guess_profile": "?",
+  "old": "fumes",
+  "say": "I piled it high. A full bucket of coal at half eleven, because he asked me to. He wanted to stay up all night waiting for her. When they said fumes, I thought I'd killed him. Forty-one years, and I killed him."
+ },
+ {
+  "key": "pell-p-recorder",
+  "speaker": "pell",
+  "guess_profile": "?",
+  "old": "Yes. I let Master Julian in and out by the scullery. He never touched that door but to knock, and he was gone by quarter to two. I'll swear to it.",
+  "say": "Yes. I let Master Julian in and out by the back door. He only knocked, and he was gone by quarter to two. I'll swear to it."
+ },
+ {
+  "key": "pell-d0",
+  "speaker": "pell",
+  "guess_profile": "?",
+  "old": "I'm sure I couldn't say, sir.",
+  "say": "I'm sure I couldn't say."
+ },
+ {
+  "key": "crane-q0",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "East Guest Room by quarter to twelve. A sleeping draught for this wretched knee. I can barely manage stairs after dark, never mind ladders.",
+  "say": "In the East Guest Room by quarter to twelve. A sleeping pill for this terrible knee. I can barely manage stairs after dark, never mind ladders."
+ },
+ {
+  "key": "crane-q1",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Forty years of friendship. We were finishing a book together. We were on excellent terms.",
+  "say": "Forty years of friendship. We were writing a book together. We were on excellent terms."
+ },
+ {
+  "key": "crane-q2",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "As a scientist? Heart failure brought on by terror. As the man who recorded the Hollowmere tapes? She took him. She takes the masters of this house.",
+  "say": "As a scientist? His heart gave out from fear. As the man who recorded the Hollowmere ghost tapes? She took him. She always takes the master of this house."
+ },
+ {
+  "key": "crane-q3",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Do I look sprightly to you? A shadow on the stairs, in this house? Take your pick of the dead.",
+  "say": "Do I look fast to you? A shadow on the stairs, in this house? Take your pick of the dead."
+ },
+ {
+  "key": "crane-p-journal",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "He… yes. He told me after dinner. He thought he'd found a splice in the 1998 tapes. A misunderstanding! I'd have cleared it up. It's hardly a reason to… I never laid a finger on him!",
+  "say": "He... yes. He told me after dinner. He thought he'd found a cut in the 1998 tapes. A misunderstanding! I would have explained. That's no reason to... I never touched him!"
+ },
+ {
+  "key": "crane-p-attic",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "A pillowcase. A thumbprint. You think a man with my knee went up that… He was going to stand up at noon and call forty years of my life a forgery. I only meant… No. I knew what the smoke would do. I knew.",
+  "say": "A pillowcase. A thumbprint. You think a man with my knee climbed up that... He was going to stand up at noon and call forty years of my life a lie. I only meant... No. I knew what the smoke would do. I knew."
+ },
+ {
+  "key": "crane-p-recorder",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Rats in a chimney and a whisper in the noise. Pareidolia, Detective. I of all people know how easily those voices are made.",
+  "say": "Rats in a chimney and a whisper in the noise. The brain hears voices in static, Detective. I of all people know how easily those voices are made."
+ },
+ {
+  "key": "crane-p-hearth",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Fumes. How tragic. A jackdaw's nest, most likely. The same thing happened in 1887, you know.",
+  "say": "Fumes. How sad. A bird's nest in the chimney, probably. The same thing happened in 1887, you know."
+ },
+ {
+  "key": "crane-p-breaker",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Old wiring. I wouldn't know a breaker from a bread knife.",
+  "say": "Old wiring. I wouldn't know a fuse from a fork."
+ },
+ {
+  "key": "crane-d0",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Fascinating, but irrelevant.",
+  "say": "Fascinating, but useless."
+ },
+ {
+  "key": "crane-d1",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "You're grasping at ectoplasm, Detective.",
+  "say": "You're clutching at ghosts, Detective."
+ },
+ {
+  "key": "crane-d2",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "I've debunked better than that.",
+  "say": "I've disproved better than that."
+ },
+ {
+  "key": "crane-crack",
+  "speaker": "crane",
+  "guess_profile": "?",
+  "old": "Noon. He was going to say it at noon. I sat on the landing in the dark listening for him to stop coughing.",
+  "say": "Noon. He was going to say it at noon. I sat on the landing in the dark, listening for him to stop coughing."
+ },
+ {
+  "key": "c1-open-1",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Winter solstice breaks over Hollowmere Moor. One upper study window is still burning amber.",
+  "say": "Dawn on the longest night of the year. One upstairs window in Hollowmere Manor is still glowing."
+ },
+ {
+  "key": "c1-open-2",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "At dawn the housekeeper forces the oak study door. The lock was turned from inside.",
+  "say": "At dawn the housekeeper breaks open the study door. It was locked from the inside."
+ },
+ {
+  "key": "c1-open-3",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Professor Ambrose Vane, 71, sits dead inside an unbroken ring of salt. His canary lies dead beside a cold hearth.",
+  "say": "Professor Ambrose Vane, 71, sits dead inside a perfect ring of salt. His pet canary lies dead by a cold fireplace."
+ },
+ {
+  "key": "c1-open-4",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "In 1887, Lord Hollowmere died in this exact room, the exact same way. The household whispers one name: the Grey Widow.",
+  "say": "In 1887, Lord Hollowmere died in this same room, the same way. The servants whisper one name: the Grey Widow."
+ },
+ {
+  "key": "c1-open-5",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Something in this house is genuinely wrong. Yet four living people stood beneath this roof with reason to want him silent.",
+  "say": "Something in this house is truly wrong. But four living people were here tonight, and each had a reason to want him silent."
+ },
+ {
+  "key": "f10-open-1",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "St. Brigid's closed in 2001. Nobody has lived here since.",
+  "say": "St. Brigid's closed in 2001. No one has lived here since."
+ },
+ {
+  "key": "f10-open-2",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Tonight, for the first time in twenty-six years, someone has lit the lanterns: seven of them, in a ring on the frozen millpond.",
+  "say": "Tonight, for the first time in twenty-six years, someone has lit the lanterns. Seven of them, in a ring on the frozen pond."
+ },
+ {
+  "key": "f10-open-4",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Behind her stands the archivist who has written every note in your files, holding Ambrose Vane's lantern.",
+  "say": "Behind her stands the archivist who wrote every note in your files. He is holding Ambrose Vane's lantern."
+ },
+ {
+  "key": "f10-b0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "You came on your own. She said you would. Stop there, Detective. It is thin past the first lantern. It was thin then, too.",
+  "say": "You came alone. She said you would. Stop there, Detective. It's thin past the first lantern. It was thin then, too."
+ },
+ {
+  "key": "f10-b0-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Elliot is the name they gave me afterwards. You know the other one. You've read the file.",
+  "say": "Elliot is the name they gave me afterwards. You know my real one. You've read the file."
+ },
+ {
+  "key": "f10-b0-c2",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "I said stop, Please.",
+  "say": "I said stop. Please."
+ },
+ {
+  "key": "f10-b0-c3",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "He watches you draw with polite interest. \"Gideon Marlowe tried to run from a dog on a wet wall. It didn't help him either.\"",
+  "say": "Gideon Marlowe tried to run from a dog on a wet wall. It didn't help him either."
+ },
+ {
+  "key": "f10-b1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Do you know what they were doing that night? Seven grown adults dressed as nightmares, to make orphans scream for a Christmas special. Margot wanted screams. And Vane, Marlowe, and Sallow used her cameras to hide something older. And this one told my sister that the Grey Widow takes children who stay out after dark.",
+  "say": "Do you know what they were doing that night? Seven adults dressed as nightmares, to make orphans scream for a Christmas TV show. Margot wanted screams. And Vane, Marlowe and Sallow used her cameras to hide something older. And this one told my sister the Grey Widow takes children who stay out after dark."
+ },
+ {
+  "key": "f10-b1-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "I got hold of her sleeve. For one second. Then the warden had my collar, and the ice took her sleeve back.",
+  "say": "I got hold of her sleeve. For one second. Then the warden grabbed my collar, and the ice took her sleeve back."
+ },
+ {
+  "key": "f10-b1-c2",
+  "speaker": "marsh",
+  "guess_profile": "CV Serena",
+  "old": "I thought it was television, Silas! Margot paid us to frighten the older ones for a broadcast - I never knew what Vane and Marlowe were doing! She ran out past the lanterns and I laughed, God forgive me, because she looked so small.",
+  "say": "I thought it was just TV, Silas! Margot paid us to scare the older kids for a show. I never knew what Vane and Marlowe were really doing! She ran out past the lanterns and I laughed, God forgive me, because she looked so small."
+ },
+ {
+  "key": "f10-b1-c3",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Every step you take, she gets closer to the water. Is that the plan?",
+  "say": "Every step you take, she gets closer to the water. Is that your plan?"
+ },
+ {
+  "key": "f10-b2",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "\"I wrote the archive note in every one of your files. I told you how each one was done before you walked the scene. The comb. The mirror. The lavender. The dog. The clocks. Did you never wonder why I made it so easy?\"",
+  "say": "I wrote the note in every one of your files. I told you how each one was done before you ever saw it. The comb. The mirror. The lavender. The dog. The clocks. Didn't you ever wonder why I made it so easy?"
+ },
+ {
+  "key": "f10-b2-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "I wanted someone to finish reading. Nobody ever finishes reading in the archive. They take the page they need and go.",
+  "say": "I wanted someone to finish reading. Nobody ever finishes reading in the archive. They take the page they need and leave."
+ },
+ {
+  "key": "f10-b2-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "\"Yes.\" Just that. Then: \"Seven of them stood on a bank and watched a child go under, and then they went home and wrote down the word accident. I only wanted it written down properly.\"",
+  "say": "Yes. Seven of them stood on a bank and watched a child go under. Then they went home and wrote down the word accident. I only wanted it written down properly."
+ },
+ {
+  "key": "f10-b2-c2",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "\"Five people who stood on the bank.\" The lantern swings. \"You have counted them for me all year. Six pages. One left. You know how this story ends.\"",
+  "say": "Five people who stood on the bank. You've counted them for me all year. Six pages. Five names crossed out. One left. You know how this story ends."
+ },
+ {
+  "key": "f10-b2-c3",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Noon the next day. He would have told them at noon. And at midnight Lionel Crane walked into his study to make sure he never did. So I started with Lionel. You caught the right man for the wrong reason, Detective. Remember that, after.",
+  "say": "He was going to tell the police at noon the next day. And that night, Lionel Crane walked into his study to make sure he never did. So I started with Lionel. You caught the right man for the wrong reason, Detective. Remember that, afterwards."
+ },
+ {
+  "key": "f10-b3",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Hear that? Ice sings before it breaks. Ivy told me that, in the dormitory, the week before. She thought it was beautiful. One of us goes in tonight. That was always the end of the story.",
+  "say": "Hear that? Ice sings before it breaks. Ivy told me that in the dorm, the week before. She thought it was beautiful. One of us goes in tonight. That was always how this story ends."
+ },
+ {
+  "key": "f10-b3-c2",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "You heard her. She keeps telling me to come home, and I keep telling her: not yet. Not until it's finished.",
+  "say": "You heard her. She keeps telling me to come home. And I keep telling her: not yet. Not until it's finished."
+ },
+ {
+  "key": "f10-b3-c3",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Go on, Hale will write it up properly. Accidental.",
+  "say": "Go on. Hale will write it up properly. Accident."
+ },
+ {
+  "key": "f10-b4",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Choose, Detective. You have been choosing all year.",
+  "say": "Choose, Detective. You've been choosing all year."
+ },
+ {
+  "key": "ba-post-c1-b0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Two flights beneath the Unit, the tea always tastes faintly of damp paper and coal smoke. Elliot Quill sits under a brass banker's lamp with his right hand wrapped round a chipped mug and his left sleeve tugged down past his knuckles.",
+  "say": "Two floors under the Unit, the Black Archive is kept almost dark, because light fades old paper. Elliot Quill works behind a wire cage, under one green lamp. You have never seen his face clearly. Only his white cotton gloves, and once, when he leaned into the light, one amber eye."
+ },
+ {
+  "key": "ba-post-c1-b1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "You look like someone who still has salt in their boots from Hollowmere Manor. Kettle's hot. Sit down before Commander Hale spots you and buries us both in forms.",
+  "say": "You look like you still have salt in your boots from Hollowmere Manor. The kettle's hot. Sit down, before Commander Hale sees you and buries us both in paperwork."
+ },
+ {
+  "key": "ba-post-c1-b1-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Because old men wait until the snow is deep to grow a conscience, Detective. Cowardice keeps comfortable company until someone threatens to turn the lamp on.",
+  "say": "Because old men wait until the snow is deep before they grow a conscience, Detective. Cowards stay comfortable until someone threatens to turn on the light."
+ },
+ {
+  "key": "ba-post-c1-b1-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "A small, tired smile touches his mouth. \"Eleven years in a basement teaches you where the dead are shelved. If you pull anything else on St. Brigid's Home, come to me first.\"",
+  "say": "Eleven years down here teaches you where the dead are kept. If you find anything else about St. Brigid's Home, come to me first."
+ },
+ {
+  "key": "ba-post-c1-b2",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "Put the kettle off, Elliot. HMP Blackwater just rang in. Lionel Crane is dead on his bunk in Cell 14, hands torn into his own ears. Every man on C-Wing swears a woman keened outside his door for two hours.",
+  "say": "Put the kettle down, Elliot. Blackwater prison just called. Lionel Crane is begging to be moved. He says someone is coming for the Seven, one by one, and he is first."
+ },
+ {
+  "key": "ba-post-c1-b3",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "One of the seven, then. Go up to the car, Detective. I'll pull the Irish folklore plates from the 1891 bestiary and have them on your desk before daylight.",
+  "say": "Then he is one of the seven. Go home and sleep, Detective. I'll find the Irish folklore pages in the 1891 book and leave them on your desk."
+ },
+ {
+  "key": "ba-pre-f1-b0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Frost has feathered the high basement grate. On Quill's blotter lies a leather-bound 1891 bestiary, its ribbon bookmark resting on a woodcut of a grey-haired woman weeping beside a stone wall.",
+  "say": "Frost covers the high basement window. On Quill's desk lies an old leather book of monsters from 1891. Its ribbon marks a drawing of a grey-haired woman crying beside a wall."
+ },
+ {
+  "key": "ba-pre-f1-b1",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "You're down here before the boiler's even lit again, Elliot. At least wear a coat if you're going to live with dead paper.",
+  "say": "Crane is dead. Found in Cell 14 at dawn, hands over his ears. Every man on the wing heard a woman wailing all night. Elliot, you're down here before the heating's even on. Wear a coat."
+ },
+ {
+  "key": "ba-pre-f1-b2",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Heating makes the bindings brittle, Ma'am. Look at the margin note on the Banshee, Detective: she keens, she combs her hair, she foretells the grave. She never touches the lock.",
+  "say": "Heat cracks old books, Ma'am. Look at the Banshee, Detective. She cries, she combs her hair, she warns of death. But she never touches a lock."
+ },
+ {
+  "key": "ba-pre-f1-b2-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Quill traces the woodcut softly with his right index finger. \"Folklore is older than our courts, Detective. When a coroner writes down the word accident to save seven reputations, somebody eventually comes back with a pen.\"",
+  "say": "Folklore is older than our courts, Detective. When a doctor writes the word accident to protect seven people, someone eventually comes back with a pen."
+ },
+ {
+  "key": "ba-pre-f1-b2-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "The restricted cage has keys above my pay grade, Watch your tape loops at Blackwater. Real grief doesn't repeat on the exact beat.",
+  "say": "The locked cage needs keys above my pay. Listen carefully at Blackwater. Real crying never repeats on the exact same beat."
+ },
+ {
+  "key": "ba-pre-f5-b0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "Since Father Lucan Gray walked out of Blackwater during shift change, the cellar smells of damp wool and wet ink. Quill's desk lamp catches a faint grey smear along the side of his left cuff.",
+  "say": "Since Father Gray walked out of Blackwater, the basement smells of wet wool and fresh ink. Under the green lamp, you notice a grey ink smudge along the side of Quill's left glove."
+ },
+ {
+  "key": "ba-pre-f5-b1",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "Margot Kestle. Produced Christmas specials in the nineties before she went quiet. Found dead on the wet tiles of her bathroom in Wexcombe, MARY written three times across the glass.",
+  "say": "Margot Kestle. She made Christmas TV shows in the nineties. Found dead on her bathroom floor, with MARY written three times on the mirror."
+ },
+ {
+  "key": "ba-pre-f5-b2",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "People forget the oldest mirror games used black standing water before silvered glass was ever poured. Look for whoever Kestle kept in the dark behind her lens at St. Brigid's.",
+  "say": "People forget, the oldest mirror games used dark still water, long before glass mirrors. Look for whoever Margot kept in the dark behind her camera."
+ },
+ {
+  "key": "ba-pre-f5-b2-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "He tucks his left hand cleanly beneath the blotter. \"Childhood frostbite in the winter of ninety-eight. Aches whenever the damp settles in. Stick to the glass in Wexcombe, Detective.\"",
+  "say": "Frostbite, from a cold winter long ago. It aches when the damp gets in. Stick to the mirror, Detective."
+ },
+ {
+  "key": "ba-pre-f5-b2-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Locked tight, Mind the cavity behind the wall at the Old Vestry. A mirror only hides what you refuse to look behind.",
+  "say": "Locked tight. Look behind the walls at the Old Vestry. A mirror only hides what you refuse to look behind."
+ },
+ {
+  "key": "ba-pre-f4-b1-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Quill taps the 1894 county gazetteer without blinking. \"Page forty-two. People mistake reading for prophecy because nobody in this building reads past the first paragraph.\"",
+  "say": "Page forty-two. People think reading is magic, because nobody in this building reads past the first paragraph."
+ },
+ {
+  "key": "ba-pre-f4-b1-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Then he knows every guilt-ridden coward from that night by name, Don't stand too long on the Lowmoor jetty. Still water lies about how deep it is.",
+  "say": "Then he knows every guilty coward from that night by name. Don't stand too long on the Lowmoor jetty. Still water lies about how deep it is."
+ },
+ {
+  "key": "ba-pre-f7-b0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "A clean strip of white linen is wound tight round the fourth and fifth fingers of Elliot Quill's left hand. When he reaches for the Dunsmere file, he stops halfway and slides it across with his right.",
+  "say": "Since March, the Unit has guarded the last three names from the photo. Marlowe sent his guard away. Sallow laughed at his. Cordelia Marsh moved house and left no address. Tonight a white bandage is wrapped around two fingers of Quill's left glove."
+ },
+ {
+  "key": "ba-pre-f7-b1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "Gideon Marlowe. Warden of St. Brigid's until the shutters went up in 2001. Look inside his cottage ledger at Dunsmere. The Black Dog comes for men who lock doors from the outside while a child is running.",
+  "say": "Gideon Marlowe. The warden of St. Brigid's until it closed in 2001. Look for the record book in his cottage. The Black Dog comes for men who held a child back while another child was drowning."
+ },
+ {
+  "key": "ba-pre-f7-b1-c0",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "His gaze holds steady beneath the brass lamp. \"Caught my knuckles in the rolling stacks this afternoon. And anyone with a spare key can reach the stamp tray. Get to Dunsmere before the sea takes the shingle.\"",
+  "say": "I caught my hand in the moving shelves this afternoon. And anyone with a spare key can reach the stamp. Commander Hale asked me the same thing in March. She believed me. Go to Dunsmere, Detective, before the sea washes your evidence away."
+ },
+ {
+  "key": "ba-pre-f7-b1-c1",
+  "speaker": "quill",
+  "guess_profile": "CV Aiden",
+  "old": "I read the orphanage closures ten years ago, Ask Marlowe's witness who walked behind the dog.",
+  "say": "I read about the closed children's homes ten years ago. Ask Marlowe's witnesses who walked behind the dog."
+ },
+ {
+  "key": "ba-pre-f9-b0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "The basement is freezing. Elliot Quill's desk has been stripped bare except for his brass lamp, left switched on, and the 1891 bestiary loan card signed out to E. S. QUILL. Under reason for loan: To finish reading.",
+  "say": "The basement is freezing. Quill's desk has been cleared. Only his green lamp is left, still switched on, and a library card for the 1891 book, signed out to E. S. Quill. Reason for loan: To finish reading."
+ },
+ {
+  "key": "ba-pre-f9-b1",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "Twenty-six years ago I pulled a twelve-year-old boy off the edge of St. Brigid's millpond with frostbite in his left hand. I gave him a safe surname, a basement room out of the wind, and a job where nobody would stare at his missing fingertip.",
+  "say": "In January 1999, I pulled a twelve-year-old boy off the edge of St. Brigid's pond, with frostbite in his left hand. I gave him a new name, a quiet job down here, and a place where no one would stare at his missing fingertip."
+ },
+ {
+  "key": "ba-pre-f9-b2",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "He poured me tea every Tuesday for eleven years. Tell me straight, Detective - is Silas Ashdown waiting for Dr. Sallow at St. Jude's Hospice?",
+  "say": "I saw that stamp in March. I saw the bandage in August. And I told myself it was stolen pages and a clumsy hand, because I wanted it not to be him. He made me tea every Tuesday for eleven years. Tell me straight, Detective. Is Silas waiting for Dr. Sallow at St. Jude's Hospice?"
+ },
+ {
+  "key": "ba-pre-f9-b2-c0",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "I'm driving, If Silas Ashdown is in Room 9, I put the cuffs on him myself.",
+  "say": "I'm driving. If Silas is in Room 9, I'll put the cuffs on him myself."
+ },
+ {
+  "key": "ba-pre-f9-b2-c1",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "One dead man's room at a time, Let's stop the clocks at St. Jude's first.",
+  "say": "One dead man's room at a time. Let's stop the clocks at St. Jude's first."
+ },
+ {
+  "key": "ba-pre-f10-b0",
+  "speaker": "narr",
+  "guess_profile": "Male Voice 3",
+  "old": "The locked handcuffs still lie closed on the empty back seat beside your coat. Ahead through the windscreen snow, the derelict gable of St. Brigid's Home rises black against the cloud.",
+  "say": "The handcuffs still lie locked on the empty back seat, next to your coat. Ahead, through the falling snow, the dark roof of St. Brigid's Home rises against the clouds."
+ },
+ {
+  "key": "ba-pre-f10-b1",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "Patrol spotted seven lanterns burning in a ring out on the frozen millpond. Cordelia Marsh is kneeling in a grey veil beside a hole cut through the ice, and Silas is standing right behind her holding Ambrose Vane's lamp.",
+  "say": "Patrol has spotted seven lanterns in a ring on the frozen pond. Cordelia Marsh is kneeling in a grey veil next to a hole cut in the ice. Silas is standing right behind her, holding Ambrose Vane's lantern."
+ },
+ {
+  "key": "ba-pre-f10-b1-c0",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "Copy, You read every margin note he wrote. Don't let the boy we missed in ninety-eight drown twice tonight.",
+  "say": "Copy. You read every note he wrote. Don't let the boy we failed in 1998 drown twice tonight."
+ },
+ {
+  "key": "ba-pre-f10-b1-c1",
+  "speaker": "hale",
+  "guess_profile": "Female Calm Narrator",
+  "old": "Then make him listen back, The ice won't hold twenty minutes.",
+  "say": "Then make him listen to you. The ice won't hold for twenty minutes."
+ }
+]
