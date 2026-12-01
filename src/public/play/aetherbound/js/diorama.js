@@ -238,10 +238,10 @@
     const PX = 24, W = tw * PX, H = th * PX, rr = K.rng(11), z = world.zone || 'thornwick';
     const ZCOL = {
       thornwick: { 0: PAL.grass, 1: PAL.road, 2: '#7fae8c', 3: PAL.road, 4: '#9c7a52', 5: PAL.forest, 6: '#a3a98c', 7: '#d9cdb0', 8: '#c8ac80', 9: '#6e5038' },
-      greyhollow: { 0: '#98a6b2', 1: '#d2dbe2', 2: '#6b8e9e', 3: '#c8b8a2', 4: '#7a756c', 5: '#5a616d', 6: '#7c7e88', 7: '#aeb6be', 8: '#8d949e', 9: '#605852' },
-      ostrel: { 0: '#b8b0a0', 1: '#d2c9b8', 2: '#6f96a6', 3: '#c4baaa', 4: '#9c7a52', 5: '#7d808c', 6: '#8e909c', 7: '#c4bca8', 8: '#aca494', 9: '#6e5038' },
-      ashroads: { 0: '#a89a78', 1: '#cab896', 2: '#6e7278', 3: '#ba9f78', 4: '#887254', 5: '#6d6466', 6: '#7d757a', 7: '#b2a692', 8: '#9b8b6c', 9: '#6e5038' },
-      archive: { 0: '#1c1824', 1: '#d8ceb8', 2: '#7c1a28', 3: '#e8dfc8', 4: '#241f2e', 5: '#16131d', 6: '#282234', 7: '#4a1d2a', 8: '#231f2c', 9: '#2a2434' },
+      greyhollow: { 0: '#98a6b2', 1: '#d2dbe2', 2: '#6b8e9e', 3: '#c8b8a2', 4: '#7a756c', 5: '#5a616d', 6: '#7c7e88', 7: '#aeb6be', 8: '#8d949e', 9: '#605852', 10: '#14161c' },
+      ostrel: { 0: '#b8b0a0', 1: '#d2c9b8', 2: '#6f96a6', 3: '#c4baaa', 4: '#9c7a52', 5: '#7d808c', 6: '#8e909c', 7: '#c4bca8', 8: '#aca494', 9: '#7d8a58', 10: '#14161c' },
+      ashroads: { 0: '#a89a78', 1: '#cab896', 2: '#6e7278', 3: '#ba9f78', 4: '#887254', 5: '#6d6466', 6: '#7d757a', 7: '#b2a692', 8: '#9b8b6c', 9: '#6e5038', 10: '#1c1214' },
+      archive: { 0: '#1c1824', 1: '#d8ceb8', 2: '#7c1a28', 3: '#e8dfc8', 4: '#241f2e', 5: '#16131d', 6: '#7a6c94', 7: '#4a1d2a', 8: '#231f2c', 9: '#2a2434', 10: '#020104' },
     };
     const col = ZCOL[z] || ZCOL.thornwick;
     return K.canvasTex(W, H, (ctx) => {
@@ -258,7 +258,10 @@
         ctx.strokeStyle = 'rgba(70,65,60,0.12)'; ctx.lineWidth = 1;
         for (let x = 0; x < tw; x += 2) { ctx.beginPath(); ctx.moveTo(x * PX, 0); ctx.lineTo(x * PX, H); ctx.stroke(); }
         for (let y = 0; y < th; y += 2) { ctx.beginPath(); ctx.moveTo(0, y * PX); ctx.lineTo(W, y * PX); ctx.stroke(); }
+      } else if (z === 'ashroads') {
+        for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (world.tileAt(x, y) === 10 && rr.chance(0.18)) { const cx = (x + rr.range(0, 1)) * PX, cy = (y + rr.range(0, 1)) * PX, s = rr.range(8, 26), g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s); g.addColorStop(0, 'rgba(255,120,40,0.55)'); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
       } else if (z === 'archive') {
+        for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (world.tileAt(x, y) === 10 && rr.chance(0.06)) { ctx.fillStyle = rr.chance(0.5) ? 'rgba(232,80,104,0.7)' : 'rgba(232,225,211,0.5)'; ctx.fillRect((x + rr.range(0, 1)) * PX, (y + rr.range(0, 1)) * PX, 2, 2); }
         ctx.strokeStyle = 'rgba(200,50,60,0.16)'; ctx.lineWidth = 1;
         for (let x = 0; x < tw; x += 3) { ctx.beginPath(); ctx.moveTo(x * PX, 0); ctx.lineTo(x * PX, H); ctx.stroke(); }
         for (let y = 0; y < th; y += 3) { ctx.beginPath(); ctx.moveTo(0, y * PX); ctx.lineTo(W, y * PX); ctx.stroke(); }

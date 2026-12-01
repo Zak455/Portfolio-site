@@ -148,17 +148,17 @@ AB.NPCS = [
 
 AB.ZONE_NPCS = {
   greyhollow: [
-    { id: 'garrick', name: 'Garrick Break', role: 'Border knight commander', color: '#4a5563', hair: '#3a2416', x: 23.5, y: 21.5 },
-    { id: 'bram',    name: 'Captain Bram', role: 'Greyhollow watch', color: '#5b6676', hair: '#6a4a34', x: 17.5, y: 24.5 },
+    { id: 'garrick', name: 'Garrick Break', role: 'Border knight commander', color: '#4a5563', hair: '#3a2416', x: 16.5, y: 39.6 },
+    { id: 'bram',    name: 'Captain Bram', role: 'Greyhollow watch', color: '#5b6676', hair: '#6a4a34', x: 23.5, y: 30.2 },
   ],
   ostrel: [
-    { id: 'sable',    name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 19.5, y: 19.5 },
-    { id: 'pillar03', name: 'Frozen Pillar 2026-Δ-03', role: 'Completed Earthborn Pillar', color: '#8a2a34', hair: '#cfcfcf', x: 76.5, y: 44.5 },
+    { id: 'sable',    name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 11.5, y: 30.4 },
+    { id: 'pillar03', name: 'Frozen Pillar 2026-Δ-03', role: 'Completed Earthborn Pillar', color: '#8a2a34', hair: '#cfcfcf', x: 79.5, y: 50.5 },
   ],
   ashroads: [
-    { id: 'nadia',   name: 'Nadia Okafor (2026-Δ-06)', role: 'Paramedic, Earthborn ally', color: '#3b6a64', hair: '#1c1816', x: 18.5, y: 27.5 },
-    { id: 'sable',   name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 22.5, y: 25.5 },
-    { id: 'refugee', name: 'Displaced Villager', role: 'Ash Roads survivor', color: '#7a6e5a', hair: '#5a4a3a', x: 14.5, y: 29.5 },
+    { id: 'nadia',   name: 'Nadia Okafor (2026-Δ-06)', role: 'Paramedic, Earthborn ally', color: '#3b6a64', hair: '#1c1816', x: 16.5, y: 48.6 },
+    { id: 'sable',   name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 24.5, y: 48.6 },
+    { id: 'refugee', name: 'Displaced Villager', role: 'Ash Roads survivor', color: '#7a6e5a', hair: '#5a4a3a', x: 18.5, y: 53.5 },
   ],
   thornwick_siege: [
     { id: 'elowen',   name: 'Elowen Break', role: 'Mother, village healer', color: '#3f6f8f', hair: '#c9a46a', x: 23.5, y: 17.5 },
@@ -176,8 +176,8 @@ AB.ZONE_NPCS = {
     { id: 'villager', name: 'Bren the Miller', role: 'Villager', color: '#6d6248', hair: '#4a3a2a', x: 30.5, y: 20.5 },
   ],
   archive: [
-    { id: 'sable',      name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 18.5, y: 20.5 },
-    { id: 'miraAdult',  name: 'Mira Break', role: 'Unindexed survivor', color: '#b56a8a', hair: '#c9a46a', x: 20.5, y: 22.5 },
-    { id: 'memoryEcho', name: 'ENTRY 2026-Δ-00', role: 'Your original Earth page', color: '#e8e1d3', hair: '#2a1d14', x: 27.5, y: 21.5 },
+    { id: 'sable',      name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 14.5, y: 30.2 },
+    { id: 'miraAdult',  name: 'Mira Break', role: 'Unindexed survivor', color: '#b56a8a', hair: '#c9a46a', x: 15.5, y: 34.8 },
+    { id: 'memoryEcho', name: 'ENTRY 2026-Δ-00', role: 'Your original Earth page', color: '#e8e1d3', hair: '#2a1d14', x: 26.5, y: 32.5 },
   ],
 };
