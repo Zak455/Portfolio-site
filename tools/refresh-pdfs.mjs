@@ -38,7 +38,13 @@ for (const job of JOBS) {
   if (!existsSync(out)) { console.log(`::warning::${job.file}: the browser produced no PDF; kept the old one`); warned++; continue; }
   const got = pages(out), want = job.expect();
   if (got !== want) { console.log(`::warning::${job.file}: ${got} page(s), expected ${want}; kept the old one. Fix the layout, then rerun.`); warned++; continue; }
-  copyFileSync(out, path.join(root, 'src', 'assets', 'cv', job.file));
+  let finalOut = out;
+  if (job.file === 'Fuzail-Khan-Portfolio-Deck.pdf') {
+    const opt = path.join(tmp, 'opt-' + job.file);
+    const gs = spawnSync('gs', ['-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.4', '-dPDFSETTINGS=/ebook', '-dNOPAUSE', '-dQUIET', '-dBATCH', `-sOutputFile=${opt}`, out], { stdio: 'ignore' });
+    if (gs.status === 0 && existsSync(opt) && pages(opt) === want) finalOut = opt;
+  }
+  copyFileSync(finalOut, path.join(root, 'src', 'assets', 'cv', job.file));
   console.log(`${job.file}: ${got} page(s), updated`);
 }
 if (warned) console.log(`${warned} PDF(s) left unchanged.`);
