@@ -42,7 +42,7 @@
           gl_FragColor = vec4(c, 1.0);
         }`, { focus: { value: 0.5 }, amt: { value: 0 }, radial: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, bars: { value: 0.1 }, warm: { value: 0 } });
       K.env(S, { top: '#101833', horizon: '#1a2236', bottom: '#06070a', intensity: 0.25 });
-      KAY = { body: PAL.accent, hair: '#3b2a1e' };
+      KAY = { body: PAL.accent, trim: '#f1e6cf', hair: '#3b2a1e', style: 'messy', pants: '#4a4038' };
       buildCity(); buildVoid(); buildRoom(); buildYard(); buildBarn();
       if (AB.Sprites) AB.Sprites.pixelize(THREE, scene, 18);
       X.ok = true;
@@ -88,7 +88,7 @@
       if (e.last) { const sp = Math.hypot(wp.x - e.last[0], wp.z - e.last[1]) / Math.max(dt, 1e-3); e.moveT = sp > 0.25 ? 0.12 : Math.max(0, e.moveT - dt); moving = e.moveT > 0; }
       e.last = [wp.x, wp.z];
       const yaw = Math.atan2(cp.x - wp.x, cp.z - wp.z), v = AB.Sprites.view(Math.PI / 2 - e.peg.rotation.y, yaw);
-      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 9) % 4 : Math.floor(clk * 1.6) % 2 }, e.state ? e.state(clk) : {});
+      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 10) % 6 : Math.floor(clk * 4) % 12 }, e.state ? e.state(clk) : {});
       e.sp.set(st); m.material.color.setScalar(Math.min(1, 0.72 / S.R.exposure));
       const pitch = Math.max(0, Math.atan2(cp.y - wp.y - 0.4, Math.hypot(cp.x - wp.x, cp.z - wp.z)));
       m.position.copy(wp); m.rotation.set(-pitch * 0.45, yaw, e.peg.rotation.z + e.peg.rotation.x * 0.3);
@@ -143,13 +143,13 @@
     sets.cityLights = [moon];
     // the man, the kid, the phone
     man = A.villager(g, '#4a5160', 'hair', 1.6); man.position.set(-2.6, 0.1, -7.9); man.rotation.y = 0;
-    actor(man, { body: '#3d4556', trim: '#8a93a6', hair: '#2a2420', skin: '#e9c2a0' }, () => ({ carry: phoneOn ? 'phone' : null }), 0.06);
+    actor(man, { body: '#3d4556', trim: '#8a93a6', hair: '#2a2420', skin: '#e9c2a0', outfit: 'coat', pants: '#2e3340', boots: '#1e2128', bag: '#5a4a3a' }, () => ({ carry: phoneOn ? 'phone' : null }), 0.06);
     phoneMat = glow('#bfe0ff', 2.2);
     H.put(man, new THREE.BoxGeometry(0.1, 0.16, 0.015), phoneMat, [0.1, 0.42, 0.2], [-0.6, 0, 0], false)
     pointLight(man, '#9fc8ff', 1.6, 2.2, [0.1, 0.5, 0.35]);
     pointLight(g, '#7f9cff', 18, 9, [-5, 3, -4]);
     kid = A.villager(g, '#f2c230', 'cap', 0.95); kid.position.set(2.6, 0.1, 7.4); kid.rotation.y = Math.PI;
-    actor(kid, { body: '#f2c230', trim: '#3d6fb0', hair: '#6a4426', hat: 'cap' });
+    actor(kid, { body: '#f2c230', trim: '#3d6fb0', hair: '#6a4426', hat: 'cap', capCol: '#3d6fb0', pants: '#3d6fb0', boots: '#e8e8e8' });
     umbrella = new THREE.Group(); kid.add(umbrella); umbrella.position.set(0, 0.62, 0);
     H.put(umbrella, new THREE.ConeGeometry(0.42, 0.22, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#2f7fd0', roughness: 0.4, side: THREE.DoubleSide }), [0, 0.32, 0]);
     H.put(umbrella, new THREE.CylinderGeometry(0.01, 0.01, 0.42, 6), '#ddd', [0, 0.15, 0]);
@@ -218,9 +218,9 @@
     for (const s of [-1, 1]) H.box(crib, 0.1, 0.7, 0.9, '#a4774c', [s * 0.7, 0.35, 0], 0.04, [0, 0, s * 0.1]);
     // parents
     mother = A.villager(g, '#5f8fb0', 'hair', 2.0); mother.position.set(0.1, 0, 0.1); mother.rotation.set(0.32, 0.05, 0);
-    actor(mother, { body: '#5f8fb0', trim: '#f0e2c4', hair: '#b98a4e', hat: 'long' });
+    actor(mother, { body: '#5f8fb0', trim: '#f0e2c4', hair: '#b98a4e', hat: 'hair', style: 'long', outfit: 'apron' });
     father = A.villager(g, '#5b6676', 'hair', 2.2); father.position.set(-1.7, 0, -1.2); father.rotation.y = 0.6;
-    actor(father, { body: '#6b5a44', trim: '#d9c49a', hair: '#3b2a1e' });
+    actor(father, { body: '#6b5a44', trim: '#d9c49a', hair: '#3b2a1e', beard: '#3b2a1e', cape: '#7a2a2a' });
     // the boy at five, a sister, a mother in the yard are built in their own sets
     kid1 = A.villager(g, PAL.accent, 'hair', 0.75); kid1.position.set(1.4, 0, 1.6); kid1.rotation.y = -0.9; kid1.visible = false;
     actor(kid1, KAY);
@@ -238,7 +238,7 @@
     for (let i = 0; i < 7; i++) H.box(land, 0.08, 0.5, 0.08, PAL.timber, [-4 + i * 0.9, 0.25, 2.9], 0.02);
     H.box(land, 6, 0.06, 0.06, PAL.timber, [-1.3, 0.42, 2.9], 0.02);
     motherYard = A.villager(land, '#5f8fb0', 'hair', 1.05); motherYard.position.set(0.6, 0, 0.6); motherYard.rotation.y = 0.5;
-    actor(motherYard, { body: '#5f8fb0', trim: '#f0e2c4', hair: '#b98a4e', hat: 'long' }, () => ({ carry: 'baby' }));
+    actor(motherYard, { body: '#5f8fb0', trim: '#f0e2c4', hair: '#b98a4e', hat: 'hair', style: 'long', outfit: 'dress' }, () => ({ carry: 'baby' }));
     babyMira = new THREE.Object3D(); motherYard.add(babyMira);
     kid3 = A.villager(land, PAL.accent, 'hair', 0.6); kid3.position.set(1.2, 0, 0.9); kid3.rotation.y = -0.6;
     actor(kid3, KAY);
@@ -253,7 +253,7 @@
     for (const [x, z] of [[-2.2, -1.4], [-1.4, -1.6], [2.3, -1.2]]) H.box(land, 0.9, 0.6, 0.6, '#d9b45a', [x, 0.3, z], 0.15);
     H.tree(land, 3.2, 1.6, 1.5, 'fir'); H.tree(land, -3.2, 1.2, 1.2, 'round');
     kid5 = A.villager(land, PAL.accent, 'hair', 0.72); kid5.position.set(0, 0, 0.3); kid5.rotation.y = 0.2;
-    actor(kid5, KAY, () => ({ pose: 'atk', frame: 0 }));
+    actor(kid5, KAY, (clk) => ({ pose: 'atk', atk: (clk * 2.5) % 1, held: 'wood' }));
     orb = H.put(land, new THREE.SphereGeometry(0.16, 20, 14), new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: PAL.mana, emissiveIntensity: 2.2, roughness: 0.2 }), [0.12, 0.85, 0.62], null, false);
     orbLight = pointLight(land, PAL.mana, 6, 6, [0.12, 0.9, 0.8]);
     sets.barnLights = [K.sun(S, { pos: [1600 + 6, 6, 8], target: [1600, 0, 0], color: '#ff9a6a', power: 0, size: 8, mapSize: 1024 })];

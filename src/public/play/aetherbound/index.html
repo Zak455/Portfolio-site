@@ -422,7 +422,7 @@ body.paused #hotbar,body.paused #prompt,body.paused .hud-bl,body.paused #touch,b
 
 <div id="title"><div class="tcard frame">
   <svg class="crest" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M28 12v26M22 32h12M28 38v6M18 20l10-8 10 8"/></svg>
-  <div class="tag">CHAPTER 1 · CHILDHOOD</div>
+  <div class="tag" id="titleTag">CHAPTER 1 · CHILDHOOD</div>
   <h1>AETHER<span>BOUND</span></h1>
   <div class="sub">You died in 2026 with a mostly blank life. You wake up as a baby in a frontier village, with your memories, magic, and a cold System that records everything you do.</div>
   <div class="menu">
@@ -516,14 +516,14 @@ body.paused #hotbar,body.paused #prompt,body.paused .hud-bl,body.paused #touch,b
 </div>
 
 <div id="end" hidden>
-  <div class="tag">CHAPTER 1 COMPLETE</div>
-  <h2>CHILDHOOD</h2>
-  <p>Mira is home. Sable is gone. And the Ledger has started writing about Kayden Break with something like interest.</p>
+  <div class="tag" id="endTag">CHAPTER 1 COMPLETE</div>
+  <h2 id="endH">CHILDHOOD</h2>
+  <p id="endP">Mira is home. Sable is gone. And the Ledger has started writing about Kayden Break with something like interest.</p>
   <div id="endStats"></div>
   <div class="small"><b>Skills:</b> <span id="endSkills"></span></div>
   <div class="small"><b>Abilities:</b> <span id="endAbilities"></span></div>
-  <p>Chapter 2: Youth. Coming later.</p>
-  <div class="menu"><button class="btn" id="btnRestart">Start a new life</button></div>
+  <p id="endNext">Chapter 2: Youth. Six years later.</p>
+  <div class="menu"><button class="btn" id="btnCh2">Begin Chapter 2</button><button class="btn ghost" id="btnRestart">Start a new life</button></div>
 </div>
 
 <script src="js/data.js"></script>

@@ -110,7 +110,7 @@
     if (Math.abs(e.kb.x) + Math.abs(e.kb.y) > 1) { moveBody(e, e.kb.x * dt, e.kb.y * dt, e.r * 0.6); e.kb.x *= 0.86; e.kb.y *= 0.86; }
     const dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy);
     const aggro = e.d.aggro * (g.aggroMult || 1);
-    if (!e.aware && dist < aggro && g.alive) { e.aware = true; if (e.type === 'wolf' || e.type === 'alpha') AB.Audio.sfx('howl'); }
+    if (!e.aware && dist < aggro && g.alive) { e.aware = true; if (e.d.kind === 'beast') AB.Audio.sfx('howl'); }
     if (e.aware && dist > aggro * 2.4) e.aware = false;
     e.atkCd -= dt;
     let sp = e.d.speed;
@@ -122,7 +122,7 @@
       return;
     }
     // Slimes hop.
-    if (e.type === 'slime') {
+    if (e.d.kind === 'slime') {
       const hop = (Math.sin(e.t * 5) + 1) / 2;
       sp *= hop * 1.8;
     }
@@ -132,12 +132,12 @@
     } else if (dist > e.r + 12) {
       moveBody(e, dx / dist * sp * dt, dy / dist * sp * dt, e.r * 0.6);
     }
-    if (e.type !== 'slime' && e.atkCd <= 0 && dist < 110 && dist > 30 && e.lunge <= 0) {
+    if (e.d.kind !== 'slime' && e.atkCd <= 0 && dist < 110 && dist > 30 && e.lunge <= 0) {
       e.lunge = 0.22; e.lx = dx / dist; e.ly = dy / dist; e.atkCd = e.d.boss ? 1.3 : 1.8;
     }
-    if (dist < e.r + p.r + 4 && (e.type === 'slime' ? e.atkCd <= 0 : e.lunge > 0 || e.atkCd <= 0)) {
+    if (dist < e.r + p.r + 4 && (e.d.kind === 'slime' ? e.atkCd <= 0 : e.lunge > 0 || e.atkCd <= 0)) {
       g.hurtPlayer(e.d.dmg, e);
-      e.atkCd = Math.max(e.atkCd, e.type === 'slime' ? 1.2 : 0.9);
+      e.atkCd = Math.max(e.atkCd, e.d.kind === 'slime' ? 1.2 : 0.9);
       e.lunge = 0;
     }
     // Alpha calls the pack at 60% and 30%.
@@ -157,7 +157,7 @@
     ctx.save(); ctx.translate(e.x, e.y);
     const fl = e.flash > 0;
     ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 3, e.r * 1.1, e.r * 0.45, 0, 0, 7); ctx.fill();
-    if (e.type === 'slime') {
+    if (e.d.kind === 'slime') {
       const sq = 1 + Math.sin(e.t * 5) * 0.12;
       ctx.fillStyle = fl ? '#e8e1d3' : e.d.color;
       ctx.beginPath(); ctx.ellipse(0, -e.r * 0.8 / sq, e.r * sq, e.r * 0.85 / sq, 0, 0, 7); ctx.fill();

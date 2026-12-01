@@ -369,6 +369,14 @@
       if (h.k === 0) { ctx.fillStyle = '#b8c8b0'; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 4, y - 4 + Math.sin(a) * 3, 4, 2, a, 0, 7); ctx.fill(); } }
       else if (h.k === 1) { ctx.fillStyle = '#2a4a22'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, 7); ctx.fill(); ctx.fillStyle = '#6a2a6a'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x - 3 + (i % 2) * 6, y - 6 + (i > 1 ? 5 : 0), 2.2, 0, 7); ctx.fill(); } }
       else { ctx.fillStyle = '#d8cfb0'; ctx.fillRect(x - 1.5, y - 6, 3, 6); ctx.fillStyle = '#9a3a2a'; ctx.beginPath(); ctx.ellipse(x, y - 7, 6, 4, 0, Math.PI, 0); ctx.fill(); }
+      // a glitter that blinks above the herb every few seconds
+      const per = 2.6 + (x * 7 + y * 13) % 20 / 10, ph = (st.t + (x * 0.37 + y * 0.11) % 5) % per, k = ph < 0.75 ? Math.sin(Math.PI * ph / 0.75) : 0;
+      if (k > 0) {
+        const sx = x + Math.sin(Math.floor((st.t + x) / per) * 7.1 + y) * 5, sy = y - 16, r = 6 * k;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,244,200,${0.9 * k})`;
+        ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * 0.18, sy - r * 0.18); ctx.lineTo(sx + r, sy); ctx.lineTo(sx + r * 0.18, sy + r * 0.18); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * 0.18, sy + r * 0.18); ctx.lineTo(sx - r, sy); ctx.lineTo(sx - r * 0.18, sy - r * 0.18); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
     }
   };
 

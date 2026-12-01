@@ -53,10 +53,27 @@ AB.ENEMIES = {
   slime: { name: 'Bog Slime', lvl: 1, hp: 14, dmg: 4, speed: 38, aggro: 120, xp: 3, color: '#5f9a4a', r: 11, kind: 'slime' },
   wolf:  { name: 'Ash Wolf',  lvl: 4, hp: 34, dmg: 8, speed: 92, aggro: 190, xp: 8, color: '#55555e', r: 13, kind: 'beast' },
   alpha: { name: 'Ash Wolf Alpha', lvl: 9, hp: 220, dmg: 14, speed: 104, aggro: 260, xp: 40, color: '#3b3b44', r: 22, kind: 'beast', boss: true },
+  // Chapter 2: the Ashblight has reached the river. Same creatures, greyed and hardened by it.
+  ashslime:   { name: 'Ashen Slime',   lvl: 5, hp: 38, dmg: 8,  speed: 44,  aggro: 140, xp: 9,  color: '#8a7f98', r: 12, kind: 'slime' },
+  blightwolf: { name: 'Blighted Wolf', lvl: 8, hp: 72, dmg: 12, speed: 100, aggro: 210, xp: 16, color: '#3e3648', r: 14, kind: 'beast' },
 };
+
+// Chapter 2 · Youth (ages 12-15). Outline:
+//   Part 1 (built): Thornwick, six years on. Sable's letter (the first hint that others came through from
+//     2026), Garrick's steel trial, the first timed Directive you can refuse, and Mira at the Ashwood edge.
+//   Part 2 (next): Greyhollow, a march fort and mining town on the north road where Garrick's company holds
+//     the line. The Ashblight is in the mines. New: Ash Wisps, blighted miners, a mine-shaft dungeon.
+//   Boss: the Hollow Stag, the old forest lord of the Ashwood, hollowed out by the blight.
+//   Threads planted for later: the man at Varn's Ford who asked for a phone, the sealed Ledger entry on
+//     Mira, and the black trees past the stone circle that hum her name.
 
 // Quests. Each step has a check, read by the quest system each frame.
 AB.QUESTS = [
+  // Chapter 2 · Youth, part 1
+  { id: 'q2_letter', kind: 'Earthborn', title: 'A letter from Sable',  text: 'Your mother has something for you.', reward: '???' },
+  { id: 'q2_steel',  kind: 'World',     title: 'Steel, not water',     text: 'Kill 4 creatures east of the river with the sword. Casting resets the count.', reward: "Garrick's respect" },
+  { id: 'q2_ash',    kind: 'Directive', title: 'Purge the ash',        text: 'Kill 6 Ashen Slimes before the time runs out.', reward: '+1 stat point' },
+  { id: 'q2_dusk',   kind: 'World',     title: 'Where Mira goes',      text: 'Mira did not come home. Find her.', reward: '?' },
   { id: 'q_walk',   kind: 'Directive', title: 'Stand on your own feet', text: 'Walk to your mother in the garden.', reward: '+1 stat point' },
   { id: 'q_water',  kind: 'World',     title: "Mother's lesson",        text: 'Cast Water Bolt 10 times. [K / right-click]', reward: 'Healing Magic' },
   { id: 'q_sword',  kind: 'World',     title: "Father's drills",        text: 'Hit the training dummy 20 times. [J / left-click]', reward: 'Wooden sword upgrade' },

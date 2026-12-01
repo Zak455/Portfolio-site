@@ -1,7 +1,7 @@
 // Aetherbound: hand-drawn pixel sprites that stand in the 3D diorama (the "2.5D pixel art" look).
 // Each character owns a tiny canvas that is redrawn only when its drawing changes (pose, frame, facing,
 // tool). The canvas is shown on a camera-facing card that is lit by the scene and casts a real shadow.
-// Sprites step (walk 4 frames at 8 fps, idle 2 frames); everything else in the world still glides.
+// Sprites step (walk 6 frames, idle 12 with a breath and a blink, plus attack, cast, heal, dash and hurt poses).
 (function () {
   const AB = window.AB = window.AB || {};
   const SP = AB.Sprites = {};
@@ -40,121 +40,418 @@
     ctx.putImageData(im, 0, 0);
   }
 
-  // ------------------------------------------------------------------ people (20 x 30 px)
-  // look: { body, trim, hair, skin, hat: 'hair'|'cap'|'helmet'|'wizard'|'hood', small }
-  const PW = 20, PH = 30;
+  // drawing helpers shared by every sprite: a pixel rect, a Bresenham line with a square brush, a filled ellipse
+  function pen(g) {
+    const P = (x, y, w, h, col) => { if (w <= 0 || h <= 0) return; g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const line = (x0, y0, x1, y1, col, wd = 1) => {
+      x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+      const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, o = (wd - 1) >> 1;
+      let e = dx + dy; g.fillStyle = col;
+      for (let n = 0; n < 200; n++) { g.fillRect(x0 - o, y0 - o, wd, wd); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+    };
+    const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / (ry + 0.5)) ** 2))); P(cx - hw, cy + y, hw * 2 + 1, 1, col); } };
+    return { P, line, ell };
+  }
+  const tint = (g, w, h, col) => { g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; };
+
+  // ------------------------------------------------------------------ people (32 x 48 px)
+  // look: { body, trim, hair, skin, pants, boots, belt, eye,
+  //         hat: 'hair'|'cap'|'helmet'|'wizard'|'hood'  (old 'long' still means long hair),
+  //         style: 'short'|'messy'|'long'|'pigtails'|'bun'|'bald',
+  //         outfit: 'tunic'|'dress'|'apron'|'robe'|'armor'|'overalls'|'coat',
+  //         beard, cape, bag, staff, capCol, hatCol }
+  // state: { dir: 'front'|'side'|'back', flip, frame, pose: 'idle'|'walk'|'atk'|'crouch'|'cast'|'heal'|'dash'|'hurt',
+  //          atk (0 wind-up .. 1 follow-through), held: 'wood'|'iron'|'axe', backA, backB, carry, flash }
+  const PW = 32, PH = 48, FY = 42;              // FY: bottom row of the boots
+  // walk: 6 frames. a / b are the two legs: foot offset forward (side view) and how far the foot is lifted
+  const WALK = { ax: [3, 1, -1, -3, -1, 1], al: [0, 0, 0, 0, 2, 1], bx: [-3, -1, 1, 3, 1, -1], bl: [0, 2, 1, 0, 0, 0], bob: [1, 0, 0, 1, 0, 0], arm: [-2, -1, 1, 2, 1, -1] };
+  const STEEL = ramp('#a3acb6'), GOLD = '#d8b45a', BLUSH = '#e99a8c', MOUTH = '#8a4a3a', RIB = '#e0587a';
+
   function drawPerson(c, look, st) {
     const g = c.ctx; g.clearRect(0, 0, PW, PH);
-    const B = ramp(look.body), T = ramp(look.trim || '#e8e1d3'), Hh = ramp(look.hair || '#5a3a26'), S = ramp(look.skin || '#f2c8a2'), BOOT = ramp('#4a3428');
-    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-    const dir = st.dir, f = st.frame | 0, walk = st.pose === 'walk', atk = st.pose === 'atk';
-    const bob = st.pose === 'crouch' ? 3 : walk ? (f % 2) : (st.pose === 'idle' && f === 1 ? 1 : 0);
-    const oy = 4 + bob;                         // top of head
-    const lg = walk ? [0, 2, 0, -2][f] : 0;     // stride
-    // legs
-    if (dir === 'side') {
-      px(8 - (lg > 0 ? 1 : 0), oy + 18, 2, 4 - Math.max(0, -lg) / 2, B[0]); px(10 + (lg > 0 ? 1 : 0), oy + 18, 2, 4 - Math.max(0, lg) / 2, B[0]);
-      px(7 - lg / 2, oy + 21, 3, 2, BOOT[1]); px(10 + lg / 2, oy + 21, 3, 2, BOOT[0]);
-    } else {
-      px(7, oy + 18, 2, 3 - (lg > 0 ? 1 : 0), B[0]); px(11, oy + 18, 2, 3 - (lg < 0 ? 1 : 0), B[0]);
-      px(6, oy + 21 - (lg > 0 ? 1 : 0), 3, 2, BOOT[1]); px(11, oy + 21 - (lg < 0 ? 1 : 0), 3, 2, BOOT[1]);
-    }
-    // tool on the back (drawn behind the body for front and side views)
-    const back = (tool) => {
-      if (!tool) return;
-      if (tool === 'axe') { if (dir === 'front') { px(4, oy + 5, 1, 7, '#7a5238'); px(2, oy + 4, 3, 2, '#9aa2aa'); } else if (dir === 'side') { px(6, oy + 6, 1, 8, '#7a5238'); px(5, oy + 5, 3, 2, '#9aa2aa'); } }
-      else { const bl = tool === 'iron' ? ['#c9ccd1', '#8c9096'] : ['#d6a66a', '#a07648']; if (dir === 'front') { px(14, oy + 4, 2, 2, '#7a5238'); px(13, oy + 6, 4, 1, '#5a3a26'); } else if (dir === 'side') { px(5, oy + 3, 1, 3, '#7a5238'); px(5, oy + 6, 1, 9, bl[0]); px(6, oy + 7, 1, 7, bl[1]); } }
-    };
-    if (dir !== 'back') { back(st.backA); back(st.backB); }
-    // body / tunic
-    if (dir === 'side') { px(7, oy + 9, 6, 9, B[1]); px(7, oy + 9, 1, 9, B[0]); px(12, oy + 10, 1, 7, B[2]); px(7, oy + 15, 6, 1, T[1]); }
-    else { px(5, oy + 9, 10, 9, B[1]); px(5, oy + 9, 1, 9, B[0]); px(14, oy + 9, 1, 9, B[0]); px(6, oy + 10, 2, 6, B[2]); px(5, oy + 15, 10, 1, T[1]); if (dir === 'front') px(9, oy + 9, 2, 2, T[2]); }
-    // arms
-    const sw = walk ? [0, 1, 0, -1][f] : 0;
-    if (dir === 'side') {
-      if (atk) { px(12, oy + 10, 4, 2, B[1]); px(16, oy + 10, 1, 2, S[1]); }
-      else { px(9, oy + 10 + sw, 2, 5, B[0]); px(9, oy + 15 + sw, 2, 1, S[1]); }
-    } else {
-      px(3, oy + 10 - sw, 2, 6, B[0]); px(3, oy + 16 - sw, 2, 1, S[1]);
-      if (atk && dir === 'front') { px(15, oy + 9, 2, 4, B[0]); px(15, oy + 8, 2, 1, S[1]); }
-      else { px(15, oy + 10 + sw, 2, 6, B[0]); px(15, oy + 16 + sw, 2, 1, S[1]); }
-    }
-    // head
-    if (dir === 'back') { px(6, oy, 8, 9, Hh[1]); px(6, oy, 8, 1, Hh[2]); px(6, oy + 8, 8, 1, Hh[0]); px(7, oy + 9, 6, 1, S[0]); }
-    else if (dir === 'side') { px(7, oy, 7, 9, S[1]); px(7, oy + 7, 7, 2, S[0]); px(12, oy + 4, 1, 2, '#2a1d1a'); px(7, oy, 7, 3, Hh[1]); px(7, oy, 3, 7, Hh[1]); px(8, oy, 5, 1, Hh[2]); }
-    else { px(6, oy, 8, 9, S[1]); px(6, oy + 7, 8, 2, S[0]); px(7, oy + 4, 2, 2, '#2a1d1a'); px(11, oy + 4, 2, 2, '#2a1d1a'); px(7, oy + 4, 1, 1, '#ffffff'); px(11, oy + 4, 1, 1, '#ffffff'); px(9, oy + 7, 2, 1, S[0]); px(6, oy, 8, 3, Hh[1]); px(6, oy, 1, 6, Hh[1]); px(13, oy, 1, 6, Hh[1]); px(7, oy, 6, 1, Hh[2]); }
-    // headwear
-    if (look.hat === 'cap') { const C = ramp(look.body); px(5, oy - 1, 10, 3, C[1]); px(6, oy - 2, 8, 1, C[2]); if (dir === 'front') px(5, oy + 2, 10, 1, C[0]); else if (dir === 'side') px(12, oy + 2, 4, 1, C[0]); }
-    if (look.hat === 'helmet') { const M = ramp('#9aa3ad'); px(5, oy - 1, 10, 4, M[1]); px(6, oy - 2, 8, 1, M[2]); px(5, oy + 2, 10, 1, M[0]); }
-    if (look.hat === 'wizard') { const W = ramp('#4a3f6b'); px(4, oy, 12, 2, W[1]); px(6, oy - 3, 8, 3, W[1]); px(8, oy - 6, 5, 3, W[1]); px(10, oy - 8, 3, 2, W[2]); px(6, oy - 1, 8, 1, ramp('#c8a038')[1]); }
-    if (look.hat === 'long') { if (dir === 'back') px(6, oy + 8, 8, 4, Hh[1]); else if (dir === 'side') px(7, oy + 3, 3, 9, Hh[1]); else { px(5, oy + 1, 2, 11, Hh[1]); px(13, oy + 1, 2, 11, Hh[1]); px(5, oy + 11, 2, 1, Hh[0]); px(13, oy + 11, 2, 1, Hh[0]); } }
-    if (look.hat === 'hood') { px(5, oy - 1, 10, 4, B[0]); px(5, oy, 2, 8, B[0]); px(13, oy, 2, 8, B[0]); }
-    if (dir === 'back') { back(st.backA); back(st.backB); }
-    // things carried in the arms (the opening): a swaddled baby, a lit phone
-    if (st.carry === 'baby' && dir !== 'back') { const P = ramp('#f2a7c0'), x = dir === 'side' ? 9 : 6, wd = dir === 'side' ? 6 : 8; px(x, oy + 11, wd, 4, P[1]); px(x, oy + 11, wd, 1, P[2]); px(x, oy + 14, wd, 1, P[0]); px(x + (dir === 'side' ? 3 : 1), oy + 11, 3, 2, S[1]); }
-    if (st.carry === 'phone' && dir !== 'back') { px(dir === 'side' ? 13 : 8, oy + 12, 3, 4, '#2a2f3a'); px(dir === 'side' ? 13 : 8, oy + 12, 2, 3, '#d8efff'); }
-    // tool in hand
-    if (st.held) {
-      const metal = st.held === 'iron' || st.held === 'axe', blade = st.held === 'iron' ? ['#e4e7ea', '#9aa0a6'] : ['#d6a66a', '#a07648'];
-      if (atk) {
-        const k = st.atk || 0;  // 0 = raised, 1 = follow-through
-        if (dir === 'side') {
-          if (k < 0.5) { px(15, oy - 3, 1, 12, blade[0]); px(16, oy - 2, 1, 10, blade[1]); }
-          else { px(16, oy + 10, 4, 1, blade[0]); px(16, oy + 11, 4, 1, blade[1]); g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(14, oy + 3, 1, 7); g.fillRect(15, oy + 2, 3, 1); }
-          if (st.held === 'axe') px(k < 0.5 ? 14 : 19, k < 0.5 ? oy - 4 : oy + 9, 3, 3, '#9aa2aa');
-        } else if (dir === 'front') {
-          if (k < 0.5) { px(16, oy - 4, 1, 12, blade[0]); px(17, oy - 3, 1, 10, blade[1]); }
-          else { px(10, oy + 17, 9, 1, blade[0]); px(10, oy + 18, 9, 1, blade[1]); g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(17, oy + 6, 1, 10); }
-          if (st.held === 'axe') px(k < 0.5 ? 15 : 9, k < 0.5 ? oy - 5 : oy + 16, 3, 3, '#9aa2aa');
-        } else { px(9, oy - 6, 2, 7, blade[0]); }
-      } else if (dir !== 'back') {
-        const hx = dir === 'side' ? 10 : 15, hy = oy + 15;
-        if (st.held === 'axe') { px(hx, hy - 2, 1, 7, '#7a5238'); px(hx + 1, hy + 3, 2, 2, '#9aa2aa'); }
-        else { px(hx, hy, 1, 1, '#5a3a26'); px(hx + (dir === 'side' ? 1 : 0), hy + 1, 1, 6, blade[0]); }
+    const { P, line } = pen(g), fx = [];
+    const B = ramp(look.body), T = ramp(look.trim || '#e8e1d3'), Hh = ramp(look.hair || '#5a3a26'), S = ramp(look.skin || '#f2c8a2');
+    const outfit = look.outfit || 'tunic', style = look.style || (look.hat === 'long' ? 'long' : 'short');
+    const PN = outfit === 'overalls' ? B : ramp(look.pants || '#5b4a3e'), BOOT = ramp(look.boots || '#4a3428'), BELT = ramp(look.belt || '#6b4a30');
+    const EYE = look.eye || '#2a1d1a';
+    const dir = st.dir || 'front', side = dir === 'side', back = dir === 'back', front = dir === 'front';
+    const pose = st.pose || 'idle', f = st.frame | 0, walk = pose === 'walk', atk = pose === 'atk', crouch = pose === 'crouch';
+    const wf = walk ? f % 6 : 0, idf = f % 12;
+    const bob = walk ? WALK.bob[wf] : pose === 'idle' ? (idf >= 4 && idf < 9 ? 1 : 0) : crouch ? 5 : (pose === 'dash' || pose === 'hurt') ? 1 : 0;
+    const blink = (pose === 'idle' && idf === 10) || pose === 'heal';
+    const q = atk ? ((st.atk || 0) < 0.3 ? 0 : (st.atk || 0) < 0.65 ? 1 : 2) : -1;     // swing phase
+    const oy = 7 + bob, ty = oy + 15, hip = oy + 27;                                       // head top, torso top, hip
+    const lean = side ? (pose === 'dash' ? 2 : pose === 'hurt' ? -1 : q >= 1 ? 1 : 0) : 0;  // upper body lean (side view)
+    const armSw = walk ? WALK.arm[wf] : 0;
+    const longSkirt = outfit === 'robe', skirt = outfit === 'dress' || outfit === 'apron' || longSkirt;
+
+    // ---- pieces
+    const weapon = (kind, hx, hy, tx, tyy) => {
+      const L = Math.hypot(tx - hx, tyy - hy) || 1, ux = (tx - hx) / L, uy = (tyy - hy) / L, nx = -uy, ny = ux;
+      if (kind === 'axe') {
+        line(hx - ux * 2, hy - uy * 2, tx, tyy, '#7a5238', 1);
+        const ax = tx - ux * 2, ay = tyy - uy * 2;
+        line(ax + nx, ay + ny, ax + nx * 4, ay + ny * 4, STEEL[1], 3); line(ax + nx * 5 - ux, ay + ny * 5 - uy, ax + nx * 5 + ux * 2, ay + ny * 5 + uy * 2, '#e4e8ec', 1);
+      } else {
+        const bl = kind === 'iron' ? ['#eef1f4', '#959ca4'] : ['#dcae72', '#a07648'];
+        const gx = hx + ux * 2, gy = hy + uy * 2;
+        line(gx + nx, gy + ny, tx + nx * 0.4 - ux, tyy + ny * 0.4 - uy, bl[1], 1); line(gx, gy, tx, tyy, bl[0], 1);
+        line(gx - nx * 2, gy - ny * 2, gx + nx * 2, gy + ny * 2, kind === 'iron' ? GOLD : '#7a5238', 1);
+        line(hx - ux, hy - uy, hx, hy, '#5a3a26', 1);
       }
-      void metal;
-    }
-    if (st.flash) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(0, 0, PW, PH); g.globalCompositeOperation = 'source-over'; }
+    };
+    const hand = (x, y) => P(x - 1, y - 1, 3, 3, S[1]);
+    const arm = (sx, sy, hx, hy, col) => { line(sx, sy, hx, hy, col, 3); hand(hx, hy); };
+    const backItem = (tool) => {
+      if (!tool) return;
+      if (tool === 'axe') {
+        if (front) { line(25, ty - 4, 24, ty + 8, '#7a5238', 1); P(25, ty - 5, 3, 3, STEEL[1]); }
+        else if (side) { line(9, ty + 1, 11, ty + 13, '#7a5238', 1); P(7, ty, 3, 3, STEEL[1]); }
+        else { line(9, ty - 3, 12, ty + 11, '#7a5238', 1); P(7, ty - 4, 3, 3, STEEL[1]); }
+        return;
+      }
+      const sh = ['#7a5238', '#5a3a26'];
+      if (front) { line(8, ty - 3, 9, ty + 1, sh[1], 2); P(7, ty - 4, 4, 1, tool === 'iron' ? GOLD : '#7a5238'); }
+      else if (side) { line(10, ty - 2, 8, ty + 12, sh[0], 2); P(9, ty - 3, 3, 1, tool === 'iron' ? GOLD : '#7a5238'); }
+      else { line(23, ty - 3, 11, ty + 13, sh[0], 2); line(24, ty - 2, 12, ty + 14, sh[1], 1); P(22, ty - 4, 4, 1, tool === 'iron' ? GOLD : '#7a5238'); }
+    };
+    const cape = (behind) => {
+      if (!look.cape) return;
+      const C = ramp(look.cape), fl = walk ? (wf % 3 === 0 ? 0 : 1) : 0;
+      if (back && !behind) { P(8, ty - 1, 16, 17 - fl, C[1]); P(8, ty - 1, 16, 1, C[2]); for (const x of [11, 16, 20]) P(x, ty + 3, 1, 12 - fl, C[0]); P(8, ty + 15 - fl, 16, 1, C[0]); }
+      else if (front && behind) { P(7, ty, 2, 15, C[0]); P(23, ty, 2, 15, C[0]); }
+      else if (side && behind) { P(7 - fl, ty, 4, 15, C[1]); P(7 - fl, ty, 1, 15, C[0]); P(7 - fl, ty + 14, 4, 1, C[0]); }
+    };
+
+    const legs = () => {
+      if (longSkirt) { // only boot tips show under a robe
+        if (side) { const s = walk ? WALK.ax[wf] : 0; P(14 + s, FY - 1, 5, 2, BOOT[1]); P(14 - s, FY - 1, 4, 2, BOOT[0]); }
+        else { const l = walk ? WALK.al[wf] : 0, r = walk ? WALK.bl[wf] : 0; P(11, FY - 1 - l, 4, 2, BOOT[1]); P(17, FY - 1 - r, 4, 2, BOOT[1]); }
+        return;
+      }
+      if (crouch) {
+        if (side) { line(14, hip, 19, hip, PN[1], 3); line(19, hip, 18, FY - 2, PN[1], 3); P(17, FY - 2, 5, 3, BOOT[1]); P(12, FY - 2, 5, 3, BOOT[0]); }
+        else { P(8, hip - 1, 6, FY - 2 - hip + 1, PN[1]); P(18, hip - 1, 6, FY - 2 - hip + 1, PN[1]); P(8, FY - 2, 6, 3, BOOT[1]); P(18, FY - 2, 6, 3, BOOT[1]); }
+        return;
+      }
+      if (side) {
+        let ax = walk ? WALK.ax[wf] : 0, bx = walk ? WALK.bx[wf] : 0, al = walk ? WALK.al[wf] : 0, bl = walk ? WALK.bl[wf] : 0;
+        if (pose === 'dash') { ax = -5; bx = 3; al = 1; bl = 1; }
+        else if (atk || pose === 'cast') { ax = 3; bx = -3; }
+        else if (pose === 'hurt') { ax = 2; bx = -1; }
+        const leg = (dx, lift, col, bc) => {
+          const bot = FY - 3 - lift, x0 = 14;
+          for (let y = hip; y <= bot; y++) P(x0 + Math.round(dx * (y - hip) / Math.max(1, bot - hip)), y, 3, 1, col);
+          P(x0 + dx - 1, bot + 1, 5, 3, bc); P(x0 + dx + 4, bot + 3, 1, 1, bc); P(x0 + dx - 1, bot + 1, 5, 1, BOOT[2]);
+        };
+        leg(bx, bl, PN[0], BOOT[0]); leg(ax, al, PN[1], BOOT[1]);
+      } else {
+        const l = walk ? WALK.al[wf] : 0, r = walk ? WALK.bl[wf] : 0;
+        const spread = (atk || pose === 'hurt') ? 1 : 0;
+        P(11 - spread, hip, 4, FY - 2 - hip - l, PN[1]); P(11 - spread, hip, 1, FY - 2 - hip - l, PN[0]);
+        P(17 + spread, hip, 4, FY - 2 - hip - r, PN[1]); P(20 + spread, hip, 1, FY - 2 - hip - r, PN[0]);
+        P(10 - spread, FY - 2 - l, 5, 3, BOOT[1]); P(10 - spread, FY - 2 - l, 5, 1, BOOT[2]);
+        P(17 + spread, FY - 2 - r, 5, 3, BOOT[1]); P(17 + spread, FY - 2 - r, 5, 1, BOOT[2]);
+      }
+    };
+
+    const torso = () => {
+      const tx = side ? 11 : 10, tw = side ? 10 : 12;
+      // skirts and robes flare from the waist (or chest, for a robe) over the legs
+      if (skirt) {
+        const top = longSkirt ? ty + 2 : ty + 8, bot = longSkirt ? FY - 1 : FY - 4, sway = walk ? Math.sign(WALK.ax[wf]) : 0;
+        for (let y = top; y <= bot; y++) {
+          const k = Math.floor((y - top) / (longSkirt ? 4 : 3)), x0 = tx - k + (y > bot - 3 ? sway : 0), w = tw + 2 * k;
+          P(x0, y, w, 1, B[1]); P(x0, y, 1, 1, B[0]); P(x0 + w - 1, y, 1, 1, B[0]);
+          if (!side && (y - top) % 4 === 2) { P(x0 + 3, y, 1, 1, B[0]); P(x0 + w - 4, y, 1, 1, B[0]); }
+        }
+        const kb = Math.floor((bot - top) / (longSkirt ? 4 : 3));
+        P(tx - kb + sway, bot, tw + 2 * kb, 1, T[1]);
+        if (longSkirt && front) P(15, ty + 3, 2, bot - ty - 3, T[1]);
+      }
+      P(tx, ty, tw, 12, B[1]); P(tx + 1, ty - 1, tw - 2, 1, B[1]);
+      if (side) { P(tx, ty, 1, 12, B[0]); P(tx + tw - 1, ty + 1, 1, 6, B[2]); }
+      else { P(tx, ty, 1, 12, B[0]); P(tx + tw - 1, ty, 1, 12, B[0]); if (front) P(tx + 2, ty + 1, 2, 6, B[2]); }
+      if (outfit === 'armor') {
+        if (back) { P(tx + 1, ty, tw - 2, 8, STEEL[1]); P(tx + 1, ty, tw - 2, 1, STEEL[2]); }
+        else {
+          P(tx + 1, ty, tw - 2, 8, STEEL[1]); P(tx + 2, ty + 1, 2, 5, STEEL[2]); P(tx + 1, ty + 7, tw - 2, 1, STEEL[0]);
+          if (front) { P(14, ty + 1, 4, 10, B[1]); P(14, ty + 1, 4, 1, T[1]); P(15, ty + 3, 2, 2, GOLD); }
+        }
+        P(tx, ty + 9, tw, 3, STEEL[0]); for (let x = tx; x < tx + tw; x += 2) P(x, ty + 10, 1, 1, STEEL[1]);
+        if (!side) { P(tx - 3, ty - 1, 5, 4, STEEL[1]); P(tx - 3, ty - 1, 5, 1, STEEL[2]); P(tx + tw - 2, ty - 1, 5, 4, STEEL[1]); P(tx + tw - 2, ty - 1, 5, 1, STEEL[2]); }
+        else { P(tx + 2, ty - 1, 6, 4, STEEL[1]); P(tx + 2, ty - 1, 6, 1, STEEL[2]); }
+      } else if (outfit === 'overalls') {
+        const Sh = T; P(tx, ty, tw, 4, Sh[1]); if (side) P(tx, ty, 1, 4, Sh[0]); else { P(tx, ty, 1, 4, Sh[0]); P(tx + tw - 1, ty, 1, 4, Sh[0]); }
+        if (front) { P(tx + 2, ty, 1, 4, B[0]); P(tx + tw - 3, ty, 1, 4, B[0]); P(tx + 3, ty + 4, tw - 6, 3, B[2]); P(tx + 3, ty + 4, 1, 1, GOLD); P(tx + tw - 4, ty + 4, 1, 1, GOLD); }
+        else if (back) { line(tx + 2, ty, tx + tw - 3, ty + 4, B[0]); line(tx + tw - 3, ty, tx + 2, ty + 4, B[0]); }
+      } else {
+        // collar, belt, hem
+        if (front) { P(14, ty, 4, 1, T[1]); P(15, ty, 2, 2, S[0]); P(13, ty + 1, 1, 1, T[1]); P(18, ty + 1, 1, 1, T[1]); }
+        if (outfit === 'coat') { P(tx, ty, tw, 2, T[0]); if (front) { P(15, ty + 2, 2, 10, B[0]); P(14, ty + 4, 1, 1, GOLD); P(14, ty + 7, 1, 1, GOLD); } }
+        if (!skirt || outfit === 'apron' || outfit === 'dress') {
+          if (outfit !== 'coat' && !longSkirt) { P(tx, ty + 7, tw, 2, BELT[1]); P(tx, ty + 7, tw, 1, BELT[2]); if (front) P(15, ty + 7, 2, 2, GOLD); }
+        }
+        if (!skirt) P(tx, ty + 11, tw, 1, T[1]);
+        if (outfit === 'coat') P(tx, ty + 11, tw, 3, B[1]), P(tx, ty + 13, tw, 1, B[0]);
+      }
+      if (outfit === 'apron' && !back) {
+        if (front) { P(12, ty + 2, 8, 5, T[1]); P(13, ty + 9, 6, FY - 6 - ty - 9, T[1]); P(13, ty + 9, 1, FY - 6 - ty - 9, T[0]); P(12, ty + 2, 8, 1, T[2]); }
+        else P(tx + tw - 2, ty + 3, 3, FY - 6 - ty - 3, T[1]);
+      }
+      if (look.bag) {
+        const Bg = ramp(look.bag);
+        if (front) { line(11, ty, 20, ty + 8, Bg[0], 1); P(18, ty + 8, 5, 4, Bg[1]); P(18, ty + 8, 5, 1, Bg[2]); P(20, ty + 9, 1, 1, GOLD); }
+        else if (side) { P(12, ty + 7, 4, 4, Bg[1]); P(12, ty + 7, 4, 1, Bg[2]); line(13, ty, 15, ty + 7, Bg[0], 1); }
+        else line(20, ty, 11, ty + 8, Bg[0], 1);
+      }
+      if (!back) P(side ? 15 : 14, ty - 1, side ? 3 : 4, 1, S[0]);   // neck
+    };
+
+    // arms (and anything held) for the current pose; `near` false draws the far arm in side view
+    const arms = (near) => {
+      const held = st.held, Bc = B, sl = outfit === 'robe' ? 4 : 3;
+      if (side) {
+        const sx = 16, sy = ty + 1;
+        if (!near) { // far arm, mostly hidden behind the body
+          if (pose === 'heal') arm(sx - 1, sy, sx - 3, ty - 6, Bc[0]);
+          else if (atk || pose === 'cast' || pose === 'dash') arm(sx - 1, sy, sx - 4, ty + 7, Bc[0]);
+          else arm(sx - 1, sy, sx - 1 - armSw, ty + 8, Bc[0]);
+          return;
+        }
+        if (atk) {
+          const H = [[12, ty - 4, 8, ty - 15], [24, ty + 3, 31, ty + 1], [22, ty + 8, 29, ty + 16]][q];
+          arm(sx, sy, H[0], H[1], Bc[1]);
+          if (held) weapon(held, H[0], H[1], held === 'axe' ? H[0] + (H[2] - H[0]) * 0.8 : H[2], held === 'axe' ? H[1] + (H[3] - H[1]) * 0.8 : H[3]);
+          if (q === 1 && held) fx.push(() => arc(sx, sy, 15, -2.0, 0.6, '#f4f8ff', '#bfd8ff'));
+          if (q === 2 && held) fx.push(() => arc(sx, sy, 15, -0.2, 0.9, '#dfe9ff', null));
+          return;
+        }
+        if (pose === 'cast') { arm(sx, sy, 25, ty + 3, Bc[1]); fx.push(() => orb(27, ty + 3, '#e8f7ff', '#7cc6ff')); return; }
+        if (pose === 'heal') { arm(sx, sy, 19, ty - 7, Bc[1]); fx.push(() => sparkles([[19, ty - 9], [22, ty - 5], [16, ty - 12], [24, ty - 10]], '#d8ffc0', '#7fd36a')); return; }
+        if (pose === 'hurt') { arm(sx, sy, 11, ty + 4, Bc[1]); return; }
+        if (pose === 'dash') { arm(sx, sy, 10, ty + 7, Bc[1]); fx.push(() => { for (const [y, l] of [[ty + 1, 6], [ty + 6, 8], [ty + 11, 5], [oy + 5, 4]]) P(1, y, l, 1, '#bfe8ff'); }); return; }
+        if (crouch) { arm(sx, sy, 21, ty + 11, Bc[1]); return; }
+        if (st.carry === 'baby') { arm(sx, sy, 21, ty + 6, Bc[1]); const Pk = ramp('#f2a7c0'); P(16, ty + 3, 8, 5, Pk[1]); P(16, ty + 3, 8, 1, Pk[2]); P(21, ty + 3, 3, 3, S[1]); return; }
+        if (st.carry === 'phone') { arm(sx, sy, 21, ty + 5, Bc[1]); P(21, ty + 2, 3, 5, '#2a2f3a'); P(22, ty + 3, 2, 3, '#d8efff'); return; }
+        if (look.staff) { arm(sx, sy, 22, ty + 6, Bc[1]); staff(23, ty + 6); return; }   // planted out in front, clear of the face
+        const hx = sx + armSw, hy = ty + 8;
+        arm(sx, sy, hx, hy, Bc[1]);
+        if (held) weapon(held, hx, hy, hx + 6, hy + 6);
+        return;
+      }
+      // front / back: two arms
+      const L = [8, ty + 1], R = [23, ty + 1], mir = back ? -1 : 1;
+      const both = (lx, ly, rx, ry) => { arm(L[0], L[1], lx, ly, Bc[back ? 1 : 0]); arm(R[0], R[1], rx, ry, Bc[back ? 0 : 1]); };
+      if (atk) {
+        const Hs = front ? [[25, ty - 4, 27, ty - 15], [20, ty + 6, 9, ty + 13], [16, ty + 9, 7, ty + 17]] : [[24, ty - 4, 24, ty - 15], [16, ty - 4, 6, ty - 10], [9, ty + 5, 3, ty + 13]];
+        const H = Hs[q]; arm(L[0], L[1], 8, ty + 9, Bc[0]); if (back) { arm(R[0], R[1], H[0], H[1], Bc[1]); } else arm(R[0], R[1], H[0], H[1], Bc[1]);
+        if (held) weapon(held, H[0], H[1], held === 'axe' ? H[0] + (H[2] - H[0]) * 0.8 : H[2], held === 'axe' ? H[1] + (H[3] - H[1]) * 0.8 : H[3]);
+        if (q === 1 && held) fx.push(() => front ? arc(R[0], R[1], 13, -1.25, 2.5, '#f4f8ff', '#bfd8ff') : arc(16, ty + 2, 13, -0.3, -2.9, '#f4f8ff', '#bfd8ff'));
+        return;
+      }
+      if (pose === 'cast') { arm(L[0], L[1], 8, ty + 9, Bc[0]); arm(R[0], R[1], 20, ty + 7, Bc[1]); fx.push(() => orb(back ? 21 : 20, back ? ty + 2 : ty + 6, '#e8f7ff', '#7cc6ff')); return; }
+      if (pose === 'heal') { both(5, ty - 6, 26, ty - 6); fx.push(() => sparkles([[5, ty - 9], [26, ty - 9], [3, ty - 3], [28, ty - 2], [16, oy - 3]], '#d8ffc0', '#7fd36a')); return; }
+      if (pose === 'hurt') { both(4, ty + 3, 27, ty + 3); return; }
+      if (crouch) { both(8, ty + 10, 23, ty + 10); return; }
+      if (st.carry === 'baby' && front) { both(11, ty + 7, 20, ty + 7); const Pk = ramp('#f2a7c0'); P(11, ty + 4, 10, 5, Pk[1]); P(11, ty + 4, 10, 1, Pk[2]); P(11, ty + 8, 10, 1, Pk[0]); P(13, ty + 4, 4, 3, S[1]); return; }
+      if (st.carry === 'phone' && front) { both(14, ty + 7, 18, ty + 7); P(14, ty + 3, 4, 6, '#2a2f3a'); P(15, ty + 4, 2, 4, '#d8efff'); return; }
+      void mir;
+      const lw = (back ? -armSw : armSw) > 0 ? 1 : 0, rw = (back ? armSw : -armSw) > 0 ? 1 : 0;
+      P(L[0] - 1, L[1], sl, 8 + lw, Bc[0]); P(L[0] - 1, L[1], 1, 8 + lw, Bc[0]); hand(L[0], L[1] + 9 + lw);
+      P(R[0] - 1, R[1], sl, 8 + rw, Bc[1]); P(R[0] + 1, R[1], 1, 8 + rw, Bc[0]); hand(R[0], R[1] + 9 + rw);
+      if (st.held && !back) weapon(st.held, R[0], R[1] + 10 + rw, R[0] + 3, R[1] + 19 + rw);
+      if (st.held && back) weapon(st.held, L[0], L[1] + 10, L[0] - 3, L[1] + 19);
+      if (look.staff) staff(back ? L[0] - 2 : R[0] + 2, R[1] + 9);
+    };
+    const staff = (x, hy) => { line(x, hy - 18, x, FY, '#6b4a2e', 1); P(x - 1, hy - 21, 3, 3, '#9fd8ff'); fx.push(() => { P(x, hy - 22, 1, 1, '#ffffff'); }); };
+    const arc = (cx, cy, r, a0, a1, c0, c1) => { const n = Math.ceil(Math.abs(a1 - a0) * r * 1.5); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, k = i / n; P(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, c0); if (c1 && k > 0.25) P(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1), 1, 1, c1); } };
+    const orb = (x, y, c0, c1) => { P(x - 1, y - 2, 3, 5, c1); P(x - 2, y - 1, 5, 3, c1); P(x - 1, y - 1, 3, 3, c0); P(x + 3, y - 3, 1, 1, c1); P(x - 3, y + 2, 1, 1, c1); };
+    const sparkles = (pts, c0, c1) => pts.forEach(([x, y]) => { P(x, y - 1, 1, 3, c1); P(x - 1, y, 3, 1, c1); P(x, y, 1, 1, c0); });
+
+    // ---- head
+    const head = () => {
+      const R = look.beard ? ramp(look.beard) : null;
+      if (back) {
+        const bald = style === 'bald';
+        P(10, oy, 12, 14, bald ? S[1] : Hh[1]); P(9, oy + 1, 14, 12, bald ? S[1] : Hh[1]);
+        if (bald) { P(9, oy + 6, 14, 6, Hh[1]); P(12, oy + 1, 4, 1, S[2]); }
+        else { P(11, oy, 6, 1, Hh[2]); P(10, oy + 12, 12, 2, Hh[0]); for (const x of [12, 16, 19]) P(x, oy + 3, 1, 7, Hh[0]); }
+        P(8, oy + 7, 1, 3, S[0]); P(23, oy + 7, 1, 3, S[0]);
+        if (style === 'long') { P(9, oy + 12, 14, 9, Hh[1]); P(9, oy + 20, 14, 1, Hh[0]); P(13, oy + 13, 1, 7, Hh[0]); P(18, oy + 13, 1, 7, Hh[0]); }
+        if (style === 'pigtails') { for (const x of [5, 24]) { P(x, oy + 6, 3, 10, Hh[1]); P(x, oy + 15, 3, 1, Hh[0]); P(x, oy + 5, 3, 2, RIB); } }
+        if (style === 'bun') { P(13, oy - 3, 6, 4, Hh[1]); P(14, oy - 3, 3, 1, Hh[2]); }
+        if (R) { P(9, oy + 11, 2, 3, R[1]); P(21, oy + 11, 2, 3, R[1]); }
+        return;
+      }
+      if (side) {
+        P(10, oy, 12, 14, S[1]); P(9, oy + 1, 14, 12, S[1]); P(10, oy + 13, 11, 1, S[0]);
+        P(23, oy + 7, 1, 2, S[1]); P(23, oy + 8, 1, 1, S[0]);
+        eyes([18]);
+        P(19, oy + 10, 2, 1, BLUSH);
+        P(20, oy + 11, 2, pose === 'hurt' || q === 1 ? 2 : 1, MOUTH);
+        if (R) { P(16, oy + 9, 7, 4, R[1]); P(15, oy + 12, 7, 3, R[1]); P(17, oy + 14, 4, 2, R[0]); P(19, oy + 9, 4, 1, R[2]); P(21, oy + 11, 2, 1, R[0]); }
+        // hair: crown and back of the head
+        if (style !== 'bald') {
+          P(9, oy - 1, 13, 5, Hh[1]); P(9, oy, 7, 10, Hh[1]); P(18, oy + 4, 4, 1, Hh[1]); P(11, oy - 1, 6, 1, Hh[2]); P(9, oy + 9, 7, 1, Hh[0]); P(12, oy + 2, 1, 5, Hh[0]);
+          if (style === 'messy') { P(11, oy - 2, 2, 1, Hh[1]); P(15, oy - 3, 2, 2, Hh[1]); P(19, oy - 2, 2, 1, Hh[1]); P(20, oy + 4, 2, 2, Hh[1]); P(8, oy + 3, 1, 3, Hh[1]); }
+          if (style === 'long') { P(8, oy + 2, 7, 18, Hh[1]); P(8, oy + 19, 7, 1, Hh[0]); P(11, oy + 10, 1, 8, Hh[0]); }
+          if (style === 'pigtails') { P(6, oy + 6, 3, 10, Hh[1]); P(6, oy + 15, 3, 1, Hh[0]); P(6, oy + 5, 3, 2, RIB); }
+          if (style === 'bun') { P(8, oy - 3, 6, 5, Hh[1]); P(9, oy - 3, 3, 1, Hh[2]); }
+        } else { P(9, oy + 5, 6, 5, Hh[1]); P(13, oy + 1, 4, 1, S[2]); }
+        P(14, oy + 6, 2, 3, S[0]); P(14, oy + 6, 1, 3, S[1]);    // ear
+        return;
+      }
+      // front
+      P(10, oy, 12, 14, S[1]); P(9, oy + 1, 14, 12, S[1]); P(10, oy + 13, 12, 1, S[0]); P(9, oy + 12, 1, 1, S[0]); P(22, oy + 12, 1, 1, S[0]);
+      P(8, oy + 7, 1, 3, S[0]); P(23, oy + 7, 1, 3, S[0]);
+      eyes([12, 17]);
+      P(10, oy + 10, 2, 1, BLUSH); P(20, oy + 10, 2, 1, BLUSH);
+      P(15, oy + 11, 2, pose === 'hurt' || q === 1 ? 2 : 1, MOUTH);
+      if (R) { P(9, oy + 9, 14, 4, R[1]); P(10, oy + 13, 12, 2, R[1]); P(12, oy + 15, 8, 1, R[0]); P(12, oy + 10, 8, 1, R[2]); P(15, oy + 11, 2, 1, R[0]); P(9, oy + 9, 1, 4, R[0]); P(22, oy + 9, 1, 4, R[0]); }
+      if (style === 'bald') { P(8, oy + 4, 2, 5, Hh[1]); P(22, oy + 4, 2, 5, Hh[1]); P(12, oy + 1, 4, 1, S[2]); return; }
+      P(10, oy - 1, 12, 1, Hh[1]); P(9, oy, 14, 4, Hh[1]); P(12, oy - 1, 5, 1, Hh[2]); P(11, oy, 3, 1, Hh[2]);
+      P(9, oy + 4, 2, 4, Hh[1]); P(21, oy + 4, 2, 4, Hh[1]);
+      if (style === 'messy') {
+        P(10, oy - 2, 2, 1, Hh[1]); P(14, oy - 3, 2, 2, Hh[1]); P(19, oy - 2, 2, 1, Hh[1]); P(21, oy - 1, 2, 1, Hh[1]);
+        P(11, oy + 4, 2, 2, Hh[1]); P(14, oy + 4, 1, 1, Hh[1]); P(16, oy + 4, 2, 2, Hh[1]); P(19, oy + 4, 2, 1, Hh[1]); P(8, oy + 2, 1, 3, Hh[1]); P(23, oy + 2, 1, 3, Hh[1]);
+      } else if (style === 'long') {
+        P(9, oy + 4, 4, 1, Hh[1]); P(19, oy + 4, 4, 1, Hh[1]); P(15, oy, 1, 4, Hh[0]);
+        P(7, oy + 2, 3, 19, Hh[1]); P(22, oy + 2, 3, 19, Hh[1]); P(9, oy + 4, 1, 17, Hh[0]); P(22, oy + 4, 1, 17, Hh[0]); P(7, oy + 20, 3, 1, Hh[0]); P(22, oy + 20, 3, 1, Hh[0]);
+      } else {
+        P(10, oy + 4, 3, 1, Hh[1]); P(14, oy + 4, 2, 1, Hh[1]); P(18, oy + 4, 4, 1, Hh[1]); P(9, oy + 3, 14, 1, Hh[0]);
+        if (style === 'pigtails') { for (const x of [5, 24]) { P(x, oy + 6, 3, 10, Hh[1]); P(x, oy + 15, 3, 1, Hh[0]); P(x + 1, oy + 8, 1, 6, Hh[2]); P(x, oy + 5, 3, 2, RIB); } }
+        if (style === 'bun') { P(13, oy - 4, 6, 4, Hh[1]); P(14, oy - 4, 3, 1, Hh[2]); }
+      }
+    };
+    // eyes at x (one for side view, two for front); blink, hurt squint, determined brows on attack
+    const eyes = (xs) => {
+      xs.forEach((x, i) => {
+        const browY = oy + 5, mirror = xs.length === 2 && i === 1;
+        if (pose === 'hurt') { const a = mirror ? 2 : 0, b = mirror ? 0 : 2; P(x + a, oy + 7, 1, 1, EYE); P(x + 1, oy + 8, 1, 1, EYE); P(x + a, oy + 9, 1, 1, EYE); void b; }
+        else if (blink) P(x, oy + 9, 3, 1, EYE);
+        else { P(x, oy + 7, 3, 3, EYE); P(mirror ? x + 1 : x, oy + 7, 1, 1, '#ffffff'); P(mirror ? x : x + 2, oy + 9, 1, 1, '#4a3a38'); }
+        if (atk || pose === 'cast') { P(x, browY + (mirror ? 1 : 0), 2, 1, Hh[0]); P(x + 2, browY + (mirror ? 0 : 1), 1, 1, Hh[0]); }
+        else P(x, browY, 3, 1, style === 'bald' && look.beard ? ramp(look.beard)[0] : Hh[0]);
+      });
+    };
+    const hat = () => {
+      const h = look.hat;
+      if (h === 'cap') {
+        const C = ramp(look.capCol || look.body);
+        P(9, oy - 2, 14, 5, C[1]); P(10, oy - 3, 12, 1, C[1]); P(11, oy - 3, 6, 1, C[2]); P(9, oy + 2, 14, 1, C[0]);
+        if (front) P(8, oy + 3, 16, 1, C[0]); else if (side) P(19, oy + 2, 6, 2, C[0]);
+      } else if (h === 'helmet') {
+        P(9, oy - 2, 14, 6, STEEL[1]); P(10, oy - 3, 12, 1, STEEL[2]); P(11, oy - 2, 4, 1, STEEL[2]); P(8, oy + 3, 16, 1, STEEL[0]);
+        if (front) P(15, oy + 4, 2, 4, STEEL[1]); else if (side) P(21, oy + 3, 2, 4, STEEL[1]);
+        const pl = look.cape || '#b23a3a'; if (side) P(9, oy - 6, 6, 4, pl); else P(14, oy - 7, 4, 5, pl);
+      } else if (h === 'wizard') {
+        const W = ramp(look.hatCol || look.body);
+        P(5, oy + 1, 22, 2, W[0]); P(8, oy - 1, 16, 2, W[1]);
+        if (side) { P(9, oy - 3, 11, 2, W[1]); P(8, oy - 5, 8, 2, W[1]); P(6, oy - 7, 6, 2, W[1]); P(4, oy - 7, 2, 1, W[2]); }
+        else { P(10, oy - 3, 12, 2, W[1]); P(12, oy - 5, 9, 2, W[1]); P(15, oy - 7, 6, 2, W[1]); P(19, oy - 7, 3, 1, W[2]); P(12, oy - 4, 2, 1, W[2]); }
+        P(8, oy, 16, 1, GOLD); if (!back) P(side ? 12 : 17, oy - 3, 1, 1, GOLD);
+      } else if (h === 'hood') {
+        P(8, oy - 2, 16, 6, B[0]); P(9, oy - 3, 14, 1, B[0]);
+        if (front) { P(7, oy + 1, 3, 13, B[0]); P(22, oy + 1, 3, 13, B[0]); P(9, oy + 3, 14, 1, B[1]); }
+        else if (side) { P(7, oy, 8, 14, B[0]); P(18, oy + 3, 5, 1, B[1]); }
+        else P(8, oy, 16, 15, B[0]);
+      }
+    };
+
+    // ---- compose, back to front
+    if (side) g.translate(lean, 0);
+    cape(true);
+    if (!back) { backItem(st.backA); backItem(st.backB); }
+    if (side) arms(false);
+    if (side) g.translate(-lean, 0);
+    legs();
+    if (side) g.translate(lean, 0);
+    torso();
+    if (back) { cape(false); backItem(st.backA); backItem(st.backB); }
+    head(); hat();
+    arms(true);
+    if (side) g.translate(-lean, 0);
+    if (st.flash) tint(g, PW, PH, 'rgba(255,255,255,0.75)');
+    if (pose === 'hurt') tint(g, PW, PH, 'rgba(255,80,80,0.22)');
     outline(g, PW, PH);
+    if (side) g.translate(lean, 0);
+    fx.forEach(fn => fn());
+    g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  // ------------------------------------------------------------------ slime (18 x 14 px)
+  // ------------------------------------------------------------------ slime (26 x 20 px)
+  // a glossy dome that wobbles while it hops (6 frames) and breathes and blinks when it sits (12 frames)
   function drawSlime(c, look, st) {
-    const g = c.ctx, w = 18, h = 14; g.clearRect(0, 0, w, h);
-    const G = ramp(look.body || '#7cc46a'), f = st.frame | 0, sq = f % 2;
-    const px = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); };
-    px(3 - sq, 5 + sq, 12 + 2 * sq, 7 - sq, G[1]); px(4 - sq, 3 + sq, 10 + 2 * sq, 2, G[1]); px(6, 2 + sq, 6, 1, G[1]);
-    px(3 - sq, 10, 12 + 2 * sq, 2, G[0]); px(5, 4 + sq, 3, 2, G[2]); px(5, 4 + sq, 1, 1, '#ffffff');
-    const ex = st.dir === 'side' ? 2 : 0, eye = st.dir === 'back' ? null : '#1d2530';
-    if (eye) { px(6 + ex, 7 + sq, 2, 2, '#ffffff'); px(10 + ex, 7 + sq, 2, 2, '#ffffff'); px(7 + ex, 8 + sq, 1, 1, eye); px(11 + ex, 8 + sq, 1, 1, eye); }
-    if (st.flash) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
+    const g = c.ctx, w = 26, h = 20; g.clearRect(0, 0, w, h);
+    const { P, ell } = pen(g);
+    const G = ramp(look.body || '#7cc46a'), f = st.frame | 0, mv = st.pose === 'walk';
+    const s = mv ? [0, 1, 2, 1, 0, -1][f % 6] : [0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0][f % 12];
+    const base = 18, wd = 20 + s, ht = 13 - s, cx = 13, top = base - ht;
+    for (let y = top; y <= base; y++) {
+      const t = (base - y) / ht, hw = Math.max(2, Math.round((wd / 2) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.4)))));
+      P(cx - hw, y, hw * 2, 1, y >= base - 1 ? G[0] : G[1]); P(cx - hw, y, 1, 1, G[0]);
+    }
+    P(cx - wd / 2 - 1, base, wd + 2, 1, G[0]);                                         // puddle lip
+    ell(cx + 1, top + ht * 0.55, Math.round(wd * 0.28), Math.max(2, Math.round(ht * 0.25)), G[2]);   // lit core
+    P(cx - 6, top + 2, 3, 2, '#ffffff'); P(cx - 7, top + 4, 1, 2, '#ffffff'); P(cx - 3, top + 1, 1, 1, G[2]);
+    if (st.dir !== 'back') {
+      const ex = st.dir === 'side' ? 3 : 0, ey = top + Math.round(ht * 0.45), shut = !mv && f % 12 === 11;
+      for (const x of [cx - 5 + ex, cx + 2 + ex]) {
+        if (shut) P(x, ey + 2, 3, 1, '#1d2530');
+        else { P(x, ey, 3, 4, '#ffffff'); P(x + 1, ey + 1, 2, 3, '#1d2530'); P(x + 1, ey + 1, 1, 1, '#ffffff'); }
+      }
+      P(cx - 1 + ex, ey + 5, 3, 1, '#2d4a26'); if (mv && s >= 1) P(cx + ex, ey + 6, 1, 1, '#2d4a26');
+    }
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
   }
 
-  // ------------------------------------------------------------------ wolf, side view facing right (28 x 18 px)
+  // ------------------------------------------------------------------ wolf, side view facing right (42 x 27 px)
+  // gallop in 6 frames, idle breathing with a tail wag (8 frames), lunge with open jaws; the boss has a mane and a scar
+  const GALLOP = { fa: [3, 2, 0, -2, -3, 0], fb: [2, 0, -2, -3, 0, 3], ba: [-3, -1, 2, 3, 1, -2], bb: [-2, 2, 3, 1, -2, -3], lift: [0, -1, -2, -1, 0, 0], tail: [0, 1, 2, 1, 0, -1] };
   function drawWolf(c, look, st) {
-    const g = c.ctx, w = 28, h = 18; g.clearRect(0, 0, w, h);
-    const Wc = ramp(look.body || '#6d6f7c'), f = st.frame | 0, run = st.pose === 'walk', lunge = st.pose === 'atk';
-    const px = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); };
-    const lift = lunge ? -1 : run ? [0, -1, 0, -1][f] : 0;
-    // legs (4 frame gallop)
-    const L = run ? [[0, 2], [2, 0], [0, -2], [-2, 0]][f] : [0, 0];
-    px(7 + L[0], 12, 2, 4, Wc[0]); px(10 - L[0], 12, 2, 4, Wc[1]); px(17 + L[1], 12, 2, 4, Wc[0]); px(20 - L[1], 12, 2, 4, Wc[1]);
-    // body, belly, tail
-    px(6, 6 + lift, 16, 7, Wc[1]); px(7, 11 + lift, 14, 2, Wc[0]); px(8, 6 + lift, 12, 1, Wc[2]);
-    px(2, 4 + lift, 4, 2, Wc[1]); px(1, 3 + lift, 2, 2, Wc[2]);
-    // head and ears
-    px(21, 3 + lift, 6, 6, Wc[1]); px(25, 6 + lift, 3, 3, Wc[1]); px(22, 1 + lift, 2, 2, Wc[0]); px(25, 1 + lift, 2, 2, Wc[0]);
-    px(24, 4 + lift, 1, 1, look.eye || '#ffd04a'); px(27, 7 + lift, 1, 1, '#1d2530');
-    if (lunge) px(24, 9 + lift, 4, 1, '#ffffff');
-    if (st.flash) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
+    const g = c.ctx, w = 42, h = 27; g.clearRect(0, 0, w, h);
+    const { P, line, ell } = pen(g);
+    const Wc = ramp(look.body || '#6d6f7c'), Lc = ramp(look.light || '#c9cad3'), f = st.frame | 0, run = st.pose === 'walk', lunge = st.pose === 'atk', boss = !!look.boss;
+    const gf = f % 6, idf = f % 8;
+    const lift = run ? GALLOP.lift[gf] : 0, reach = lunge ? 2 : 0, breathe = !run && !lunge && idf >= 4 ? 1 : 0;
+    const off = (k) => run ? GALLOP[k][gf] : lunge ? { fa: 4, fb: 3, ba: -3, bb: -2 }[k] : 0;
+    const raise = (k) => run && Math.abs(off(k)) < 2 ? 1 : 0;
+    const leg = (x, k, col, paw) => { const top = 17 + lift, fy = 24 - raise(k), dx = off(k); line(x, top, x + dx, fy, col, 2); P(x + dx - 1, fy + 1, 3, 1, paw); };
+    // tail
+    const tw = run ? GALLOP.tail[gf] : lunge ? -2 : [0, -1, -2, -1, 0, 1, 2, 1][idf];
+    line(10, 11 + lift, 5, 8 + lift + tw, Wc[1], 3); line(5, 8 + lift + tw, 2, 11 + lift + tw, Wc[1], 2); P(1, 10 + lift + tw, 2, 2, Lc[1]);
+    // far legs
+    leg(15, 'bb', Wc[0], Wc[0]); leg(30 + reach, 'fb', Wc[0], Wc[0]);
+    // body
+    ell(13, 13 + lift, 4, 5, Wc[1]);
+    ell(20 + reach / 2, 13 + lift, 11, 5, Wc[1]);
+    ell(20 + reach / 2, 16 + lift, 9, 1, Lc[0]);
+    P(12, 8 + lift, 14, 1, Wc[2]); P(14, 9 + lift, 2, 1, Wc[2]); P(19, 9 + lift, 3, 1, Wc[2]); P(24, 9 + lift, 2, 1, Wc[2]);
+    P(9, 13 + lift, 1, 4, Wc[0]); P(15, 15 + lift, 1, 2, Wc[0]);
+    if (boss) ell(28 + reach, 10 + lift, 4, 6, Wc[0]);
+    ell(29 + reach, 13 + lift, 3, 4 + breathe, Lc[1]);
+    // neck and head
+    const hx = 30 + reach, hy = (lunge ? 9 : 7) + lift;
+    line(27 + reach, 12 + lift, hx + 1, hy + 1, Wc[1], 5);
+    ell(hx + 2, hy, 4, 3, Wc[1]); P(hx + 1, hy + 2, 4, 2, Lc[1]);
+    P(hx + 5, hy, 4, 3, Wc[1]); P(hx + 5, hy + 2, 4, 1, Lc[1]); P(hx + 5, hy, 4, 1, Wc[2]); P(hx + 9, hy, 1, 2, '#1d2530');
+    P(hx, hy - 5, 2, 3, Wc[1]); P(hx + 1, hy - 6, 1, 1, Wc[1]); P(hx, hy - 4, 1, 2, '#8a6a6a'); P(hx + 3, hy - 4, 2, 2, Wc[0]);
+    P(hx + 4, hy - 1, 2, 1, look.eye || '#ffd04a'); P(hx + 5, hy - 1, 1, 1, '#1d2530');
+    if (boss) { P(hx + 3, hy - 3, 1, 4, '#d8b0b0'); P(hx + 4, hy - 2, 1, 1, '#d8b0b0'); }
+    if (lunge) { P(hx + 5, hy + 3, 4, 1, '#6a2a2a'); P(hx + 4, hy + 4, 4, 1, Wc[1]); P(hx + 6, hy + 3, 1, 1, '#ffffff'); P(hx + 8, hy + 3, 1, 1, '#ffffff'); P(hx + 6, hy + 4, 1, 1, '#ffffff'); }
+    // near legs
+    leg(13, 'ba', Wc[1], Wc[0]); leg(28 + reach, 'fa', Wc[1], Wc[0]);
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
+    if (boss) { P(hx + 4, hy - 1, 2, 1, look.eye || '#ff3a2a'); }
   }
 
   const KINDS = {
     person: { pw: PW, ph: PH, w: 0.72, h: 1.08, draw: drawPerson },
-    slime: { pw: 18, ph: 14, w: 0.78, h: 0.6, draw: drawSlime },
-    wolf: { pw: 28, ph: 18, w: 1.3, h: 0.84, draw: drawWolf },
+    slime: { pw: 26, ph: 20, w: 0.78, h: 0.6, draw: drawSlime },
+    wolf: { pw: 42, ph: 27, w: 1.3, h: 0.84, draw: drawWolf },
   };
 
   // SP.make(THREE, kind, look, scale) -> { mesh, set(state) }
