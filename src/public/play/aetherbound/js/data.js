@@ -149,7 +149,7 @@ AB.NPCS = [
 AB.ZONE_NPCS = {
   greyhollow: [
     { id: 'garrick', name: 'Garrick Break', role: 'Border knight commander', color: '#4a5563', hair: '#3a2416', x: 16.5, y: 39.6 },
-    { id: 'bram',    name: 'Captain Bram', role: 'Greyhollow watch', color: '#5b6676', hair: '#6a4a34', x: 23.5, y: 30.2 },
+    { id: 'bram',    name: 'Captain Bram', role: 'Greyhollow watch', color: '#5b6676', hair: '#6a4a34', x: 23.5, y: 25.6 },
   ],
   ostrel: [
     { id: 'sable',    name: 'Sable Vorne', role: 'Defected Archivist', color: '#2b2440', hair: '#101014', x: 11.5, y: 30.4 },
