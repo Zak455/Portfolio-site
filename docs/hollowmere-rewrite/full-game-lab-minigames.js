@@ -536,6 +536,7 @@ function HmScratch({
   const [won, setWon] = hmUS(false);
   const down = hmUR(false);
   const lastPt = hmUR(null);
+  const strokeDist = hmUR(0);
   const lastSfx = hmUR(0);
   hmUE(() => {
     const c = cv.current,
@@ -561,17 +562,20 @@ function HmScratch({
     const c = cv.current,
       q = hmPt(e, c),
       x = c.getContext("2d");
-    const dist = lastPt.current ? Math.hypot(q.x - lastPt.current.x, q.y - lastPt.current.y) : 14;
+    const step = lastPt.current ? Math.hypot(q.x - lastPt.current.x, q.y - lastPt.current.y) : 14;
     lastPt.current = q;
+    strokeDist.current += step;
     x.globalCompositeOperation = "destination-out";
     x.fillStyle = "#000";
     x.beginPath();
     x.arc(q.x, q.y, 22, 0, Math.PI * 2);
     x.fill();
     const now = Date.now();
-    if (dist >= 10 && now - lastSfx.current >= 65) {
+    if (strokeDist.current >= 14 && now - lastSfx.current >= 55) {
+      const speed = Math.min(1, 0.45 + strokeDist.current / 55);
+      strokeDist.current = 0;
       lastSfx.current = now;
-      sfx("brush", Math.min(1, 0.35 + dist / 45));
+      sfx("brush", speed);
     }
     if (Math.random() < 0.28) {
       const data = x.getImageData(0, 0, 400, 260).data;
@@ -608,15 +612,18 @@ function HmScratch({
         onPointerDown: (e) => {
           down.current = true;
           lastPt.current = null;
+          strokeDist.current = 18;
           rub(e);
         },
         onPointerUp: () => {
           down.current = false;
           lastPt.current = null;
+          strokeDist.current = 0;
         },
         onPointerLeave: () => {
           down.current = false;
           lastPt.current = null;
+          strokeDist.current = 0;
         },
         onPointerMove: rub,
         style: {
