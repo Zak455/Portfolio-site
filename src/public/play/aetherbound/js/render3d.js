@@ -298,7 +298,7 @@
     const tw = Wd.W, th = Wd.H, top = [], tuv = [], P = (cx, cy, h) => [wx(cx * T), h + 0.006, wz(cy * T)];
     for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
       const raised = Wd.hgt[y * tw + x] > 0.01 || Wd.rampAt(x, y);
-      if (!raised) continue;
+      if (!raised || Wd.tileAt(x, y) === 10) continue;
       const c = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([fx, fy]) => P(x + fx, y + fy, Wd.surf(x, y, fx, fy)));
       const u = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([fx, fy]) => [(x + fx) / tw, 1 - (y + fy) / th]);
       for (const k of [0, 2, 1, 0, 3, 2]) { top.push(...c[k]); tuv.push(...u[k]); }
