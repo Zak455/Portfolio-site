@@ -239,7 +239,7 @@
     const PX = 24, W = tw * PX, H = th * PX, rr = K.rng(11), z = world.zone || 'thornwick';
     const ZCOL = {
       thornwick: { 0: PAL.grass, 1: PAL.road, 2: '#7fae8c', 3: PAL.road, 4: '#9c7a52', 5: PAL.forest, 6: '#a3a98c', 7: '#d9cdb0', 8: '#c8ac80', 9: '#6e5038' },
-      greyhollow: { 0: '#98a6b2', 1: '#d2dbe2', 2: '#6b8e9e', 3: '#c8b8a2', 4: '#7a756c', 5: '#5a616d', 6: '#7c7e88', 7: '#aeb6be', 8: '#8d949e', 9: '#605852', 10: '#14161c' },
+      greyhollow: { 0: '#7d8c5a', 1: '#b9a27a', 2: '#4f7a86', 3: '#c8b8a2', 4: '#b8984a', 5: '#4e5a3e', 6: '#8a8a86', 7: '#8c8a68', 8: '#a19a8a', 9: '#605852', 10: '#14161c' },
       ostrel: { 0: '#b8b0a0', 1: '#d2c9b8', 2: '#6f96a6', 3: '#c4baaa', 4: '#9c7a52', 5: '#7d808c', 6: '#8e909c', 7: '#c4bca8', 8: '#aca494', 9: '#7d8a58', 10: '#14161c' },
       ashroads: { 0: '#a89a78', 1: '#cab896', 2: '#6e7278', 3: '#ba9f78', 4: '#887254', 5: '#6d6466', 6: '#7d757a', 7: '#b2a692', 8: '#9b8b6c', 9: '#6e5038', 10: '#1c1214' },
       archive: { 0: '#1c1824', 1: '#d8ceb8', 2: '#7c1a28', 3: '#e8dfc8', 4: '#241f2e', 5: '#16131d', 6: '#7a6c94', 7: '#4a1d2a', 8: '#231f2c', 9: '#2a2434', 10: '#020104' },
@@ -255,6 +255,27 @@
       if (z === 'thornwick') {
         for (let y = 31; y < 40; y += 0.5) { ctx.fillStyle = 'rgba(70,45,25,0.28)'; ctx.fillRect(8 * PX, y * PX, 8 * PX, PX * 0.16); }
         for (let x = 22; x < 27; x += 0.7) { ctx.fillStyle = 'rgba(120,180,90,0.7)'; for (let y = 16.3; y < 19.7; y += 0.55) { ctx.beginPath(); ctx.arc(x * PX + 6, y * PX, 5, 0, 7); ctx.fill(); } }
+      } else if (z === 'greyhollow') {
+        // painted detail: cobbles in the fort yard, ruts and verge stones on the roads, furrows in the barley,
+        // tufts and heather in the grass, needles on the forest floor
+        for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+          const tv = world.tileAt(x, y), X = x * PX, Y = y * PX;
+          if (tv === 8) {
+            for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const ox = (j % 2) * 3; ctx.fillStyle = rr.chance(0.5) ? 'rgba(70,64,58,0.22)' : 'rgba(255,250,235,0.10)'; ctx.beginPath(); ctx.roundRect(X + i * 6 + ox - 1, Y + j * 6, 5, 5, 1.5); ctx.fill(); }
+          } else if (tv === 1) {
+            ctx.fillStyle = 'rgba(90,70,48,0.16)'; for (let k = 0; k < 6; k++) ctx.fillRect(X + rr.range(0, PX), Y + rr.range(0, PX), rr.range(2, 5), 2);
+            for (let k = 0; k < 3; k++) { ctx.fillStyle = rr.chance(0.5) ? 'rgba(120,118,110,0.6)' : 'rgba(210,200,180,0.5)'; ctx.fillRect(X + rr.range(0, PX), Y + rr.range(0, PX), 2, 2); }
+          } else if (tv === 4) {
+            for (let k = 0; k < PX; k += 4) { ctx.fillStyle = 'rgba(110,80,30,0.32)'; ctx.fillRect(X, Y + k, PX, 1.5); ctx.fillStyle = 'rgba(255,230,140,0.25)'; ctx.fillRect(X, Y + k + 2, PX, 1); }
+          } else if (tv === 0 || tv === 5) {
+            const n = tv === 0 ? 9 : 6;
+            for (let k = 0; k < n; k++) { const px = X + rr.range(0, PX), py = Y + rr.range(0, PX); ctx.strokeStyle = tv === 0 ? (rr.chance(0.5) ? 'rgba(160,180,100,0.45)' : 'rgba(55,75,40,0.35)') : (rr.chance(0.5) ? 'rgba(120,70,40,0.35)' : 'rgba(30,40,28,0.35)'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + rr.range(-1.5, 1.5), py - rr.range(2, 4)); ctx.stroke(); }
+            if (tv === 0 && rr.chance(0.05)) { const cx = X + rr.range(0, PX), cy = Y + rr.range(0, PX), s = rr.range(10, 22), g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s); g.addColorStop(0, 'rgba(120,70,110,0.35)'); g.addColorStop(1, 'rgba(120,70,110,0)'); ctx.fillStyle = g; ctx.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
+          } else if (tv === 6) {
+            ctx.strokeStyle = 'rgba(50,52,58,0.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X + rr.range(0, PX), Y + rr.range(0, PX)); ctx.lineTo(X + rr.range(0, PX), Y + rr.range(0, PX)); ctx.stroke();
+            if (rr.chance(0.3)) { ctx.fillStyle = 'rgba(110,130,80,0.35)'; ctx.fillRect(X + rr.range(0, PX), Y + rr.range(0, PX), 4, 3); }
+          }
+        }
       } else if (z === 'ostrel') {
         ctx.strokeStyle = 'rgba(70,65,60,0.12)'; ctx.lineWidth = 1;
         for (let x = 0; x < tw; x += 2) { ctx.beginPath(); ctx.moveTo(x * PX, 0); ctx.lineTo(x * PX, H); ctx.stroke(); }
@@ -354,7 +375,7 @@
     const trunks = mk(trunkG, paint(PAL.trunk), trees.length), balls = mk(ballG, paint('#ffffff'), round.length), smalls = mk(small, paint('#ffffff'), round.length), fir = mk(firG, paint('#ffffff'), firs.length);
     const c = new THREE.Color();
     trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95));
-    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), gH(t.x, t.y), wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.blighted ? '#1f1a26' : t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
+    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), gH(t.x, t.y), wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.blighted ? '#1f1a26' : t.col ? t.col : t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
     firs.forEach((t, i) => { K.place(fir, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s); fir.setColorAt(i, c.set(t.blighted ? '#2c2338' : t.dark ? PAL.leaf[3] : PAL.leaf[1])); });
     // cutaway: trees standing between the lens and the action sink down to stumps so the player is never hidden
     function cut(cx, cz, r = 3.2) {

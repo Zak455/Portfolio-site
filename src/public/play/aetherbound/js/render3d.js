@@ -35,7 +35,7 @@
     thornwick:  { backdrop: '#b4d2de', evening: '#8f9fc4', grass: '#9fc47c', sun1: '#ffd9a6', sun2: '#ffa46a', sky1: '#a6bdf2', sky2: '#8592e6' },
     siege:      { backdrop: '#4a2b34', evening: '#2a1822', grass: '#7f8c68', sun1: '#ff9678', sun2: '#cc5248', sky1: '#7d6888', sky2: '#4f3a5c' },
     epilogue:   { backdrop: '#c8e4ec', evening: '#c8e4ec', grass: '#a6cc82', sun1: '#ffe6b8', sun2: '#ffe6b8', sky1: '#b8d4ff', sky2: '#b8d4ff' },
-    greyhollow: { backdrop: '#9ab0c4', evening: '#64728a', grass: '#98a6b2', sun1: '#e6eff8', sun2: '#98a6cc', sky1: '#b8cbe8', sky2: '#7888b2' },
+    greyhollow: { backdrop: '#a8b4bc', evening: '#5e6478', grass: '#7d8c5a', sun1: '#ffe6c2', sun2: '#d08a62', sky1: '#bccbe0', sky2: '#7a7aa6' },
     ostrel:     { backdrop: '#b6c4cf', evening: '#767a94', grass: '#b8b0a0', sun1: '#ffe2ba', sun2: '#d88a78', sky1: '#b0c2e8', sky2: '#7a7fa8' },
     ashroads:   { backdrop: '#c2ae92', evening: '#78625e', grass: '#a89a78', sun1: '#ffd098', sun2: '#cc7a54', sky1: '#cbb8a0', sky2: '#886f70' },
     archive:    { backdrop: '#09070d', evening: '#050408', grass: '#1c1824', sun1: '#ffd6d0', sun2: '#c8323c', sky1: '#4a2c44', sky2: '#2e1624' },
@@ -174,7 +174,7 @@
 
     // buildings and props
     const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng));
-    monoliths = [];
+    monoliths = []; flags = [];
     Wd.props.forEach(p => {
       if (p.type === 'well') { const g = A.well(land, p); g.traverse(o => { if (o.material && o.material.roughness === 0.2) wellWater = o.material; }); }
       else if (p.type === 'dummy') A.dummy(land, p);
@@ -203,7 +203,7 @@
         H.box(g, 0.9, 0.08, 0.3, PAL.timber, [0, 0.82, 0], 0.02); for (const sx of [-0.4, 0.4]) H.box(g, 0.09, 0.82, 0.12, PAL.timber, [sx, 0.41, 0.05], 0.02);
         H.put(g, new THREE.PlaneGeometry(0.72, 0.78), new THREE.MeshBasicMaterial({ color: '#050407' }), [0, 0.39, -0.02], null, false);
       }
-      else if (p.type === 'banner') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.put(g, new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), PAL.timber, [0, 0.75, 0]); H.box(g, 0.28, 0.5, 0.02, p.col || '#7a1c26', [0.15, 1.18, 0], 0.005); }
+      else if (p.type === 'banner') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.put(g, new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), PAL.timber, [0, 0.75, 0]); const pv = new THREE.Group(); pv.position.set(0, 1.18, 0); g.add(pv); H.box(pv, 0.28, 0.5, 0.02, p.col || '#7a1c26', [0.15, 0, 0], 0.005); flags.push(pv); }
       else if (p.type === 'timber') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); for (const sx of [-0.16, 0.16]) H.box(g, 0.06, 0.6, 0.06, PAL.timber, [sx, 0.3, 0], 0.01); H.box(g, 0.44, 0.07, 0.08, PAL.timber, [0, 0.62, 0], 0.01); }
       else if (p.type === 'cache') { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); land.add(g); H.box(g, 0.34, 0.2, 0.24, '#8a5428', [0, 0.1, 0], 0.03); H.box(g, 0.36, 0.08, 0.26, '#a8703a', [0, 0.23, 0], 0.03); H.box(g, 0.06, 0.08, 0.02, '#e8c46a', [0, 0.16, 0.13], 0.005); caches.push({ g, id: p.id }); }
       else if (p.type === 'tent') {
@@ -235,6 +235,8 @@
     });
     // stand every static piece on the terrace under it (instanced trees and herbs place their own heights)
     for (let i = liftFrom; i < land.children.length; i++) { const o = land.children[i]; if (o.isInstancedMesh) continue; o.position.y += hAtW(o.position.x, o.position.z); }
+    // set dressing, ground cover and the people and animals that live here (js/dressing.js)
+    if (AB.Dress) AB.Dress.build({ THREE, K, H, A, PAL, land, wx, wz, hAt, hAtW, T, spriteOf, flags, Wd });
     if (isInk && A.floatingPages) pagesGroup = A.floatingPages(land);
     trackMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.06, 10), new THREE.MeshBasicMaterial({ color: PAL.accent, transparent: true, opacity: 0.75, depthWrite: false }), Math.max(1, Wd.tracks.length));
     Wd.tracks.forEach((tr, i) => K.place(trackMesh, i, [wx(tr.x), 0.012, wz(tr.y)], [-Math.PI / 2, 0, 0], [1, 1.35, 1]));
@@ -354,7 +356,7 @@
   // pixel sprites ----------------------------------------------------------
   // every character is drawn as a stepped pixel sprite on a camera-facing card (js/sprites.js); the old
   // 3D peg stays as an invisible anchor so all the movement code keeps working unchanged
-  let sprites = [], lanterns = [];
+  let sprites = [], lanterns = [], flags = [];
   function spriteOf(g, kind, look, scale, stateFn, faceFn) {
     const spr = AB.Sprites.make(THREE, kind, look, scale); land.add(spr.mesh);
     const e = { g, spr, stateFn, faceFn, last: null, moveT: 0, ph: Math.random() * 7 };   // ph: so idles don't breathe in step
@@ -980,6 +982,7 @@
     const pos = [ax + Math.sin(y) * Math.cos(e) * dist + (Math.random() - 0.5) * shake, Math.sin(e) * dist, az + Math.cos(y) * Math.cos(e) * dist + (Math.random() - 0.5) * shake];
     const ay = R.mode === 'play' && cam.y != null ? cam.y : 0; pos[1] += ay;
     K.look(camera, pos, [ax, 0.35 + ay, az], 20);
+    if (AB.Dress) AB.Dress.tick(t, dt, ax, az, G.player && R.mode === 'play' ? wx(G.player.x) : null, G.player ? wz(G.player.y) : null, K.smooth(0.15, 0.95, depth));
     syncSprites(dt, t, y);
     if (R.viewShift) camera.setViewOffset(1000 * portrait, 1000, R.viewShift[0] * 1000 * portrait, R.viewShift[1] * 1000, 1000 * portrait, 1000);
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
