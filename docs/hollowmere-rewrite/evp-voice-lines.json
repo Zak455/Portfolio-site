@@ -1,0 +1,53 @@
+[
+  {
+    "key": "c1-evp-0",
+    "parts": [
+      {
+        "speaker": "narr",
+        "profile": "Male Voice 3",
+        "say": "A dry, steady scraping sound comes down the chimney above the fireplace."
+      }
+    ],
+    "tape": false
+  },
+  {
+    "key": "c1-evp-1",
+    "parts": [
+      {
+        "speaker": "julian",
+        "profile": "CV Ryan",
+        "instruct": "Young British man knocking at a locked door, worried and pleading, slightly muffled",
+        "say": "Uncle? It's Julian. Please, I just want to talk."
+      },
+      {
+        "speaker": "agnes",
+        "profile": "Narrator Woman 1",
+        "say": "Come away, Master Julian. He won't open the door."
+      }
+    ],
+    "tape": true
+  },
+  {
+    "key": "c1-evp-2",
+    "parts": [
+      {
+        "speaker": "vane",
+        "profile": "Male Voice 1",
+        "say": "Who's there? ... Cordelia? ... My head..."
+      }
+    ],
+    "tape": true
+  },
+  {
+    "key": "c1-evp-3",
+    "parts": [
+      {
+        "speaker": "cordelia",
+        "profile": "CV Vivian",
+        "instruct": "Breathy, eerie, slow whisper from a woman, very close to the microphone, ghostly and cold",
+        "say": "Look up. He has blocked the chimney."
+      }
+    ],
+    "tape": true
+  }
+]
