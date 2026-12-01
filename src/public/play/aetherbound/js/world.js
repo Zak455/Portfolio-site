@@ -17,6 +17,7 @@
     W = w; H = h;
     world.W = w; world.H = h;
     if (world.tiles.length !== w * h) world.tiles = new Uint8Array(w * h);
+    if (!world.hgt || world.hgt.length !== w * h) world.hgt = new Float32Array(w * h);
   }
   world.CIRCLE = { x: 77 * T, y: 45 * T, r: 5.5 * T };
   world.HOME = { x: 21.5 * T, y: 15.6 * T };
@@ -54,6 +55,84 @@
     world.seals = []; world.colliders = [];
     world.well = null; world.dummy = null; world.campfire = null; world.blackMonolith = null;
     world.noRiver = false; world.bridgeRows = []; world.lamps = null; world.canyonX = null; riverFn = defaultRiver;
+    world.hgt.fill(0); world.ramps = []; world.cliffs = []; world.caches = []; world.bridgeH = 0;
+  }
+
+  // ---------- height: terraces, cliffs and ramps ----------
+  // Heights are in 3D model units; one terrace step is LV. Flat tiles keep one height; a ramp is a rectangle that
+  // rises along one axis ('n' = rises as you walk north). Where two neighbouring tiles meet at different heights
+  // the edge becomes a cliff: a wall for walking, a rock face in 3D.
+  const LV = 0.95; world.LV = LV;
+  world.hgt = new Float32Array(W * H); world.ramps = []; world.cliffs = []; world.caches = [];
+  function raiseRect(x0, y0, x1, y1, lv) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) world.hgt[idx(x, y)] = lv * LV; }
+  function raiseBlob(cx, cy, r, lv, wob, seed) {
+    for (let y = Math.floor(cy - r - 3); y <= cy + r + 3; y++) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, a = Math.atan2(dy, dx);
+      const rr = r + (wob ? Math.sin(a * 3 + (seed || 0)) * wob + Math.sin(a * 5 + (seed || 0) * 2) * wob * 0.5 : 0);
+      if (Math.hypot(dx, dy) < rr) world.hgt[idx(x, y)] = lv * LV;
+    }
+  }
+  function raiseWhere(fn, lv) { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (fn(x, y)) world.hgt[idx(x, y)] = lv * LV; }
+  function ramp(x0, y0, x1, y1, dir, lv0, lv1) {
+    const r = { x0, y0, x1, y1, dir, h0: lv0 * LV, h1: lv1 * LV };
+    world.ramps.push(r);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) world.hgt[idx(x, y)] = (r.h0 + r.h1) / 2;
+    return r;
+  }
+  function rampAt(tx, ty) { for (const r of world.ramps) if (tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1) return r; return null; }
+  world.rampAt = rampAt;
+  // the surface height of tile (tx, ty) at fraction (fx, fy) inside it
+  function surf(tx, ty, fx, fy) {
+    if (tx < 0 || ty < 0 || tx >= W || ty >= H) return 0;
+    const r = rampAt(tx, ty);
+    if (!r) return world.hgt[idx(tx, ty)];
+    const X = tx + fx, Y = ty + fy;
+    const k = r.dir === 'n' ? (r.y1 - Y) / (r.y1 - r.y0) : r.dir === 's' ? (Y - r.y0) / (r.y1 - r.y0) : r.dir === 'e' ? (X - r.x0) / (r.x1 - r.x0) : (r.x1 - X) / (r.x1 - r.x0);
+    return r.h0 + (r.h1 - r.h0) * Math.max(0, Math.min(1, k));
+  }
+  world.surf = surf;
+  world.heightAt = function (px, py) {
+    const fx = px / T, fy = py / T, tx = Math.floor(fx), ty = Math.floor(fy);
+    return surf(tx, ty, fx - tx, fy - ty);
+  };
+  // find every edge between tiles of different height: a collider for walking, a face record for the 3D cliff
+  function buildCliffs() {
+    world.cliffs = [];
+    const open = (t) => t === WATER || t === VOID, isBr = (x, y) => world.tileAt(x, y) === BRIDGE;
+    const TH = 0.04, runs = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (x + 1 < W) {
+        const a0 = surf(x, y, 1, 0), a1 = surf(x, y, 1, 1), b0 = surf(x + 1, y, 0, 0), b1 = surf(x + 1, y, 0, 1);
+        if ((Math.abs(a0 - b0) > TH || Math.abs(a1 - b1) > TH) && !isBr(x, y) && !isBr(x + 1, y)) {
+          const am = surf(x, y, 1, 0.5), bm = surf(x + 1, y, 0, 0.5);
+          world.cliffs.push({ x0: x + 1, y0: y, x1: x + 1, y1: y + 1, top0: Math.max(a0, b0), bot0: Math.min(a0, b0), top1: Math.max(a1, b1), bot1: Math.min(a1, b1), nx: am > bm ? 1 : -1, ny: 0 });
+          if (!open(world.tileAt(x, y)) && !open(world.tileAt(x + 1, y))) runs.push(['v', x + 1, y]);
+        }
+      }
+      if (y + 1 < H) {
+        const a0 = surf(x, y, 0, 1), a1 = surf(x, y, 1, 1), b0 = surf(x, y + 1, 0, 0), b1 = surf(x, y + 1, 1, 0);
+        if ((Math.abs(a0 - b0) > TH || Math.abs(a1 - b1) > TH) && !isBr(x, y) && !isBr(x, y + 1)) {
+          const am = surf(x, y, 0.5, 1), bm = surf(x, y + 1, 0.5, 0);
+          world.cliffs.push({ x0: x, y0: y + 1, x1: x + 1, y1: y + 1, top0: Math.max(a0, b0), bot0: Math.min(a0, b0), top1: Math.max(a1, b1), bot1: Math.min(a1, b1), nx: 0, ny: am > bm ? 1 : -1 });
+          if (!open(world.tileAt(x, y)) && !open(world.tileAt(x, y + 1))) runs.push(['h', x, y + 1]);
+        }
+      }
+    }
+    // merge neighbouring edge pieces into longer walls
+    const key = (k, a, b) => k + a + ',' + b, have = new Set(runs.map(r => key(r[0], r[1], r[2]))), used = new Set();
+    const th = 5;
+    for (const [k, a, b] of runs) {
+      if (used.has(key(k, a, b))) continue;
+      if (k === 'h') {
+        let e = a; while (have.has(key('h', e + 1, b))) { e++; used.add(key('h', e, b)); }
+        world.colliders.push({ type: 'rect', cliff: true, x: a * T - 2, y: b * T - th / 2, w: (e - a + 1) * T + 4, h: th });
+      } else {
+        let e = b; while (have.has(key('v', a, e + 1))) { e++; used.add(key('v', a, e)); }
+        world.colliders.push({ type: 'rect', cliff: true, x: a * T - th / 2, y: b * T - 2, w: th, h: (e - b + 1) * T + 4 });
+      }
+      used.add(key(k, a, b));
+    }
   }
 
   function addBridgeAndRails(cyTile) {
@@ -257,49 +336,104 @@
     });
   }
 
-  // Greyhollow: a walled border fort in the south-west, a mine cut into the northern ridge, the river far east
+  // set dressing kit
+  const crate = (tx, ty, s) => Prop('crate', tx, ty, { r: 10 * (s || 1), s: s || 1 });
+  const barrel = (tx, ty) => Prop('barrel', tx, ty, { r: 9 });
+  const banner = (tx, ty, col) => Prop('banner', tx, ty, { col });
+  const timber = (tx, ty) => Prop('timber', tx, ty, { r: 7 });
+  const cart = (tx, ty) => Prop('cart', tx, ty, { r: 14 });
+  function rail(pts) { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; world.props.push({ type: 'rail', x0: a[0] * T, y0: a[1] * T, x1: b[0] * T, y1: b[1] * T, x: (a[0] + b[0]) / 2 * T, y: Math.max(a[1], b[1]) * T, w: Math.abs(a[0] - b[0]) * T + T }); } }
+  function cache(id, tx, ty, label, xp, herbs) { const c = { id, x: tx * T, y: ty * T, label, xp: xp || 60, herbs: herbs || 3 }; world.caches.push(c); Prop('cache', tx, ty, { id, r: 10 }); return c; }
+
+  // Greyhollow: the border fort on its stone terrace, a switchback road up the quarry shelves to the mine,
+  // a river gorge with a high bridge, and the Stag's knoll in the blighted wood beyond
   function buildGreyhollow() {
     const r = rng(3012);
     riverFn = (y) => 72 + Math.sin(y * 0.12) * 2.2 + Math.sin(y * 0.04 + 2) * 1.4;
     world.HOME = { x: 19.5 * T, y: 47.5 * T };
+    // terrace edges are laid out as clean steps, not noise: long straight runs with a few deliberate jogs
+    const ridgeEdge = (x) => x < 30 ? 7 : x < 46 ? 8 : 7;
+    const shelfEdge = (x) => x < 27 ? 16 : x < 38 ? 18 : x < 50 ? 17 : 18;
+    const eastEdge = (y) => y < 30 ? 60 : y < 50 ? 61 : 60;
+    // ground and tile types
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setT(x, y, x > riverX(y) + 3 ? FOREST : G);
-    // the ridge: bare rock across the north
-    for (let x = 0; x < W; x++) { const edge = 7 + Math.sin(x * 0.31) * 1.4 + Math.sin(x * 0.11 + 1) * 1.2; for (let y = 0; y < edge; y++) if (x < riverX(y) - 3) setT(x, y, STONE); }
-    blob(40, 14, 5.5, STONE, 0.8, 1); blob(49, 19, 3.5, STONE, 0.6, 2); blob(32, 16, 3, STONE, 0.5, 3); blob(55, 13, 3, STONE, 0.6, 4);
+    for (let x = 20; x < 66; x++) for (let y = 0; y < shelfEdge(x); y++) setT(x, y, y < ridgeEdge(x) ? STONE : G);
+    blob(40, 12, 4.5, STONE, 0.8, 1); blob(50, 14, 3.2, STONE, 0.6, 2); blob(30, 11, 2.6, STONE, 0.5, 3);
     carveRiver();
     fillR(9, 33, 34, 56, YARD);
-    line([[20, 32], [20, 25], [30, 19], [38, 15], [40, 12]], 0, PATH);
-    line([[20, 33], [20, 46]], 0, PATH);
-    line([[14, 44], [33, 44]], 0, PATH);
-    line([[34, 44], [46, 43], [58, 41], [riverX(40) - 3, 40]], 0, PATH);
-    line([[46, 43], [52, 34], [58, 29]], 0, PATH);
+    // heights: valley 0, fort terrace 1, quarry shelf 1, ridge 2, east plateau 1, gorge 0, knoll 2
+    raiseWhere((x, y) => x < 7 && y < 24 || x < 20 && y < 12 + Math.sin(x * 0.6) * 2, 1);   // wooded rise framing the north-west
+    raiseWhere((x, y) => x >= 20 && x < 66 && y < shelfEdge(x), 1);
+    raiseWhere((x, y) => x >= 22 && x < 64 && y < ridgeEdge(x), 2);
+    raiseWhere((x, y) => x >= eastEdge(y), 1);
+    raiseRect(7, 31, 36, 58, 1);
+    raiseRect(61, 36, 65, 45, 1);
+    raiseWhere((x, y) => Math.abs(x + 0.5 - riverX(y)) < 2.6, 0);
+    raiseBlob(85, 48, 7, 2, 0, 0); raiseRect(78, 45, 81, 51, 2);
+    // ramps and stairs
+    ramp(18, 26, 22, 31, 's', 0, 1);          // fort north gate
+    ramp(36, 42, 41, 47, 'w', 0, 1);          // fort east gate
+    raiseRect(29, 15, 34, 19, 1); ramp(29, 19, 34, 24, 'n', 0, 1);    // valley up to the quarry shelf
+    raiseRect(52, 3, 57, 7, 2); ramp(52, 7, 57, 12, 'n', 1, 2);       // shelf up to the mine terrace
+    raiseRect(22, 3, 26, 8, 2); ramp(22, 8, 26, 19, 'n', 0, 2);       // the old stair: ridge straight down to the fort
+    ramp(56, 38, 61, 43, 'e', 0, 1);          // valley up to the east plateau
+    ramp(74, 46, 78, 51, 'e', 1, 2);          // up the Stag's knoll
+
+    // roads
+    line([[20, 33], [20, 46]], 0, PATH); line([[14, 44], [33, 44]], 0, PATH);
+    line([[20, 31], [20, 26], [24, 24], [31, 24], [31, 18], [36, 15], [46, 13], [54, 13], [54, 6], [44, 6], [40, 5.4]], 0, PATH);
+    line([[24, 7], [24, 19], [21, 25]], 0, PATH);
+    line([[35, 44], [41, 44], [48, 42], [56, 40], [riverX(40) - 3, 40]], 0, PATH);
+    line([[62, 40], [63, 32], [65, 28]], 0, PATH);
     addBridgeAndRails(40);
-    line([[riverX(40) + 3, 40], [82, 44], [85, 48]], 0, PATH, true);
+    raiseWhere((x, y) => world.tileAt(x, y) === BRIDGE, 1);
+    line([[riverX(40) + 3, 40], [74, 44], [76, 48], [85, 48]], 0, PATH, true);
     addStandingCircle(85, 48, 9);
 
+    // buildings
     Bld(11, 34, 7, 4, '#3e4856', 'March Fort');
     Bld(24, 34, 5, 3, '#4a4f5a', 'Barracks');
     Bld(11, 40, 4, 3, '#5a4c46', 'Infirmary');
     Bld(11, 49, 5, 3, '#4d4640', 'Smithy');
     Bld(26, 49, 4, 3, '#4b4540', 'Supply shed');
-    Bld(37, 8, 6, 3, '#3b3842', 'Minehead');
-    Bld(57, 25, 4, 3, '#4a3a2c', "Hunter's lodge");
-    // the fort walls: a north gate to the mine road and an east gate to the bridge road
+    Bld(36, 1, 6, 3, '#3b3842', 'Minehead');
+    Bld(63, 24, 4, 3, '#4a3a2c', "Hunter's lodge");
+    // fort walls with two gates
     wall(8, 32, 35, 32, (s, e) => e > 18 && s < 22);
     wall(8, 56, 35, 56);
     wall(8, 33, 8, 56);
-    wall(34, 33, 34, 56, (s, e) => e > 42 && s < 46);
+    wall(34, 33, 34, 56, (s, e) => e > 41 && s < 47);
+    // the mine cut: a tunnel mouth in the ridge face, rails and carts across the shelf
+    const tn = Prop('tunnel', 40, 8.6);
+    world.colliders.push({ type: 'rect', x: tn.x - 28, y: tn.y - 18, w: 56, h: 18 });
+    rail([[40, 8.8], [40, 11.5], [48, 11.5], [52, 14.2]]);
+    cart(40.2, 10.9); cart(45.5, 11.6);
+    timber(37.2, 9.0); timber(42.8, 9.0); timber(49.5, 12.6);
+    [[35.5, 9.2], [43.6, 9.4], [44.4, 10.1]].forEach(([x, y]) => crate(x, y, 0.9));
+    barrel(36.6, 9.6); barrel(51, 10.6);
 
     world.campfire = Prop('campfire', 22.5, 45.5, { r: 10 });
     world.dummy = Prop('dummy', 28.5, 41.5, { r: 10, hp: 9999, hitFlash: 0 });
-    // scree and boulders around the mine mouth, and rock all along the ridge
-    [[34, 12, 1.3], [44, 11, 1.1], [46, 15, 0.9], [36, 18, 0.8], [43, 19, 1.0], [51, 17, 1.2], [53, 21, 0.8], [30, 15, 0.9], [57, 12, 1.0], [48, 9, 1.4]].forEach(([x, y, s]) => rock(x + 0.5, y + 0.5, s));
-    for (let x = 2; x < 66; x += 2.6) { const edge = 7 + Math.sin(x * 0.31) * 1.4 + Math.sin(x * 0.11 + 1) * 1.2; if (x > 35 && x < 44) continue; rock(x + r(), Math.max(1.5, edge - 1.5 - r() * 3), 1.1 + r() * 0.7); }
+    // fort dressing
+    [[30.5, 51.4], [31.4, 52.6], [29.6, 53], [17.6, 50.6], [17.8, 52]].forEach(([x, y], i) => (i % 2 ? barrel : crate)(x, y));
+    [[10, 32.6], [17, 32.6], [24, 32.6], [31, 32.6]].forEach(([x, y]) => banner(x, y, '#3a4a6a'));
+    banner(33.4, 40.2, '#3a4a6a'); banner(33.4, 47.8, '#3a4a6a');
+    // scree on the shelf, boulders along the ridge top
+    [[33, 12, 1.2], [46, 16, 0.9], [36, 16, 0.8], [57, 14, 1.0], [27.5, 13, 0.9], [59, 9, 1.1], [31.5, 9, 0.8]].forEach(([x, y, s]) => rock(x + 0.5, y + 0.5, s));
+    for (let x = 27; x < 64; x += 2.4) { if (x > 33 && x < 44) continue; if (x > 51 && x < 58) continue; rock(x + r(), 1.4 + r() * 2.6, 1.0 + r() * 0.6); }
+    // the secrets: a collapsed side cut, the back of the lodge, an overlook above the gorge
+    [[27, 8.6, 1.0], [26.9, 10.5, 1.0], [28.1, 11.7, 1.1], [29.7, 8.3, 0.8]].forEach(([x, y, s]) => rock(x, y, s));
+    cache('oreCut', 28.3, 9.7, 'Collapsed side cut', 80, 2);
+    cache('lodge', 65.2, 23.3, "Behind the hunter's lodge", 60, 4);
+    cache('overlook', 66.5, 58.2, 'Gorge overlook', 60, 3);
     finishColliders();
-    world.lamps = [[18.6, 31.2], [22.4, 31.2], [35.2, 41.6], [35.2, 46.4], [16.4, 39.2], [25.5, 47.4], [39.4, 12.4]];
+    world.lamps = [[17.4, 31.2], [22.6, 31.2], [35.4, 40.6], [35.4, 47.4], [16.4, 39.2], [25.5, 47.4], [38.2, 7.6], [41.8, 7.6], [45.6, 5.8], [55.2, 12.4], [61.6, 39.4], [66.2, 41.6]];
 
-    scatterTrees(r, 0.85, 0.22, 0.48, 0.12, 0.02);
-    deadTreesAt([[44, 30], [52, 46], [62, 36], [38, 50], [66, 18]]);
+    scatterTrees(r, 0.85, 0.22, 0.48, 0.1, 0.03);
+    world.trees = world.trees.filter(t => !rampAt(Math.floor(t.x / T), Math.floor(t.y / T)));
+    world.colliders = world.colliders.filter(c => !(c.type === 'circle' && c.r < 20 && !c.dead && rampAt(Math.floor(c.x / T), Math.floor(c.y / T)) && !world.props.some(p => p.x === c.x && p.y === c.y)));
+    const ring = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2; ring.push([Math.round(85 + Math.cos(a) * 6.6), Math.round(48 + Math.sin(a) * 6.2)]); }
+    deadTreesAt(ring.concat([[44, 30], [52, 50], [64, 50], [38, 52], [13, 22]]));
     scatterHerbs(r, 18);
   }
 
@@ -443,12 +577,14 @@
   }
 
   // Solid check for a circle at (x, y).
-  world.solidAt = function (x, y, rad) {
+  // overCliffs: bolts fly over cliff edges (they only stop at real obstacles)
+  world.solidAt = function (x, y, rad, overCliffs) {
     const tx = Math.floor(x / T), ty = Math.floor(y / T);
     const t = world.tileAt(tx, ty);
     if (t === -1 || t === WATER || t === VOID) return true;
     for (const c of world.near(x, y)) {
       if (c.dead && !c.dead.alive) continue;
+      if (c.cliff && overCliffs) continue;
       if (c.type === 'circle') { if (Math.hypot(c.x - x, c.y - y) < c.r + rad) return true; }
       else if (x + rad > c.x && x - rad < c.x + c.w && y + rad > c.y && y - rad < c.y + c.h) return true;
     }
@@ -537,6 +673,13 @@
       const c = i % 3 === 0 ? 'rgba(70,90,40,0.14)' : i % 3 === 1 ? 'rgba(10,20,10,0.18)' : 'rgba(90,80,40,0.10)';
       gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // terraces read lighter the higher they are; cliffs get a dark face on their south side
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = world.hgt[idx(x, y)]; if (h > 0.01) { g.fillStyle = `rgba(255,240,210,${Math.min(0.22, 0.07 * h / LV)})`; g.fillRect(x * T, y * T, T, T); } }
+    for (const c of world.cliffs) {
+      const d = Math.max(c.top0 - c.bot0, c.top1 - c.bot1) / LV;
+      if (c.ny === 1) { const gr = g.createLinearGradient(0, c.y0 * T, 0, c.y0 * T + 12 * d); gr.addColorStop(0, 'rgba(20,16,14,0.75)'); gr.addColorStop(1, 'rgba(20,16,14,0.15)'); g.fillStyle = gr; g.fillRect(c.x0 * T, c.y0 * T, T, 12 * d); }
+      else { g.fillStyle = 'rgba(20,16,14,0.6)'; if (c.ny === -1) g.fillRect(c.x0 * T, c.y0 * T - 3, T, 3); else g.fillRect(c.x0 * T - (c.nx === 1 ? 0 : 3), c.y0 * T, 3, T); }
     }
     g.globalAlpha = 0.25;
     if (!world.noRiver) for (let y = 0; y < H; y++) { const rx = riverX(y) * T; g.fillStyle = world.zone === 'archive' ? '#c8323c' : '#9ab'; g.fillRect(rx - 1.6 * T, y * T, 2, T); g.fillRect(rx + 1.6 * T - 2, y * T, 2, T); }
@@ -678,6 +821,39 @@
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 2, 20, 7, 0, 0, 7); ctx.fill();
       ctx.fillStyle = p.col || '#6a5a44'; ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.lineTo(x, y - 30); ctx.lineTo(x + 20, y); ctx.closePath(); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x, y - 14); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill();
+    } else if (p.type === 'crate') {
+      const s = p.s || 1, w = 18 * s;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - w / 2 + 3, y - 2, w, 6);
+      ctx.fillStyle = '#6a4c30'; ctx.fillRect(x - w / 2, y - w, w, w);
+      ctx.strokeStyle = '#3e2a1a'; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, y - w, w, w); ctx.beginPath(); ctx.moveTo(x - w / 2, y - w); ctx.lineTo(x + w / 2, y); ctx.stroke();
+    } else if (p.type === 'barrel') {
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 1, 10, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5e4028'; ctx.fillRect(x - 8, y - 20, 16, 20); ctx.fillStyle = '#3a3a3e'; ctx.fillRect(x - 8, y - 16, 16, 2); ctx.fillRect(x - 8, y - 6, 16, 2);
+      ctx.fillStyle = '#4a3220'; ctx.beginPath(); ctx.ellipse(x, y - 20, 8, 3, 0, 0, 7); ctx.fill();
+    } else if (p.type === 'cart') {
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 14, y - 2, 30, 6);
+      ctx.fillStyle = '#4a4a50'; ctx.fillRect(x - 14, y - 18, 28, 14); ctx.fillStyle = '#2c2c30'; ctx.fillRect(x - 12, y - 20, 24, 4);
+      ctx.fillStyle = '#7a6a5a'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - 6 + i * 6, y - 20, 3, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#1e1e22'; ctx.beginPath(); ctx.arc(x - 8, y - 3, 4, 0, 7); ctx.arc(x + 8, y - 3, 4, 0, 7); ctx.fill();
+    } else if (p.type === 'rail') {
+      ctx.strokeStyle = '#6a5a4a'; ctx.lineWidth = 3;
+      const dx = p.x1 - p.x0, dy = p.y1 - p.y0, L = Math.hypot(dx, dy), nx = -dy / L * 6, ny = dx / L * 6;
+      for (let k = 0; k <= L; k += 12) { const px = p.x0 + dx * k / L, py = p.y0 + dy * k / L; ctx.beginPath(); ctx.moveTo(px - nx * 1.4, py - ny * 1.4); ctx.lineTo(px + nx * 1.4, py + ny * 1.4); ctx.stroke(); }
+      ctx.strokeStyle = '#8a8a90'; ctx.lineWidth = 2;
+      for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(p.x0 + nx * sg, p.y0 + ny * sg); ctx.lineTo(p.x1 + nx * sg, p.y1 + ny * sg); ctx.stroke(); }
+    } else if (p.type === 'tunnel') {
+      ctx.fillStyle = '#4a3420'; ctx.fillRect(x - 26, y - 44, 52, 44);
+      ctx.fillStyle = '#07060a'; ctx.beginPath(); ctx.moveTo(x - 18, y); ctx.lineTo(x - 18, y - 28); ctx.quadraticCurveTo(x, y - 42, x + 18, y - 28); ctx.lineTo(x + 18, y); ctx.closePath(); ctx.fill();
+    } else if (p.type === 'banner') {
+      ctx.fillStyle = '#3a2c20'; ctx.fillRect(x - 1.5, y - 46, 3, 46);
+      ctx.fillStyle = p.col || '#7a1c26'; ctx.beginPath(); ctx.moveTo(x + 1, y - 44); ctx.lineTo(x + 16, y - 44); ctx.lineTo(x + 16, y - 22); ctx.lineTo(x + 8, y - 26); ctx.lineTo(x + 1, y - 22); ctx.closePath(); ctx.fill();
+    } else if (p.type === 'timber') {
+      ctx.fillStyle = '#5a4028'; ctx.fillRect(x - 12, y - 30, 4, 30); ctx.fillRect(x + 8, y - 30, 4, 30); ctx.fillRect(x - 14, y - 32, 28, 5);
+    } else if (p.type === 'cache') {
+      if (st.cacheOpen && st.cacheOpen(p.id)) return;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 10, y - 2, 22, 5);
+      ctx.fillStyle = '#7a4a24'; ctx.fillRect(x - 11, y - 14, 22, 13); ctx.fillStyle = '#9a6a34'; ctx.fillRect(x - 11, y - 18, 22, 5);
+      ctx.fillStyle = '#d8b45a'; ctx.fillRect(x - 2, y - 13, 4, 5);
     } else if (p.type === 'monolith') {
       ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 3, 18, 7, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#1b1824'; ctx.fillRect(x - 11, y - p.h, 22, p.h);
@@ -730,6 +906,7 @@
     else if (world.zone === 'ashroads') buildAshroads();
     else if (world.zone === 'archive') buildArchive();
     else buildThornwick(expanded);
+    buildCliffs();
     bucketize();
     renderGround();
     world.buildMinimap();

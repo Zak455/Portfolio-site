@@ -218,8 +218,8 @@
     if (id === '2p2') {
       G.npcs = AB.ZONE_NPCS.greyhollow.map(d => new E.NPC(d));
       G.enemies = [
-        ['wisp', 42, 19], ['wisp', 50, 22], ['miner', 45, 16], ['miner', 54, 24],
-        ['miner', 37, 20], ['wisp', 56, 17], ['blightwolf', 64, 32],
+        ['miner', 35, 14], ['wisp', 41, 13], ['miner', 44, 15], ['wisp', 47, 14],
+        ['miner', 50, 10], ['wisp', 57, 15], ['blightwolf', 64, 32],
       ].map(([t, x, y]) => new E.Enemy(t, (x + 0.5) * T, (y + 0.5) * T));
     } else if (id === '3') {
       G.npcs = AB.ZONE_NPCS.ostrel.map(d => new E.NPC(d));
@@ -304,7 +304,7 @@
     if (cur === 'epilogue') return null;
     const n = G.npcs.find(x => C.npcMarker(x.id));
     if (n) return n;
-    if (Q('q2_mines') === 'active') return { x: 44 * T, y: 18 * T };
+    if (Q('q2_mines') === 'active') return { x: 44 * T, y: 13 * T };
     if (Q('q2_stag') === 'active') return W.CIRCLE;
     if (Q('q3_dir') === 'active') return { x: 50 * T, y: 28 * T };
     if (Q('q3_vault') === 'active') return W.CIRCLE;
