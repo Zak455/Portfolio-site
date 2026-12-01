@@ -88,7 +88,7 @@
       if (e.last) { const sp = Math.hypot(wp.x - e.last[0], wp.z - e.last[1]) / Math.max(dt, 1e-3); e.moveT = sp > 0.25 ? 0.12 : Math.max(0, e.moveT - dt); moving = e.moveT > 0; }
       e.last = [wp.x, wp.z];
       const yaw = Math.atan2(cp.x - wp.x, cp.z - wp.z), v = AB.Sprites.view(Math.PI / 2 - e.peg.rotation.y, yaw);
-      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 10) % 6 : Math.floor(clk * 4) % 12 }, e.state ? e.state(clk) : {});
+      const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 12) % 8 : Math.floor(clk * 5) % 16 }, e.state ? e.state(clk) : {});
       e.sp.set(st); m.material.color.setScalar(Math.min(1, 0.72 / S.R.exposure));
       const pitch = Math.max(0, Math.atan2(cp.y - wp.y - 0.4, Math.hypot(cp.x - wp.x, cp.z - wp.z)));
       m.position.copy(wp); m.rotation.set(-pitch * 0.45, yaw, e.peg.rotation.z + e.peg.rotation.x * 0.3);
