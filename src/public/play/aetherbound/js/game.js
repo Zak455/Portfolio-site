@@ -186,7 +186,7 @@
   function openChapterPicker() { renderChapterPicker(); document.getElementById('chapters').hidden = false; }
   function renderChapterPicker() {
     const list = document.getElementById('chList'), unlocked = L.unlockedChapters();
-    const ep = { id: 'epilogue', tag: 'EPILOGUE · UNWRITTEN', title: 'Thornwick Epilogue', sub: 'Free of the Ledger · Age 24' };
+    const ep = { id: 'epilogue', tag: 'EPILOGUE · THE LAST MORNING', title: 'Epilogue: The Last Morning', sub: 'Thornwick, free of the Ledger · Age 24' + (L.S.flags && L.S.flags.gameComplete ? ' · Complete' : '') };
     const rows = devMode ? [
       AB.CHAPTERS[0],
       { id: '1_play', title: 'Chapter 1: Childhood (Skip Intro)', sub: 'Direct spawn in Thornwick · Age 6 · Dev', devOnly: true },

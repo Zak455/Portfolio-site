@@ -104,14 +104,15 @@
       document.title = 'Aetherbound · Unwritten';
       AU.ambience('forest');
       U.updateHud();
+      if (AB.Epi) AB.Epi.begin(opts);
       const epLines = () => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'No red text in the corner of my eye. No projections. Just cold river air and the smell of bread from the mill.' },
-        { who: 'Mira Break', text: 'Kay! Stop staring at the sky. Mother says breakfast is getting cold.' },
-        { who: 'Kayden', text: 'Coming. Tell her I am right behind you.' },
+        { who: 'Kayden', thought: true, text: 'Mother can wait a little. There are people I owe a proper morning.' },
+        { who: 'Mira Break', text: 'Kay! Mother says breakfast is when everyone is home. Do not take all day!' },
+        { who: 'Kayden', thought: true, text: 'Out of habit I reach for the Ledger. Tab. Only my journal opens now, in my own handwriting.' },
       ]);
       L.save();
       if (!opts.loaded && C.playFilm('ep', () => setTimeout(epLines, 400))) return;
-      U.banner('THORNWICK · MORNING', 'No System. Only the people who know your name.', 4800);
+      U.banner('THE LAST MORNING', 'Thornwick, the first morning without the Ledger.', 4800);
       setTimeout(epLines, 1000);
       return;
     }
