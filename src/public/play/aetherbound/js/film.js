@@ -239,7 +239,7 @@
       [1.0, 6.6, 'After the Alpha, the village called me lucky. Father called me reckless.', 'c2_01'],
       [7.4, 12.6, 'Sable left before the first frost. She never told anyone why.', 'c2_02'],
       [14.4, 19.4, 'Six years. The ash reached the river before I did.', 'c2_03'],
-      [20.6, 23.6, 'Kay! Race you to the stone circle!', 'c2_04', 'Mira'],
+      [20.4, 23.6, 'Kay! Race you to the stone circle!', 'c2_04', 'Mira'],
     ],
     ledger: { a: 9.0, b: 12.8, title: 'LEDGER · NOTICE', lines: [[0.3, '[ENTRY 0412] Tutor departed.'], [1.6, 'Reason: unrecorded.']] },
     card: { a: 23.2, big: 'THORNWICK', small: 'AGE 12 · CHAPTER 2 · YOUTH', line: 'The ash has reached the river.' },
@@ -344,7 +344,7 @@
     ],
     slugs: [[9.4, 13.8, 'THREE YEARS LATER', 'OSTREL · SEAT OF THE ORDER']],
     subs: [
-      [1.0, 4.3, 'The Ledger gave my father one line. Held the line.', 'c3_01'],
+      [1.0, 4.38, 'The Ledger gave my father one line. Held the line.', 'c3_01'],
       [4.4, 8.9, 'I gave him the rest of my life.', 'c3_02'],
       [9.6, 13.8, 'Ostrel. Where the Order keeps the Ledger\'s ink.', 'c3_03'],
       [14.8, 19.0, 'You\'ve grown, Kayden. And the red in your eyes grew with you.', 'c3_04', 'Sable'],
@@ -524,8 +524,8 @@
     subs: [
       [1.6, 5.8, 'No red text in the corner of my eye.', 'ep_01'],
       [6.0, 9.4, 'Just cold river air, and bread from the mill.', 'ep_02'],
-      [9.6, 14.9, 'Kay! Stop staring at the sky. Breakfast is getting cold!', 'ep_03', 'Mira'],
-      [15.2, 17.6, 'Coming. Right behind you.', 'ep_04', 'Kayden'],
+      [9.5, 15.45, 'Kay! Stop staring at the sky. Breakfast is getting cold!', 'ep_03', 'Mira'],
+      [15.6, 17.6, 'Coming. Right behind you.', 'ep_04', 'Kayden'],
     ],
     ledger: { a: 3.0, b: 5.6, title: 'LEDGER', glitch: true, lines: [[0.2, '[LEDGER] ...'], [1.0, 'Entry not found.']] },
     card: { a: 18.2, big: 'EPILOGUE', small: 'AGE 24 · UNWRITTEN', line: 'No System. Only the people who know your name.' },
