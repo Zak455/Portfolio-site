@@ -32,5 +32,6 @@ All dialogue and film lines were re-recorded with Voicebox's Chatterbox engine,
 using the same cloned voices and scripts tuned for emotion (pauses for quiet or
 grieving lines, emphasis for shouted ones). Each line's emotion and direction is
 in `tools/aetherbound-voice/lines-emotion.json`. Nadia (CV Serena) was given
-spoken emotion instructions. Three lines keep their earlier take
-(d_27b6b69e, d_22990218, ep_04).
+spoken emotion instructions. Three lines (d_27b6b69e, d_22990218, ep_04)
+were recorded one sentence at a time and joined, because Chatterbox
+dropped or repeated words on the full lines.
