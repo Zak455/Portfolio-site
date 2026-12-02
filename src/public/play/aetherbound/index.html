@@ -404,6 +404,8 @@ body.paused #hotbar,body.paused #prompt,body.paused .hud-bl,body.paused #touch,b
 #chapters .chfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 #chapters .chbtn.dev-only{border-left:3px solid var(--gold)}
 .dev-toggle.on{border-color:var(--gold);color:#ffe7b8;background:rgba(224,177,90,.16)}
+body.demo .dev-toggle,body.demo #btnHudChapters,body.demo #btnPChapters,body.demo #btnPDevTools{display:none!important}
+#btnFull{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .hud-bl #btnHudChapters{border-color:var(--gold);color:#ffe7b8}
 #devAuth{position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,12,.78);backdrop-filter:blur(4px)}
 #devAuth .devcard{width:min(380px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
@@ -590,7 +592,7 @@ body.unwritten .bar#barHp i{background:linear-gradient(#e8c572,var(--gold))}
   <div class="small"><b>Skills:</b> <span id="endSkills"></span></div>
   <div class="small"><b>Abilities:</b> <span id="endAbilities"></span></div>
   <p id="endNext">Chapter 2: Youth. Six years later.</p>
-  <div class="menu"><button class="btn" id="btnCh2">Begin Chapter 2</button><button class="btn ghost" id="btnRestart">Start a new life</button></div>
+  <div class="menu"><button class="btn" id="btnCh2">Begin Chapter 2</button><a class="btn" id="btnFull" href="#" target="_blank" rel="noopener" hidden>Get the full game</a><button class="btn ghost" id="btnRestart">Start a new life</button></div>
 </div>
 
 <script src="js/data.js"></script>
