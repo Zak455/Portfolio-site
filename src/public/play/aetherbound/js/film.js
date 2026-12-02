@@ -237,7 +237,7 @@
     slugs: [[1.2, 6.2, 'THORNWICK', 'THE SUMMER AFTER THE ALPHA'], [13.4, 18.6, 'SIX YEARS LATER', 'AGE 12']],
     subs: [
       [1.0, 6.6, 'After the Alpha, the village called me lucky. Father called me reckless.', 'c2_01'],
-      [7.4, 12.6, 'Sable left before the first frost. All she left me was: come and find me.', 'c2_02'],
+      [7.4, 12.8, 'Sable left before the first frost. All she left me was: come and find me.', 'c2_02'],
       [14.4, 19.4, 'Six years. The ash reached the river before I did.', 'c2_03'],
       [20.4, 23.6, 'Kay! Race you to the stone circle!', 'c2_04', 'Mira'],
     ],
