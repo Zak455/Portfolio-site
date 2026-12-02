@@ -344,8 +344,8 @@
     ],
     slugs: [[9.4, 13.8, 'THREE YEARS LATER', 'OSTREL · SEAT OF THE ORDER']],
     subs: [
-      [1.0, 5.6, 'The Ledger gave my father one line. Held the line.', 'c3_01'],
-      [5.8, 8.8, 'I gave him the rest of my life.', 'c3_02'],
+      [1.0, 4.3, 'The Ledger gave my father one line. Held the line.', 'c3_01'],
+      [4.4, 8.9, 'I gave him the rest of my life.', 'c3_02'],
       [9.6, 13.8, 'Ostrel. Where the Order keeps the Ledger\'s ink.', 'c3_03'],
       [14.8, 19.0, 'You\'ve grown, Kayden. And the red in your eyes grew with you.', 'c3_04', 'Sable'],
     ],
@@ -523,8 +523,8 @@
     ],
     subs: [
       [1.6, 5.8, 'No red text in the corner of my eye.', 'ep_01'],
-      [6.0, 10.3, 'Just cold river air, and bread from the mill.', 'ep_02'],
-      [10.5, 15.0, 'Kay! Stop staring at the sky. Breakfast is getting cold!', 'ep_03', 'Mira'],
+      [6.0, 9.4, 'Just cold river air, and bread from the mill.', 'ep_02'],
+      [9.6, 14.9, 'Kay! Stop staring at the sky. Breakfast is getting cold!', 'ep_03', 'Mira'],
       [15.2, 17.6, 'Coming. Right behind you.', 'ep_04', 'Kayden'],
     ],
     ledger: { a: 3.0, b: 5.6, title: 'LEDGER', glitch: true, lines: [[0.2, '[LEDGER] ...'], [1.0, 'Entry not found.']] },
