@@ -179,32 +179,32 @@
     if (chId === '2p2') {
       banner('GREYHOLLOW · AGE 12', 'The north march fort and the blighted mines', 4200);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'First frost came early on the north road. Ash drifts through the snow like grey soot.' },
-        { who: 'Kayden', thought: true, text: 'Father is already at the fort ahead. Time to report in.' },
+        { who: 'Kayden', thought: true, text: 'First frost came early on the north road. Ash falls with the snow, and you cannot tell which is which.' },
+        { who: 'Kayden', thought: true, text: 'Father rode ahead to the fort. He will want a report, not a hug.' },
       ]), delay);
     } else if (chId === '3') {
       banner('OSTREL · AGE 15', 'Three years after Greyhollow', 4200);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'Three years carrying Father\'s steel. Mira still slips out of people\'s minds when I am away too long.' },
-        { who: 'Kayden', thought: true, text: 'Sable\'s West Alley bookshop is just west of the plaza. Let us see what she found.' },
+        { who: 'Kayden', thought: true, text: 'Three years carrying Father\'s sword. When I am away too long, people start forgetting Mira. Even Mother pauses before she says her name.' },
+        { who: 'Kayden', thought: true, text: 'Sable\'s bookshop is in the West Alley, just off the plaza. Nine years since she left. I came, like she asked.' },
       ]), delay);
     } else if (chId === '4') {
       banner('THE ASH ROADS · AGE 18', 'Six years since Thornwick. The march is fraying.', 4200);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'With Reverse-Write, I can feel the Ledger\'s seams now. Every broken Pillar leaves another scar along these roads.' },
-        { who: 'Kayden', thought: true, text: 'Sable tracked another 2026 survivor to a triage camp southwest of here. Nadia Okafor.' },
+        { who: 'Kayden', thought: true, text: 'Since Ostrel I can feel the Ledger\'s seams. Every Pillar leaves a scar on the land, and these roads are nothing but scar.' },
+        { who: 'Kayden', thought: true, text: 'Sable found another survivor from 2026. A healer, running a camp to the southwest. Nadia Okafor.' },
       ]), delay);
     } else if (chId === '5') {
       banner('THE PRUNING · AGE 21', 'Thornwick under ash-crimson skies', 4400);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'We made it back just as the sky tore open. The Order\'s vanguard is already crossing the eastern woods.' },
-        { who: 'Mira Break', text: 'Kay! Over here by the lane! Hold the bridge first, then we push them back from the Stone Circle!' },
+        { who: 'Kayden', thought: true, text: 'Home, just as the sky tears open. Red script rains over the eastern woods, and the Order marches under it.' },
+        { who: 'Mira Break', text: 'Kay! You are late! Hold the bridge with me, then we push them all the way back to the Stone Circle!' },
       ]), delay);
     } else if (chId === '6') {
       banner('THE ROOT ARCHIVE · AGE 24', 'Inside the void of floating pages', 4600);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'I remember this dark. Twelve years and two lives ago, I stood here looking at a mostly blank page.' },
-        { who: 'Sable Vorne', text: 'Your original page is floating just ahead on the bridge path, Kayden. Face it first, then help me rewrite the three Root Seals.' },
+        { who: 'Kayden', thought: true, text: 'I know this dark. Twenty-four years ago, between one life and the next, I floated here over a blank page.' },
+        { who: 'Sable Vorne', text: 'Your first page is just ahead, on the bridge path. Read it, Kayden. Then help me rewrite the three Root Seals.' },
       ]), delay);
     }
   }
@@ -336,12 +336,12 @@
 
     if (n.id === 'garrick' && cur === '2p2') {
       if (Q('q2_fort') === 'active') return say([
-        N('You made good time. The blight is bleeding straight up from the lower mine galleries.'),
+        N('You made good time. The blight is rising out of the lower galleries like smoke from a chimney.'),
         N('Clear the approaches past the gorge bridge. Five of whatever crawls out of those shafts. Steel and water both.'),
-        K('He remembers Greyhollow better than anyone. Let us push them back.', true),
+        K('He fought here before I was born. He has never said one word about it.', true),
       ], () => { finishQuest('q2_fort'); startQuest('q2_mines'); });
       if (Q('q2_mines') === 'active' && (f.mineKills || 0) >= 5) return say([
-        N('Good. Now listen carefully. Something older than a wolf came up from the quarry floor.'),
+        N('Good. Now listen. Something older than any wolf climbed out of the quarry last night.'),
         N('The Hollow Stag. If it breaks past the quarry stone ring, it hits the fort and Thornwick behind it.'),
         N('Remember what I told you, boy. Mana runs out. Steel does not.'),
         LED('[DIRECTIVE] Slay the Hollow Stag in the deep quarry. Failure: ???'),
@@ -354,7 +354,7 @@
       if (Q('q3_ostrel') === 'active') return say([
         N('Fifteen, and carrying your father\'s blade. I heard what happened at Greyhollow, Kayden. I am sorry.'),
         K('His sword was the only thing that did not run dry.', true),
-        N('The Order keeps their truth under the Citadel, across the east canal. They call it a Pillar.'),
+        N('You want answers. The Order keeps them under the Citadel, across the east canal. They call it a Pillar.'),
         N('Go look at Entry 2026-Delta-03. See with your own eyes what the Ledger writes when it "completes" a person.'),
         N('Keep your head down crossing the bridge. The Ledger watches Ostrel closer than Thornwick.'),
       ], () => { finishQuest('q3_ostrel'); startQuest('q3_vault'); });
@@ -365,8 +365,8 @@
         { who: 'Kayden', thought: true, text: 'A man stands inside the crystal lattice. Red script runs across his skin like veins. He is still breathing.' },
         { who: 'Kayden', thought: true, text: 'His eyes track me, awake and screaming behind glass, while his hands hold up the mountain stone.' },
         LED('[ENTRY 2026-Δ-03] STATUS: Complete. Free will: 0%. Regional integrity: +14%.'),
-        K('A collar with write-access. Wait... the trait on my own status window. Ledger-Marked (no effect).', true),
-        K('Because I came in blank, the pointer is two-way. If I invert the header, I can write back into it.', true),
+        K('A leash with write access. Wait. My own status window has a trait like that. Ledger-Marked. No effect.', true),
+        K('No effect... because I arrived as a blank page. The link runs both ways. If it can write me, I can write it.', true),
         LED('[EARTHBORN] Archive Literacy unlocked. Reverse-Write [R] bound to Ledger-Marked.'),
       ], () => {
         finishQuest('q3_vault');
@@ -381,12 +381,12 @@
 
     if (n.id === 'nadia' && cur === '4') {
       if (Q('q4_nadia') === 'active') return say([
-        N('Hold still. You have the red glint in your eyes too, do you not? Keep your voice down around the camp.'),
-        K('You were on the bus. Wednesday night, 23:47.', true),
-        N('Night-shift paramedic heading home. One second headlights, the next I woke up in a ditch in my scrubs.'),
-        K('I pushed the kid off the crosswalk. That is why the bus swerved. Seven people died because I...', true),
-        N('Stop right there, kid. I saw the intersection from the window before impact. That driver had half a second. You saved a child\'s life.'),
-        N('Seven casualties is a tragedy, not a criminal sentence. Now help me keep these people breathing.'),
+        N('Hold still. Let me see your eyes. ...Red glint. You are one of us. Keep your voice down. These people have been through enough.'),
+        K('You were on the bus. Wednesday night. 23:47. I can still see the clock.'),
+        N('Night-shift paramedic, going home. Headlights, glass, and then a ditch in another world, still in my scrubs.'),
+        K('I pushed that kid off the crosswalk. The bus swerved because of me. Seven people died because I...'),
+        N('Stop. I was at the window, kid. I saw all of it. That driver had half a second, and he swerved for the child you saved. That was not you.'),
+        N('Seven deaths is a tragedy. It is not your sentence. Now pick up that water and help me keep these people breathing.'),
         LED('[DIRECTIVE] Confiscate Anomaly Aid. Seize camp rations for Order logistics. Reward: +2 stat points.'),
       ], () => {
         finishQuest('q4_nadia');
@@ -396,10 +396,10 @@
     }
     if (n.id === 'sable' && cur === '4') {
       if (Q('q4_anchor') === 'active') return say([
-        N('Lind\'s refinery is silent, and Nadia sent the blood-ink reagents. Give me your hand, Kayden.'),
-        K('Writing Mira\'s name into the cross-reference table... not as a Pillar. Just as someone witnessed.', true),
+        N('The refinery is silent, and Nadia sent the blood-ink. Give me your hand, Kayden. This will sting.'),
+        K('I write Mira\'s name in the margin. Not as a Pillar. Not as property. Just as someone who is loved, and seen.', true),
         LED('[EARTHBORN] Unindexed kin temporarily anchored. Pruning delayed.'),
-        N('It will hold her together until we reach home. Take this forged steel. Thornwick is running out of time.'),
+        N('It will hold her until we get home. Take this blade too, forged in Ostrel. Thornwick is running out of time.'),
       ], () => {
         finishQuest('q4_anchor');
         L.grantTitle('ashWalker');
@@ -414,32 +414,32 @@
     if (cur === '5') {
       if (n.id === 'miraAdult' && Q('q5_siege') === 'active' && (f.siegeKills || 0) >= 6) return say([
         N('The bridge is clear! Look at the Stone Circle, Kay. The sky above it is bleeding red script.'),
-        K('The Ledger is issuing a direct Pruning order. Stay behind me.', true),
+        K('It is coming for her. A Pruning. Stay behind me, Mira.'),
       ], () => { finishQuest('q5_siege'); startQuest('q5_directive'); });
       const lines5 = {
-        elowen: 'Your father\'s sword suits you, Kayden. Bring your sister back alive.',
-        hesk: 'Still standing, young master. Let us show the Order whose woods these are.',
-        sable: 'The Stone Circle is the breach point. Watch out for Mara Solis.',
+        elowen: 'You hold his sword the way he did. Bring your sister home, Kayden. And bring yourself home too.',
+        hesk: 'Forty years I have hunted these woods. No Order is taking them from an old man.',
+        sable: 'The Stone Circle is where it breaks open. Mara will be waiting there. She always is.',
         nadia: 'Hold the line! We will keep the wounded breathing behind the mill.',
-        miraAdult: 'I am not six anymore, Kay. Let me fight beside you.',
+        miraAdult: 'I am not nine anymore, Kay. I do not need saving. I need a partner.',
       };
       return say([N(lines5[n.id] || 'Hold Thornwick!')]);
     }
 
     if (cur === '6') {
       if (n.id === 'memoryEcho' && Q('q6_echo') === 'active') return say([
-        { who: 'Kayden', thought: true, text: 'My own page from 2026. The phone screen flickers in memory: Mom\'s last text, and beneath it, a hospital notice.' },
-        { who: 'Kayden', thought: true, text: 'The child from the crosswalk grew up safe. My mother put flowers by the crossing every November and finally made peace.' },
+        { who: 'Kayden', thought: true, text: 'My page from 2026. My phone, glowing. A text from Mom: "Call me when you get home." I never got home.' },
+        { who: 'Kayden', thought: true, text: 'The child from the crosswalk grew up. Safe. Every November my mother left flowers at the crossing. In the end, she found peace.' },
         LED('[EARTHBORN] Earth record reconciled. Science +.'),
-        K('I wasted thirty-four years, but the last second counted. Now I am finishing this.', true),
+        K('Thirty-four wasted years, and one second that counted. This life will count for more.', true),
       ], () => {
         finishQuest('q6_echo');
         L.skillXP('science', 120, { key: 'echo2026' });
         startQuest('q6_anchors');
       });
       if (n.id === 'sable' && Q('q6_anchors') === 'active' && (f.rootSeals || 0) >= 3) return say([
-        N('All three Root Seals carry your distributed signature! One barrier left: the High Archivist at the Root Monolith.'),
-        K('Living Ink is ready to compile. Let us end the harvests.', true),
+        N('All three seals carry your hand now. One thing stands between us and the end: the High Archivist, at the Root Monolith.'),
+        K('No more Pillars. No more harvests. Let us finish it.', true),
       ], () => { finishQuest('q6_anchors'); startQuest('q6_monolith'); });
       if (n.id === 'miraAdult') return say([N('Every page in here is someone\'s life. Let us give them back to them.')]);
       if (n.id === 'sable') return say([N('Use Reverse-Write [R] beside each of the three eastern Root Seals, then push to the Monolith.')]);
@@ -495,7 +495,7 @@
     AU.sfx('glitch');
     U.showDialogue([
       { who: 'LEDGER', text: '[FINAL DIRECTIVE] Regional collapse imminent. Surrender Anomaly Mira Break for pruning and complete Pillar 2026-Delta-00.' },
-      { who: 'Kayden', thought: true, text: 'It is offering the clean trade: Thornwick spared, Mira pruned or frozen in script, and me turned into a silent monument.' },
+      { who: 'Kayden', thought: true, text: 'A clean trade. Thornwick spared. Mira erased. And me, a statue holding up the sky forever.' },
     ], () => U.showChoice('[LEDGER] Final Directive', 'Your last choice in Thornwick', 'Accepting seals the Finished Page ending. Refusing forces a battle with Mara Solis.', [
       { key: 'accept', type: 'Comply', name: 'The Finished Page', desc: 'Submit to Pillar completion to seal Thornwick instantly.' },
       { key: 'refuse', type: 'Refuse', name: 'Refuse and Break the Gate', desc: 'Fight Mara Solis, keep Mira, and tear open the Root Archive.' },
@@ -705,26 +705,26 @@
       U.showDialogue([
         { who: 'Garrick Break', text: 'Got it... right through the hollow ribs. Good swing, son.' },
         { who: 'Kayden', text: 'Father! Hold still, I have Healing Magic, my mana is coming back-' },
-        { who: 'Garrick Break', text: 'Save your breath. Keep the blade. Do not let your mother carry Thornwick alone... or Mira...' },
+        { who: 'Garrick Break', text: 'Save it, son. Mana runs out... I told you... Keep the blade. Look after your mother. And Mira...' },
         { who: 'LEDGER', text: '[ENTRY] Asset lost: Garrick Break. Tactical objective met.' },
         { who: 'Kayden', thought: true, text: '"Asset lost." It does not even know how to grieve.' },
-        { who: 'Kayden', thought: true, text: 'Back in Thornwick, the miller briefly asked Elowen who the girl in the herb garden was. Mira is fading. Next stop: Ostrel.' },
-      ], () => showEndScreen('CHAPTER 2 · PART 2 COMPLETE', 'GREYHOLLOW', 'The Hollow Stag lies broken in the quarry. Garrick Break fell holding the breach, leaving his steel sword to Kayden, while Mira\'s unindexed name begins to slip.', 'Chapter 3: The Ink and the Order. Ostrel, Age 15.', '3'));
+        { who: 'Kayden', thought: true, text: 'A letter from Mother: the miller asked her who the girl in our herb garden was. Mira is fading. Sable said Ostrel. I am going.' },
+      ], () => showEndScreen('CHAPTER 2 · PART 2 COMPLETE', 'GREYHOLLOW', 'The Hollow Stag lies dead in the quarry. Garrick Break held the line one last time and left his sword to his son. Back home, Mira\'s name is slipping from people\'s minds.', 'Chapter 3: The Ink and the Order. Ostrel, Age 15.', '3'));
     } else if (e.type === 'mara1') {
       f.mara1Dead = true;
       finishQuest('q3_mara');
       L.unlockChapter('4');
       U.showDialogue([
-        { who: 'Mara Solis', text: 'You got a warm home and six childhood years out of that bus swerve, Kayden. I woke up in blood and frost!' },
+        { who: 'Mara Solis', text: 'You got a cradle and a mother out of that crash, Kayden. I woke up grown, in blood and frost, and the Order found me first!' },
         { who: 'Kayden', text: 'I never asked for the trade, Mara. And I will not let the Order turn either of us into stone.' },
         { who: 'Sable Vorne', text: 'More Wardens incoming! North gate, Kayden! Ride for the Ash Roads!' },
-      ], () => showEndScreen('CHAPTER 3 COMPLETE', 'THE INK AND THE ORDER', 'Kayden saw Frozen Pillar 2026-Delta-03 inside the Citadel, unlocked Reverse-Write [R], and escaped Ostrel past Mara Solis.', 'Chapter 4: The Ash Roads. Age 18.', '4'));
+      ], () => showEndScreen('CHAPTER 3 COMPLETE', 'THE INK AND THE ORDER', 'Kayden saw what the Ledger does to the people it completes. He learned to write back, and broke out of Ostrel past Mara Solis.', 'Chapter 4: The Ash Roads. Age 18.', '4'));
     } else if (e.type === 'lind') {
       f.lindDead = true;
       finishQuest('q4_lind');
       U.showDialogue([
-        { who: 'Tomas Lind', text: 'You think... boiling wells saves a continent? The Ashblight eats everything unless we strip power faster than it eats!' },
-        { who: 'Kayden', text: 'You were feeding it, Tomas. Go tell Sable and Nadia the refinery is shut.' },
+        { who: 'Tomas Lind', text: 'You think boiling wells saves a continent? The blight eats everything. I was only trying to eat faster!' },
+        { who: 'Kayden', text: 'You were feeding it, Tomas. It is over. The refinery is shut.' },
       ], () => startQuest('q4_anchor'));
     } else if (e.type === 'mara2') {
       f.mara2Dead = true;

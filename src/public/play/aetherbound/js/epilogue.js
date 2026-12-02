@@ -221,7 +221,7 @@
         { who: 'Kayden', text: 'Then I will say it. For the ones who held the line. And for the mornings they gave us.' },
         { who: 'Mira Break', text: '...That was not short or gruff.' },
         { who: 'Kayden', text: 'I am still learning.' },
-        { who: 'Kayden', thought: true, text: 'I died once, on a cold street, with nobody to call. I was reborn into a world that wanted to write me down.' },
+        { who: 'Kayden', thought: true, text: 'I died once, on a cold street, with an unanswered text from my mother in my pocket. I was reborn into a world that wanted to write me down.' },
         { who: 'Kayden', thought: true, text: 'Nobody writes me now. I just get to live here. With them.' },
         { who: 'Kayden', thought: true, text: 'It is enough. It is more than enough.' },
       ], () => {
