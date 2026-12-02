@@ -124,7 +124,7 @@
 
   function subtitle(ctx, w, h, s, al) {
     ctx.globalAlpha = Math.max(0, al);
-    ctx.font = `italic ${Math.max(15, Math.min(22, w / 45))}px Almendra, Georgia, serif`;
+    ctx.font = `500 ${Math.max(15, Math.min(22, w / 45))}px Lora, Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     const tw = ctx.measureText(s).width;
@@ -334,7 +334,7 @@
     ctx.globalAlpha = Math.max(0, al);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c8323c'; ctx.font = `800 ${Math.min(56, w / 12)}px Almendra, Georgia, serif`; ctx.fillText(cur[1].toUpperCase(), w / 2, h * 0.45);
-    ctx.fillStyle = '#e8e1d3'; ctx.font = `italic ${Math.max(16, Math.min(24, w / 40))}px Almendra, Georgia, serif`; ctx.fillText(cur[2], w / 2, h * 0.45 + 48);
+    ctx.fillStyle = '#e8e1d3'; ctx.font = `500 ${Math.max(16, Math.min(24, w / 40))}px Lora, Georgia, serif`; ctx.fillText(cur[2], w / 2, h * 0.45 + 48);
     ctx.globalAlpha = 1;
     if (montageT > MONTAGE_END - 0.9) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, (montageT - MONTAGE_END + 0.9) / 0.9)})`; ctx.fillRect(0, 0, w, h); }
   }
@@ -371,7 +371,7 @@
     const bh = barH(w, h), fs = Math.round(Math.max(17, Math.min(27, w / 44)));
     ctx.save();
     ctx.globalAlpha = Math.max(0, al);
-    ctx.font = `italic 500 ${fs}px ${textF()}`;
+    ctx.font = `500 ${fs}px ${textF()}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const inBar = bh > fs * 2.2, y = inBar ? h - bh / 2 : h - Math.max(60, h * 0.1);
     const tw = Math.min(ctx.measureText(s).width, w - 40);
@@ -496,7 +496,7 @@
     ctx.shadowColor = 'rgba(224,177,90,0.55)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff1d2'; ctx.font = `800 ${big}px ${display()}`;
     spaced(ctx, 'AETHERBOUND', 0, 0, big * 0.06);
     ctx.shadowBlur = 0; ctx.fillStyle = '#e0b15a'; ctx.fillRect(-big * 2.2 * fadeIn(lt, 0.2, 0.9), big * 0.62, big * 4.4 * fadeIn(lt, 0.2, 0.9), 2);
-    ctx.globalAlpha = Math.max(0, al) * fadeIn(lt, 0.45, 0.9); ctx.fillStyle = '#f4ecd8'; ctx.font = `italic 500 ${Math.round(Math.max(16, Math.min(26, w / 46)))}px ${textF()}`;
+    ctx.globalAlpha = Math.max(0, al) * fadeIn(lt, 0.45, 0.9); ctx.fillStyle = '#f4ecd8'; ctx.font = `500 ${Math.round(Math.max(16, Math.min(26, w / 46)))}px ${textF()}`;
     ctx.fillText('Your next life is already being written.', 0, big * 0.98);
     ctx.restore();
   }
@@ -561,7 +561,7 @@
       ctx.fillStyle = '#ffe7b8'; ctx.font = `800 ${big}px ${display()}`;
       ctx.fillText(beats[b][0], x + (1 - fadeIn(lt, 0.3, 1.3)) * -20, y);
       ctx.fillStyle = '#e8b04a'; ctx.fillRect(x, y + 12, Math.min(260, w * 0.3) * fadeIn(lt, 0.5, 1.5), 2);
-      ctx.fillStyle = '#fffaf0'; ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.font = `italic 500 ${Math.round(Math.max(17, Math.min(26, w / 42)))}px ${textF()}`;
+      ctx.fillStyle = '#fffaf0'; ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.font = `500 ${Math.round(Math.max(17, Math.min(26, w / 42)))}px ${textF()}`;
       wrapText(ctx, beats[b][1], x, y + 44, Math.min(640, w - x * 2), Math.max(24, Math.min(34, w / 34)));
     } else {
       // the reveal: Thornwick
@@ -576,7 +576,7 @@
       spaced(ctx, 'THORNWICK', w / 2, y, big * 0.08 * (1 + (1 - fadeIn(lt, 1.4, 4)) * 0.6));
       ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px Almendra, Georgia, serif`;
       spaced(ctx, 'AGE 6 · CHAPTER 1 · CHILDHOOD', w / 2, y + big * 0.55, 3);
-      ctx.fillStyle = '#fff8ec'; ctx.font = `italic 500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
+      ctx.fillStyle = '#fff8ec'; ctx.font = `500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
       ctx.fillText('A frontier village at the edge of the Ashwood.', w / 2, y + big * 0.55 + 34);
     }
     ctx.restore();
