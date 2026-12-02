@@ -95,7 +95,14 @@
   // ---------- Dialogue ----------
   // Voiced dialogue: voice/dialogue.json maps each spoken line's exact text to its recording.
   let lineVoice = null;
-  try { fetch('voice/dialogue.json').then(r => r.ok ? r.json() : null).then(m => { lineVoice = m; }).catch(() => {}); } catch (e) {}
+  // Preload every dialogue voice in the background once the map arrives, so a line plays the instant its text shows.
+  function preloadAll(m) {
+    const ids = [...new Set(Object.values(m || {}))];
+    let i = 0;
+    const step = () => { if (!AB.Audio || !AB.Audio.preloadVoices) return; AB.Audio.preloadVoices(ids.slice(i, i + 12)); i += 12; if (i < ids.length) setTimeout(step, 400); };
+    setTimeout(step, 1500);
+  }
+  try { fetch('voice/dialogue.json').then(r => r.ok ? r.json() : null).then(m => { lineVoice = m; preloadAll(m); }).catch(() => {}); } catch (e) {}
   function speak(l) {
     try { const id = lineVoice && l && lineVoice[l.text]; if (id) AB.Audio.voice(id); else if (AB.Audio.stopVoice) AB.Audio.stopVoice(); } catch (e) {}
   }
@@ -103,6 +110,7 @@
   U.dialogueActive = () => !!dlg;
   U.showDialogue = function (lines, done) {
     dlg = { lines, i: 0, done, typed: 0 };
+    try { if (lineVoice && AB.Audio.preloadVoices) AB.Audio.preloadVoices(lines.map(l => l && lineVoice[l.text]).filter(Boolean)); } catch (e) {}
     document.body.classList.add('dlg');
     U.show(U.el.dialogue, true);
     renderLine();
