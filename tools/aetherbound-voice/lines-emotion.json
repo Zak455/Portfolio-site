@@ -1,0 +1,2202 @@
+[
+ {
+  "id": "d_145cdf33",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "wry",
+  "direction": "Quiet, wry inner musing, a small rueful smile in the voice.",
+  "display": "Six years in this body. I still wake up expecting my phone.",
+  "spoken": "Six years in this body. I still wake up expecting my phone."
+ },
+ {
+  "id": "d_93774495",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "uneasy",
+  "direction": "Low and uneasy, as if confiding something unsettling.",
+  "display": "The Ledger never left. It counts everything I do. Every swing, every spell, every herb I pick.",
+  "spoken": "The Ledger never left. It counts everything I do. Every swing, every spell, every herb I pick."
+ },
+ {
+  "id": "d_ed21e31c",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "neutral",
+  "direction": "Plain, light and friendly, matter-of-fact.",
+  "display": "WASD or arrow keys to move. E to talk and gather. Tab opens the Ledger.",
+  "spoken": "WASD or arrow keys to move. E to talk and gather. Tab opens the Ledger."
+ },
+ {
+  "id": "d_64756035",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "proud",
+  "direction": "Warm and a little proud, smiling.",
+  "display": "Six more years. I can swing a real sword now, and Mira can beat me to the river.",
+  "spoken": "Six more years. I can swing a real sword now, and Mira can beat me to the river."
+ },
+ {
+  "id": "d_47b8945b",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "wistful",
+  "direction": "Wistful and quiet, missing someone.",
+  "display": "Sable never came back. No word. Just what she said in the stone circle: come and find me.",
+  "spoken": "Sable never came back... No word... Just what she said in the stone circle: come and find me."
+ },
+ {
+  "id": "d_851a2a40",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "suspicious",
+  "direction": "Dry and suspicious, distrustful, low.",
+  "display": "The first time it has ever told me I have a choice. I trust that even less.",
+  "spoken": "The first time it has ever told me I have a choice. I trust that even less."
+ },
+ {
+  "id": "d_97035162",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "tender",
+  "direction": "Warm, tender, gently amused mother.",
+  "display": "There you are. Walking on your own already, and without falling into the herb bed. I am impressed.",
+  "spoken": "There you are... Walking on your own already, and without falling into the herb bed... I am impressed."
+ },
+ {
+  "id": "d_fee2d3f6",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "amused",
+  "direction": "Private, dry amusement, half a laugh under the breath.",
+  "display": "If only she knew I had thirty-four years of practice.",
+  "spoken": "If only she knew I had thirty-four years of practice."
+ },
+ {
+  "id": "d_4265164d",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "curious",
+  "direction": "Soft and knowing, curious, a little awed.",
+  "display": "I saw you behind the barn yesterday, Kayden. Water dancing in your hands. Children your age cannot do that.",
+  "spoken": "I saw you behind the barn yesterday, Kayden. Water dancing in your hands. Children your age cannot do that."
+ },
+ {
+  "id": "d_970b2f08",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "encouraging",
+  "direction": "Encouraging, patient teacher, warm.",
+  "display": "So let us do it properly. Push the water out, aim it, let it go. Ten times. I will watch.",
+  "spoken": "So let us do it properly. Push the water out, aim it, let it go. Ten times. I will watch."
+ },
+ {
+  "id": "d_0d94e059",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "amused",
+  "direction": "Fond and amused, a little teasing.",
+  "display": "Ten clean bolts. Your father will pretend he is not proud.",
+  "spoken": "Ten clean bolts. Your father will pretend he is not proud."
+ },
+ {
+  "id": "d_40c1d4a2",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "tender",
+  "direction": "Gentle and hushed, showing something precious.",
+  "display": "One more thing. Water can close wounds as well as open them. Hold the warmth inside your palm, like this.",
+  "spoken": "One more thing... Water can close wounds as well as open them... Hold the warmth inside your palm, like this."
+ },
+ {
+  "id": "d_10cc9a4d",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "cheerful",
+  "direction": "Light, cheerful, everyday.",
+  "display": "Your father wants you in the yard. And Old Hesk was asking for you.",
+  "spoken": "Your father wants you in the yard. And Old Hesk was asking for you."
+ },
+ {
+  "id": "d_81f2a3d2",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "urgent",
+  "direction": "Earnest and urgent, trying to be taken seriously.",
+  "display": "Mother. The well water is green and stagnant. Everyone drinks it raw. That is why they are sick.",
+  "spoken": "Mother! The well water is green and stagnant! Everyone drinks it raw! That is why they are sick!"
+ },
+ {
+  "id": "d_763e79d1",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "dismissive",
+  "direction": "Gently dismissive, tired, a little puzzled.",
+  "display": "Green water has always been green water, Kayden.",
+  "spoken": "Green water has always been green water, Kayden."
+ },
+ {
+  "id": "d_1d85e24a",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "earnest",
+  "direction": "Earnest, pleading, explaining carefully.",
+  "display": "If we boil it first, the fever stops. The heat kills what is in it. Small things. Too small to see.",
+  "spoken": "If we boil it first, the fever stops. The heat kills what is in it. Small things. Too small to see."
+ },
+ {
+  "id": "d_c5a61274",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "surprised",
+  "direction": "Startled, then reluctantly giving in, a soft sigh.",
+  "display": "...Where do you learn these things? Fine. I will tell the miller. If it works, I will tell the whole village.",
+  "spoken": "...Where do you learn these things? Fine. I will tell the miller. If it works, I will tell the whole village."
+ },
+ {
+  "id": "d_324fb4e1",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "caring",
+  "direction": "Caring motherly warning, light.",
+  "display": "Mind the slimes by the river. They sting worse than nettles.",
+  "spoken": "Mind the slimes by the river. They sting worse than nettles."
+ },
+ {
+  "id": "d_91f5e0a8",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "fond",
+  "direction": "Fond, gently teasing.",
+  "display": "Your sister follows you everywhere. Be a good example, will you?",
+  "spoken": "Your sister follows you everywhere. Be a good example, will you?"
+ },
+ {
+  "id": "d_901b2f97",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "caring",
+  "direction": "Soft and caring, reassuring.",
+  "display": "Rest when you are hurt. Healing is not weakness.",
+  "spoken": "Rest when you are hurt. Healing is not weakness."
+ },
+ {
+  "id": "d_e63cd9c2",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "gruff",
+  "direction": "Gruff, sceptical, dry, a hard edge of warning on the last words.",
+  "display": "Magic, magic. Your mother says you are some kind of prodigy. Good. Prodigies still bleed.",
+  "spoken": "Magic, magic. Your mother says you are some kind of prodigy. Good. Prodigies still bleed."
+ },
+ {
+  "id": "d_939beddd",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Firm, commanding drill instructor.",
+  "display": "Steel first, spells second. Hit that dummy twenty times. Feet apart. Swing from the hips.",
+  "spoken": "Steel first, spells second. Hit that dummy twenty times. Feet apart. Swing from the hips."
+ },
+ {
+  "id": "d_65504f10",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "amused",
+  "direction": "Short laugh, gruff but secretly pleased.",
+  "display": "Ha! Not bad. Not good either, but not bad.",
+  "spoken": "Ha! Not bad. Not good either, but not bad."
+ },
+ {
+  "id": "d_8dd218fa",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "proud",
+  "direction": "Gruff but moved, hiding pride, a little emotional.",
+  "display": "Here. My first blade, cut down for small hands. Iron, not wood. Do not make me regret it.",
+  "spoken": "Here. My first blade, cut down for small hands. Iron, not wood. Do not make me regret it."
+ },
+ {
+  "id": "d_a3444d6e",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Stern, low warning.",
+  "display": "The dummy will not hit back. Wolves will.",
+  "spoken": "The dummy will not hit back. Wolves will."
+ },
+ {
+  "id": "d_73914bd5",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "worried",
+  "direction": "Gruff, protective, worried underneath.",
+  "display": "Keep your guard up. And keep your sister away from the river.",
+  "spoken": "Keep your guard up. And keep your sister away from the river."
+ },
+ {
+  "id": "d_d5f3642d",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "serious",
+  "direction": "Serious and grave, a warning.",
+  "display": "East of the bridge is the Ashwood. You are not ready for the deep part.",
+  "spoken": "East of the bridge is the Ashwood. You are not ready for the deep part."
+ },
+ {
+  "id": "d_b1ce2358",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "cheerful",
+  "direction": "Startled then delighted, cheerful old man.",
+  "display": "Eh? Young master! Come to help an old man?",
+  "spoken": "Eh? Young master! Come to help an old man?"
+ },
+ {
+  "id": "d_3f58e966",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "cheerful",
+  "direction": "Chatty, friendly old hunter.",
+  "display": "Six herbs for your mother's salves. Silverleaf, duskberry, bellcap, any will do. They glow a bit if you look right.",
+  "spoken": "Six herbs for your mother's salves. Silverleaf, duskberry, bellcap, any will do. They glow a bit if you look right."
+ },
+ {
+  "id": "d_b8811791",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "amused",
+  "direction": "Bemused, chuckling, a bit puzzled.",
+  "display": "And three dead trees for firewood. The Ledger thing of yours marks them, you said? Red boxes? Strange child. Take my hatchet.",
+  "spoken": "And three dead trees for firewood. The Ledger thing of yours marks them, you said? Red boxes? Strange child. Take my hatchet."
+ },
+ {
+  "id": "d_0ca1867e",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "pleased",
+  "direction": "Pleased, then wise and serious.",
+  "display": "Good haul! Now listen. A hunter reads the ground before he reads the sky.",
+  "spoken": "Good haul! Now listen. A hunter reads the ground before he reads the sky."
+ },
+ {
+  "id": "d_a09dcd0a",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "wise",
+  "direction": "Patient, knowing, teaching.",
+  "display": "Wolves leave tracks. Four toes, one pad. Follow fresh ones and they lead you to the den.",
+  "spoken": "Wolves leave tracks. Four toes, one pad. Follow fresh ones and they lead you to the den."
+ },
+ {
+  "id": "d_887b162f",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "grumpy",
+  "direction": "Grumpy, half-deaf, loud.",
+  "display": "Eh? Speak up!",
+  "spoken": "Eh? Speak up!"
+ },
+ {
+  "id": "d_68e83d6c",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "uneasy",
+  "direction": "Uneasy and low, troubled.",
+  "display": "Ash wolves came closer this year. Something is driving them.",
+  "spoken": "Ash wolves came closer this year. Something is driving them."
+ },
+ {
+  "id": "d_2f50b1cb",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "nostalgic",
+  "direction": "Warm and nostalgic, proud.",
+  "display": "Your grandfather could track a deer across stone. You have his eyes.",
+  "spoken": "Your grandfather could track a deer across stone. You have his eyes."
+ },
+ {
+  "id": "d_6c72a430",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "despair",
+  "direction": "Exhausted, desperate, close to tears.",
+  "display": "Young Break. Half the village has the fever. My wife, the smith's boys, now the baker.",
+  "spoken": "Young Break... Half the village has the fever... My wife... the smith's boys, now the baker."
+ },
+ {
+  "id": "d_2ebd9037",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "despair",
+  "direction": "Hopeless and weary, voice catching.",
+  "display": "Your mother does what she can, but it keeps coming back. Like a curse on Thornwick.",
+  "spoken": "Your mother does what she can... but it keeps coming back... Like a curse on Thornwick."
+ },
+ {
+  "id": "d_477c6113",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "thoughtful",
+  "direction": "Thoughtful, piecing it together, quiet.",
+  "display": "Fever that keeps coming back, in a whole village at once... Something they all share.",
+  "spoken": "Fever that keeps coming back, in a whole village at once... Something they all share."
+ },
+ {
+  "id": "d_a0deb77c",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "joyful",
+  "direction": "Overjoyed and grateful, almost laughing.",
+  "display": "Boiled water! Who would have thought. The fever is gone. Bless you, boy.",
+  "spoken": "Boiled water! Who would have thought. The fever is gone. Bless you, boy."
+ },
+ {
+  "id": "d_310f1649",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "friendly",
+  "direction": "Friendly, brief.",
+  "display": "Mind how you go.",
+  "spoken": "Mind how you go."
+ },
+ {
+  "id": "d_8088a296",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "intrigued",
+  "direction": "Cool, measured, intrigued and sharp.",
+  "display": "So you are the Break child. Your mother wrote to me. Six years old and casting without words.",
+  "spoken": "So you are the Break child. Your mother wrote to me. Six years old and casting without words."
+ },
+ {
+  "id": "d_f0398669",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "cold",
+  "direction": "Cool, dry, slightly menacing teacher.",
+  "display": "I do not teach dummies. I teach through living things. The bog slimes east of the bridge will do.",
+  "spoken": "I do not teach dummies. I teach through living things. The bog slimes east of the bridge will do."
+ },
+ {
+  "id": "d_4df52f14",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "ominous",
+  "direction": "Matter-of-fact, then lowering to a hush on the last words.",
+  "display": "Six of them. Use magic, steel, whatever you have. And Kayden...",
+  "spoken": "Six of them. Use magic, steel, whatever you have. And Kayden..."
+ },
+ {
+  "id": "d_422636f4",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "ominous",
+  "direction": "Hushed, probing, unsettling whisper.",
+  "display": "Do you ever see words that are not there? Red ones?",
+  "spoken": "Do you ever see words that are not there? Red ones?"
+ },
+ {
+  "id": "d_4cc2cb3b",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "alarmed",
+  "direction": "Tense, alarmed inner thought, quiet.",
+  "display": "She knows. Or she suspects.",
+  "spoken": "She knows. Or she suspects."
+ },
+ {
+  "id": "d_ff63e8be",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "wary",
+  "direction": "Impressed, then cold and wary.",
+  "display": "Six. Clean work. You learn faster than anyone I have taught. Faster than is natural.",
+  "spoken": "Six. Clean work. You learn faster than anyone I have taught. Faster than is natural."
+ },
+ {
+  "id": "d_b3321a2e",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "ominous",
+  "direction": "Low, grave and ominous warning.",
+  "display": "Whatever is writing about you, child, it is not finished with you. And when it finishes a page, nothing human is left.",
+  "spoken": "Whatever is writing about you, child, it is not finished with you. And when it finishes a page, nothing human is left."
+ },
+ {
+  "id": "d_5c5c20a1",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "stern",
+  "direction": "Crisp, stern.",
+  "display": "Magic is a muscle. Use it until it aches.",
+  "spoken": "Magic is a muscle. Use it until it aches."
+ },
+ {
+  "id": "d_6fcb948c",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "calm",
+  "direction": "Calm and soothing.",
+  "display": "Mana returns faster when you are still. Breathe.",
+  "spoken": "Mana returns faster when you are still. Breathe."
+ },
+ {
+  "id": "d_48a8d9f4",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "grim",
+  "direction": "Grim, haunted warning.",
+  "display": "Do not trust anything that offers you power for free. I have seen what a finished entry looks like.",
+  "spoken": "Do not trust anything that offers you power for free. I have seen what a finished entry looks like."
+ },
+ {
+  "id": "d_99cffed3",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "excited",
+  "direction": "Excited little girl, bouncing.",
+  "display": "Kay! Show me the water trick again!",
+  "spoken": "Kay! Show me the water trick again!"
+ },
+ {
+  "id": "d_6fcc4ec1",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "excited",
+  "direction": "Wide-eyed, excited and a bit scared.",
+  "display": "Hesk says there are wolves as big as horses. Is that true?",
+  "spoken": "Hesk says there are wolves as big as horses! Is that true?"
+ },
+ {
+  "id": "d_c2b9dae0",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "proud",
+  "direction": "Proud, determined little girl.",
+  "display": "When I grow up I am going to be a knight AND a mage.",
+  "spoken": "When I grow up I am going to be a knight AND a mage."
+ },
+ {
+  "id": "d_044f5cfe",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "curious",
+  "direction": "Curious, lightly puzzled.",
+  "display": "Kayden. This came with the salt trader this morning. Your name, in a very tidy hand.",
+  "spoken": "Kayden. This came with the salt trader this morning. Your name, in a very tidy hand."
+ },
+ {
+  "id": "d_8fff1c0b",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "shocked",
+  "direction": "Breathless, a whispered realisation.",
+  "display": "Sable.",
+  "spoken": "Sable."
+ },
+ {
+  "id": "d_f37523c2",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "dry",
+  "direction": "Dry, wry, cool letter voice.",
+  "display": "Kayden. Six years. I hope you have grown into that head of yours.",
+  "spoken": "Kayden. Six years. I hope you have grown into that head of yours."
+ },
+ {
+  "id": "d_f9890467",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "ominous",
+  "direction": "Low, measured storytelling, ominous.",
+  "display": "Last winter, at Varn's Ford, they pulled a grown man out of a wrecked wagon. He wore dark clothes of a cloth no loom here makes, as if the world spat him out whole.",
+  "spoken": "Last winter, at Varn's Ford, they pulled a grown man out of a wrecked wagon. He wore dark clothes of a cloth no loom here makes, as if the world spat him out whole."
+ },
+ {
+  "id": "d_83f74df0",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "ominous",
+  "direction": "Hushed and grim, unsettling detail.",
+  "display": "He kept asking for a \"phone\". And for someone called \"Dispatch\". He had red marks in his eyes, like yours when you think no one is looking.",
+  "spoken": "He kept asking for a \"phone\". And for someone called \"Dispatch\". He had red marks in his eyes, like yours when you think no one is looking."
+ },
+ {
+  "id": "d_27b6b69e",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "grave",
+  "direction": "Grave and urgent, a quiet warning, then firm.",
+  "display": "He died before I reached him, and the Order took the body before it was cold. You are not the only one who came through, child, and you are the only one who came clean. Be careful who you tell.",
+  "spoken": "He died before I reached him, and the Order took the body before it was cold. You are not the only one who came through, child, and you are the only one who came clean. Be careful who you tell."
+ },
+ {
+  "id": "d_f7208c42",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "calm",
+  "direction": "Calm, decisive, a little warmer.",
+  "display": "Come to me at Ostrel when you are fifteen. Bring your questions. S.V.",
+  "spoken": "Come to me at Ostrel when you are fifteen. Bring your questions. S.V."
+ },
+ {
+  "id": "d_1f643622",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "shocked",
+  "direction": "Shaken, whispering, piecing a horror together.",
+  "display": "A phone. Dispatch. Someone from the bus. Torn in as an adult, while I woke up as a baby.",
+  "spoken": "A phone... Dispatch... Someone from the bus... Torn in as an adult, while I woke up as a baby."
+ },
+ {
+  "id": "d_bb31b27d",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "worried",
+  "direction": "Worried, concerned mother.",
+  "display": "You have gone white. Is it bad news?",
+  "spoken": "You have gone white. Is it bad news?"
+ },
+ {
+  "id": "d_dcf4433b",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "evasive",
+  "direction": "Forced casual, hiding something, a nervous laugh.",
+  "display": "...Just Sable being strange. Is Father in the yard?",
+  "spoken": "...Just Sable being strange. Is Father in the yard?"
+ },
+ {
+  "id": "d_91112605",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "amused",
+  "direction": "Amused, dry.",
+  "display": "Where else? He has been waiting all morning to hit you with something.",
+  "spoken": "Where else? He has been waiting all morning to hit you with something."
+ },
+ {
+  "id": "d_d2164110",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "serious",
+  "direction": "Soft but serious, meaningful.",
+  "display": "Mira copies everything you do, Kayden. Everything.",
+  "spoken": "Mira copies everything you do, Kayden. Everything."
+ },
+ {
+  "id": "d_f3aaa6ff",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "worried",
+  "direction": "Lightly worried, practical.",
+  "display": "The river slimes have gone grey. Wash your hands when you come in.",
+  "spoken": "The river slimes have gone grey. Wash your hands when you come in."
+ },
+ {
+  "id": "d_e6fd5ac9",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "tender",
+  "direction": "Tender, loving, a small laugh.",
+  "display": "You were a strange baby. You are a stranger boy. I would not trade either.",
+  "spoken": "You were a strange baby... You are a stranger boy... I would not trade either."
+ },
+ {
+  "id": "d_e60c9706",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "challenging",
+  "direction": "Gruff challenge, dry.",
+  "display": "Twelve, and your mother says you can empty a pond with a flick. Fine. Show me what you do when the pond is dry.",
+  "spoken": "Twelve, and your mother says you can empty a pond with a flick. Fine. Show me what you do when the pond is dry."
+ },
+ {
+  "id": "d_716df948",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Stern and firm, no arguments.",
+  "display": "Past the bridge the slimes have gone grey. Ashen. Kill four of anything out there with the blade. No spells. None.",
+  "spoken": "Past the bridge the slimes have gone grey. Ashen. Kill four of anything out there with the blade. No spells. None."
+ },
+ {
+  "id": "d_8818bdab",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "grim",
+  "direction": "Grim, heavy, remembering the dead.",
+  "display": "Mana runs out. Steel does not. I have buried men who forgot that.",
+  "spoken": "Mana runs out. Steel does not. I have buried men who forgot that."
+ },
+ {
+  "id": "d_759b35d0",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "doubtful",
+  "direction": "Frustrated, then quietly doubtful.",
+  "display": "He still thinks magic is a trick I lean on. Maybe he is right.",
+  "spoken": "He still thinks magic is a trick I lean on. Maybe he is right."
+ },
+ {
+  "id": "d_6b08a387",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "proud",
+  "direction": "Grudging pride, dry humour.",
+  "display": "Four, with steel. Good. You fight like a mage who has been told he cannot cheat. That is a compliment.",
+  "spoken": "Four, with steel. Good. You fight like a mage who has been told he cannot cheat. That is a compliment."
+ },
+ {
+  "id": "d_da26792c",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "serious",
+  "direction": "Serious, fatherly advice.",
+  "display": "Keep the habit. The day the water runs dry, you will be glad of it.",
+  "spoken": "Keep the habit. The day the water runs dry, you will be glad of it."
+ },
+ {
+  "id": "d_8f9372d1",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Clipped drill orders.",
+  "display": "Feet apart. Swing from the hips. Still.",
+  "spoken": "Feet apart. Swing from the hips. Still."
+ },
+ {
+  "id": "d_c46cd06f",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "amused",
+  "direction": "Dry amusement.",
+  "display": "Your sister has been \"borrowing\" your old wooden sword. Have a word.",
+  "spoken": "Your sister has been \"borrowing\" your old wooden sword. Have a word."
+ },
+ {
+  "id": "d_5fdae98f",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "uneasy",
+  "direction": "Low, uneasy, troubled.",
+  "display": "There is more ash on the wind every week. I do not like it.",
+  "spoken": "There is more ash on the wind every week. I do not like it."
+ },
+ {
+  "id": "d_9318c3e4",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "cheerful",
+  "direction": "Delighted and joking, chuckling old man.",
+  "display": "Eh? Young master! You have grown! Or I have shrunk. Both, probably.",
+  "spoken": "Eh? Young master! You have grown! Or I have shrunk. Both, probably."
+ },
+ {
+  "id": "d_1f4d356e",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "amused",
+  "direction": "Wry, conspiratorial joke.",
+  "display": "Those grey slimes taste of ash. Do not ask me how I know.",
+  "spoken": "Those grey slimes taste of ash. Do not ask me how I know."
+ },
+ {
+  "id": "d_002b75a2",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "uneasy",
+  "direction": "Half joking, half uneasy.",
+  "display": "My knees predict rain. My nose predicts trouble. Both are twitching.",
+  "spoken": "My knees predict rain. My nose predicts trouble. Both are twitching."
+ },
+ {
+  "id": "d_7083dc64",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "uneasy",
+  "direction": "Spooked, matter-of-fact, unsettled.",
+  "display": "Hunted forty years and never saw a black tree. Saw one last week. Did not like it. Went home.",
+  "spoken": "Hunted forty years and never saw a black tree. Saw one last week. Did not like it. Went home."
+ },
+ {
+  "id": "d_7ab2bbc4",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "grateful",
+  "direction": "Warm and grateful.",
+  "display": "Six years, and the well water is still boiled every morning. Thank you, boy.",
+  "spoken": "Six years, and the well water is still boiled every morning. Thank you, boy."
+ },
+ {
+  "id": "d_c1eab400",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "worried",
+  "direction": "Worried, low.",
+  "display": "The trader says the north road is full of soldiers. Never a good sign.",
+  "spoken": "The trader says the north road is full of soldiers. Never a good sign."
+ },
+ {
+  "id": "d_2a3c82ba",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "excited",
+  "direction": "Breathless and excited, then sheepish.",
+  "display": "Kay! Did you see? I hit it! Twice! ...Then it hit me back.",
+  "spoken": "Kay! Did you see? I hit it! Twice! ...Then it hit me back!"
+ },
+ {
+  "id": "d_610dc8a3",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "angry",
+  "direction": "Angry and scared, each word heavy with disbelief.",
+  "display": "You took a wooden sword into the Ashwood. At dusk. Alone.",
+  "spoken": "You took a wooden sword into the Ashwood! At dusk! Alone!"
+ },
+ {
+  "id": "d_945239ac",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "defiant",
+  "direction": "Defiant, upset, hero-worship.",
+  "display": "You did it when you were six! Everyone says so. The Alpha, the stone circle, all of it.",
+  "spoken": "You did it when you were six! Everyone says so. The Alpha, the stone circle, all of it."
+ },
+ {
+  "id": "d_1ae7bb23",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "guilty",
+  "direction": "Guilty, quiet regret.",
+  "display": "She has been living inside my story. That part is my fault.",
+  "spoken": "She has been living inside my story... That part is my fault."
+ },
+ {
+  "id": "d_77cf3a63",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "frightened",
+  "direction": "Small, frightened, whispering.",
+  "display": "Kay... past the stone circle the trees are black. At night I can hear them. Like someone humming my name.",
+  "spoken": "Kay... past the stone circle the trees are black... At night I can hear them... Like someone humming my name."
+ },
+ {
+  "id": "d_48d1829e",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "tense",
+  "direction": "Tense, analytical, a chill underneath.",
+  "display": "Index mismatch. Sealed from me. That is not a prophecy. That is a database error.",
+  "spoken": "Index mismatch. Sealed from me. That is not a prophecy. That is a database error."
+ },
+ {
+  "id": "d_6cd2b65a",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "pleading",
+  "direction": "Pleading, sheepish, a hopeful little laugh at the end.",
+  "display": "Do not tell Father. Please? I will go straight home. I promise. Probably.",
+  "spoken": "Do not tell Father. Please? I will go straight home. I promise. Probably."
+ },
+ {
+  "id": "d_ed67e304",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "excited",
+  "direction": "Eager and playful.",
+  "display": "Kay! Spar with me! Wood swords, no water. Father's rules!",
+  "spoken": "Kay! Spar with me! Wood swords, no water! Father's rules!"
+ },
+ {
+  "id": "d_83668791",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "indignant",
+  "direction": "Indignant, proud.",
+  "display": "I am nine and three quarters. That is basically ten.",
+  "spoken": "I am nine and three quarters. That is basically ten."
+ },
+ {
+  "id": "d_df5f80bf",
+  "who": "mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "excited",
+  "direction": "Excited, wide-eyed.",
+  "display": "Hesk says the Alpha was as big as a house. Was it? Was it bigger?",
+  "spoken": "Hesk says the Alpha was as big as a house! Was it? Was it bigger?"
+ },
+ {
+  "id": "d_35786281",
+  "who": "Garrick Break",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "relieved",
+  "direction": "Relieved, gruff, a tired chuckle.",
+  "display": "She is home. A scraped knee and a big mouth. Like someone else I know.",
+  "spoken": "She is home. A scraped knee and a big mouth. Like someone else I know."
+ },
+ {
+  "id": "d_78bec78e",
+  "who": "Garrick Break",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "grave",
+  "direction": "Grave, heavy news.",
+  "display": "The ash on those slimes. The black trees. It is not just our forest. A rider came from Greyhollow today. The blight is in the mines there, and the march needs swords.",
+  "spoken": "The ash on those slimes. The black trees. It is not just our forest. A rider came from Greyhollow today. The blight is in the mines there, and the march needs swords."
+ },
+ {
+  "id": "d_1b17578a",
+  "who": "Garrick Break",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "determined",
+  "direction": "Serious, proud, trusting.",
+  "display": "My company rides north at first frost. I want you with me. Steel first. But bring the water too. I have seen what it does.",
+  "spoken": "My company rides north at first frost. I want you with me. Steel first. But bring the water too. I have seen what it does."
+ },
+ {
+  "id": "d_d32dd383",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "moved",
+  "direction": "Quietly moved, surprised.",
+  "display": "Magic and steel, both. That is the first time he has said it.",
+  "spoken": "Magic and steel, both... That is the first time he has said it."
+ },
+ {
+  "id": "d_089113d8",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "determined",
+  "direction": "Low, determined resolve.",
+  "display": "Greyhollow. And somewhere past it, a man who asked for a phone.",
+  "spoken": "Greyhollow. And somewhere past it, a man who asked for a phone."
+ },
+ {
+  "id": "d_910fe80c",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "smug",
+  "direction": "Pleased with himself, a little guilty.",
+  "display": "Six in under three minutes. Faster with Water Bolt. And Father said no magic.",
+  "spoken": "Six in under three minutes. Faster with Water Bolt. And Father said no magic."
+ },
+ {
+  "id": "d_0bbef0f2",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "sarcastic",
+  "direction": "Dry sarcasm.",
+  "display": "For now. Of course.",
+  "spoken": "For now. Of course."
+ },
+ {
+  "id": "d_c224bf14",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "relieved",
+  "direction": "Relieved, wry.",
+  "display": "So that is what the question marks were hiding. A fine, not a death sentence. This time.",
+  "spoken": "So that is what the question marks were hiding. A fine, not a death sentence. This time."
+ },
+ {
+  "id": "d_ab54a0e3",
+  "who": "Elowen Break",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "panicked",
+  "direction": "Panicked mother, breathless and frightened.",
+  "display": "Kayden! Is Mira with you? She took your old wooden sword after lunch. It is nearly dark.",
+  "spoken": "Kayden! Is Mira with you? She took your old wooden sword after lunch! It is nearly dark!"
+ },
+ {
+  "id": "d_0d51194d",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "alarmed",
+  "direction": "Alarmed, realising, tense.",
+  "display": "The Ashwood edge. She has talked about nothing else for weeks.",
+  "spoken": "The Ashwood edge. She has talked about nothing else for weeks."
+ },
+ {
+  "id": "d_2391e2b8",
+  "who": "Old Hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "panicked",
+  "direction": "Panicked, out of breath, shouting.",
+  "display": "Young master! Mira! She went after a wolf pup, east, past the bridge! I could not keep up!",
+  "spoken": "Young master! Mira! She went after a wolf pup, east, past the bridge! I could not keep up!"
+ },
+ {
+  "id": "d_8e127bdf",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "desperate",
+  "direction": "Desperate, fierce, voice cracking.",
+  "display": "Not again. I am not losing a family twice.",
+  "spoken": "Not again! I am not losing a family twice!"
+ },
+ {
+  "id": "d_22e30831",
+  "who": "Mira Break",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "frightened",
+  "direction": "Weak, crying, frightened little girl, broken words.",
+  "display": "Kay... you came. The big one, it was going to... and you... the water...",
+  "spoken": "Kay... you came... The big one... it was going to... and you... the water..."
+ },
+ {
+  "id": "d_55cf0253",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "tender",
+  "direction": "Shaky with relief, tender and protective.",
+  "display": "I have you. Hold on to me. We are going home.",
+  "spoken": "I have you... Hold on to me... We are going home."
+ },
+ {
+  "id": "d_16db4a3b",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "ominous",
+  "direction": "Cool, impressed and ominous.",
+  "display": "Six years old, and an Alpha dead in the stone circle. The Ledger will want to know you much better now.",
+  "spoken": "Six years old, and an Alpha dead in the stone circle. The Ledger will want to know you much better now."
+ },
+ {
+  "id": "d_7e5305b8",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "grave",
+  "direction": "Quiet, serious farewell.",
+  "display": "I am leaving Thornwick, child. When you are older, come and find me. I have questions. So will you.",
+  "spoken": "I am leaving Thornwick, child. When you are older, come and find me. I have questions. So will you."
+ },
+ {
+  "id": "d_ccbc2fcf",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "disgusted",
+  "direction": "Disgusted, appalled.",
+  "display": "Green scum. Dead leaves. A rat, maybe, down there. And everyone drinks it straight.",
+  "spoken": "Green scum. Dead leaves. A rat, maybe, down there. And everyone drinks it straight."
+ },
+ {
+  "id": "d_fdc25917",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "wry",
+  "direction": "Wry, self-mocking.",
+  "display": "Thirty-four years of a useless life, and I still remember one thing from school. Boil your water.",
+  "spoken": "Thirty-four years of a useless life, and I still remember one thing from school. Boil your water."
+ },
+ {
+  "id": "d_87af7ce1",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "uneasy",
+  "direction": "Hushed, uneasy, wondering.",
+  "display": "Cold glass, not stone. No chisel marks. Something is vibrating right at the edge of hearing.",
+  "spoken": "Cold glass, not stone. No chisel marks. Something is vibrating right at the edge of hearing."
+ },
+ {
+  "id": "d_7f794170",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "uneasy",
+  "direction": "Quiet, eerie recollection.",
+  "display": "Like a transformer box humming behind concrete at three in the morning.",
+  "spoken": "Like a transformer box humming behind concrete at three in the morning."
+ },
+ {
+  "id": "d_4913420f",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "tense",
+  "direction": "Tense, grim.",
+  "display": "The fissure still pulses. Whatever buried this under the Blackwood is awake.",
+  "spoken": "The fissure still pulses. Whatever buried this under the Blackwood is awake."
+ },
+ {
+  "id": "d_52d9db7f",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "peaceful",
+  "direction": "Peaceful, content, soft and warm.",
+  "display": "No red text in the corner of my eye. No projections. Just cold river air and the smell of bread from the mill.",
+  "spoken": "No red text in the corner of my eye. No projections. Just cold river air and the smell of bread from the mill."
+ },
+ {
+  "id": "d_c3a82390",
+  "who": "Mira Break",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "cheerful",
+  "direction": "Cheerful, teasing.",
+  "display": "Kay! Stop staring at the sky. Mother says breakfast is getting cold.",
+  "spoken": "Kay! Stop staring at the sky. Mother says breakfast is getting cold."
+ },
+ {
+  "id": "d_8c091da8",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "happy",
+  "direction": "Warm and happy, smiling.",
+  "display": "Coming. Tell her I am right behind you.",
+  "spoken": "Coming. Tell her I am right behind you."
+ },
+ {
+  "id": "d_84f91eac",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "somber",
+  "direction": "Somber, cold, quiet.",
+  "display": "First frost came early on the north road. Ash drifts through the snow like grey soot.",
+  "spoken": "First frost came early on the north road. Ash drifts through the snow like grey soot."
+ },
+ {
+  "id": "d_6b4e2ebe",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "determined",
+  "direction": "Steady, focused.",
+  "display": "Father is already at the fort ahead. Time to report in.",
+  "spoken": "Father is already at the fort ahead. Time to report in."
+ },
+ {
+  "id": "d_d9767a2b",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "sad",
+  "direction": "Heavy, sad, worried.",
+  "display": "Three years carrying Father's steel. Mira still slips out of people's minds when I am away too long.",
+  "spoken": "Three years carrying Father's steel... Mira still slips out of people's minds when I am away too long."
+ },
+ {
+  "id": "d_72515527",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "hopeful",
+  "direction": "Hopeful, purposeful.",
+  "display": "Sable's West Alley bookshop is just west of the plaza. Let us see what she found.",
+  "spoken": "Sable's West Alley bookshop is just west of the plaza. Let us see what she found."
+ },
+ {
+  "id": "d_eece978e",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "grim",
+  "direction": "Grim and resolute.",
+  "display": "With Reverse-Write, I can feel the Ledger's seams now. Every broken Pillar leaves another scar along these roads.",
+  "spoken": "With Reverse-Write, I can feel the Ledger's seams now. Every broken Pillar leaves another scar along these roads."
+ },
+ {
+  "id": "d_99d1456a",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "hopeful",
+  "direction": "Urgent, hopeful.",
+  "display": "Sable tracked another 2026 survivor to a triage camp southwest of here. Nadia Okafor.",
+  "spoken": "Sable tracked another 2026 survivor to a triage camp southwest of here. Nadia Okafor."
+ },
+ {
+  "id": "d_868884c2",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "urgent",
+  "direction": "Urgent, breathless.",
+  "display": "We made it back just as the sky tore open. The Order's vanguard is already crossing the eastern woods.",
+  "spoken": "We made it back just as the sky tore open! The Order's vanguard is already crossing the eastern woods!"
+ },
+ {
+  "id": "d_ae3e1b50",
+  "who": "Mira Break",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "urgent",
+  "direction": "Shouting, urgent battle call.",
+  "display": "Kay! Over here by the lane! Hold the bridge first, then we push them back from the Stone Circle!",
+  "spoken": "Kay! Over here by the lane! Hold the bridge first, then we push them back from the Stone Circle!"
+ },
+ {
+  "id": "d_2dacd79f",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "haunted",
+  "direction": "Quiet, haunted, reflective.",
+  "display": "I remember this dark. Twelve years and two lives ago, I stood here looking at a mostly blank page.",
+  "spoken": "I remember this dark... Twelve years and two lives ago, I stood here looking at a mostly blank page."
+ },
+ {
+  "id": "d_f3ce9c02",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "urgent",
+  "direction": "Urgent but steady.",
+  "display": "Your original page is floating just ahead on the bridge path, Kayden. Face it first, then help me rewrite the three Root Seals.",
+  "spoken": "Your original page is floating just ahead on the bridge path, Kayden! Face it first, then help me rewrite the three Root Seals!"
+ },
+ {
+  "id": "d_c87ed448",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "moved",
+  "direction": "Tender, moved, close to happy tears.",
+  "display": "Look at you. Twenty-four years old, and for the first time your eyes look entirely your own.",
+  "spoken": "Look at you... Twenty-four years old, and for the first time your eyes look entirely your own."
+ },
+ {
+  "id": "d_9ea14ad5",
+  "who": "miraAdult",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "peaceful",
+  "direction": "Peaceful, relieved, soft.",
+  "display": "The black trees went quiet this morning, Kay. The river sounds like a river again.",
+  "spoken": "The black trees went quiet this morning, Kay. The river sounds like a river again."
+ },
+ {
+  "id": "d_8837c2c4",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "amused",
+  "direction": "Satisfied chuckle.",
+  "display": "Heh. Told you the Ashwood would blink first if we outlasted it.",
+  "spoken": "Heh. Told you the Ashwood would blink first if we outlasted it."
+ },
+ {
+  "id": "d_b5d5d4f2",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "peaceful",
+  "direction": "Calm, warm, at peace.",
+  "display": "No monoliths. No sealed pages. Just ink that lives as long as people remember one another.",
+  "spoken": "No monoliths. No sealed pages. Just ink that lives as long as people remember one another."
+ },
+ {
+  "id": "d_1fab8de1",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "compassionate",
+  "direction": "Gentle, compassionate, firm.",
+  "display": "You pulled that kid off the crosswalk, Kayden. Everything after was survival. You can put the debt down now.",
+  "spoken": "You pulled that kid off the crosswalk, Kayden. Everything after was survival. You can put the debt down now."
+ },
+ {
+  "id": "d_be75f8cd",
+  "who": "villager",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "bemused",
+  "direction": "Bemused, light.",
+  "display": "Strange mornings lately, young Break. Feel like we woke up from a very long ledger.",
+  "spoken": "Strange mornings lately, young Break. Feel like we woke up from a very long ledger."
+ },
+ {
+  "id": "d_61f62e28",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "grave",
+  "direction": "Grim, urgent briefing.",
+  "display": "You made good time. The blight is bleeding straight up from the lower mine galleries.",
+  "spoken": "You made good time. The blight is bleeding straight up from the lower mine galleries."
+ },
+ {
+  "id": "d_7e36aba8",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "commanding",
+  "direction": "Crisp orders.",
+  "display": "Clear the approaches past the gorge bridge. Five of whatever crawls out of those shafts. Steel and water both.",
+  "spoken": "Clear the approaches past the gorge bridge. Five of whatever crawls out of those shafts. Steel and water both."
+ },
+ {
+  "id": "d_fc670f18",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "determined",
+  "direction": "Determined.",
+  "display": "He remembers Greyhollow better than anyone. Let us push them back.",
+  "spoken": "He remembers Greyhollow better than anyone. Let us push them back."
+ },
+ {
+  "id": "d_81d75622",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "grave",
+  "direction": "Low, grave.",
+  "display": "Good. Now listen carefully. Something older than a wolf came up from the quarry floor.",
+  "spoken": "Good. Now listen carefully. Something older than a wolf came up from the quarry floor."
+ },
+ {
+  "id": "d_1119b8ec",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "grave",
+  "direction": "Grave, urgent.",
+  "display": "The Hollow Stag. If it breaks past the quarry stone ring, it hits the fort and Thornwick behind it.",
+  "spoken": "The Hollow Stag. If it breaks past the quarry stone ring, it hits the fort and Thornwick behind it."
+ },
+ {
+  "id": "d_89b846cf",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Stern, but caring.",
+  "display": "Remember what I told you, boy. Mana runs out. Steel does not.",
+  "spoken": "Remember what I told you, boy. Mana runs out. Steel does not."
+ },
+ {
+  "id": "d_aa7d8775",
+  "who": "garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Firm warning.",
+  "display": "Keep your guard high in the shafts. Ash Wisps strike from range.",
+  "spoken": "Keep your guard high in the shafts. Ash Wisps strike from range."
+ },
+ {
+  "id": "d_408eacf3",
+  "who": "bram",
+  "thought": false,
+  "voice": "Male Voice 5",
+  "emotion": "frightened",
+  "direction": "Shaken, relieved.",
+  "display": "Half the shift went into the lower drift and came back grey-eyed. Thank the stars your father brought steel.",
+  "spoken": "Half the shift went into the lower drift and came back grey-eyed... Thank the stars your father brought steel."
+ },
+ {
+  "id": "d_8bcc80e5",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "sympathetic",
+  "direction": "Soft, sympathetic, genuinely sorry.",
+  "display": "Fifteen, and carrying your father's blade. I heard what happened at Greyhollow, Kayden. I am sorry.",
+  "spoken": "Fifteen, and carrying your father's blade. I heard what happened at Greyhollow, Kayden. I am sorry."
+ },
+ {
+  "id": "d_c4066c43",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "grief",
+  "direction": "Grief, quiet, holding back tears.",
+  "display": "His sword was the only thing that did not run dry.",
+  "spoken": "His sword was the only thing that did not run dry."
+ },
+ {
+  "id": "d_22990218",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "conspiratorial",
+  "direction": "Low, conspiratorial.",
+  "display": "The Order keeps their truth under the Citadel, across the east canal. They call it a Pillar.",
+  "spoken": "The Order keeps their truth under the Citadel, across the east canal. They call it a Pillar."
+ },
+ {
+  "id": "d_cf35ec59",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "grim",
+  "direction": "Grim, challenging.",
+  "display": "Go look at Entry 2026-Delta-03. See with your own eyes what the Ledger writes when it \"completes\" a person.",
+  "spoken": "Go look at Entry 2026-Delta-03. See with your own eyes what the Ledger writes when it \"completes\" a person."
+ },
+ {
+  "id": "d_6fdfe1af",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "wary",
+  "direction": "Hushed caution.",
+  "display": "Keep your head down crossing the bridge. The Ledger watches Ostrel closer than Thornwick.",
+  "spoken": "Keep your head down crossing the bridge. The Ledger watches Ostrel closer than Thornwick."
+ },
+ {
+  "id": "d_e146d454",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "neutral",
+  "direction": "Brisk, instructive.",
+  "display": "Press [R] to Reverse-Write once you learn the syntax inside the Under-Vault. It strips Order shields cleanly.",
+  "spoken": "Press [R] to Reverse-Write once you learn the syntax inside the Under-Vault. It strips Order shields cleanly."
+ },
+ {
+  "id": "d_aee0c0ff",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "horrified",
+  "direction": "Horrified whisper.",
+  "display": "A man stands inside the crystal lattice. Red script runs across his skin like veins. He is still breathing.",
+  "spoken": "A man stands inside the crystal lattice... Red script runs across his skin like veins... He is still breathing."
+ },
+ {
+  "id": "d_e419f672",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "horrified",
+  "direction": "Horrified, shaking.",
+  "display": "His eyes track me, awake and screaming behind glass, while his hands hold up the mountain stone.",
+  "spoken": "His eyes track me, awake and screaming behind glass, while his hands hold up the mountain stone."
+ },
+ {
+  "id": "d_7a673caf",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "shocked",
+  "direction": "Rising shock.",
+  "display": "A collar with write-access. Wait... the trait on my own status window. Ledger-Marked (no effect).",
+  "spoken": "A collar with write-access... Wait... the trait on my own status window... Ledger-Marked (no effect)."
+ },
+ {
+  "id": "d_87b95649",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "excited",
+  "direction": "Quick, excited realisation.",
+  "display": "Because I came in blank, the pointer is two-way. If I invert the header, I can write back into it.",
+  "spoken": "Because I came in blank, the pointer is two-way! If I invert the header, I can write back into it!"
+ },
+ {
+  "id": "d_041674cc",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "angry",
+  "direction": "Quiet fury, vow.",
+  "display": "Never again. Nobody else gets turned into furniture for this world.",
+  "spoken": "Never again! Nobody else gets turned into furniture for this world!"
+ },
+ {
+  "id": "d_348bfc66",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "tense",
+  "direction": "Low, tense, professional.",
+  "display": "Hold still. You have the red glint in your eyes too, do you not? Keep your voice down around the camp.",
+  "spoken": "Hold still. You have the red glint in your eyes too, do you not? Keep your voice down around the camp."
+ },
+ {
+  "id": "d_75853b51",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "shocked",
+  "direction": "Shocked recognition, whisper.",
+  "display": "You were on the bus. Wednesday night, 23:47.",
+  "spoken": "You were on the bus... Wednesday night, 23:47."
+ },
+ {
+  "id": "d_598e896b",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "haunted",
+  "direction": "Tired, haunted, matter-of-fact.",
+  "display": "Night-shift paramedic heading home. One second headlights, the next I woke up in a ditch in my scrubs.",
+  "spoken": "Night-shift paramedic heading home... One second headlights, the next I woke up in a ditch in my scrubs."
+ },
+ {
+  "id": "d_8e031dba",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "guilty",
+  "direction": "Guilt, breaking voice.",
+  "display": "I pushed the kid off the crosswalk. That is why the bus swerved. Seven people died because I...",
+  "spoken": "I pushed the kid off the crosswalk... That is why the bus swerved... Seven people died because I..."
+ },
+ {
+  "id": "d_28e227e3",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "firm",
+  "direction": "Firm, compassionate, cutting him off.",
+  "display": "Stop right there, kid. I saw the intersection from the window before impact. That driver had half a second. You saved a child's life.",
+  "spoken": "Stop right there, kid. I saw the intersection from the window before impact. That driver had half a second. You saved a child's life."
+ },
+ {
+  "id": "d_341a8d69",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "firm",
+  "direction": "Steady, kind but brisk.",
+  "display": "Seven casualties is a tragedy, not a criminal sentence. Now help me keep these people breathing.",
+  "spoken": "Seven casualties is a tragedy, not a criminal sentence. Now help me keep these people breathing."
+ },
+ {
+  "id": "d_5fa9e315",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "angry",
+  "direction": "Angry, disgusted.",
+  "display": "Tomas Lind built his refinery east across the canyon. He is stripping ash-ore faster than the land can heal.",
+  "spoken": "Tomas Lind built his refinery east across the canyon! He is stripping ash-ore faster than the land can heal!"
+ },
+ {
+  "id": "d_0359fd1e",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "solemn",
+  "direction": "Solemn, focused.",
+  "display": "Lind's refinery is silent, and Nadia sent the blood-ink reagents. Give me your hand, Kayden.",
+  "spoken": "Lind's refinery is silent, and Nadia sent the blood-ink reagents. Give me your hand, Kayden."
+ },
+ {
+  "id": "d_e2501acc",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "tender",
+  "direction": "Tender, careful, hopeful.",
+  "display": "Writing Mira's name into the cross-reference table... not as a Pillar. Just as someone witnessed.",
+  "spoken": "Writing Mira's name into the cross-reference table... not as a Pillar... Just as someone witnessed."
+ },
+ {
+  "id": "d_c0b13796",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "urgent",
+  "direction": "Urgent, serious.",
+  "display": "It will hold her together until we reach home. Take this forged steel. Thornwick is running out of time.",
+  "spoken": "It will hold her together until we reach home! Take this forged steel! Thornwick is running out of time!"
+ },
+ {
+  "id": "d_12c62177",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "neutral",
+  "direction": "Brisk, instructive.",
+  "display": "Meet with Nadia first, then shut down Tomas Lind east of the canyon.",
+  "spoken": "Meet with Nadia first, then shut down Tomas Lind east of the canyon."
+ },
+ {
+  "id": "d_1bb7bfa1",
+  "who": "refugee",
+  "thought": false,
+  "voice": "Male Voice 1",
+  "emotion": "grateful",
+  "direction": "Grateful, admiring.",
+  "display": "The nurse kept half our village alive on boiled water and sheer stubbornness.",
+  "spoken": "The nurse kept half our village alive on boiled water and sheer stubbornness."
+ },
+ {
+  "id": "d_3263db13",
+  "who": "miraAdult",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "awed",
+  "direction": "Alarmed awe, shouting.",
+  "display": "The bridge is clear! Look at the Stone Circle, Kay. The sky above it is bleeding red script.",
+  "spoken": "The bridge is clear! Look at the Stone Circle, Kay! The sky above it is bleeding red script!"
+ },
+ {
+  "id": "d_c1d109da",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "protective",
+  "direction": "Fierce, protective.",
+  "display": "The Ledger is issuing a direct Pruning order. Stay behind me.",
+  "spoken": "The Ledger is issuing a direct Pruning order. Stay behind me."
+ },
+ {
+  "id": "d_8b0465bc",
+  "who": "elowen",
+  "thought": false,
+  "voice": "Female Calm Narrator",
+  "emotion": "emotional",
+  "direction": "Brave, emotional, voice catching.",
+  "display": "Your father's sword suits you, Kayden. Bring your sister back alive.",
+  "spoken": "Your father's sword suits you, Kayden... Bring your sister back alive."
+ },
+ {
+  "id": "d_28a2d55e",
+  "who": "hesk",
+  "thought": false,
+  "voice": "Male Voice 4",
+  "emotion": "defiant",
+  "direction": "Defiant, gruff.",
+  "display": "Still standing, young master. Let us show the Order whose woods these are.",
+  "spoken": "Still standing, young master. Let us show the Order whose woods these are."
+ },
+ {
+  "id": "d_b60ae5d2",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "tense",
+  "direction": "Tense warning.",
+  "display": "The Stone Circle is the breach point. Watch out for Mara Solis.",
+  "spoken": "The Stone Circle is the breach point. Watch out for Mara Solis."
+ },
+ {
+  "id": "d_ccccb565",
+  "who": "nadia",
+  "thought": false,
+  "voice": "CV Serena",
+  "emotion": "shouting",
+  "direction": "Shouting orders, urgent.",
+  "display": "Hold the line! We will keep the wounded breathing behind the mill.",
+  "spoken": "Hold the line! We will keep the wounded breathing behind the mill!"
+ },
+ {
+  "id": "d_eb4ad3fa",
+  "who": "miraAdult",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "determined",
+  "direction": "Determined, grown-up, firm.",
+  "display": "I am not six anymore, Kay. Let me fight beside you.",
+  "spoken": "I am not six anymore, Kay. Let me fight beside you."
+ },
+ {
+  "id": "d_033dc00e",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "grief",
+  "direction": "Grief, quiet, trembling.",
+  "display": "My own page from 2026. The phone screen flickers in memory: Mom's last text, and beneath it, a hospital notice.",
+  "spoken": "My own page from 2026... The phone screen flickers in memory: Mom's last text... and beneath it, a hospital notice."
+ },
+ {
+  "id": "d_6fd6dea8",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "moved",
+  "direction": "Moved, bittersweet, tears held back.",
+  "display": "The child from the crosswalk grew up safe. My mother put flowers by the crossing every November and finally made peace.",
+  "spoken": "The child from the crosswalk grew up safe... My mother put flowers by the crossing every November and finally made peace."
+ },
+ {
+  "id": "d_8a2f4123",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "resolve",
+  "direction": "Resolute, emotional.",
+  "display": "I wasted thirty-four years, but the last second counted. Now I am finishing this.",
+  "spoken": "I wasted thirty-four years, but the last second counted. Now I am finishing this."
+ },
+ {
+  "id": "d_f469df7d",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "excited",
+  "direction": "Excited, urgent.",
+  "display": "All three Root Seals carry your distributed signature! One barrier left: the High Archivist at the Root Monolith.",
+  "spoken": "All three Root Seals carry your distributed signature! One barrier left: the High Archivist at the Root Monolith!"
+ },
+ {
+  "id": "d_6a2b27dd",
+  "who": "Kayden",
+  "thought": true,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "determined",
+  "direction": "Quiet determination.",
+  "display": "Living Ink is ready to compile. Let us end the harvests.",
+  "spoken": "Living Ink is ready to compile. Let us end the harvests."
+ },
+ {
+  "id": "d_0e150f92",
+  "who": "miraAdult",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "solemn",
+  "direction": "Solemn, hopeful.",
+  "display": "Every page in here is someone's life. Let us give them back to them.",
+  "spoken": "Every page in here is someone's life. Let us give them back to them."
+ },
+ {
+  "id": "d_610f3bcc",
+  "who": "sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "urgent",
+  "direction": "Urgent orders.",
+  "display": "Use Reverse-Write [R] beside each of the three eastern Root Seals, then push to the Monolith.",
+  "spoken": "Use Reverse-Write [R] beside each of the three eastern Root Seals, then push to the Monolith!"
+ },
+ {
+  "id": "d_5f0888db",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "disgusted",
+  "direction": "Cold disgust.",
+  "display": "It is offering the clean trade: Thornwick spared, Mira pruned or frozen in script, and me turned into a silent monument.",
+  "spoken": "It is offering the clean trade: Thornwick spared, Mira pruned or frozen in script, and me turned into a silent monument."
+ },
+ {
+  "id": "d_fdc957f0",
+  "who": "Garrick Break",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "shouting",
+  "direction": "Shouting in battle, desperate.",
+  "display": "Mana is gone! Steel, Kayden! Hold the line with steel!",
+  "spoken": "Mana is gone! Steel, Kayden! Hold the line with steel!"
+ },
+ {
+  "id": "d_9271b0ca",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "shouting",
+  "direction": "Shouting, fierce.",
+  "display": "He is right beside me. One more push!",
+  "spoken": "He is right beside me! One more push!"
+ },
+ {
+  "id": "d_3387ee36",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "amazed",
+  "direction": "Amazed, breathless.",
+  "display": "The Citadel seals flickered blue instead of red. I am actually editing the Archive.",
+  "spoken": "The Citadel seals flickered blue instead of red. I am actually editing the Archive."
+ },
+ {
+  "id": "d_ae7bdf83",
+  "who": "Mara Solis",
+  "thought": false,
+  "voice": "Narrator Woman 2",
+  "emotion": "cold",
+  "direction": "Cold, threatening.",
+  "display": "Stop right there, Delta-Zero. You do not get to scribble over what keeps this world alive.",
+  "spoken": "Stop right there, Delta-Zero. You do not get to scribble over what keeps this world alive."
+ },
+ {
+  "id": "d_e2e43cee",
+  "who": "Garrick Break",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "dying",
+  "direction": "Weak, dying, proud, gasping.",
+  "display": "Got it... right through the hollow ribs. Good swing, son.",
+  "spoken": "Got it... right through the hollow ribs... Good swing... son."
+ },
+ {
+  "id": "d_1ca7ff98",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "desperate",
+  "direction": "Desperate, panicked, crying.",
+  "display": "Father! Hold still, I have Healing Magic, my mana is coming back-",
+  "spoken": "Father! Hold still, I have Healing Magic, my mana is coming back-"
+ },
+ {
+  "id": "d_5cb4abcc",
+  "who": "Garrick Break",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "dying",
+  "direction": "Weak, fading whisper, gasping.",
+  "display": "Save your breath. Keep the blade. Do not let your mother carry Thornwick alone... or Mira...",
+  "spoken": "Save your breath... Keep the blade... Do not let your mother carry Thornwick alone... or Mira..."
+ },
+ {
+  "id": "d_e515be88",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "bitter",
+  "direction": "Bitter, grief-stricken.",
+  "display": "\"Asset lost.\" It does not even know how to grieve.",
+  "spoken": "\"Asset lost.\" It does not even know how to grieve."
+ },
+ {
+  "id": "d_e0e33262",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "sad",
+  "direction": "Sad, worried, then resolved.",
+  "display": "Back in Thornwick, the miller briefly asked Elowen who the girl in the herb garden was. Mira is fading. Next stop: Ostrel.",
+  "spoken": "Back in Thornwick, the miller briefly asked Elowen who the girl in the herb garden was... Mira is fading... Next stop: Ostrel."
+ },
+ {
+  "id": "d_6ab8fb56",
+  "who": "Mara Solis",
+  "thought": false,
+  "voice": "Narrator Woman 2",
+  "emotion": "furious",
+  "direction": "Furious, bitter, shouting.",
+  "display": "You got a warm home and six childhood years out of that bus swerve, Kayden. I woke up in blood and frost!",
+  "spoken": "You got a warm home and six childhood years out of that bus swerve, Kayden! I woke up in blood and frost!"
+ },
+ {
+  "id": "d_3daf772f",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "firm",
+  "direction": "Firm, sorrowful.",
+  "display": "I never asked for the trade, Mara. And I will not let the Order turn either of us into stone.",
+  "spoken": "I never asked for the trade, Mara. And I will not let the Order turn either of us into stone."
+ },
+ {
+  "id": "d_863128c7",
+  "who": "Sable Vorne",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "shouting",
+  "direction": "Shouting, urgent.",
+  "display": "More Wardens incoming! North gate, Kayden! Ride for the Ash Roads!",
+  "spoken": "More Wardens incoming! North gate, Kayden! Ride for the Ash Roads!"
+ },
+ {
+  "id": "d_1a51cea4",
+  "who": "Tomas Lind",
+  "thought": false,
+  "voice": "Male Voice 5",
+  "emotion": "defeated",
+  "direction": "Defeated, gasping, desperate anger.",
+  "display": "You think... boiling wells saves a continent? The Ashblight eats everything unless we strip power faster than it eats!",
+  "spoken": "You think... boiling wells saves a continent? The Ashblight eats everything unless we strip power faster than it eats!"
+ },
+ {
+  "id": "d_f94f1c42",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "cold",
+  "direction": "Cold, tired, firm.",
+  "display": "You were feeding it, Tomas. Go tell Sable and Nadia the refinery is shut.",
+  "spoken": "You were feeding it, Tomas. Go tell Sable and Nadia the refinery is shut."
+ },
+ {
+  "id": "d_753dc9c9",
+  "who": "Mara Solis",
+  "thought": false,
+  "voice": "Narrator Woman 2",
+  "emotion": "dying",
+  "direction": "Weak, fading, frightened.",
+  "display": "If you open the Root Archive... the whole sky falls...",
+  "spoken": "If you open the Root Archive... the whole sky falls..."
+ },
+ {
+  "id": "d_4d23d3df",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "confident",
+  "direction": "Calm, confident.",
+  "display": "Then we rewrite the roof before it hits the ground.",
+  "spoken": "Then we rewrite the roof before it hits the ground."
+ },
+ {
+  "id": "c2_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "wry",
+  "direction": "Reflective, wry.",
+  "display": "After the Alpha, the village called me lucky. Father called me reckless.",
+  "spoken": "After the Alpha, the village called me lucky. Father called me reckless."
+ },
+ {
+  "id": "c2_02",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "wistful",
+  "direction": "Wistful.",
+  "display": "Sable left before the first frost. She never told anyone why.",
+  "spoken": "Sable left before the first frost... She never told anyone why."
+ },
+ {
+  "id": "c2_03",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "somber",
+  "direction": "Somber.",
+  "display": "Six years. The ash reached the river before I did.",
+  "spoken": "Six years. The ash reached the river before I did."
+ },
+ {
+  "id": "c2_04",
+  "who": "Mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "excited",
+  "direction": "Excited, laughing.",
+  "display": "Kay! Race you to the stone circle!",
+  "spoken": "Kay! Race you to the stone circle!"
+ },
+ {
+  "id": "c2p2_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "somber",
+  "direction": "Cold, somber.",
+  "display": "First frost came early on the north road.",
+  "spoken": "First frost came early on the north road."
+ },
+ {
+  "id": "c2p2_02",
+  "who": "Garrick",
+  "thought": false,
+  "voice": "Male Voice 2",
+  "emotion": "stern",
+  "direction": "Low, stern.",
+  "display": "Eyes on the treeline, not the snow. Ash hides in white.",
+  "spoken": "Eyes on the treeline, not the snow. Ash hides in white."
+ },
+ {
+  "id": "c2p2_03",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "ominous",
+  "direction": "Ominous, quiet.",
+  "display": "Greyhollow. The last fort before the dark.",
+  "spoken": "Greyhollow. The last fort before the dark."
+ },
+ {
+  "id": "c3_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "grief",
+  "direction": "Grief, quiet.",
+  "display": "The Ledger gave my father one line. Held the line.",
+  "spoken": "The Ledger gave my father one line... Held the line."
+ },
+ {
+  "id": "c3_02",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "grief",
+  "direction": "Grief, resolute.",
+  "display": "I gave him the rest of my life.",
+  "spoken": "I gave him the rest of my life."
+ },
+ {
+  "id": "c3_03",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "ominous",
+  "direction": "Ominous.",
+  "display": "Ostrel. Where the Order keeps the Ledger's ink.",
+  "spoken": "Ostrel. Where the Order keeps the Ledger's ink."
+ },
+ {
+  "id": "c3_04",
+  "who": "Sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "dry",
+  "direction": "Cool, intrigued.",
+  "display": "You've grown, Kayden. And the red in your eyes grew with you.",
+  "spoken": "You've grown, Kayden. And the red in your eyes grew with you."
+ },
+ {
+  "id": "c4_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "grim",
+  "direction": "Grim.",
+  "display": "Every broken Pillar leaves a scar. This road is made of them.",
+  "spoken": "Every broken Pillar leaves a scar. This road is made of them."
+ },
+ {
+  "id": "c4_02",
+  "who": "Mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "sad",
+  "direction": "Sad, quiet.",
+  "display": "They don't even look back anymore, Kay.",
+  "spoken": "They don't even look back anymore, Kay."
+ },
+ {
+  "id": "c4_03",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "resolve",
+  "direction": "Gentle resolve.",
+  "display": "Then we look back for them.",
+  "spoken": "Then we look back for them."
+ },
+ {
+  "id": "c4_04",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "hopeful",
+  "direction": "Hopeful.",
+  "display": "Sable found another one of us here. Nadia Okafor. Entry six.",
+  "spoken": "Sable found another one of us here. Nadia Okafor. Entry six."
+ },
+ {
+  "id": "c5_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "urgent",
+  "direction": "Urgent, tense.",
+  "display": "We came home just as the sky tore open.",
+  "spoken": "We came home just as the sky tore open!"
+ },
+ {
+  "id": "c5_02",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "angry",
+  "direction": "Cold anger.",
+  "display": "The Order came to cut my sister out of the world. Like a typo.",
+  "spoken": "The Order came to cut my sister out of the world! Like a typo!"
+ },
+ {
+  "id": "c5_03",
+  "who": "Mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "urgent",
+  "direction": "Urgent, shouting.",
+  "display": "Hold the bridge first. Then we push them back to the Stone Circle.",
+  "spoken": "Hold the bridge first! Then we push them back to the Stone Circle!"
+ },
+ {
+  "id": "c6_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "haunted",
+  "direction": "Haunted.",
+  "display": "I remember this dark.",
+  "spoken": "I remember this dark."
+ },
+ {
+  "id": "c6_02",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "haunted",
+  "direction": "Reflective.",
+  "display": "Two lives ago, I stood here looking at a blank page.",
+  "spoken": "Two lives ago, I stood here looking at a blank page."
+ },
+ {
+  "id": "c6_03",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "resolve",
+  "direction": "Quiet triumph.",
+  "display": "It isn't blank anymore.",
+  "spoken": "It isn't blank anymore."
+ },
+ {
+  "id": "c6_04",
+  "who": "Sable",
+  "thought": false,
+  "voice": "Female - Sinister Creepy Voice",
+  "emotion": "urgent",
+  "direction": "Urgent.",
+  "display": "Face your page first. Then we rewrite the Root Seals.",
+  "spoken": "Face your page first! Then we rewrite the Root Seals!"
+ },
+ {
+  "id": "ep_01",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "peaceful",
+  "direction": "Peaceful.",
+  "display": "No red text in the corner of my eye.",
+  "spoken": "No red text in the corner of my eye."
+ },
+ {
+  "id": "ep_02",
+  "who": "Narrator",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "peaceful",
+  "direction": "Peaceful, warm.",
+  "display": "Just cold river air, and bread from the mill.",
+  "spoken": "Just cold river air, and bread from the mill."
+ },
+ {
+  "id": "ep_03",
+  "who": "Mira",
+  "thought": false,
+  "voice": "Narrator Woman 1",
+  "emotion": "cheerful",
+  "direction": "Cheerful, teasing.",
+  "display": "Kay! Stop staring at the sky. Breakfast is getting cold!",
+  "spoken": "Kay! Stop staring at the sky. Breakfast is getting cold!"
+ },
+ {
+  "id": "ep_04",
+  "who": "Kayden",
+  "thought": false,
+  "voice": "Male - Your Personal Storyteller",
+  "emotion": "happy",
+  "direction": "Happy, warm.",
+  "display": "Coming. Right behind you.",
+  "spoken": "Coming. Right behind you."
+ }
+]
