@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#b4d2de">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#e8e1d3;--dim:#a9a296;--red:#c8323c;--red2:#ff2a3a;--blue:#4a9eff;--gold:#e8b04a;--glass:rgba(8,8,10,.86);--line:#2a2a30}
 *{box-sizing:border-box}
@@ -157,7 +157,7 @@ body.touch #dialogue{bottom:16px}
 
 
 /* ---- Tiny Diorama skin: cream cards, ink, one red accent. Fonts come from two variables. ---- */
-:root{--display:Almendra, Georgia, serif;--dweight:700;--dtrack:.01em;--text:Almendra, Georgia, serif;
+:root{--display:Almendra, Georgia, serif;--dweight:700;--dtrack:.01em;--text:Lora, Georgia, serif;
   --ink:#1d2530;--dim:#56616e;--red:#c8323c;--red2:#c8323c;--blue:#2f7fd0;--gold:#c0861f;--glass:rgba(246,241,231,.95);--card:#f6f1e7;--line:#d9d0bf;--paper:#b4d2de;--wood:#8a5a36}
 html,body{background:var(--paper);font-family:var(--text)}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -445,7 +445,12 @@ body.unwritten .bar#barHp i{background:linear-gradient(#e8c572,var(--gold))}
 #btnSkip{font-size:15px;padding:10px 18px;min-height:44px;background:rgba(12,9,14,.85);color:#fffaf0;border:1px solid var(--gold);border-radius:6px}
 /* One typeface everywhere: the title font (Zak, 2026-12-01) */
 *,*::before,*::after{font-family:Almendra,Georgia,serif!important}
+/* Readable text font for everything you read in a box (Zak, 2026-12-02): Lora, upright, no italics anywhere */
+#dlgText,#ledgerBody,#ledgerBody *,pre.status,.sysw .ln,.sysw .ln *,#quest .qt,#quest .qx,#log .entry,#offer .op,#offerCards .card,#offerCards .card *,#title .sub,#banner .b2,#end p,#prompt{font-family:Lora,Georgia,serif!important}
+#offerCards .card b,#ledgerBody h4{font-family:Almendra,Georgia,serif!important}
+*,*::before,*::after{font-style:normal!important}
 </style>
+<script>try{document.fonts&&['400 16px Lora','500 16px Lora','600 16px Lora','700 16px Lora'].forEach(function(f){document.fonts.load(f)})}catch(e){}</script>
 </head>
 <body>
 <canvas id="game" aria-label="Aetherbound game view"></canvas>

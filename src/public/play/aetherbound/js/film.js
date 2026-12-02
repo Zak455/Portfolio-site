@@ -624,11 +624,11 @@
     for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (ctx.measureText(tst).width > mw && line) { out.push(line); line = wd; } else line = tst; }
     if (line) out.push(line); return out;
   }
-  // subtitles: narration in italic cream, a spoken line with the speaker's name in gold above it
+  // subtitles: narration in cream, a spoken line with the speaker's name in gold above it
   function filmSub(ctx, w, h, s, al, who) {
     const bh = barH(w, h), fs = Math.round(Math.max(17, Math.min(27, w / 44)));
     ctx.save(); ctx.globalAlpha = Math.max(0, al);
-    ctx.font = `${who ? '' : 'italic '}500 ${fs}px ${textF()}`;
+    ctx.font = `500 ${fs}px ${textF()}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const lines = wrapLines(ctx, s, Math.min(w - 60, fs * 34)), lh = fs * 1.3;
     const inBar = bh > fs * 2.2 && lines.length === 1 && !who;
@@ -691,7 +691,7 @@
     ctx.fillStyle = '#e0b15a'; ctx.fillRect(w / 2 - big * 2 * fadeIn(lt, 0.5, 1.4), y + big * 0.22, big * 4 * fadeIn(lt, 0.5, 1.4), 2);
     ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px Almendra, Georgia, serif`;
     spaced(ctx, C.small, w / 2, y + big * 0.55, 3);
-    ctx.fillStyle = '#fff8ec'; ctx.font = `italic 500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
+    ctx.fillStyle = '#fff8ec'; ctx.font = `500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
     ctx.fillText(C.line, w / 2, y + big * 0.55 + 34, w - 40);
     ctx.restore();
   }
