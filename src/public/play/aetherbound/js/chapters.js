@@ -179,7 +179,7 @@
     if (chId === '2p2') {
       banner('GREYHOLLOW · AGE 12', 'The north march fort and the blighted mines', 4200);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'First frost came early on the north road. Ash falls with the snow, and you cannot tell which is which.' },
+        { who: 'Kayden', thought: true, text: 'Ash falls with the snow up here. You cannot tell which is which until it lands on your tongue.' },
         { who: 'Kayden', thought: true, text: 'Father rode ahead to the fort. He will want a report, not a hug.' },
       ]), delay);
     } else if (chId === '3') {
@@ -191,19 +191,19 @@
     } else if (chId === '4') {
       banner('THE ASH ROADS · AGE 18', 'Six years since Thornwick. The march is fraying.', 4200);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'Since Ostrel I can feel the Ledger\'s seams. Every Pillar leaves a scar on the land, and these roads are nothing but scar.' },
-        { who: 'Kayden', thought: true, text: 'Sable found another survivor from 2026. A healer, running a camp to the southwest. Nadia Okafor.' },
+        { who: 'Kayden', thought: true, text: 'Since Ostrel I can feel the Ledger under everything, like stitches under skin.' },
+        { who: 'Kayden', thought: true, text: 'Her camp is to the southwest. If she was on that bus, she saw what I did.' },
       ]), delay);
     } else if (chId === '5') {
       banner('THE PRUNING · AGE 21', 'Thornwick under ash-crimson skies', 4400);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'Home, just as the sky tears open. Red script rains over the eastern woods, and the Order marches under it.' },
+        { who: 'Kayden', thought: true, text: 'Red script rains over the eastern woods. The Order marches under it, and they are marching on my home.' },
         { who: 'Mira Break', text: 'Kay! You are late! Hold the bridge with me, then we push them all the way back to the Stone Circle!' },
       ]), delay);
     } else if (chId === '6') {
       banner('THE ROOT ARCHIVE · AGE 24', 'Inside the void of floating pages', 4600);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'I know this dark. Twenty-four years ago, between one life and the next, I floated here over a blank page.' },
+        { who: 'Kayden', thought: true, text: 'Twenty-four years ago, between one life and the next, I floated here. I was too scared to look down.' },
         { who: 'Sable Vorne', text: 'Your first page is just ahead, on the bridge path. Read it, Kayden. Then help me rewrite the three Root Seals.' },
       ]), delay);
     }
@@ -428,7 +428,7 @@
 
     if (cur === '6') {
       if (n.id === 'memoryEcho' && Q('q6_echo') === 'active') return say([
-        { who: 'Kayden', thought: true, text: 'My page from 2026. My phone, glowing. A text from Mom: "Call me when you get home." I never got home.' },
+        { who: 'Kayden', thought: true, text: 'My page from 2026. My phone, still glowing. Mom\'s last text: "Call me back when you can." I never did.' },
         { who: 'Kayden', thought: true, text: 'The child from the crosswalk grew up. Safe. Every November my mother left flowers at the crossing. In the end, she found peace.' },
         LED('[EARTHBORN] Earth record reconciled. Science +.'),
         K('Thirty-four wasted years, and one second that counted. This life will count for more.', true),
