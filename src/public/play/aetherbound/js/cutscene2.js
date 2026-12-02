@@ -183,7 +183,7 @@
       ctx.strokeStyle = 'rgba(200,50,60,0.65)'; ctx.lineWidth = 1; ctx.strokeRect(px, py, pw, ph);
       ctx.fillStyle = '#c8323c'; ctx.font = `700 12px ${monoF()}`; ctx.textAlign = 'center';
       spaced(ctx, 'LEDGER · ENTRY 2 · UPDATED', w * 0.5, py + 32, 2);
-      ctx.fillStyle = '#efe6d5'; ctx.font = `500 17px ${textF()}`;
+      ctx.fillStyle = '#efe6d5'; ctx.font = `700 17px ${textF()}`;
       ctx.fillText('Kayden Ashcroft · Age 12 · Apprentice', w * 0.5, py + 68);
       ctx.fillStyle = '#9aa8b8'; ctx.font = `500 12px ${monoF()}`;
       ctx.fillText('AGE +6 YRS   ·   THORNWICK FRONTIER EXPANDED', w * 0.5, py + 102);
@@ -199,7 +199,7 @@
       ctx.fillStyle = '#e8b04a'; ctx.font = `700 ${Math.max(12, Math.min(16, w / 70))}px ${monoF()}`;
       spaced(ctx, 'YOUTH · THE BLACKWOOD', w * 0.5, y + big * 0.36, 4);
       ctx.shadowBlur = 0;
-      ctx.fillStyle = '#d8d0c4'; ctx.font = `500 ${Math.round(Math.max(17, Math.min(24, w / 44)))}px ${textF()}`;
+      ctx.fillStyle = '#d8d0c4'; ctx.font = `700 ${Math.round(Math.max(17, Math.min(24, w / 44)))}px ${textF()}`;
       ctx.fillText('Something east of the stones has learned to wait.', w * 0.5, y + big * 0.36 + 38);
     }
     ctx.restore();
@@ -244,7 +244,7 @@
         ctx.fillText(heading, x + (1 - fadeIn(lt, 0.3, 1.2)) * -18, y);
         ctx.fillStyle = '#c8323c'; ctx.fillRect(x, y + 12, Math.min(260, w * 0.3) * fadeIn(lt, 0.45, 1.4), 2);
         ctx.fillStyle = '#fffaf0'; ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.font = `500 ${Math.round(Math.max(17, Math.min(25, w / 42)))}px ${textF()}`;
+        ctx.font = `700 ${Math.round(Math.max(17, Math.min(25, w / 42)))}px ${textF()}`;
         wrapText(ctx, caption, x, y + 42, Math.min(680, w - x * 2), Math.max(24, Math.min(34, w / 34)));
         ctx.restore();
       }

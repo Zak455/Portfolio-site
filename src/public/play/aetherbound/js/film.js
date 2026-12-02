@@ -628,14 +628,14 @@
   function filmSub(ctx, w, h, s, al, who) {
     const bh = barH(w, h), fs = Math.round(Math.max(17, Math.min(27, w / 44)));
     ctx.save(); ctx.globalAlpha = Math.max(0, al);
-    ctx.font = `500 ${fs}px ${textF()}`;
+    ctx.font = `700 ${fs}px ${textF()}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const lines = wrapLines(ctx, s, Math.min(w - 60, fs * 34)), lh = fs * 1.3;
     const inBar = bh > fs * 2.2 && lines.length === 1 && !who;
     const y = inBar ? h - bh / 2 : h - Math.max(60, h * 0.1) - (lines.length - 1) * lh;
     const tw = Math.max(...lines.map(l => ctx.measureText(l).width));
     if (!inBar) plate(ctx, w / 2 - tw / 2 - 18, y - fs * 0.95 - (who ? fs * 0.9 : 0), tw + 36, fs * 1.9 + (lines.length - 1) * lh + (who ? fs * 0.9 : 0));
-    if (who) { ctx.fillStyle = '#e0b15a'; ctx.font = `700 ${Math.round(fs * 0.55)}px Almendra, Georgia, serif`; spaced(ctx, who.toUpperCase(), w / 2, y - fs * 0.78, 2); ctx.font = `500 ${fs}px ${textF()}`; }
+    if (who) { ctx.fillStyle = '#e0b15a'; ctx.font = `700 ${Math.round(fs * 0.55)}px Almendra, Georgia, serif`; spaced(ctx, who.toUpperCase(), w / 2, y - fs * 0.78, 2); ctx.font = `700 ${fs}px ${textF()}`; }
     ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
     ctx.fillStyle = who === 'Kayden' ? '#fffaf0' : who ? '#fff1dc' : '#fffaf0';
     lines.forEach((l, i) => ctx.fillText(l, w / 2, y + i * lh + (who ? fs * 0.12 : 0), w - 40));
@@ -691,7 +691,7 @@
     ctx.fillStyle = '#e0b15a'; ctx.fillRect(w / 2 - big * 2 * fadeIn(lt, 0.5, 1.4), y + big * 0.22, big * 4 * fadeIn(lt, 0.5, 1.4), 2);
     ctx.fillStyle = '#ffe7b8'; ctx.font = `700 ${Math.max(11, Math.min(14, w / 80))}px Almendra, Georgia, serif`;
     spaced(ctx, C.small, w / 2, y + big * 0.55, 3);
-    ctx.fillStyle = '#fff8ec'; ctx.font = `500 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
+    ctx.fillStyle = '#fff8ec'; ctx.font = `700 ${Math.round(Math.max(18, Math.min(28, w / 40)))}px ${textF()}`;
     ctx.fillText(C.line, w / 2, y + big * 0.55 + 34, w - 40);
     ctx.restore();
   }
