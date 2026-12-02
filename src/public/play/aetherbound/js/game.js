@@ -7,6 +7,12 @@
   const DEV_SALT = 'ab-dev-v1:';
   const DEV_HASH = '3986556a6bc79b55a924f12fe619e83094c7b1a49f94e8b254bed328e2d53013';
   let canvas, ctx, vw = 0, vh = 0, dpr = 1, last = 0, saveT = 0, titleT = 0, devMode = false;
+  // Demo build (game portals, store demos): Chapter 1 only, ending on a thank-you card.
+  // Turned on by window.AB_DEMO (set by the packaging script) or ?demo=1. window.AB_FULL_URL is where
+  // the end card's "full game" button points; leave it empty to hide the button.
+  const DEMO = !!window.AB_DEMO || new URLSearchParams(location.search).get('demo') === '1';
+  const FULL_URL = typeof window.AB_FULL_URL === 'string' ? window.AB_FULL_URL : 'https://fuzailgfx.vercel.app/play/aetherbound/';
+  G.DEMO = DEMO;
 
   function sha256Fallback(str) {
     const bytes = new TextEncoder().encode(str);
@@ -55,7 +61,7 @@
     } catch (e) { return false; }
   }
   function setDevMode(on) {
-    devMode = !!on;
+    devMode = !!on && !DEMO;
     try { localStorage.setItem(DEV_KEY, devMode ? '1' : '0'); } catch (e) {}
     document.body.classList.toggle('dev-mode', devMode);
     for (const id of ['btnDevTitle', 'btnPDev', 'btnDevModal']) {
@@ -154,9 +160,10 @@
       }
     });
     setDevMode(loadDevMode());
+    if (DEMO) setupDemoTitle();
     // a save past Chapter 1 continues into its saved chapter tag on the title card
     const pk = L.peek();
-    if (pk) {
+    if (pk && !DEMO) {
       const m = (pk.chapter || 1) === 2 && (pk.part || 1) >= 2 ? AB.CHAPTERS.find(c => c.id === '2p2')
         : (pk.chapter || 1) >= 3 ? AB.CHAPTERS.find(c => c.id === String(pk.chapter))
         : ((pk.chapter || 1) >= 2 || (pk.quests && pk.quests.q_mira === 'done')) ? AB.CHAPTERS.find(c => c.id === '2p1') : null;
@@ -274,6 +281,7 @@
     AU.init();
     L.load();
     document.getElementById('title').hidden = true;
+    if (DEMO && (L.S.quests.q_mira === 'done' || (L.S.chapter || 1) >= 2)) return showDemoEnd();
     if (AB.Chapters && AB.Chapters.isManaged()) return AB.Chapters.setupChapter(AB.Chapters.currentId(), { loaded: true });
     if (L.S.quests.q_mira === 'done' && (L.S.chapter || 1) < 2) return beginChapter2();
     startPlay(false, null, true);
@@ -728,6 +736,24 @@
     document.getElementById('touch').hidden = true;
   }
 
+  function setupDemoTitle() {
+    document.body.classList.add('demo');
+    document.getElementById('titleTag').textContent = 'FREE DEMO · CHAPTER 1 · CHILDHOOD';
+    document.title = 'Aetherbound · Demo';
+    const ch = document.getElementById('btnChapters');
+    if (ch) ch.hidden = true;
+  }
+
+  function showDemoEnd() {
+    showEnd('DEMO COMPLETE', 'THANK YOU FOR PLAYING',
+      'Mira is home. Sable is gone. And the Ledger has started writing about Kayden Break with something like interest.',
+      'The full game follows Kayden through five more chapters and an epilogue: the Greyhollow mines, the Ostrel Citadel, the Ash Roads, the siege of Thornwick and the Root Archive.', false);
+    const full = document.getElementById('btnFull');
+    if (full) { full.hidden = !FULL_URL; full.href = FULL_URL || '#'; }
+    const rs = document.getElementById('btnRestart');
+    if (rs) rs.textContent = 'Play the demo again';
+  }
+
   function triggerMira() {
     setTimeout(() => {
       AU.sfx('howl');
@@ -748,6 +774,7 @@
       { who: 'Sable Vorne', text: 'I am leaving Thornwick, child. When you are older, come and find me. I have questions. So will you.' },
     ], () => {
       finishQuest('q_mira');
+      if (DEMO) { L.save(); return showDemoEnd(); }
       L.unlockChapter('2p1');
       if (AB.Chapters) AB.Chapters._nextAction = null;
       document.getElementById('btnCh2').textContent = 'Begin Chapter 2';
