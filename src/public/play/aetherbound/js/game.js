@@ -67,6 +67,7 @@
     }
     const hudCh = document.getElementById('btnHudChapters'); if (hudCh) hudCh.hidden = !devMode;
     const pCh = document.getElementById('btnPChapters'); if (pCh) pCh.hidden = !devMode;
+    const pDt = document.getElementById('btnPDevTools'); if (pDt) pDt.hidden = !devMode;
     const chModal = document.getElementById('chapters');
     if (chModal && !chModal.hidden) renderChapterPicker();
   }
@@ -759,6 +760,7 @@
   G.hurtPlayer = function (dmg, src) {
     const p = G.player, S = L.S;
     if (p.inv > 0 || !G.alive) return;
+    if (G.cheatOn && G.cheatOn('god')) return;
     let d = dmg * (L.has('ironSkin') ? 0.75 : 1) * (1 - Math.min(0.3, S.stats.vit * 0.015));
     S.hp -= d; p.inv = 0.7; G.hurtT = 0; p.hurtFlash = 0.25;
     const a = Math.atan2(p.y - src.y, p.x - src.x);
@@ -797,6 +799,7 @@
     if (S.title === 'slimeBane' && e.type === 'slime') dmg *= 1.15;
     if (S.title === 'wolfbane' && e.d.kind === 'beast') dmg *= 1.1;
     if (e.shield && src !== 'rewrite') dmg = Math.max(1, dmg * 0.5);
+    if (G.cheatOn && G.cheatOn('onehit')) dmg = Math.max(dmg, (e.hp || 0) + 1, 9999);
     dmg = Math.round(dmg);
     e.hp -= dmg; e.flash = 0.12; e.aware = true; e.lastSrc = src;
     if (e.d.kind === 'slime') AU.sfx('squelch');
@@ -915,13 +918,13 @@
     L.checkTitles();
   }
 
-  function heal() {
+  function heal(tap) {
     const p = G.player, S = L.S;
     if (!S.skills.healing.unlocked || p.healCd > 0) return;
     const cost = L.healCost();
-    if (S.mp < cost) { E.float(p.x, p.y - 44, 'No mana', '#7cc6ff'); return; }
+    if (S.mp < cost) { if (tap) E.float(p.x, p.y - 44, 'No mana', '#7cc6ff'); return; }
     const missing = L.maxHp() - S.hp;
-    if (missing < 1) { E.float(p.x, p.y - 44, 'Not hurt', '#e8e1d3'); return; }
+    if (missing < 1) { if (tap) E.float(p.x, p.y - 44, 'Not hurt', '#e8e1d3'); return; }
     S.mp -= cost; p.healCd = 0.8;
     const amt = Math.min(missing, L.healAmt());
     S.hp += amt; S.counts.healed += amt;
@@ -933,11 +936,11 @@
     L.checkTitles();
   }
 
-  function rewrite() {
+  function rewrite(tap) {
     const p = G.player, S = L.S;
     if (!S.flags.reverseWrite || S.unwritten || p.rewriteCd > 0) return;
     const cost = L.rewriteCost();
-    if (S.mp < cost) { E.float(p.x, p.y - 44, 'No mana', '#7cc6ff'); return; }
+    if (S.mp < cost) { if (tap) E.float(p.x, p.y - 44, 'No mana', '#7cc6ff'); return; }
     S.mp -= cost; p.rewriteCd = 1.4;
     S.counts.rewrites = (S.counts.rewrites || 0) + 1;
     G.rings.push(new E.Ring(p.x, p.y, 125, 0.45, '#7cc6ff', L.rewriteDmg(), true));
@@ -968,11 +971,14 @@
 
     // Movement.
     const ax = IN.axis();
-    const sp = L.speed() * (p.dashT > 0 ? 3.2 : 1);
+    const sp = L.speed() * (p.dashT > 0 ? 3.2 : 1) * (G.cheatOn && G.cheatOn('speed') ? 2 : 1);
+    const ghost = G.cheatOn && G.cheatOn('noclip');
+    const mv = (dx, dy) => { if (ghost) { p.x += dx; p.y += dy; } else E.moveBody(p, dx, dy, p.r); };
     p.moving = ax.x !== 0 || ax.y !== 0;
     if (p.moving) { p.face = Math.atan2(ax.y, ax.x); p.still = 0; } else p.still += dt;
-    if (p.dashT > 0) { p.dashT -= dt; E.moveBody(p, Math.cos(p.face) * sp * dt, Math.sin(p.face) * sp * dt, p.r); }
-    else E.moveBody(p, ax.x * sp * dt, ax.y * sp * dt, p.r);
+    if (p.dashT > 0) { p.dashT -= dt; mv(Math.cos(p.face) * sp * dt, Math.sin(p.face) * sp * dt); }
+    else mv(ax.x * sp * dt, ax.y * sp * dt);
+    if (ghost && W.W && W.H) { p.x = Math.max(T, Math.min((W.W - 1) * T, p.x)); p.y = Math.max(T, Math.min((W.H - 1) * T, p.y)); }
     p.t += dt;
     p.atkCd -= dt; p.castCd -= dt; p.healCd -= dt; p.rewriteCd -= dt; p.inv -= dt; p.dashCd -= dt; p.senseCd -= dt;
     if (p.swing > 0) p.swing -= dt;
@@ -980,12 +986,15 @@
     G.hurtT += dt;
 
     // Actions.
-    if (IN.take('attack')) attack();
-    if (IN.take('cast')) cast();
-    if (IN.take('heal')) heal();
-    if (IN.take('rewrite')) rewrite();
-    if (IN.take('dash') && L.has('aquaDash') && p.dashCd <= 0 && S.mp >= 8) { S.mp -= 8; p.dashT = 0.16; p.dashCd = 0.6; AU.sfx('splash'); L.skillXP('water', 1, { key: 'dash' }); }
-    if (IN.take('ability') && L.has('bloodSense') && p.senseCd <= 0) { G.senseT = 6; p.senseCd = 14; AU.sfx('heartbeat'); U.log('Blood Sense: the forest pulses red.', 'skill'); }
+    // Hold a key, mouse button or touch button to keep repeating the action (cooldowns set the pace).
+    const hold = a => IN.take(a) || IN.held(a);
+    if (hold('attack')) attack();
+    if (hold('cast')) cast();
+    { const tap = IN.take('heal'); if (tap || IN.held('heal')) heal(tap); }
+    { const tap = IN.take('rewrite'); if (tap || IN.held('rewrite')) rewrite(tap); }
+    if (G.devTick) G.devTick(p, S);
+    if (hold('dash') && L.has('aquaDash') && p.dashCd <= 0 && S.mp >= 8) { S.mp -= 8; p.dashT = 0.16; p.dashCd = 0.6; AU.sfx('splash'); L.skillXP('water', 1, { key: 'dash' }); }
+    if (hold('ability') && L.has('bloodSense') && p.senseCd <= 0) { G.senseT = 6; p.senseCd = 14; AU.sfx('heartbeat'); U.log('Blood Sense: the forest pulses red.', 'skill'); }
     if (G.senseT > 0) G.senseT -= dt;
     { const tx = p.x / T, ty = p.y / T, rx = W.riverX(ty); AU.ambDepth((tx - rx - 3) / 30, 1 - Math.abs(tx - rx) / 9); }
 

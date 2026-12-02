@@ -2,7 +2,7 @@
 (function () {
   const I = {
     keys: {}, pressed: {}, mouse: { x: 0, y: 0, used: false, l: false, r: false },
-    joy: { x: 0, y: 0, active: false }, touch: false,
+    joy: { x: 0, y: 0, active: false }, touch: false, mheld: {},
   };
 
   const map = {
@@ -21,7 +21,7 @@
     I.keys[a] = true;
   });
   addEventListener('keyup', e => { const a = map[e.code]; if (a) I.keys[a] = false; });
-  addEventListener('blur', () => { I.keys = {}; });
+  addEventListener('blur', () => { I.keys = {}; I.mheld = {}; });
 
   I.bindCanvas = function (canvas) {
     canvas.addEventListener('mousemove', e => {
@@ -32,9 +32,10 @@
       if (I.touch) return;
       const r = canvas.getBoundingClientRect();
       I.mouse.x = e.clientX - r.left; I.mouse.y = e.clientY - r.top; I.mouse.used = true;
-      if (e.button === 0) I.pressed.attack = true;
-      if (e.button === 2) I.pressed.cast = true;
+      if (e.button === 0) { I.pressed.attack = true; I.mheld.attack = true; }
+      if (e.button === 2) { I.pressed.cast = true; I.mheld.cast = true; }
     });
+    addEventListener('mouseup', e => { if (e.button === 0) I.mheld.attack = false; if (e.button === 2) I.mheld.cast = false; });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
   };
 
@@ -84,6 +85,8 @@
   };
 
   I.take = function (a) { const v = !!I.pressed[a]; I.pressed[a] = false; return v; };
+  // held: true every frame while a key, mouse button or touch button is down (hold to repeat)
+  I.held = a => !!(I.keys[a] || I.mheld[a]);
   I.endFrame = function () { I.pressed = {}; };
 
   AB.Input = I;
