@@ -361,8 +361,8 @@
     if (!loaded && !debug) {
       U.banner('THORNWICK', 'Age 6 · the edge of the Ashwood', 4200);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'Six years in this body. I still wake up expecting my phone.' },
-        { who: 'Kayden', thought: true, text: 'The Ledger never left. It counts everything I do. Every swing, every spell, every herb I pick.' },
+        { who: 'Kayden', thought: true, text: 'Six years in this body. Some mornings my hand still reaches for a phone that is not there.' },
+        { who: 'Kayden', thought: true, text: 'And the Ledger never sleeps. Every step, every spell, every herb I pick, it writes down. As if it is waiting for me to add up to something.' },
         { who: 'LEDGER', text: '[DIRECTIVE] Stand on your own feet. Walk to your mother in the garden.' },
         { who: 'Kayden', thought: true, text: 'WASD or arrow keys to move. E to talk and gather. Tab opens the Ledger.' },
       ]), 900);
@@ -370,11 +370,11 @@
       S.flags.ch2Intro = true; L.save();
       U.banner('CHAPTER 2 · YOUTH', 'Thornwick · Age 12 · six years later', 4600);
       setTimeout(() => U.showDialogue([
-        { who: 'Kayden', thought: true, text: 'Six more years. I can swing a real sword now, and Mira can beat me to the river.' },
-        { who: 'Kayden', thought: true, text: 'Sable never came back. No word. Just what she said in the stone circle: come and find me.' },
+        { who: 'Kayden', thought: true, text: 'Six more years. I can swing a real sword now. Mira can beat me to the river, and she never lets me forget it.' },
+        { who: 'Kayden', thought: true, text: 'Sable never came back. Not one letter. Only her last words in the stone circle: come and find me.' },
         { who: 'LEDGER', text: '[ENTRY 2] Subject: Kayden Break. Age 12. Projections revised.' },
         { who: 'LEDGER', text: 'Directives will now carry a time limit. Directives may be refused. Refusal is also recorded.' },
-        { who: 'Kayden', thought: true, text: 'The first time it has ever told me I have a choice. I trust that even less.' },
+        { who: 'Kayden', thought: true, text: 'Twelve years, and this is the first time it has offered me a choice. That frightens me more than any order.' },
         { who: 'LEDGER', text: 'Six years of growth: +2 stat points. Open the Ledger with Tab to spend them.' },
       ]), 1200);
     } else if (loaded) U.banner(ch2() ? 'THORNWICK · AGE 12' : 'THORNWICK', 'The Ledger remembers', 2600);
@@ -511,74 +511,74 @@
     if (ch2()) return talk2(n, say, K, N);
     if (n.id === 'elowen') {
       if (Q('q_walk') === 'active') return say([
-        N('There you are. Walking on your own already, and without falling into the herb bed. I am impressed.'),
-        K('If only she knew I had thirty-four years of practice.', true),
-        N('I saw you behind the barn yesterday, Kayden. Water dancing in your hands. Children your age cannot do that.'),
-        N('So let us do it properly. Push the water out, aim it, let it go. Ten times. I will watch.'),
+        N('Look at you. All the way here on your own feet, and not one seedling flattened. Your father owes me a copper.'),
+        K('Thirty-four years of practice, in another life. I let her win the bet anyway.', true),
+        N('I saw you behind the barn yesterday. Water floating over your palms, as if it was listening to you. Six-year-olds cannot do that, love.'),
+        N('So we do it properly, before you drown the chickens. Gather it, aim it, let it go. Ten times. I am watching.'),
         { who: 'LEDGER', text: 'Water Bolt: K or right-click. Casting costs mana. Mana returns faster while you stand still.' },
       ], () => { finishQuest('q_walk'); startQuest('q_water'); });
       if (ready('q_water')) return say([
-        N('Ten clean bolts. Your father will pretend he is not proud.'),
-        N('One more thing. Water can close wounds as well as open them. Hold the warmth inside your palm, like this.'),
+        N('Ten clean bolts. Your father will grunt about it at supper. That grunt means he is proud.'),
+        N('One more thing, and this one matters most. Water that can cut can also close. Hold the warmth in your palm, like this. Gently.'),
         { who: 'LEDGER', text: 'New skill: Healing Magic. Heal with H. XP comes from real wounds you close.' },
-        N('Your father wants you in the yard. And Old Hesk was asking for you.'),
+        N('Now go. Your father is pacing the yard, and Old Hesk has been asking for you since dawn.'),
       ], () => { finishQuest('q_water'); L.unlockSkill('healing'); });
       if (ready('q_fever')) return say([
-        K('Mother. The well water is green and stagnant. Everyone drinks it raw. That is why they are sick.'),
-        N('Green water has always been green water, Kayden.'),
-        K('If we boil it first, the fever stops. The heat kills what is in it. Small things. Too small to see.'),
-        N('...Where do you learn these things? Fine. I will tell the miller. If it works, I will tell the whole village.'),
+        K('Mother, the well. The water is green and still, and everyone drinks it raw. That is what is making them sick.'),
+        N('Green water has always been green water, Kayden. My mother drank it. Her mother drank it.'),
+        K('And how many of their children lived? Boil it first. The heat kills what is in it. Tiny things, too small to see.'),
+        N('...Sometimes you look at me like an old man, Kayden. Fine. I will try it with the miller\'s family. If the fever breaks, all of Thornwick boils.'),
         { who: 'LEDGER', text: '[EARTHBORN] Knowledge applied. Science +. Local mortality draft altered. Recalculating.' },
       ], () => { finishQuest('q_fever'); L.unlockSkill('science'); L.skillXP('science', 60, { key: 'boil' }); f.wellClean = true; L.grantTitle('physician'); });
-      return say([N(pick(['Mind the slimes by the river. They sting worse than nettles.', 'Your sister follows you everywhere. Be a good example, will you?', 'Rest when you are hurt. Healing is not weakness.']))]);
+      return say([N(pick(['Mind the slimes by the river. They sting worse than nettles.', 'Mira follows you like a shadow. Give her something worth copying.', 'Rest when you are hurt. A healer who will not rest is just a patient waiting to happen.']))]);
     }
     if (n.id === 'garrick') {
       if (Q('q_water') === 'done' && !Q('q_sword')) return say([
-        { who: n.name, text: 'Magic, magic. Your mother says you are some kind of prodigy. Good. Prodigies still bleed.' },
-        { who: n.name, text: 'Steel first, spells second. Hit that dummy twenty times. Feet apart. Swing from the hips.' },
+        { who: n.name, text: 'Your mother says you are a prodigy. Good. Prodigies bleed the same as everyone else.' },
+        { who: n.name, text: 'Steel first, spells second. Twenty strikes on that dummy. Feet apart. Swing from the hips, not the shoulder.' },
         { who: 'LEDGER', text: 'Attack: J or left-click. The dummy can only teach the basics. Real enemies teach more.' },
       ], () => startQuest('q_sword'));
       if (ready('q_sword')) return say([
-        { who: n.name, text: 'Ha! Not bad. Not good either, but not bad.' },
-        { who: n.name, text: 'Here. My first blade, cut down for small hands. Iron, not wood. Do not make me regret it.' },
+        { who: n.name, text: 'Hah. Not bad. Not good, mind you. But not bad.' },
+        { who: n.name, text: 'Here. My first sword, cut down for small hands. Real iron. It kept me alive once. Now it is your turn.' },
         { who: 'LEDGER', text: 'Weapon upgraded: Cut-down Iron Sword (+3 damage).' },
       ], () => { finishQuest('q_sword'); f.swordUp = true; });
       return say([{ who: n.name, text: pick(['The dummy will not hit back. Wolves will.', 'Keep your guard up. And keep your sister away from the river.', 'East of the bridge is the Ashwood. You are not ready for the deep part.']) }]);
     }
     if (n.id === 'hesk') {
       if (Q('q_water') === 'done' && !Q('q_hesk')) return say([
-        { who: n.name, text: 'Eh? Young master! Come to help an old man?' },
-        { who: n.name, text: 'Six herbs for your mother\'s salves. Silverleaf, duskberry, bellcap, any will do. They glow a bit if you look right.' },
-        { who: n.name, text: 'And three dead trees for firewood. The Ledger thing of yours marks them, you said? Red boxes? Strange child. Take my hatchet.' },
+        { who: n.name, text: 'Eh? Young master! Come to save an old man\'s knees?' },
+        { who: n.name, text: 'Six herbs for your mother\'s salves. Silverleaf, duskberry, bellcap. They shine a little, if you look at them sideways.' },
+        { who: n.name, text: 'And three dead trees for firewood. You say you see red boxes around them? Strange child. Take my hatchet before you tell me more.' },
         { who: 'LEDGER', text: 'Gather with E. Chop dead trees by attacking them.' },
       ], () => { startQuest('q_hesk'); f.hatchet = true; });
       if (ready('q_hesk')) return say([
-        { who: n.name, text: 'Good haul! Now listen. A hunter reads the ground before he reads the sky.' },
-        { who: n.name, text: 'Wolves leave tracks. Four toes, one pad. Follow fresh ones and they lead you to the den.' },
+        { who: n.name, text: 'Good haul! Now, a lesson for free. A hunter reads the ground before he reads the sky.' },
+        { who: n.name, text: 'Four toes, one pad, claws in front. Wolf. Follow the fresh ones and they lead you home. Their home, not yours.' },
         { who: 'LEDGER', text: 'New skill: Tracking. Fresh tracks now show in red. Walk along them to learn.' },
       ], () => { finishQuest('q_hesk'); L.unlockSkill('tracking'); });
       return say([{ who: n.name, text: pick(['Eh? Speak up!', 'Ash wolves came closer this year. Something is driving them.', 'Your grandfather could track a deer across stone. You have his eyes.']) }]);
     }
     if (n.id === 'villager') {
       if (Q('q_water') === 'done' && !Q('q_fever')) return say([
-        { who: n.name, text: 'Young Break. Half the village has the fever. My wife, the smith\'s boys, now the baker.' },
-        { who: n.name, text: 'Your mother does what she can, but it keeps coming back. Like a curse on Thornwick.' },
-        K('Fever that keeps coming back, in a whole village at once... Something they all share.', true),
+        { who: n.name, text: 'Young Break. Half the village is burning with fever. My wife. The smith\'s boys. This morning, the baker.' },
+        { who: n.name, text: 'Your mother breaks it, and a week later it comes back. Folk are starting to whisper about curses.' },
+        K('Not a curse. A whole village, sick again and again... It has to be something they all share. Something they all drink.', true),
       ], () => startQuest('q_fever'));
       return say([{ who: n.name, text: f.wellClean ? 'Boiled water! Who would have thought. The fever is gone. Bless you, boy.' : 'Mind how you go.' }]);
     }
     if (n.id === 'sable') {
       if (Q('q_sword') === 'done' && Q('q_hesk') === 'done' && !Q('q_slime')) return say([
-        { who: n.name, text: 'So you are the Break child. Your mother wrote to me. Six years old and casting without words.' },
-        { who: n.name, text: 'I do not teach dummies. I teach through living things. The bog slimes east of the bridge will do.' },
+        { who: n.name, text: 'So you are the Break child. Your mother wrote to me. Six years old, and casting without a single word.' },
+        { who: n.name, text: 'I do not teach with straw dummies. I teach with things that fight back. The bog slimes east of the bridge will do.' },
         { who: n.name, text: 'Six of them. Use magic, steel, whatever you have. And Kayden...' },
-        { who: n.name, text: 'Do you ever see words that are not there? Red ones?' },
-        K('She knows. Or she suspects.', true),
+        { who: n.name, text: 'Do you ever see words hanging in the air? Red ones?' },
+        K('Nobody has ever asked me that. Nobody else can see them.', true),
         { who: 'LEDGER', text: '[DIRECTIVE] Cull the bog. Kill 6 slimes. Reward: +1 stat point. Failure: ???' },
       ], () => startQuest('q_slime'));
       if (ready('q_slime')) return say([
-        { who: n.name, text: 'Six. Clean work. You learn faster than anyone I have taught. Faster than is natural.' },
-        { who: n.name, text: 'Whatever is writing about you, child, it is not finished with you. And when it finishes a page, nothing human is left.' },
+        { who: n.name, text: 'Six. Clean. You learn faster than anyone I have ever taught. Faster than is natural.' },
+        { who: n.name, text: 'Listen to me. Whatever is writing about you has not finished. And when it finishes a page, child, nothing human is left on it.' },
       ], () => { finishQuest('q_slime'); triggerMira(); });
       return say([{ who: n.name, text: pick(['Magic is a muscle. Use it until it aches.', 'Mana returns faster when you are still. Breathe.', 'Do not trust anything that offers you power for free. I have seen what a finished entry looks like.']) }]);
     }
@@ -594,32 +594,32 @@
     const f = L.S.flags, LED = text => ({ who: 'LEDGER', text });
     if (n.id === 'elowen') {
       if (Q('q2_letter') === 'active') return say([
-        N('Kayden. This came with the salt trader this morning. Your name, in a very tidy hand.'),
+        N('Kayden. The salt trader brought this. Your name, in very neat handwriting. Nobody in Thornwick writes that neatly.'),
         K('Sable.', true),
-        { who: 'Sable Vorne', text: 'Kayden. Six years. I hope you have grown into that head of yours.' },
-        { who: 'Sable Vorne', text: 'Last winter, at Varn\'s Ford, they pulled a grown man out of a wrecked wagon. He wore dark clothes of a cloth no loom here makes, as if the world spat him out whole.' },
-        { who: 'Sable Vorne', text: 'He kept asking for a "phone". And for someone called "Dispatch". He had red marks in his eyes, like yours when you think no one is looking.' },
-        { who: 'Sable Vorne', text: 'He died before I reached him, and the Order took the body before it was cold. You are not the only one who came through, child, and you are the only one who came clean. Be careful who you tell.' },
-        { who: 'Sable Vorne', text: 'Come to me at Ostrel when you are fifteen. Bring your questions. S.V.' },
-        K('A phone. Dispatch. Someone from the bus. Torn in as an adult, while I woke up as a baby.', true),
+        { who: 'Sable Vorne', text: 'Kayden. Six years. I hope you have grown into that old head of yours.' },
+        { who: 'Sable Vorne', text: 'Last winter, at Varn\'s Ford, they pulled a grown man from a wrecked wagon. His clothes were a cloth no loom here can weave. As if the world had spat him out whole.' },
+        { who: 'Sable Vorne', text: 'He kept asking for his "phone". And for someone called "Dispatch". There were red marks in his eyes. Like the ones in yours, when you think nobody is looking.' },
+        { who: 'Sable Vorne', text: 'He died before I reached him. The Order took the body before it was cold. You are not the only one who came through, Kayden. But you are the only one who came through as a child. Tell no one.' },
+        { who: 'Sable Vorne', text: 'Come to Ostrel when you are fifteen. Bring your questions. I will try to have answers. S.V.' },
+        K('Phone. Dispatch. Someone from the bus. He arrived a grown man, broken and alone. I got a mother and a cradle.', true),
         LED('[EARTHBORN] Cross-reference: batch 2026-Δ. 7 secondary entries logged. Access denied.'),
-        N('You have gone white. Is it bad news?'),
-        K('...Just Sable being strange. Is Father in the yard?'),
-        N('Where else? He has been waiting all morning to hit you with something.'),
+        N('You have gone white as flour. Is it bad news?'),
+        K('Just Sable being Sable. Is Father in the yard?'),
+        N('Where else? He has been waiting all morning to hit you with something. Lovingly.'),
       ], () => finishQuest('q2_letter'));
       return say([N(pick(['Mira copies everything you do, Kayden. Everything.', 'The river slimes have gone grey. Wash your hands when you come in.', 'You were a strange baby. You are a stranger boy. I would not trade either.']))]);
     }
     if (n.id === 'garrick') {
       if (Q('q2_letter') === 'done' && !Q('q2_steel')) return say([
         N('Twelve, and your mother says you can empty a pond with a flick. Fine. Show me what you do when the pond is dry.'),
-        N('Past the bridge the slimes have gone grey. Ashen. Kill four of anything out there with the blade. No spells. None.'),
+        N('Past the bridge, the slimes have gone grey with ash. Kill four of anything out there. Blade only. Not one spell.'),
         N('Mana runs out. Steel does not. I have buried men who forgot that.'),
         K('He still thinks magic is a trick I lean on. Maybe he is right.', true),
         LED('Trial: four sword kills east of the river. Casting Water Bolt resets the count.'),
       ], () => startQuest('q2_steel'));
       if (ready('q2_steel')) return say([
         N('Four, with steel. Good. You fight like a mage who has been told he cannot cheat. That is a compliment.'),
-        N('Keep the habit. The day the water runs dry, you will be glad of it.'),
+        N('Keep the habit. One day the water will run dry, and I will not be there to remind you.'),
         LED('One-Handed Sword: trial complete. Bonus experience.'),
       ], () => { finishQuest('q2_steel'); L.skillXP('oneHand', 40, { key: 'steelTrial' }); });
       if (Q('q2_dusk') === 'active' && f.miraFound2) return endPart1();
@@ -636,11 +636,11 @@
       if (Q('q2_dusk') === 'active' && f.duskWolfDead && !f.miraFound2) return say([
         N('Kay! Did you see? I hit it! Twice! ...Then it hit me back.'),
         K('You took a wooden sword into the Ashwood. At dusk. Alone.'),
-        N('You did it when you were six! Everyone says so. The Alpha, the stone circle, all of it.'),
-        K('She has been living inside my story. That part is my fault.', true),
-        N('Kay... past the stone circle the trees are black. At night I can hear them. Like someone humming my name.'),
+        N('You did it when you were six! Everyone tells that story. The Alpha, the stone circle, all of it.'),
+        K('She has grown up inside my legend. That part is my fault.', true),
+        N('Kay... the trees past the stone circle are black now. At night I hear them humming. They hum my name.'),
         LED('[ENTRY] Kin: Mira Break. Index mismatch. Risk: rising. This entry is sealed.'),
-        K('Index mismatch. Sealed from me. That is not a prophecy. That is a database error.', true),
+        K('Index mismatch. I know that kind of language. That is not a prophecy. It is a filing error. And systems fix errors by deleting them.', true),
         N('Do not tell Father. Please? I will go straight home. I promise. Probably.'),
       ], () => { f.miraFound2 = true; placeMira(); U.log('Mira is home. Talk to your father.', 'new'); L.save(); });
       return say([N(pick(['Kay! Spar with me! Wood swords, no water. Father\'s rules!', 'I am nine and three quarters. That is basically ten.', 'Hesk says the Alpha was as big as a house. Was it? Was it bigger?']))]);
@@ -651,9 +651,9 @@
   function endPart1() {
     U.showDialogue([
       { who: 'Garrick Break', text: 'She is home. A scraped knee and a big mouth. Like someone else I know.' },
-      { who: 'Garrick Break', text: 'The ash on those slimes. The black trees. It is not just our forest. A rider came from Greyhollow today. The blight is in the mines there, and the march needs swords.' },
+      { who: 'Garrick Break', text: 'The ash on the slimes. The black trees. It is not only our forest. A rider came from Greyhollow today. The blight is in their mines, and the march needs swords.' },
       { who: 'Garrick Break', text: 'My company rides north at first frost. I want you with me. Steel first. But bring the water too. I have seen what it does.' },
-      { who: 'Kayden', thought: true, text: 'Magic and steel, both. That is the first time he has said it.' },
+      { who: 'Kayden', thought: true, text: 'Steel and water, both. Twelve years, and that is the first time he has said it.' },
       { who: 'LEDGER', text: '[DIRECTIVE] Reach Greyhollow before the snow. Failure: ???' },
       { who: 'Kayden', thought: true, text: 'Greyhollow. And somewhere past it, a man who asked for a phone.' },
     ], () => {
@@ -734,7 +734,7 @@
       U.showDialogue([
         { who: 'Old Hesk', text: 'Young master! Mira! She went after a wolf pup, east, past the bridge! I could not keep up!' },
         { who: 'LEDGER', text: '[DIRECTIVE] Find Mira. Follow the tracks to the stone circle. Failure: kin lost.' },
-        { who: 'Kayden', thought: true, text: 'Not again. I am not losing a family twice.' },
+        { who: 'Kayden', thought: true, text: 'I never answered my mother\'s last message. I will not lose another family.' },
       ], () => { startQuest('q_mira'); placeMira(); });
     }, 600);
   }
@@ -744,7 +744,7 @@
       { who: 'Mira Break', text: 'Kay... you came. The big one, it was going to... and you... the water...' },
       { who: 'Kayden', text: 'I have you. Hold on to me. We are going home.' },
       { who: 'LEDGER', text: '[ENTRY] Subject protected kin at risk to self. Unexpected. Kin entry drifted from baseline. Revising projections.' },
-      { who: 'Sable Vorne', text: 'Six years old, and an Alpha dead in the stone circle. The Ledger will want to know you much better now.' },
+      { who: 'Sable Vorne', text: 'Six years old, and an Alpha dead at your feet. The Ledger will be watching you very closely now.' },
       { who: 'Sable Vorne', text: 'I am leaving Thornwick, child. When you are older, come and find me. I have questions. So will you.' },
     ], () => {
       finishQuest('q_mira');
@@ -1027,7 +1027,7 @@
         S.flags.wellSeen = true;
         U.showDialogue([
           { who: 'Kayden', thought: true, text: 'Green scum. Dead leaves. A rat, maybe, down there. And everyone drinks it straight.' },
-          { who: 'Kayden', thought: true, text: 'Thirty-four years of a useless life, and I still remember one thing from school. Boil your water.' },
+          { who: 'Kayden', thought: true, text: 'Thirty-four years of a wasted life, and one lesson from school still sticks. Boil your water.' },
           { who: 'LEDGER', text: '[EARTHBORN] Modern knowledge detected. Tell your mother.' },
         ]);
       } else if (near.type === 'cache') {
