@@ -11,7 +11,11 @@ Generated 2026-12-01 with Voicebox (local Qwen3-TTS), one line per take, normali
 - Garrick: "Male Voice 2"
 - Sable: "Female - Sinister Creepy Voice"
 
-## In-game dialogue (d_*.mp3)
+## In-game dialogue (removed 2026-12-02)
+
+Zak removed the dialogue voices on 2026-12-02; in-game dialogue is text only. The notes below are kept for history.
+
+### Former in-game dialogue (d_*.mp3)
 
 Generated 2026-12-01 with Voicebox (local Qwen3-TTS), same mastering as the films. Each file is named `d_` + the first 8 hex chars of the SHA-1 of the exact UTF-8 line text; `dialogue.json` maps line text to file name. Ledger/system lines are not voiced.
 
