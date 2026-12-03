@@ -102,7 +102,7 @@
       document.getElementById('touch').hidden = false;
       document.getElementById('titleTag').textContent = 'EPILOGUE · UNWRITTEN';
       document.title = 'Aetherbound · Unwritten';
-      AU.ambience('forest');
+      AU.ambience('forest'); AU.music('epilogue');
       U.updateHud();
       if (AB.Epi) AB.Epi.begin(opts);
       const epLines = () => U.showDialogue([
@@ -140,7 +140,7 @@
     document.getElementById('touch').hidden = false;
     document.getElementById('titleTag').textContent = meta.tag;
     document.title = `Aetherbound · ${meta.title}`;
-    AU.ambience(meta.zone === 'archive' ? 'void' : 'forest');
+    AU.ambience(meta.zone === 'archive' ? 'void' : 'forest'); AU.music(AU.musicFor(chId, meta.zone));
     initChapterQuests(chId);
     U.updateHud();
     L.save();
