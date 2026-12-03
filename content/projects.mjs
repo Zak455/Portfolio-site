@@ -809,7 +809,7 @@ export const projects = [
     role: 'Concept, story, game systems, UI and motion design',
     links: [
       { label: 'Play Aetherbound', href: '/play/aetherbound/' },
-      { label: 'Free demo on itch.io', href: 'https://zak4555.itch.io/aetherbound-demo' },
+      { label: 'Free demo on itch.io', href: 'https://aether-bound.itch.io/aetherbound-demo' },
     ],
     contribution: [
       'Game concept, story and characters',
