@@ -22,6 +22,8 @@ const TARGETS = {
   crazygames: { fullUrl: '' },
 };
 const SKIP = new Set(['STORY.md']); // design notes with spoilers for later chapters
+// the demo only reaches Chapter 1, so it ships only Thornwick's music
+const skipFile = rel => SKIP.has(rel) || (/^audio\/music-/.test(rel) && rel !== 'audio/music-thornwick.mp3');
 
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Lora:wght@400;500;600;700&display=swap';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -53,7 +55,7 @@ for (const name of wanted) {
   const dir = join(OUT, name);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  cpSync(SRC, dir, { recursive: true, filter: s => !SKIP.has(s.slice(SRC.length + 1)) });
+  cpSync(SRC, dir, { recursive: true, filter: s => !skipFile(s.slice(SRC.length + 1)) });
   await bundleFonts(dir);
 
   let html = readFileSync(join(dir, 'index.html'), 'utf8');

@@ -364,7 +364,7 @@
     G.state = 'play'; if (AB.R3 && AB.R3.ok) AB.R3.reset();
     document.getElementById('hud').hidden = false;
     document.getElementById('touch').hidden = false;
-    AU.ambience('forest');
+    AU.ambience('forest'); AU.music('thornwick');
     U.updateHud();
     if (!loaded && !debug) {
       U.banner('THORNWICK', 'Age 6 · the edge of the Ashwood', 4200);

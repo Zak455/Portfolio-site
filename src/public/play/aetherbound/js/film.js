@@ -538,7 +538,7 @@
   F.play = function (id, cb) {
     film = FILMS[id]; done = cb; t = 0; cues = {}; clk = 0;
     if (!film) { const d = done; done = null; if (d) d(); return; }
-    if (AB.Audio) { AB.Audio.stopVoice(); AB.Audio.ambience(film.amb || 'void'); if (AB.Audio.preloadVoices) AB.Audio.preloadVoices(film.subs.map(s => s[3])); }
+    if (AB.Audio) { AB.Audio.stopVoice(); if (AB.Audio.holdMusic) AB.Audio.holdMusic(true); AB.Audio.ambience(film.amb || 'void'); if (AB.Audio.preloadVoices) AB.Audio.preloadVoices(film.subs.map(s => s[3])); }
     if (init()) {
       clearSet();
       root = new THREE.Group(); scene.add(root); actors = []; lights = [];
@@ -558,7 +558,7 @@
   }
   function finish() {
     const d = done; done = null; film = null;
-    if (AB.Audio) AB.Audio.stopVoice();
+    if (AB.Audio) { AB.Audio.stopVoice(); if (AB.Audio.holdMusic) AB.Audio.holdMusic(false); }
     F.show(false); if (F.ok) clearSet();
     if (d) d();
   }
