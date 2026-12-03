@@ -807,7 +807,10 @@ export const projects = [
     summary:
       'An isekai RPG that runs in the browser as a tiny 3D diorama: die in 2026, wake up as a baby in a frontier village, and grow stronger by doing. A cold System called the Ledger records every swing, spell and herb.',
     role: 'Concept, story, game systems, UI and motion design',
-    links: [{ label: 'Play Aetherbound', href: '/play/aetherbound/' }],
+    links: [
+      { label: 'Play Aetherbound', href: '/play/aetherbound/' },
+      { label: 'Free demo on itch.io', href: 'https://zak4555.itch.io/aetherbound-demo' },
+    ],
     contribution: [
       'Game concept, story and characters',
       'Progression design: learn-by-doing skills, character levels, ability offers, titles',
