@@ -197,6 +197,7 @@
   // starts the next copy 2 s before the current one ends: the baked fades make the crossfade.
   const LOOP = { 'forest-day': 0, 'forest-night': 0, 'owls': 0, 'city-rain': 0, 'traffic-night': 0, 'rain-thunder': 0, 'creek': 0, 'wind-trees': 0 };
   const layers = {};
+  const AMB_LEVEL = 0.6; // background loops sit under music and effects
   function layer(name) {
     let L = layers[name];
     if (L) return L;
@@ -210,7 +211,7 @@
       if (L.on) { L.a.forEach(el => { try { el.pause(); } catch (e) {} }); L.on = false; }
       L.vol = 0; return;
     }
-    const v = A.muted ? 0 : Math.min(1, L.vol) * (A.ducked ? 0.25 : 1);
+    const v = A.muted ? 0 : Math.min(1, L.vol) * AMB_LEVEL * (A.ducked ? 0.25 : 1);
     if (!L.on) {
       L.on = true; L.cur = 0;
       const el = L.a[0]; el.currentTime = 2 + Math.random() * 20; const p = el.play(); if (p && p.catch) p.catch(() => {});
@@ -241,6 +242,7 @@
     tickId = setInterval(() => {
       const n = performance.now(), dt = (n - lastTick) / 1000; lastTick = n;
       for (const k in layers) layerTick(layers[k], dt);
+      musicTick(dt);
     }, 60);
   }
 
@@ -261,7 +263,7 @@
       o.type = 'sine'; o.frequency.value = 55 * m; g.gain.value = 0.03;
       o.connect(g); g.connect(ambGain); o.start(); droneNodes.push(o);
     });
-    ambGain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1.5);
+    ambGain.gain.linearRampToValueAtTime(0.5 * AMB_LEVEL, ctx.currentTime + 1.5);
   }
   A.ambience = function (kind) {
     if (!ctx) return;
@@ -272,6 +274,49 @@
     else if (kind === 'forest') { setMix({ 'forest-day': 0.55, 'wind-trees': 0.12 }); }
     else setMix({});
   };
+  // ---------- Music ----------
+  // One looping track per level (audio/music-<name>.mp3), crossfaded when the level changes and
+  // dipped while a voice line plays. A track that is missing simply stays silent.
+  const MUSIC_LEVEL = 0.32;
+  const tracks = {};
+  let musicName = null;
+  function track(name) {
+    let M = tracks[name];
+    if (M) return M;
+    const el = new Audio('audio/music-' + name + '.mp3');
+    el.preload = 'auto'; el.loop = true; el.volume = 0;
+    M = tracks[name] = { el, vol: 0, on: false, bad: false };
+    el.addEventListener('error', () => { M.bad = true; });
+    return M;
+  }
+  function musicTick(dt) {
+    const voiceOn = curVoice && !curVoice.paused && !curVoice.ended;
+    for (const k in tracks) {
+      const M = tracks[k], target = k === musicName ? 1 : 0;
+      if (M.bad) continue;
+      M.vol += (target - M.vol) * Math.min(1, dt * (target ? 0.5 : 1.1));
+      if (!target && M.vol < 0.003) { if (M.on) { try { M.el.pause(); } catch (e) {} M.on = false; } M.vol = 0; continue; }
+      if (!M.on) { M.on = true; const p = M.el.play(); if (p && p.catch) p.catch(() => { M.on = false; }); }
+      M.el.volume = A.muted ? 0 : Math.min(1, M.vol) * MUSIC_LEVEL * (A.ducked ? 0.35 : 1) * (voiceOn ? 0.45 : 1);
+    }
+  }
+  let levelMusic = null, musicHeld = false;
+  function applyMusic() {
+    musicName = musicHeld ? null : levelMusic;
+    if (musicName) track(musicName);
+    startTick();
+  }
+  // the level's track; films hold it silent and it comes back when they end
+  A.music = function (name) { if (!ctx) return; levelMusic = name || null; applyMusic(); };
+  A.holdMusic = function (on) { if (!ctx) return; musicHeld = !!on; applyMusic(); };
+  A._music = () => ({ name: musicName, tracks: Object.fromEntries(Object.entries(tracks).map(([k, M]) => [k, { vol: +M.vol.toFixed(2), on: M.on, bad: M.bad, el: +M.el.volume.toFixed(3) }])) });
+  // which track a chapter uses
+  A.musicFor = function (chId, zone) {
+    if (chId === 'epilogue') return 'epilogue';
+    if (chId === '5') return 'siege';
+    return ({ thornwick: 'thornwick', greyhollow: 'greyhollow', ostrel: 'ostrel', ashroads: 'ashroads', archive: 'archive' })[zone] || 'thornwick';
+  };
+
   A.ambienceCut = function () { for (const k in layers) { const L = layers[k]; L.target = 0; L.vol = 0; } };
 
   AB.Audio = A;
