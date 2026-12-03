@@ -63,7 +63,7 @@ for (const name of wanted) {
   let html = readFileSync(join(dir, 'index.html'), 'utf8');
   html = html
     .replaceAll('/play/aetherbound/', '')
-    .replace(/<link rel="preconnect"[^>]*>\n/g, '')
+    .replace(/<link rel="preconnect"[^>]*>\r?\n/g, '')
     .replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link href="fonts/fonts.css" rel="stylesheet">')
     .replace('<title>Aetherbound · Chapter 1: Childhood</title>', '<title>Aetherbound · Demo</title>')
     .replace('<script src="js/data.js"></script>',
@@ -75,6 +75,8 @@ for (const name of wanted) {
 
   const zip = join(ROOT, `dist/aetherbound-demo-${name}.zip`);
   rmSync(zip, { force: true });
-  execFileSync('zip', ['-qr9', zip, '.'], { cwd: dir });
+  // zip on Linux/macOS; Windows has no zip CLI, so fall back to PowerShell's Compress-Archive
+  if (process.platform === 'win32') execFileSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${dir}\\*' -DestinationPath '${zip}' -Force`]);
+  else execFileSync('zip', ['-qr9', zip, '.'], { cwd: dir });
   console.log(`${name}: ${(dirSize(dir) / 1e6).toFixed(1)} MB unpacked, ${(statSync(zip).size / 1e6).toFixed(1)} MB zip -> ${zip}`);
 }
