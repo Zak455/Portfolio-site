@@ -3,6 +3,8 @@
   const L = {};
   const SAVE_KEY = 'aetherbound.save.v1';
   const UNLOCK_KEY = 'aetherbound.unlocked.v1';
+  // a game portal can swap in its own save store with the same API (window.AB_STORE)
+  const store = () => window.AB_STORE || localStorage;
 
   L.newState = function () {
     const skills = {};
@@ -25,7 +27,7 @@
 
   L.unlockedChapters = function () {
     let ext = [];
-    try { ext = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '[]'); } catch (e) {}
+    try { ext = JSON.parse(store().getItem(UNLOCK_KEY) || '[]'); } catch (e) {}
     const set = new Set(['1', ...(S().unlockedCh || []), ...(Array.isArray(ext) ? ext : [])]);
     return [...set];
   };
@@ -36,7 +38,7 @@
     try {
       const list = L.unlockedChapters();
       if (!list.includes(id)) list.push(id);
-      localStorage.setItem(UNLOCK_KEY, JSON.stringify(list));
+      store().setItem(UNLOCK_KEY, JSON.stringify(list));
     } catch (e) {}
   };
 
@@ -148,14 +150,14 @@
       if (g && g.player) st.pos = { x: g.player.x, y: g.player.y };
       st.herbsGone = AB.World.herbs.map((h, i) => h.alive ? -1 : i).filter(i => i >= 0);
       st.deadGone = AB.World.deadTrees.map((d, i) => d.alive ? -1 : i).filter(i => i >= 0);
-      localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+      store().setItem(SAVE_KEY, JSON.stringify(st));
     } catch (e) { /* storage may be blocked */ }
   };
-  L.peek = function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || null; } catch (e) { return null; } };
-  L.hasSave = function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
+  L.peek = function () { try { return JSON.parse(store().getItem(SAVE_KEY)) || null; } catch (e) { return null; } };
+  L.hasSave = function () { try { return !!store().getItem(SAVE_KEY); } catch (e) { return false; } };
   L.load = function () {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = store().getItem(SAVE_KEY);
       if (!raw) return false;
       const fresh = L.newState();
       const parsed = JSON.parse(raw);
@@ -172,7 +174,7 @@
       return true;
     } catch (e) { return false; }
   };
-  L.wipe = function () { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} L.S = L.newState(); };
+  L.wipe = function () { try { store().removeItem(SAVE_KEY); } catch (e) {} L.S = L.newState(); };
 
   AB.Ledger = L;
 })();

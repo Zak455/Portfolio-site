@@ -19,7 +19,8 @@ const OUT = join(ROOT, 'dist/aetherbound-demo');
 // other game sites, so it gets none; swap in the Steam page once it exists.
 const TARGETS = {
   itch: { fullUrl: 'https://fuzailgfx.vercel.app/play/aetherbound/' },
-  crazygames: { fullUrl: '' },
+  // CrazyGames build also loads their SDK: Data Module saves, mute setting, gameplay events
+  crazygames: { fullUrl: '', sdk: 'https://sdk.crazygames.com/crazygames-sdk-v3.js' },
 };
 const SKIP = new Set(['STORY.md']); // design notes with spoilers for later chapters
 // the demo only reaches Chapter 1, so it ships only Thornwick's music
@@ -57,20 +58,25 @@ for (const name of wanted) {
   mkdirSync(dir, { recursive: true });
   cpSync(SRC, dir, { recursive: true, filter: s => !skipFile(s.slice(SRC.length + 1)) });
   await bundleFonts(dir);
+  if (t.sdk) cpSync(join(ROOT, 'tools/crazygames-sdk-glue.js'), join(dir, 'js/portal-sdk.js'));
 
   let html = readFileSync(join(dir, 'index.html'), 'utf8');
   html = html
     .replaceAll('/play/aetherbound/', '')
-    .replace(/<link rel="preconnect"[^>]*>\n/g, '')
+    .replace(/<link rel="preconnect"[^>]*>\r?\n/g, '')
     .replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link href="fonts/fonts.css" rel="stylesheet">')
     .replace('<title>Aetherbound · Chapter 1: Childhood</title>', '<title>Aetherbound · Demo</title>')
     .replace('<script src="js/data.js"></script>',
-      `<script>window.AB_DEMO = true; window.AB_FULL_URL = ${JSON.stringify(t.fullUrl)};</script>\n<script src="js/data.js"></script>`);
+      `<script>window.AB_DEMO = true; window.AB_FULL_URL = ${JSON.stringify(t.fullUrl)};</script>\n` +
+      (t.sdk ? `<script src="${t.sdk}"></script>\n<script src="js/portal-sdk.js"></script>\n` : '') +
+      '<script src="js/data.js"></script>');
   if (/(src|href)="\/(?!\/)/.test(html) || html.includes('fonts.googleapis')) throw new Error('index.html still has an absolute or external path');
   writeFileSync(join(dir, 'index.html'), html);
 
   const zip = join(ROOT, `dist/aetherbound-demo-${name}.zip`);
   rmSync(zip, { force: true });
-  execFileSync('zip', ['-qr9', zip, '.'], { cwd: dir });
+  // zip on Linux/macOS; Windows has no zip CLI, so fall back to PowerShell's Compress-Archive
+  if (process.platform === 'win32') execFileSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${dir}\\*' -DestinationPath '${zip}' -Force`]);
+  else execFileSync('zip', ['-qr9', zip, '.'], { cwd: dir });
   console.log(`${name}: ${(dirSize(dir) / 1e6).toFixed(1)} MB unpacked, ${(statSync(zip).size / 1e6).toFixed(1)} MB zip -> ${zip}`);
 }

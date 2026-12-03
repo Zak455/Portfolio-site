@@ -243,13 +243,13 @@
       }
       const keep = L.unlockedChapters();
       let extBefore = null;
-      try { extBefore = localStorage.getItem('aetherbound.unlocked.v1'); } catch (e) {}
+      try { extBefore = (window.AB_STORE || localStorage).getItem('aetherbound.unlocked.v1'); } catch (e) {}
       AB.Chapters.setupChapter(id, { fromJump: true });
       if (devMode) {
         L.S.unlockedCh = keep;
         try {
-          if (extBefore === null) localStorage.removeItem('aetherbound.unlocked.v1');
-          else localStorage.setItem('aetherbound.unlocked.v1', extBefore);
+          if (extBefore === null) (window.AB_STORE || localStorage).removeItem('aetherbound.unlocked.v1');
+          else (window.AB_STORE || localStorage).setItem('aetherbound.unlocked.v1', extBefore);
           L.save();
         } catch (e) {}
       }
@@ -332,6 +332,9 @@
   };
   const ch2 = () => (L.S.chapter || 1) >= 2;
 
+  // game portal hooks (window.AB_PORTAL), no-ops on the website
+  function portal(ev) { try { const P = window.AB_PORTAL; if (P && P[ev]) P[ev](); } catch (e) {} }
+
   function startPlay(debug, q, loaded) {
     document.getElementById('title').hidden = true;
     const S = L.S;
@@ -362,6 +365,7 @@
     if (ch2()) { if (!S.quests.q2_letter) S.quests.q2_letter = 'active'; const sb = G.npcs.find(n => n.id === 'sable'); if (sb) sb.visible = false; }
     placeMira();
     G.state = 'play'; if (AB.R3 && AB.R3.ok) AB.R3.reset();
+    portal('gameplayStart');
     document.getElementById('hud').hidden = false;
     document.getElementById('touch').hidden = false;
     AU.ambience('forest'); AU.music('thornwick');
@@ -745,6 +749,7 @@
   }
 
   function showDemoEnd() {
+    portal('gameplayStop');
     showEnd('DEMO COMPLETE', 'THANK YOU FOR PLAYING',
       'Mira is home. Sable is gone. And the Ledger has started writing about Kayden Break with something like interest.',
       'The full game follows Kayden through five more chapters and an epilogue: the Greyhollow mines, the Ostrel Citadel, the Ash Roads, the siege of Thornwick and the Root Archive.', false);
@@ -1330,6 +1335,7 @@
     if (G.state !== 'play') on = false;
     if (on === G.paused) return;
     G.paused = on;
+    portal(on ? 'gameplayStop' : 'gameplayStart');
     document.getElementById('pause').hidden = !on;
     document.body.classList.toggle('paused', on);
     AU.duck(on);
@@ -1349,5 +1355,6 @@
     $('pause').addEventListener('click', e => { if (e.target.id === 'pause') G.setPaused(false); });
     snd();
   });
-  addEventListener('load', G.boot);
+  // a game portal SDK can hold the boot until it is ready (window.AB_READY)
+  addEventListener('load', () => Promise.resolve(window.AB_READY).then(G.boot, G.boot));
 })();
