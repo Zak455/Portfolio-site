@@ -7,7 +7,7 @@
 
   const map = {
     KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-    KeyJ: 'attack', KeyK: 'cast', KeyH: 'heal', KeyE: 'use', KeyF: 'use', Enter: 'confirm', Space: 'dash', KeyQ: 'ability', KeyR: 'rewrite',
+    KeyJ: 'attack', KeyK: 'cast', KeyH: 'heal', KeyE: 'use', KeyF: 'use', Enter: 'confirm', Space: 'dash', KeyQ: 'ability', KeyR: 'rewrite', KeyX: 'element',
     Tab: 'ledger', KeyI: 'ledger', KeyL: 'ledger', Escape: 'escape', KeyP: 'pause', KeyM: 'mute',
   };
 

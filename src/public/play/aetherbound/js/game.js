@@ -956,8 +956,8 @@
     if (Q('q2_steel') === 'active' && (S.flags.steelKills || 0) > 0 && (S.flags.steelKills || 0) < 4) { S.flags.steelKills = 0; U.log("Garrick's trial: magic used. Count reset.", 'warn'); }
     const a = aimAngle(); p.face = a;
     const n = L.has('splitBolt') ? 3 : 1;
-    for (let i = 0; i < n; i++) G.bolts.push(new E.Bolt(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, a + (i - (n - 1) / 2) * 0.22, L.boltDmg()));
-    E.flash(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, '#7cc6ff', 16, 0.16);
+    for (let i = 0; i < n; i++) { const b = new E.Bolt(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, a + (i - (n - 1) / 2) * 0.22, L.boltDmg()); if (AB.Elements) AB.Elements.tuneBolt(b); G.bolts.push(b); }
+    E.flash(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, AB.Elements ? AB.Elements.col(AB.Elements.cur()).col : '#7cc6ff', 16, 0.16);
     AU.sfx('cast');
     S.counts.casts++;
     L.skillXP('water', 1.5, { key: 'cast' });
@@ -1017,6 +1017,7 @@
       return;
     }
     if (!G.alive) return;
+    if (AB.Elements && AB.Elements.update(dt, G, IN)) { U.prompt(null); return; }
 
     // Movement.
     const ax = IN.axis();
@@ -1070,10 +1071,12 @@
     for (const h of W.herbs) { if (!h.alive) continue; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < Math.min(nd, 36)) { nd = d; near = { type: 'herb', o: h }; } }
     if (W.well && Math.hypot(W.well.x - p.x, W.well.y - p.y) < 66 && Q('q_fever') === 'active' && !S.flags.wellSeen) near = { type: 'well' };
     if (!near && W.blackMonolith && Math.hypot(W.blackMonolith.x - p.x, W.blackMonolith.y - p.y) < 58) near = { type: 'monolith' };
+    { const es = AB.Elements && AB.Elements.near(p); if (es) { nd = 0; near = { type: 'esource', o: es }; } }
     for (const c of (W.caches || [])) { if (S.flags['cache_' + c.id]) continue; const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < Math.min(nd, 46)) { nd = d; near = { type: 'cache', o: c }; } }
     const verb = IN.touch ? 'Tap USE' : 'E';
-    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : near.type === 'cache' ? `${verb} · Open the hidden cache` : `${verb} · Look into the well`) : null);
+    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : near.type === 'cache' ? `${verb} · Open the hidden cache` : near.type === 'esource' ? `${verb} · ${AB.Elements.promptFor(near.o)}` : `${verb} · Look into the well`) : null);
     if (IN.take('use') && near) {
+      if (near.type === 'esource') { AB.Elements.open(near.o); return; }
       if (near.type === 'npc') { AU.sfx('ui'); talk(near.o); }
       else if (near.type === 'herb') {
         const h = near.o; h.alive = false; h.regrow = 50;

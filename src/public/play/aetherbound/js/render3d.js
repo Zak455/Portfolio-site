@@ -176,6 +176,7 @@
     const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng, { shared: true }));
     monoliths = []; flags = [];
     Wd.props.forEach(p => {
+      if (AB.Elements && AB.Elements.prop(land, p, wx, wz)) return;
       if (AB.Props3D && AB.Props3D.prop(land, p, wx, wz, Wd.zone)) return;
       if (p.type === 'well') { const g = A.well(land, p); g.traverse(o => { if (o.material && o.material.roughness === 0.2) wellWater = o.material; }); }
       else if (p.type === 'dummy') A.dummy(land, p);
@@ -280,7 +281,7 @@
       return o;
     });
     const boltMat = new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: PAL.mana, emissiveIntensity: 4, roughness: 0.3 });
-    for (let i = 0; i < 8; i++) { const b = H.put(land, new THREE.SphereGeometry(0.13, 16, 10), boltMat, [0, -5, 0], null, false); b.visible = false; bolts.push(b); }
+    for (let i = 0; i < 8; i++) { const b = H.put(land, new THREE.SphereGeometry(0.13, 16, 10), boltMat.clone(), [0, -5, 0], null, false); b.visible = false; bolts.push(b); }
     for (let i = 0; i < 16; i++) {
       const em = new THREE.MeshStandardMaterial({ color: '#ff9098', emissive: '#ff3b45', emissiveIntensity: 3.5, roughness: 0.3 });
       const b = H.put(land, new THREE.SphereGeometry(0.11, 12, 8), em, [0, -5, 0], null, false);
@@ -953,6 +954,7 @@
   R.frame = function (G, dt) {
     if (!R.ok || !S) return;
     const t = G.t || 0, Wd = AB.World, Ls = AB.Ledger.S;
+    if (AB.Elements) AB.Elements.tick3d(t);
     cv.style.visibility = R.mode === 'off' ? 'hidden' : 'visible';
     if (R.mode === 'off') return;
     R.titleT = (R.titleT || 0) + dt;
@@ -1095,7 +1097,7 @@
     });
     // bolts
     bolts.forEach(b => b.visible = false); boltLight.intensity = 0;
-    G.bolts.slice(0, bolts.length).forEach((b, i) => { const m = bolts[i]; m.visible = true; m.position.set(wx(b.x), 0.5 + hAt(b.x, b.y), wz(b.y)); if (i === 0) { boltLight.position.copy(m.position); boltLight.intensity = 3; } });
+    G.bolts.slice(0, bolts.length).forEach((b, i) => { const m = bolts[i]; m.visible = true; { const el = b.el && b.el !== 'water' ? b.el : 'water'; if (m.userData.el !== el) { m.userData.el = el; const ec = el !== 'water' && AB.Elements ? AB.Elements.col(el) : null; m.material.color.set(ec ? ec.core : '#bfe8ff'); m.material.emissive.set(ec ? ec.glow : PAL.mana); m.scale.setScalar(el === 'earth' ? 1.35 : 1); } if (i === 0) boltLight.color.set(m.material.emissive); } m.position.set(wx(b.x), 0.5 + hAt(b.x, b.y), wz(b.y)); if (i === 0) { boltLight.position.copy(m.position); boltLight.intensity = 3; } });
     enemyBolts.forEach(b => b.visible = false);
     (G.enemyBolts || []).slice(0, enemyBolts.length).forEach((b, i) => {
       const m = enemyBolts[i]; m.visible = true;

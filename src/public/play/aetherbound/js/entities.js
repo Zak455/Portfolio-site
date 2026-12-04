@@ -386,24 +386,28 @@
   E.Bolt.prototype.update = function (dt, g) {
     const b = this;
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
-    if (Math.random() < 0.7) E.particles.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.3, max: 0.3, color: 'rgba(124,198,255,0.8)', r: 3 });
-    if (E.particles.length < 520) E.particles.push({ kind: 'glow', x: b.x, y: b.y, vx: -b.vx * 0.05, vy: -b.vy * 0.05, life: 0.26, max: 0.26, color: '#5ab4ff', r: 7, g: 0 });
+    const ec = b.el && b.el !== 'water' && AB.Elements ? AB.Elements.col(b.el) : null, c1 = ec ? ec.col : '#7cc6ff';
+    if (Math.random() < 0.7) E.particles.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.3, max: 0.3, color: ec ? ec.col : 'rgba(124,198,255,0.8)', r: 3 });
+    if (E.particles.length < 520) E.particles.push({ kind: 'glow', x: b.x, y: b.y, vx: -b.vx * 0.05, vy: -b.vy * 0.05, life: 0.26, max: 0.26, color: ec ? ec.glow : '#5ab4ff', r: b.el === 'earth' ? 9 : 7, g: 0 });
     if (b.life <= 0) { b.dead = true; return; }
-    if (W.solidAt(b.x, b.y + 8, 2, true) && !(W.overGap ? W.overGap(b.x, b.y + 8) : W.inWater(b.x, b.y + 8))) { b.dead = true; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); return; }
+    if (W.solidAt(b.x, b.y + 8, 2, true) && !(W.overGap ? W.overGap(b.x, b.y + 8) : W.inWater(b.x, b.y + 8))) { b.dead = true; E.burst(b.x, b.y, c1, 8, 60); AB.Audio.sfx(ec ? 'hit' : 'splash'); return; }
     for (const e of g.enemies) {
-      if (e.dead) continue;
+      if (e.dead || (b.hitSet && b.hitSet.includes(e))) continue;
       if (Math.hypot(e.x - b.x, e.y - e.r - b.y) < e.r + 6) {
-        b.dead = true; g.damageEnemy(e, b.dmg, 'magic', Math.atan2(b.vy, b.vx));
-        E.burst(b.x, b.y, '#7cc6ff', 12, 90); E.ring(b.x, b.y, '#9fd8ff', 22, 0.3, 2.5); AB.Audio.sfx('splash');
-        return;
+        if (b.pierce > 0) { b.pierce--; b.hitSet.push(e); } else b.dead = true;
+        g.hitEl = b.el || 'water'; g.damageEnemy(e, b.dmg, 'magic', Math.atan2(b.vy, b.vx)); g.hitEl = null;
+        if (b.el && AB.Elements) AB.Elements.onHit(b, e, g);
+        E.burst(b.x, b.y, c1, 12, 90); E.ring(b.x, b.y, ec ? ec.core : '#9fd8ff', 22, 0.3, 2.5); AB.Audio.sfx(ec ? (b.el === 'earth' ? 'thud' : 'hit') : 'splash');
+        if (b.dead) return;
       }
     }
     const d = W.dummy;
     if (d && Math.hypot(d.x - b.x, d.y - 18 - b.y) < 14) { b.dead = true; d.hitFlash = 6; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); L.skillXP('water', 2, { target: 1 }); }
   };
   E.Bolt.prototype.draw = function (ctx) {
-    ctx.fillStyle = 'rgba(124,198,255,0.3)'; ctx.beginPath(); ctx.arc(this.x, this.y, 9, 0, 7); ctx.fill();
-    ctx.fillStyle = '#e6f6ff'; ctx.beginPath(); ctx.arc(this.x, this.y, 4, 0, 7); ctx.fill();
+    const ec = this.el && this.el !== 'water' && AB.Elements ? AB.Elements.col(this.el) : null;
+    ctx.globalAlpha = ec ? 0.35 : 1; ctx.fillStyle = ec ? ec.col : 'rgba(124,198,255,0.3)'; ctx.beginPath(); ctx.arc(this.x, this.y, 9, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = ec ? ec.core : '#e6f6ff'; ctx.beginPath(); ctx.arc(this.x, this.y, 4, 0, 7); ctx.fill();
   };
 
   E.EnemyBolt = function (x, y, a, dmg, color) {

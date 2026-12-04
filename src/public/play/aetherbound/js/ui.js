@@ -146,6 +146,7 @@
       h += `<pre class="status">SUBJECT    ${S.name.toUpperCase()}
 ORIGIN     Earthborn (reborn)
 CLASS      Aetherbound
+ELEMENTS   ${AB.Elements ? AB.Elements.statusLine() : 'Water'}
 CHAPTER    ${S.chapter || 1}${S.part === 2 ? ' (Part 2)' : ''} · AGE ${S.age}
 LEVEL      ${S.level}   (${Math.floor(S.xp / L.levelNeed(S.level) * 100)}%)
 TITLE      ${tname}
