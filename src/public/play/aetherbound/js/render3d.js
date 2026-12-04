@@ -176,6 +176,7 @@
     const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng));
     monoliths = []; flags = [];
     Wd.props.forEach(p => {
+      if (AB.Props3D && AB.Props3D.prop(land, p, wx, wz, Wd.zone)) return;
       if (p.type === 'well') { const g = A.well(land, p); g.traverse(o => { if (o.material && o.material.roughness === 0.2) wellWater = o.material; }); }
       else if (p.type === 'dummy') A.dummy(land, p);
       else if (p.type === 'fence') A.fence(land, p);

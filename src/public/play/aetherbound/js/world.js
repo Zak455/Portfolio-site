@@ -1105,10 +1105,50 @@
     else if (world.zone === 'archive') buildArchive();
     else buildThornwick(expanded);
     buildCliffs();
+    dressZone();
     bucketize();
     renderGround();
     world.buildMinimap();
   };
+
+  // modelled set dressing drawn by js/props3d.js in the 3D view (the 2D view skips them). Placed after the trees and
+  // herbs are scattered so their layout stays exactly as it was; a spot is dropped if a tree or herb landed on it.
+  // [model, x, y (tiles), height (world units), collider radius (px), turn]
+  const DRESS = {
+    thornwick: [
+      ['Workbench', 29.2, 12.4, 0.42, 9, 0], ['Bag', 31.6, 19.4, 0.24, 6, 0.4], ['Bag', 31.9, 18.7, 0.22, 6, -0.6],
+      ['Barrel', 18.6, 14.6, 0.46, 9], ['Crate_Wooden', 19.5, 14.8, 0.36, 9, 0.3], ['Bucket_Wooden_1', 26.4, 24.6, 0.16, 5],
+      ['FarmCrate_Carrot', 16.8, 31.4, 0.22, 7, 0.1], ['FarmCrate_Empty', 16.9, 32.4, 0.2, 7, -0.2],
+      ['Barrel', 15.6, 29.4, 0.46, 9], ['FarmCrate_Apple', 39.4, 26.6, 0.22, 7, 0.5],
+      ['Prop_Wagon', 9.4, 18.4, 0.6, 16, 1.57], ['Bush_Common_Flowers', 15.6, 16.6, 0.32, 0], ['Bush_Common_Flowers', 22.4, 15.8, 0.3, 0],
+      ['Bush_Common_Flowers', 35.2, 25.8, 0.32, 0], ['Bush_Common_Flowers', 10.6, 26.6, 0.3, 0],
+    ],
+    thornwickX: [
+      ['Barrel_Holder', 29.8, 46.2, 0.5, 9, 1.57], ['Barrel', 23.4, 46.6, 0.46, 9],
+      ['Anvil', 34, 49.8, 0.3, 8, 0], ['Workbench', 36.8, 48.6, 0.42, 9, 1.57], ['WeaponStand', 31.3, 48.4, 0.7, 7, 0],
+    ],
+    greyhollow: [
+      ['Workbench', 16.6, 54.0, 0.42, 9, 0], ['WeaponStand', 11.4, 53.6, 0.7, 7, 0.3], ['Bucket_Wooden_1', 12.6, 54.5, 0.16, 5],
+      ['Barrel_Apples', 24.6, 49.6, 0.4, 8], ['FarmCrate_Apple', 32.0, 47.7, 0.22, 7, 0.4],
+    ],
+    ostrel: [
+      ['FarmCrate_Apple', 39.1, 40.1, 0.22, 7, 0.2], ['FarmCrate_Carrot', 42.1, 40.1, 0.22, 7, -0.2],
+      ['Bucket_Wooden_1', 35.9, 41.6, 0.16, 5], ['Barrel_Holder', 46.9, 40.5, 0.5, 9, 1.57],
+    ],
+    ashroads: [
+      ['Cauldron', 20.5, 49.0, 0.3, 8], ['Bag', 26.4, 47.0, 0.24, 6, 0.5], ['Chest_Wood', 68.8, 51.4, 0.3, 8, 1.57],
+      ['Crate_Metal', 70.6, 17.4, 0.36, 9, 0.2], ['Crate_Metal', 70.9, 16.4, 0.32, 9, -0.3],
+    ],
+  };
+  function dressZone() {
+    const list = (DRESS[world.zone] || []).concat(world.zone === 'thornwick' && world.expanded ? DRESS.thornwickX : []);
+    list.forEach(([m, tx, ty, h, r, rot]) => {
+      const x = tx * T, y = ty * T, near = (o) => Math.hypot(o.x - x, o.y - y) < r + 14;
+      if (world.trees.some(near) || world.herbs.some(near) || world.deadTrees.some(near)) return;
+      world.props.push({ type: 'pk', x, y, m, h, r, rot });
+      if (r) world.colliders.push({ type: 'circle', x, y, r });
+    });
+  }
 
   world.init = function () { world.loadZone('thornwick'); };
   AB.World = world;
