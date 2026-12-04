@@ -8,6 +8,19 @@ source file and time range for every clip.
 `dk-growl-a.mp3`, `dk-growl-b.mp3` and `dk-snarl.mp3` are reused from Hollowmere (same bundle).
 Narration lives in `../voice/`.
 
+## Kenney (CC0)
+
+`k-*.mp3` are short trimmed, mono re-encodes from **Kenney** (https://kenney.nl), released under **CC0 1.0**
+(public domain, no attribution required, credited here with thanks):
+
+| File | Source pack | Original |
+|---|---|---|
+| k-step-grass-0..2 | Impact Sounds | footstep_grass_000..002 |
+| k-step-snow-0..1 | Impact Sounds | footstep_snow_000..001 |
+| k-step-wood-0..1 | Impact Sounds | footstep_wood_000..001 |
+| k-hurt-0..1 | Impact Sounds | impactPunch_medium_000..001 |
+| k-pick-0..1 | RPG Audio | handleSmallLeather, handleSmallLeather2 |
+
 ## Music
 
 One looping track per level (`music-*.mp3`). All are **CC0** (public domain) from OpenGameArt.org;

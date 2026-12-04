@@ -121,12 +121,15 @@
     cast: [['sfx-bolt'], 0.55],
     splash: [['sfx-splash'], 0.55],
     heal: [['sfx-heal'], 0.6, ['sfx-water-shimmer', 0.25]],
-    pick: [['sfx-pop'], 0.6, ['sfx-rustle', 0.45]],
+    pick: [['sfx-pop', 'k-pick-0', 'k-pick-1'], 0.6, ['sfx-rustle', 0.45]],
     chop: [['sfx-chop'], 0.8],
     treefall: [['sfx-treefall'], 0.7, ['sfx-wood-drop', 0.5, 1.1]],
     squelch: [['sfx-squelch'], 0.6],
     shield: [['sfx-shield'], 0.6],
-    hurt: [['sfx-punch'], 0.55],
+    hurt: [['sfx-punch', 'k-hurt-0', 'k-hurt-1'], 0.55],
+    step: [['k-step-grass-0', 'k-step-grass-1', 'k-step-grass-2'], 0.22],
+    stepsnow: [['k-step-snow-0', 'k-step-snow-1'], 0.22],
+    stepwood: [['k-step-wood-0', 'k-step-wood-1'], 0.24],
     die: [['c-boom'], 0.7],
     skill: [['ui-confirm'], 0.4],
     level: [['ui-confirm'], 0.5, ['c-gong', 0.45, 0.05]],
@@ -183,7 +186,7 @@
     const e = BANK[name];
     if (e) {
       const v = e[0][Math.floor(Math.random() * e[0].length)];
-      const rate = /^(swing|hit|thud|chop|squelch|pick|splash)$/.test(name) ? 0.93 + Math.random() * 0.14 : 1;
+      const rate = /^(swing|hit|thud|chop|squelch|pick|splash|hurt|step|stepsnow|stepwood)$/.test(name) ? 0.93 + Math.random() * 0.14 : 1;
       if (play(v, e[1] * (vm == null ? 1 : vm), 0, rate)) {
         if (e[2]) play(e[2][0], e[2][1] * (vm == null ? 1 : vm), e[2][2] || 0);
         return;

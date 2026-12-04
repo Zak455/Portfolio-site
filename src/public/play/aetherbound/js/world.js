@@ -1122,26 +1122,45 @@
       ['Barrel', 15.6, 29.4, 0.46, 9], ['FarmCrate_Apple', 39.4, 26.6, 0.22, 7, 0.5],
       ['Prop_Wagon', 9.4, 18.4, 0.6, 16, 1.57], ['Bush_Common_Flowers', 15.6, 16.6, 0.32, 0], ['Bush_Common_Flowers', 22.4, 15.8, 0.3, 0],
       ['Bush_Common_Flowers', 35.2, 25.8, 0.32, 0], ['Bush_Common_Flowers', 10.6, 26.6, 0.3, 0],
+      ['Rope_1', 35.6, 12.6, 0.05, 0], ['Vase_2', 24.2, 14.6, 0.2, 6],
+      ['Mushroom_Common', 52.4, 15.2, 0.18, 0], ['Mushroom_Common', 57.6, 24.6, 0.16, 0, 1], ['Mushroom_Common', 47.6, 30.4, 0.18, 0, 2], ['Mushroom_Common', 62.4, 35.6, 0.16, 0, 3],
+    ],
+    // Chapter 5: the vanguard's wrecked siege engines in the woods east of the bridge (Kenney Castle Kit)
+    thornwickSiege: [
+      ['kc_siege-catapult-demolished', 57.4, 17.6, 0.34, 14, 0.6], ['kc_siege-ballista-demolished', 65.0, 22.6, 0.3, 11, -0.8],
+      ['kc_siege-ram-demolished', 61.0, 34.4, 0.32, 12, 1.9], ['kc_siege-tower-demolished', 67.2, 31.0, 0.6, 15, 0.3],
     ],
     thornwickX: [
       ['Barrel_Holder', 29.8, 46.2, 0.5, 9, 1.57], ['Barrel', 23.4, 46.6, 0.46, 9],
       ['Anvil', 34, 49.8, 0.3, 8, 0], ['Workbench', 36.8, 48.6, 0.42, 9, 1.57], ['WeaponStand', 31.3, 48.4, 0.7, 7, 0],
+      ['Table_Large', 26.4, 48.6, 0.3, 14, 0], ['Stool', 25.1, 48.9, 0.22, 0, 0.3], ['Stool', 27.7, 48.9, 0.22, 0, -0.4],
     ],
     greyhollow: [
+      // the chapel graveyard (Kenney Graveyard Kit): more stones, a wooden cross, candles and an urn among the old graves
+      ['kg_gravestone-cross', 8.9, 22.4, 0.4, 5, 0.2], ['kg_gravestone-round', 9.9, 24.4, 0.3, 5, -0.1], ['kg_gravestone-broken', 11.0, 24.5, 0.22, 5, 0.4],
+      ['kg_gravestone-decorative', 15.2, 24.4, 0.34, 5, 0], ['kg_cross-wood', 16.4, 22.4, 0.45, 4, -0.2], ['kg_candle-multiple', 10.3, 22.4, 0.12, 0, 0.5],
+      ['kg_urn-round', 11.4, 20.6, 0.2, 3, 0], ['kg_lantern-candle', 14.2, 19.6, 0.32, 3, 0.3],
       ['Workbench', 16.6, 54.0, 0.42, 9, 0], ['WeaponStand', 11.4, 53.6, 0.7, 7, 0.3], ['Bucket_Wooden_1', 12.6, 54.5, 0.16, 5],
       ['Barrel_Apples', 24.6, 49.6, 0.4, 8], ['FarmCrate_Apple', 32.0, 47.7, 0.22, 7, 0.4],
+      ['Whetstone', 10.0, 52.6, 0.42, 10, 1.57], ['Shield_Wooden', 24.6, 39.6, 0.26, 6, 0.3], ['Vase_2', 14.6, 18.6, 0.2, 6],
+      ['Rope_1', 38.4, 10.2, 0.05, 0], ['Chain_Coil', 47.2, 12.6, 0.04, 0], ['Pot_1', 42.6, 51.9, 0.12, 5],
+      ['Bag', 43.6, 50.4, 0.24, 6, 0.6],
     ],
     ostrel: [
       ['FarmCrate_Apple', 39.1, 40.1, 0.22, 7, 0.2], ['FarmCrate_Carrot', 42.1, 40.1, 0.22, 7, -0.2],
       ['Bucket_Wooden_1', 35.9, 41.6, 0.16, 5], ['Barrel_Holder', 46.9, 40.5, 0.5, 9, 1.57],
+      ['Stall_Cart_Empty', 50.5, 40.8, 0.95, 18, 0], ['BookStand', 14.0, 28.8, 0.55, 7, -0.5], ['Book_Stack_1', 13.6, 29.6, 0.1, 0, 0.3],
+      ['Chest_Wood', 48.2, 15.4, 0.3, 8, 0],
     ],
     ashroads: [
       ['Cauldron', 20.5, 49.0, 0.3, 8], ['Bag', 26.4, 47.0, 0.24, 6, 0.5], ['Chest_Wood', 68.8, 51.4, 0.3, 8, 1.57],
       ['Crate_Metal', 70.6, 17.4, 0.36, 9, 0.2], ['Crate_Metal', 70.9, 16.4, 0.32, 9, -0.3],
+      ['Chain_Coil', 70.4, 12.4, 0.04, 0], ['Pot_1', 21.4, 49.6, 0.12, 5], ['Table_Large', 66.6, 55.6, 0.3, 14, 0],
     ],
   };
   function dressZone() {
     const list = (DRESS[world.zone] || []).concat(world.zone === 'thornwick' && world.expanded ? DRESS.thornwickX : []);
+    if (world.zone === 'thornwick' && world.theme === 'siege') list.push(...DRESS.thornwickSiege);
     list.forEach(([m, tx, ty, h, r, rot]) => {
       const x = tx * T, y = ty * T, near = (o) => Math.hypot(o.x - x, o.y - y) < r + 14;
       if (world.trees.some(near) || world.herbs.some(near) || world.deadTrees.some(near)) return;

@@ -451,6 +451,19 @@ body.unwritten .bar#barHp i{background:linear-gradient(#e8c572,var(--gold))}
 #dlgText,#ledgerBody,#ledgerBody *,pre.status,.sysw .ln,.sysw .ln *,#quest .qt,#quest .qx,#log .entry,#offer .op,#offerCards .card,#offerCards .card *,#title .sub,#banner .b2,#end p,#prompt{font-family:Lora,Georgia,serif!important;font-weight:700!important}
 #offerCards .card b,#ledgerBody h4{font-family:Almendra,Georgia,serif!important}
 *,*::before,*::after{font-style:normal!important}
+/* System pop-up effects: the Ledger's lines glitch in, level-ups catch a gold sweep, banners and offers settle in */
+#log .entry{animation:ledgerIn .42s cubic-bezier(.2,.8,.2,1) backwards;overflow:hidden}
+#log .entry::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-110%);animation:ledgerSweep .7s .12s ease-out both;pointer-events:none}
+#log .entry.level::after{background:linear-gradient(100deg,transparent 30%,rgba(232,176,74,.7) 50%,transparent 70%)}
+#log .entry.new::after{background:linear-gradient(100deg,transparent 30%,rgba(124,198,255,.6) 50%,transparent 70%)}
+@keyframes ledgerIn{0%{transform:translateX(34px) skewX(-8deg);opacity:0;filter:blur(2px)}35%{transform:translateX(-4px) skewX(3deg);opacity:1;filter:none;text-shadow:2px 0 rgba(200,50,60,.55),-2px 0 rgba(124,198,255,.55)}55%{transform:translateX(2px)}100%{transform:none;text-shadow:none}}
+@keyframes ledgerSweep{to{transform:translateX(110%)}}
+#banner.on .b1{animation:bannerGlitch .9s ease-out both}
+@keyframes bannerGlitch{0%{letter-spacing:.6em;opacity:0;filter:blur(6px)}30%{opacity:1;filter:none;text-shadow:3px 0 rgba(200,50,60,.7),-3px 0 rgba(124,198,255,.7),0 0 30px rgba(0,0,0,.9)}40%{transform:translateX(-3px)}48%{transform:translateX(2px)}60%{text-shadow:0 0 30px rgba(0,0,0,.9)}100%{letter-spacing:.2em}}
+#offerCards .card{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) backwards}
+#offerCards .card:nth-child(2){animation-delay:.08s}#offerCards .card:nth-child(3){animation-delay:.16s}#offerCards .card:nth-child(4){animation-delay:.24s}
+@keyframes cardIn{from{transform:translateY(18px) scale(.96);opacity:0;box-shadow:0 0 40px rgba(200,50,60,.5)}}
+@media (prefers-reduced-motion:reduce){#log .entry,#log .entry::after,#banner.on .b1,#offerCards .card{animation:none}#log .entry::after{display:none}}
 </style>
 <script>try{document.fonts&&['400 16px Lora','500 16px Lora','600 16px Lora','700 16px Lora'].forEach(function(f){document.fonts.load(f)})}catch(e){}</script>
 </head>

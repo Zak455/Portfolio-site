@@ -113,7 +113,7 @@
         // a cook pot on a tripod
         if (!p.bare) for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283; H.box(f.g, 0.025, 0.62, 0.025, '#3a2a1e', [Math.cos(a) * 0.2, 0.28, Math.sin(a) * 0.2], 0.005, [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35]); }
         const pot = p.bare ? null : H.put(f.g, new THREE.SphereGeometry(0.11, 14, 10, 0, 6.283, 0.5, 2.4), '#2a2a2e', [0, 0.42, 0]);
-        st.fires.push({ f, pot, at: [f.g.position.x, f.g.position.y, f.g.position.z] });
+        st.fires.push({ f, pot, at: [f.g.position.x, f.g.position.y, f.g.position.z], halo: halo([f.g.position.x, f.g.position.y + 0.35, f.g.position.z], '#ffa050', 1.5) });
       } else if (p.type === 'bedroll') {
         const g = group(tx, ty, p.x * 0.7); H.box(g, 0.24, 0.06, 0.44, '#7a4a3a', [0, 0.03, 0], 0.03); H.box(g, 0.2, 0.06, 0.12, '#d8ccb0', [0, 0.07, -0.14], 0.03);
       } else if (p.type === 'wash') {
@@ -186,7 +186,7 @@
         const coal = new THREE.MeshStandardMaterial({ color: '#ff8a3a', emissive: '#ff5a1a', emissiveIntensity: 2.6, roughness: 0.8 });
         H.put(fg, new THREE.BoxGeometry(0.38, 0.04, 0.26), coal, [0, 0.37, 0], null, false);
         const light = new THREE.PointLight('#ff8a40', 1.2, 2.4, 1.6); light.position.set(0, 0.6, 0.2); fg.add(light);
-        st.forge = { coal, light, at: [fx, fy + 0.45, fz] };
+        st.forge = { coal, light, at: [fx, fy + 0.45, fz], halo: halo([fx, fy + 0.45, fz], '#ff8a40', 1.1) };
       } else if (p.type === 'bench') {
         const g = group(tx, ty, p.rot ? Math.PI / 2 : 0);
         H.box(g, 0.6, 0.04, 0.14, '#8a6440', [0, 0.16, 0], 0.01); for (const s of [-0.24, 0.24]) H.box(g, 0.04, 0.16, 0.12, PAL.timber, [s, 0.08, 0], 0.01);
@@ -372,6 +372,14 @@
   function face(a, to) { if (!to) return; a.g.rotation.y = Math.PI / 2 - Math.atan2(to[1] - a.y, to[0] - a.x); }
   function faceK(a, kx, kz) { const p = a.g.position; a.g.rotation.y = Math.PI / 2 - Math.atan2(kz - p.z, kx - p.x); }
 
+  // a soft additive glow sprite around fires (Kenney Particle Pack, CC0); one shared texture, loaded once
+  let haloTex = null;
+  function halo(at, color, size) {
+    const { THREE } = C;
+    if (!haloTex) haloTex = new THREE.TextureLoader().load('fx/glow.png');
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.3 }));
+    s.position.set(at[0], at[1], at[2]); s.scale.setScalar(size); s.renderOrder = 5; C.land.add(s); return s;
+  }
   function life() {
     const { THREE, H, K } = C, L = C.Wd.life;
     st.people = (L.people || []).map(person);
@@ -490,12 +498,17 @@
     // fires, forge, smoke
     let sn = 0;
     st.fires.forEach((F, i) => {
-      const fl = 1 + Math.sin(t * 17 + i) * 0.12 + Math.sin(t * 7.3) * 0.08; F.f.f1.scale.set(1, fl, 1); F.f.f2.scale.set(1, 2 - fl, 1); F.f.light.intensity = 2.0 * fl;
+      const fl = 1 + Math.sin(t * 17 + i) * 0.12 + Math.sin(t * 7.3) * 0.08; F.f.f1.scale.set(1, fl, 1); F.f.f2.scale.set(1, 2 - fl, 1); F.f.light.intensity = 2.0 * fl; if (F.halo) F.halo.material.opacity = (0.22 + 0.3 * (dusk || 0)) * fl;
       for (let j = 0; j < 6 && sn < 24; j++, sn++) st.smoke.set(sn, [F.at[0], F.at[1] + 0.5, F.at[2]], (t * 0.3 + j / 6) % 1, { size: 0.08, rise: 1.6, drift: 0.5 });
-      if (Math.random() < dt * 3) burst([F.at[0], F.at[1] + 0.3, F.at[2]], 1, '#ffb050', 0.1, 1.2, 1.2, 0.018);
+      if (Math.random() < dt * 6) burst([F.at[0], F.at[1] + 0.3, F.at[2]], 1, Math.random() < 0.5 ? '#ffb050' : '#ffe08a', 0.12, 1.3, 1.3, 0.018);
     });
+    // embers rising off the main camp fire too
+    const cf = C.Wd.campfire;
+    if (cf && !st.cfHalo) { const at = P(cf.x / C.T, cf.y / C.T); st.cfHalo = halo([at[0], at[1] + 0.35, at[2]], '#ffa050', 1.7); }
+    if (st.cfHalo) st.cfHalo.material.opacity = (0.22 + 0.3 * (dusk || 0)) * (1 + Math.sin(t * 15) * 0.1 + Math.sin(t * 6.1) * 0.08);
+    if (cf && st.parts && Math.random() < dt * 5) { const at = P(cf.x / C.T, cf.y / C.T); burst([at[0], at[1] + 0.3, at[2]], 1, Math.random() < 0.5 ? '#ffb050' : '#ffe08a', 0.12, 1.3, 1.3, 0.018); }
     if (st.forge) {
-      const k = 1 + Math.sin(t * 6) * 0.15 + Math.sin(t * 13.7) * 0.08; st.forge.coal.emissiveIntensity = 2.4 * k; st.forge.light.intensity = (1.0 + 1.4 * dusk) * k;
+      const k = 1 + Math.sin(t * 6) * 0.15 + Math.sin(t * 13.7) * 0.08; st.forge.coal.emissiveIntensity = 2.4 * k; st.forge.light.intensity = (1.0 + 1.4 * dusk) * k; if (st.forge.halo) st.forge.halo.material.opacity = (0.18 + 0.3 * (dusk || 0)) * k;
       for (let j = 0; j < 4 && sn < 24; j++, sn++) st.smoke.set(sn, st.forge.at, (t * 0.4 + j / 4) % 1, { size: 0.06, rise: 1.1, drift: 0.3 });
     }
     for (; sn < 24; sn++) K.place(st.smoke.mesh, sn, [0, -9, 0], null, 1e-4);

@@ -1,0 +1,2 @@
+# model buffers are binary even when they happen to contain no zero bytes
+*.bin binary
