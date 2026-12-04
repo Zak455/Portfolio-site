@@ -27,17 +27,43 @@
     if (A.muted) return;
     let el = voices[name];
     if (!el) { el = voices[name] = new Audio('voice/' + name + '.mp3'); el.preload = 'auto'; }
-    el.currentTime = 0; el.volume = 0.95;
+    el.currentTime = 0; el.volume = 1;
+    routeVoice(el);
     const p = el.play(); if (p && p.catch) p.catch(() => {});
     curVoice = el;
+    duckForVoice();
   };
+  // Voices go through their own gain and a limiter straight to the speakers, so they sit above the
+  // music and effects (which share the 0.6 master) instead of being capped at element volume 1.
+  const VOICE_GAIN = 2.0;
+  let voiceBus = null;
+  function routeVoice(el) {
+    if (el._routed || !ctx || ctx.state !== 'running') return;
+    try {
+      if (!voiceBus) {
+        const g = ctx.createGain(); g.gain.value = VOICE_GAIN;
+        const lim = ctx.createDynamicsCompressor();
+        lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.15;
+        g.connect(lim); lim.connect(ctx.destination); voiceBus = g;
+      }
+      ctx.createMediaElementSource(el).connect(voiceBus); el._routed = true;
+    } catch (e) {}
+  }
+  // While a line plays, effects and ambience dip under it (music has its own dip in musicTick).
+  const VOICE_DUCK = 0.4;
+  function voicePlaying() { return !!(curVoice && !curVoice.paused && !curVoice.ended); }
+  function duckForVoice() {
+    if (!master) return;
+    master.gain.setTargetAtTime(masterLevel(), ctx.currentTime, 0.06);
+    startTick();
+  }
   A.stopVoice = function () { if (curVoice) { try { curVoice.pause(); } catch (e) {} curVoice = null; } };
   A.preloadVoices = function (names) {
     names.forEach(n => { if (!voices[n]) { const el = new Audio('voice/' + n + '.mp3'); el.preload = 'auto'; voices[n] = el; } });
   };
 
   A.ducked = false;
-  function masterLevel() { return A.muted ? 0 : A.ducked ? 0.15 : 0.6; }
+  function masterLevel() { return A.muted ? 0 : A.ducked ? 0.15 : 0.6 * (voicePlaying() ? VOICE_DUCK : 1); }
   A.setMuted = function (m) {
     A.muted = m;
     if (m) A.stopVoice();
@@ -214,7 +240,7 @@
       if (L.on) { L.a.forEach(el => { try { el.pause(); } catch (e) {} }); L.on = false; }
       L.vol = 0; return;
     }
-    const v = A.muted ? 0 : Math.min(1, L.vol) * AMB_LEVEL * (A.ducked ? 0.25 : 1);
+    const v = A.muted ? 0 : Math.min(1, L.vol) * AMB_LEVEL * (A.ducked ? 0.25 : 1) * (voicePlaying() ? 0.5 : 1);
     if (!L.on) {
       L.on = true; L.cur = 0;
       const el = L.a[0]; el.currentTime = 2 + Math.random() * 20; const p = el.play(); if (p && p.catch) p.catch(() => {});
@@ -238,7 +264,7 @@
     d = Math.max(0, Math.min(1, d)); r = Math.max(0, Math.min(1, r));
     setMix({ 'forest-day': 0.55 * (1 - d * 0.75), 'wind-trees': 0.12 + 0.2 * d, 'forest-night': 0.5 * d, 'owls': d > 0.45 ? 0.35 * (d - 0.45) / 0.55 : 0, 'creek': 0.55 * r });
   };
-  let tickId = 0, lastTick = 0;
+  let tickId = 0, lastTick = 0, lastVoiceOn = false;
   function startTick() {
     if (tickId) return;
     lastTick = performance.now();
@@ -246,6 +272,8 @@
       const n = performance.now(), dt = (n - lastTick) / 1000; lastTick = n;
       for (const k in layers) layerTick(layers[k], dt);
       musicTick(dt);
+      const vp = voicePlaying();
+      if (master && vp !== lastVoiceOn) { lastVoiceOn = vp; master.gain.setTargetAtTime(masterLevel(), ctx.currentTime, vp ? 0.06 : 0.35); }
     }, 60);
   }
 
@@ -300,7 +328,7 @@
       M.vol += (target - M.vol) * Math.min(1, dt * (target ? 0.5 : 1.1));
       if (!target && M.vol < 0.003) { if (M.on) { try { M.el.pause(); } catch (e) {} M.on = false; } M.vol = 0; continue; }
       if (!M.on) { M.on = true; const p = M.el.play(); if (p && p.catch) p.catch(() => { M.on = false; }); }
-      M.el.volume = A.muted ? 0 : Math.min(1, M.vol) * MUSIC_LEVEL * (A.ducked ? 0.35 : 1) * (voiceOn ? 0.45 : 1);
+      M.el.volume = A.muted ? 0 : Math.min(1, M.vol) * MUSIC_LEVEL * (A.ducked ? 0.35 : 1) * (voiceOn ? 0.35 : 1);
     }
   }
   let levelMusic = null, musicHeld = false;

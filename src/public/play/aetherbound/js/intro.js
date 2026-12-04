@@ -94,7 +94,8 @@
     } else if (phase === 'montage') {
       const before = montageT;
       montageT += dt;
-      for (let i = 0; i < 4; i++) if (before < i * BEAT + 0.15 && montageT >= i * BEAT + 0.15) AB.Audio.voice('m0' + (i + 1));
+      // the last beat waits for the horn and reveal hit to pass before 'Thornwick' is said
+      for (let i = 0; i < 4; i++) { const at = i * BEAT + (i === 3 ? 1.0 : 0.15); if (before < at && montageT >= at) AB.Audio.voice('m0' + (i + 1)); }
       for (let i = 1; i < 3; i++) if (before < i * BEAT - 0.25 && montageT >= i * BEAT - 0.25) AB.Audio.sfx('whoosh');
       if (before < 3 * BEAT - 0.3 && montageT >= 3 * BEAT - 0.3) { AB.Audio.sfx('reveal'); AB.Audio.sfx('chorn'); }
       if (montageT > MONTAGE_END) finish();
