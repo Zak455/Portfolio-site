@@ -860,7 +860,7 @@ export const projects = [
           'A three-quarter camera on a long lens, with tilt-shift focus on Kayden, so one build reads on desktop, handheld and phone',
           'Trees between the camera and Kayden sink to stumps, so the forest never hides the player',
           'Ledger pop-ups appear in the world as little flip signs beside Kayden, in the one red accent kept for him and the Ledger',
-          'The 3D models are built in code with three.js, and the sound is Web Audio plus a recorded narrator for the opening',
+          'The 3D models are built in code with three.js, and the sound is Web Audio, with the opening and chapter films voiced by AI text-to-speech (ElevenLabs)',
         ],
       },
     },
