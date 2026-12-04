@@ -157,8 +157,11 @@
         const pv = new THREE.Group(); pv.position.set(0.3, 2.45, -0.3); g.add(pv); H.box(pv, 0.34, 0.16, 0.01, '#6a2a2a', [0.17, 0, 0], 0.003); st.flags.push(pv);
       } else if (p.type === 'stall') {
         const g = group(tx, ty), cloth = C.K.canvasTex(64, 16, (c2) => { for (let i = 0; i < 8; i++) { c2.fillStyle = i % 2 ? '#efe4cf' : p.col; c2.fillRect(i * 8, 0, 8, 16); } });
-        for (const sx of [-0.42, 0.42]) for (const sz of [-0.22, 0.22]) H.box(g, 0.04, sz < 0 ? 0.78 : 0.62, 0.04, PAL.timber, [sx, sz < 0 ? 0.39 : 0.31, sz], 0.01);
-        H.box(g, 0.9, 0.26, 0.34, '#8a6440', [0, 0.13, 0], 0.02); H.box(g, 0.94, 0.04, 0.38, '#a8804e', [0, 0.28, 0], 0.01);
+        // posts and counter from the Medieval Village kit (CC0); the striped awning and the goods stay the game's own
+        const kit = AB.M3.collector(), raw = { raw: true };
+        for (const sx of [-0.42, 0.42]) for (const sz of [-0.22, 0.22]) kit.add('models/village/mv_Corner_Exterior_Wood.glb', 'post', raw, { p: [sx, 0, sz], s: [0.3, (sz < 0 ? 0.78 : 0.62) / 3, 0.3] });
+        for (const sx of [-0.225, 0.225]) kit.add('models/village/mv_Prop_Crate.glb', 'counter', raw, { p: [sx, 0, 0], s: [0.42, 0.29, 0.32] });
+        kit.flush(g);
         const aw = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.56), new THREE.MeshStandardMaterial({ map: cloth, side: THREE.DoubleSide, roughness: 0.9 })); aw.position.set(0, 0.72, 0.02); aw.rotation.x = -Math.PI / 2 + 0.35; aw.castShadow = true; g.add(aw);
         const goods = p.col === '#a8453a' ? ['#c8323c', '#e05a3a', '#8ab040', '#e8c040'] : ['#d8c8a0', '#8a6a4a', '#5a8a9a', '#c8a060'];
         for (let i = 0; i < 14; i++) H.put(g, new THREE.SphereGeometry(0.035, 8, 6), goods[i % 4], [-0.38 + (i % 7) * 0.12, 0.33, i < 7 ? -0.06 : 0.07]);
@@ -335,19 +338,28 @@
     Wd.props.filter(p => p.type === 'dyke' || p.type === 'wall').forEach(p => { if (r() > 0.35) return; const fx = p.x / T + rnd(-0.6, 0.6), fy = p.y / T + 0.4 + r() * 0.3; if (tile(Math.floor(fx), Math.floor(fy)) !== 0) return; const col = r.pick(['#4a6a34', '#3e5a2e', '#8a4a2a', '#5a7a3a']); for (let i = 0; i < 3; i++) bush.push({ p: at(fx + rnd(-0.18, 0.18), fy + rnd(-0.08, 0.08), 0.06), r: [r(), r(), 0], s: rnd(0.09, 0.14), c: col }); });
 
     const swayMat = (amt) => sway(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95 }), amt);
-    inst(tuftGeo(THREE, 7, 0.16, 0.012, 0.05, 1), swayMat(0.22), grass);
+    // nature models (Stylized Nature MegaKit, Ultimate Nature Pack, Kenney Nature Kit; CC0): grass clumps, flower
+    // patches, ferns, pebbles and wall shrubs. Each keeps the zone's colour as a per-instance tint.
+    const M = AB.M3, N = 'models/nature/', swayed = (amt) => (m) => { m.side = THREE.DoubleSide; return sway(m, amt); };
+    const clumps = grass.filter((g, i) => i % 2 === 0).map(g => ({ p: g.p, r: g.r, s: [g.s[0] * 1.25, g.s[1] * 1.1, g.s[2] * 1.25], c: g.c }));
+    M.instances(C.land, N + 'qn_Grass_Common_Short.glb', clumps, { h: 0.17, tint: /Grass/, lift: 1.9, shadow: false, mat: swayed(0.22) });
     inst(tuftGeo(THREE, 9, 0.3, 0.008, 0.08, 2), swayMat(0.3), barley);
     // barley ears: a second pass of the same field with fat seed heads on top
     inst(tuftGeo(THREE, 3, 0.34, 0.02, 0.06, 3), swayMat(0.3), barley.map(b => ({ p: b.p, r: [0, b.r[1] + 1, 0], s: b.s, c: '#e8cc78' })));
     inst(tuftGeo(THREE, 6, 0.42, 0.01, 0.06, 4), swayMat(0.25), reeds);
-    inst(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ roughness: 0.9 }), pebbles, true);
+    const peb = [[], [], []]; pebbles.forEach((q, i) => peb[i % 3].push({ p: q.p, r: [0, q.r[1], 0], s: [q.s[0], q.s[1] * 1.6, q.s[2]], c: q.c }));
+    peb.forEach((l, i) => M.instances(C.land, N + 'qn_Pebble_Round_' + (i + 1) + '.glb', l, { w: 2, tint: /Rock/, lift: 2.2 }));
     inst(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ roughness: 1 }), heather);
-    const frondG = new THREE.SphereGeometry(1, 8, 4); frondG.scale(0.05, 0.012, 0.16); frondG.translate(0, 0, 0.15);
-    inst(frondG, new THREE.MeshStandardMaterial({ roughness: 0.95 }), fronds);
-    inst(new THREE.BoxGeometry(0.014, 0.08, 0.014), new THREE.MeshStandardMaterial({ color: '#4f7a3c', roughness: 1 }), stems);
-    inst(new THREE.IcosahedronGeometry(0.035, 0), new THREE.MeshStandardMaterial({ roughness: 0.7 }), heads);
+    // bracken: one fern per cluster of fronds, tinted rust or green
+    const ferns = fronds.filter((f, i) => i % 6 === 0).map(f => ({ p: f.p, r: [0, f.r[1], 0], s: f.s, c: f.c }));
+    M.instances(C.land, N + 'qn_Fern_1.glb', ferns, { h: 0.3, tint: /Leaves/, lift: 1.6, mat: swayed(0.12) });
+    // flowers: a few tinted Kenney flowers per patch head group
+    const fl = [[], [], []]; heads.forEach((hd, i) => { if (i % 2) return; fl[i % 3].push({ p: [hd.p[0], hd.p[1] - stems[i].s[1] * 0.08 - 0.01, hd.p[2]], r: [0, hd.r[1] * 2, 0], s: 0.85 + hd.s * 0.3, c: hd.c }); });
+    ['A', 'B', 'C'].forEach((v, i) => M.instances(C.land, N + 'kn_flower_red' + v + '.glb', fl[i], { h: 0.16, tint: /^color/, recolor: { grass: '#5f8a42' }, shadow: false }));
     inst(new THREE.PlaneGeometry(0.05, 0.034), new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }), leaves);
-    inst(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), bush, true);
+    // shrubs: one Ultimate Nature bush per cluster of three
+    const sh = [[], []]; bush.forEach((b, i) => { if (i % 3) return; sh[(i / 3) % 2].push({ p: [b.p[0], b.p[1] - 0.06, b.p[2]], r: [0, b.r[0] * 6, 0], s: b.s / 0.115, c: b.c }); });
+    sh.forEach((l, i) => M.instances(C.land, N + 'un_Bush_' + (i + 1) + '.glb', l, { h: 0.28, tint: /Green/, lift: 1.5 }));
   }
 
   // ------------------------------------------------------------------ life
