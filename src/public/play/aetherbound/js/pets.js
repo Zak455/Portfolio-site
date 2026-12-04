@@ -50,7 +50,7 @@
       if (E.freeSpot) [x, y] = E.freeSpot(x, y, 8);
       if (W && W.inWater && W.inWater(x, y)) return;
       P.list.push({ kind, name: L.name, look: L.look, x, y, hx: x, hy: y, tx: x, ty: y, face: rnd() < 0.5 ? 0 : Math.PI,
-        mode: 'idle', modeT: 1 + rnd() * 3, happyT: 0, followT: 0, t: rnd() * 9, moving: false, npc: n.id, id: id + ':' + i });
+        mode: 'idle', modeT: 0.5 + rnd() * 2, lookT: 1 + rnd() * 2, happyT: 0, followT: 0, t: rnd() * 9, moving: false, npc: n.id, id: id + ':' + i });
     });
   }
 
@@ -70,23 +70,38 @@
     }
     return false;
   }
+  // which way is open: a pet that comes to rest turns its back on any wall right in front of its nose
+  function openFace(q) {
+    const W = AB.World; if (!W || !W.solidAt) return;
+    if (W.solidAt(q.x + Math.cos(q.face) * 14, q.y + Math.sin(q.face) * 14, 4)) q.face += Math.PI;
+  }
+  function rest(q) {
+    q.mode = rnd() < (q.kind === 'cat' ? 0.55 : 0.4) ? 'sit' : 'idle';
+    q.modeT = q.mode === 'sit' ? 4 + rnd() * 6 : 1.5 + rnd() * 3; q.lookT = 0.8 + rnd() * 2; openFace(q);
+  }
   function step(q, dt, p) {
     const E = AB.Ent;
     q.t += dt; q.moving = false;
     if (q.happyT > 0) { q.happyT -= dt; if (q.happyT <= 0) { q.mode = 'follow'; q.followT = 6; } return; }
+    const pd = Math.hypot(p.x - q.x, p.y - q.y);
     let tx = q.tx, ty = q.ty, sp = SPEED[q.kind];
-    if (q.mode === 'follow') {
+    if (q.mode === 'follow' || q.mode === 'greet') {
       q.followT -= dt;
-      const d = Math.hypot(p.x - q.x, p.y - q.y);
-      if (q.followT <= 0 || d > 260) { q.mode = 'walk'; q.tx = q.hx; q.ty = q.hy; }
-      else if (d < 34) { q.face = Math.atan2(p.y - q.y, p.x - q.x); return; }
-      else { tx = p.x - (p.x - q.x) / d * 26; ty = p.y - (p.y - q.y) / d * 26; sp *= d > 90 ? 1.9 : 1.3; }
+      if (q.followT <= 0 || pd > 260) { q.mode = 'walk'; q.tx = q.hx; q.ty = q.hy; q.modeT = 0; }
+      else if (pd < 34) { q.face = Math.atan2(p.y - q.y, p.x - q.x); if (q.mode === 'greet') { q.mode = 'idle'; q.modeT = 3; } return; }
+      else { tx = p.x - (p.x - q.x) / pd * 26; ty = p.y - (p.y - q.y) / pd * 26; sp *= pd > 90 ? 1.9 : 1.3; }
     } else {
       q.modeT -= dt;
       if (q.mode === 'walk') {
-        if (Math.hypot(q.tx - q.x, q.ty - q.y) < 6 || q.modeT < -6) { q.mode = rnd() < 0.45 ? 'sit' : 'idle'; q.modeT = q.mode === 'sit' ? 4 + rnd() * 6 : 1.5 + rnd() * 3; }
-      } else if (q.modeT <= 0) {
-        if (pickTarget(q)) { q.mode = 'walk'; q.modeT = 0; } else q.modeT = 1;
+        if (Math.hypot(q.tx - q.x, q.ty - q.y) < 6 || q.modeT < -6) rest(q);
+      } else {
+        // resting: watch the player when they're close, otherwise glance about now and then
+        q.lookT = (q.lookT || 0) - dt;
+        if (pd < 130) q.face = Math.atan2(p.y - q.y, p.x - q.x);
+        else if (q.lookT <= 0) { q.face += Math.PI; openFace(q); q.lookT = 1.5 + rnd() * 3; }
+        // a dog that notices you standing nearby sometimes trots over to say hello (once in a while)
+        if (q.kind === 'dog' && pd < 150 && pd > 50 && (q.greetCd || 0) <= q.t && rnd() < dt * 0.35) { q.mode = 'greet'; q.followT = 4; q.greetCd = q.t + 20; return; }
+        if (q.modeT <= 0) { if (pickTarget(q)) { q.mode = 'walk'; q.modeT = 0; } else q.modeT = 1; }
       }
       if (q.mode !== 'walk') return;
     }
@@ -97,6 +112,7 @@
     if (Math.hypot(q.x - ox, q.y - oy) < v * 0.3 && q.mode === 'walk') q.modeT -= dt * 4;   // stuck on a wall: give up sooner
     q.face = Math.atan2(dy, dx); q.moving = Math.hypot(q.x - ox, q.y - oy) > 0.01;
   }
+
 
   function pet(q) {
     const E = AB.Ent, AU = AB.Audio;
