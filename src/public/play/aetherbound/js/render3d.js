@@ -28,7 +28,7 @@
     return best;
   }
   const waterMirror = { tMirror: { value: null }, uMirrorMatrix: { value: null } }; // matrix is created once THREE is loaded
-  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
+  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), pets = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
   const cam = { x: 0, z: 0, init: false };
   let lastCut = { x: 1e9, z: 1e9 };
   const ZONE_PAL = {
@@ -75,7 +75,7 @@
     const old = cv; cv = document.createElement('canvas'); cv.id = 'gl'; cv.setAttribute('aria-hidden', 'true');
     const game = document.getElementById('game'); game.parentNode.insertBefore(cv, game);
     if (old) { try { S && S.renderer.dispose(); S && S.renderer.forceContextLoss(); } catch (e) {} old.remove(); }
-    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
+    npcs.clear(); pets.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
     const [w, h] = size(); lastAspect = innerWidth / innerHeight;
     const style = {
       id: 'aetherbound-live', duration: 1e9, fonts: [A.FONT],
@@ -88,7 +88,7 @@
     tilt = S.addFilter(`uniform float focus, amt;
       void main(){
         float d = abs(vUv.y - focus);
-        float r = amt * smoothstep(0.07, 0.48, d) * 9.0 * res.y / 900.0;
+        float r = amt * smoothstep(0.22, 0.6, d) * 9.0 * res.y / 900.0;
         vec3 c = texture2D(tex, vUv).rgb;
         if (r < 0.35) { gl_FragColor = vec4(c, 1.0); return; }
         vec3 acc = c; float wt = 1.0;
@@ -112,7 +112,7 @@
     S.mirrors.forEach(m => { try { m.rt && m.rt.dispose(); } catch (e) {} });
     S.mirrors = []; S.skyLights = []; S.softLights = [];
     if (worldRoot) { scene.remove(worldRoot); disposeGroup(worldRoot); worldRoot = null; }
-    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
+    npcs.clear(); pets.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
     houses = []; caches = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; life = null; fire = null; wellWater = null; herbMesh = null; herbSig = '';
     lastCut = { x: 1e9, z: 1e9 }; cam.init = false;
     makeWorld();
@@ -176,6 +176,7 @@
     const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng, { shared: true }));
     monoliths = []; flags = [];
     Wd.props.forEach(p => {
+      if (AB.Elements && AB.Elements.prop(land, p, wx, wz)) return;
       if (AB.Props3D && AB.Props3D.prop(land, p, wx, wz, Wd.zone)) return;
       if (p.type === 'well') { const g = A.well(land, p); g.traverse(o => { if (o.material && o.material.roughness === 0.2) wellWater = o.material; }); }
       else if (p.type === 'dummy') A.dummy(land, p);
@@ -280,7 +281,7 @@
       return o;
     });
     const boltMat = new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: PAL.mana, emissiveIntensity: 4, roughness: 0.3 });
-    for (let i = 0; i < 8; i++) { const b = H.put(land, new THREE.SphereGeometry(0.13, 16, 10), boltMat, [0, -5, 0], null, false); b.visible = false; bolts.push(b); }
+    for (let i = 0; i < 8; i++) { const b = H.put(land, new THREE.SphereGeometry(0.13, 16, 10), boltMat.clone(), [0, -5, 0], null, false); b.visible = false; bolts.push(b); }
     for (let i = 0; i < 16; i++) {
       const em = new THREE.MeshStandardMaterial({ color: '#ff9098', emissive: '#ff3b45', emissiveIntensity: 3.5, roughness: 0.3 });
       const b = H.put(land, new THREE.SphereGeometry(0.11, 12, 8), em, [0, -5, 0], null, false);
@@ -531,7 +532,10 @@
       g.scale.setScalar(2.2);
       const b = W2.buildings.find(q => q.name === 'Break house') || W2.buildings[0];
       const [cx, cz] = tp(b.x / T + 0.9, (b.y + b.h) / T + 0.34);
-      g.position.set(cx, 0, cz); g.rotation.y = 0.5; life.cat = { g, body, head, tail, up: 0 }; }
+      const legs = [];
+      for (const lx of [-0.05, 0.05]) for (const lz of [-0.03, 0.03]) legs.push(H.put(g, new THREE.BoxGeometry(0.016, 0.06, 0.016), fur, [lx, 0.03, lz]));
+      // faces out from the house front (+z), not into the wall
+      g.position.set(cx, 0, cz); life.cat = { g, body, head, tail, legs, up: 0, walk: 0, hx: cx, hz: cz, x: cx, z: cz, tx: cx, tz: cz, hd: Math.PI / 2, mode: 'nap', timer: 6, purr: 0 }; }
     // washing on a line beside the west house, strung east-west so the camera sees the cloths face on
     { const b = W2.buildings.find(q => q.x / T === 11 && q.y / T === 16) || W2.buildings[3];
       const ty = b.y / T + 2.0, [px0, pz] = tp(b.x / T - 2.6, ty), [px1] = tp(b.x / T - 0.35, ty);
@@ -595,15 +599,37 @@
       h.g.position.set(h.x, moving ? Math.abs(Math.sin(t * (h.run > 0 ? 22 : 12) + h.hd)) * 0.02 : 0, h.z); h.g.rotation.set(0, -h.hd, h.run > 0 ? -0.15 : 0);
       h.head.position.set(0.055 + pk * 0.02, 0.12 - pk * 0.07, 0); h.head.rotation.z = -pk * 0.9;
     });
-    // cat
-    { const c = life.cat, p = c.g.position, d = kd(p.x, p.z), want = d < 1.1 ? 1 : 0;
+    // cat: naps on the step, gets up to wander the yard and stalk butterflies, trots over to greet Kayden and sits at his feet
+    { const c = life.cat, d = kd(c.x, c.z);
+      c.timer -= dt;
+      if (d < 1.4 && c.mode !== 'greet') { c.mode = 'greet'; c.timer = rnd(4, 7); }
+      if (c.mode === 'greet') {
+        if (d > 2.4 || c.timer <= 0) { c.mode = 'wander'; c.timer = rnd(3, 6); c.tx = c.hx + rnd(-1, 1); c.tz = c.hz + rnd(0.2, 1.4); }
+        else { const a = Math.atan2(c.z - kz, c.x - kx); c.tx = kx + Math.cos(a) * 0.32; c.tz = kz + Math.sin(a) * 0.32; }
+      } else if (c.timer <= 0) {
+        if (c.mode === 'nap') { c.mode = 'wander'; c.timer = rnd(8, 14); }
+        else if (Math.random() < 0.35) { c.mode = 'nap'; c.timer = rnd(8, 14); c.tx = c.hx; c.tz = c.hz; }
+        else { c.timer = rnd(2.5, 5); c.tx = c.hx + rnd(-1.3, 1.3); c.tz = c.hz + rnd(0.15, 1.6); }
+      }
+      if (c.mode === 'wander' && Math.hypot(c.tx - c.x, c.tz - c.z) < 0.05 && c.timer > 1.5) c.timer = Math.min(c.timer, rnd(1, 2.5));
+      const dx = c.tx - c.x, dz = c.tz - c.z, dd = Math.hypot(dx, dz), sp = c.mode === 'greet' ? 0.9 : 0.45;
+      const moving = dd > 0.04;
+      if (moving) { const st = Math.min(dd, sp * dt); c.x += dx / dd * st; c.z += dz / dd * st; let da = Math.atan2(dz, dx) - c.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); c.hd += da * Math.min(1, dt * 8); }
+      else if (c.mode === 'greet') { let da = Math.atan2(kz - c.z, kx - c.x) - c.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); c.hd += da * Math.min(1, dt * 5); }
+      c.walk += moving ? dt * (c.mode === 'greet' ? 16 : 10) : 0;
+      const lying = c.mode === 'nap' && !moving, want = lying ? 0 : 1;
       c.up += (want - c.up) * Math.min(1, dt * 3);
-      c.body.scale.set(0.1 - c.up * 0.03, 0.055 + c.up * 0.02, 0.06); c.body.position.y = 0.05 + c.up * 0.02;
-      c.head.position.set(0.09 - c.up * 0.03, 0.08 + c.up * 0.07, 0);
-      const look = d < 1.1 ? Math.atan2(kz - p.z, kx - p.x) + c.g.rotation.y : Math.sin(t * 0.3) * 0.3;
-      c.head.rotation.y = -Math.max(-1.2, Math.min(1.2, look));
-      c.tail.rotation.y = Math.sin(t * (1.4 + c.up * 3)) * 0.7; c.tail.rotation.z = 0.2 + c.up * 0.6;
-      c.head.rotation.z = c.up > 0.5 ? 0 : Math.sin(t * 0.7) * 0.05 - 0.15; }
+      c.g.position.set(c.x, moving ? Math.abs(Math.sin(c.walk)) * 0.006 : 0, c.z); c.g.rotation.y = -c.hd;
+      c.body.scale.set(0.1 - c.up * 0.02, 0.055 + c.up * 0.005, 0.06); c.body.position.y = 0.05 + c.up * 0.035;
+      c.legs.forEach((l, k) => { l.visible = c.up > 0.3; l.scale.y = Math.max(0.05, c.up); l.position.y = 0.03 * c.up; l.rotation.z = moving ? Math.sin(c.walk + (k % 2 ? Math.PI : 0) + (k > 1 ? Math.PI / 2 : 0)) * 0.5 : 0; });
+      // sitting at Kayden's feet: rear drops, head tips up to look at him
+      const sit = c.mode === 'greet' && !moving ? 1 : 0;
+      c.body.rotation.z = sit * 0.45;
+      c.head.position.set(0.09 - c.up * 0.01 + sit * 0.01, 0.08 + c.up * 0.05 + sit * 0.05, 0);
+      c.head.rotation.y = c.mode === 'nap' ? Math.sin(t * 0.3) * 0.3 : Math.sin(t * 0.9) * 0.15;
+      c.head.rotation.z = lying ? Math.sin(t * 0.7) * 0.05 - 0.15 : sit * 0.35;
+      c.tail.position.y = 0.05 + c.up * 0.03;
+      c.tail.rotation.y = Math.sin(t * (1.4 + c.up * 2 + sit * 2)) * (sit ? 0.35 : 0.7); c.tail.rotation.z = 0.2 + c.up * 0.5 + sit * 0.6; }
     // washing in the breeze
     life.wash.forEach(w => { w.m.rotation.x = Math.sin(t * 2.1 + w.ph) * 0.22 + Math.sin(t * 5.3 + w.ph * 2) * 0.06 + 0.12; });
     // tag: a figure-eight on the green, swapping who chases now and then
@@ -787,15 +813,26 @@
       n.id === 'miraAdult' ? () => ({ held: (AB.Ledger.S.chapter || 1) >= 5 ? 'iron' : null, grow: 1.08 }) : null);
     m = { g }; npcs.set(n, m); return m;
   }
+  // Rigged Bestiary monsters (Quaternius, see CREDITS.md): the Ash Goblin in three skins and the Ash Imp.
+  // Same enemy logic as every other foe; the models are moved by a procedural gait in models3d.js.
+  const MON = 'models/monsters/';
+  const BEAST3D = {
+    ashgoblin: { url: MON + 'bq_Puglin.glb', h: 0.8, bright: 1.6 },
+    ashgoblinR: { url: MON + 'bq_Puglin.glb', skin: MON + 'bq_Puglin_red.webp', h: 0.82, bright: 1.5 },
+    ashgoblinB: { url: MON + 'bq_Puglin.glb', skin: MON + 'bq_Puglin_blue.webp', h: 0.84, bright: 1.5 },
+    ashimp: { url: MON + 'bq_Imp.glb', h: 0.78, bright: 1.45 },
+  };
   function foeModel(e) {
     let m = foes.get(e); if (m) return m;
     if (e.d.kind === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
     else if (e.d.kind === 'wisp') { const g = A.villager(land, e.d.color, 'hair', 0.9); m = { kind: 'wisp', g }; }
     else if (e.d.kind === 'stag') { const w = A.wolf(land, true); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'stag', mats, ...w }; }
     else if (e.d.kind === 'human') { const g = A.villager(land, e.d.color, 'hair', e.d.boss ? 1.15 : 1.0); m = { kind: 'human', g }; }
+    else if (BEAST3D[e.type] && AB.M3) { const c = AB.M3.creature(land, BEAST3D[e.type].url, BEAST3D[e.type]); m = { kind: 'beast3d', g: c.g, c, atkT: 1, wasLunge: false }; }
     else { const w = A.wolf(land, !!e.d.boss); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'wolf', mats, ...w }; }
 
-    if (m.kind === 'slime') {
+    if (m.kind === 'beast3d') { /* a rigged model: no sprite */ }
+    else if (m.kind === 'slime') {
       const sc = e.type === 'golem' ? 1.45 : e.type === 'ashslime' ? 1.12 : 1;
       spriteOf(m.g, 'slime', { body: e.type === 'golem' ? '#6b6572' : e.type === 'ashslime' ? '#8a7f98' : PAL.slime }, sc, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
     } else if (m.kind === 'wisp') {
@@ -811,7 +848,7 @@
       }), (g) => Math.PI / 2 - g.rotation.y);
     } else {
       const boss = !!e.d.boss, bl = e.type === 'blightwolf';
-      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
+      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff', vein: '#b07ae8' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
     }
     m.yaw = 0; foes.set(e, m); return m;
   }
@@ -928,6 +965,7 @@
   R.frame = function (G, dt) {
     if (!R.ok || !S) return;
     const t = G.t || 0, Wd = AB.World, Ls = AB.Ledger.S;
+    if (AB.Elements) AB.Elements.tick3d(t);
     cv.style.visibility = R.mode === 'off' ? 'hidden' : 'visible';
     if (R.mode === 'off') return;
     R.titleT = (R.titleT || 0) + dt;
@@ -970,7 +1008,7 @@
         ax = vx * k; az = 1 + (vz - 1) * k; dist = far + (30 - far) * k; el = 64 - 26 * k; yaw = -48 + 36 * k;
         R.viewShift = null;
       }
-      [kay.g].forEach(o => o.visible = false); npcs.forEach(m => m.g.visible = false); foes.forEach(m => m.g.visible = false);
+      [kay.g].forEach(o => o.visible = false); npcs.forEach(m => m.g.visible = false); pets.forEach(m => m.g.visible = false); foes.forEach(m => m.g.visible = false);
       if (woods) woods.cut(0, -999, 0); lastCut = { x: 1e9, z: 1e9 };
     } else {
       const p = G.player;
@@ -1012,7 +1050,7 @@
     monoliths.forEach(m => m.fissure.emissiveIntensity = 1.6 + Math.sin(t * 3.2) * 0.8);
     // tilt-shift band sits on Kayden (or the village on the title)
     const f = R.project(R.mode === 'play' && G.player ? G.player.x : 22 * T, R.mode === 'play' && G.player ? G.player.y : 20 * T, 0.4);
-    tilt.uniforms.focus.value = 1 - f.y / innerHeight; tilt.uniforms.amt.value = R.mode === 'title' ? 1.2 : R.mode === 'reveal' ? 1.6 : 1;
+    tilt.uniforms.focus.value = 1 - f.y / innerHeight; tilt.uniforms.amt.value = R.mode === 'title' ? 0.5 : R.mode === 'reveal' ? 0.8 : 0.3;
     S.seek(0, 1);
   };
 
@@ -1047,6 +1085,19 @@
     // villagers
     npcs.forEach((m, n) => { if (!G.npcs.includes(n)) { land.remove(m.g); disposeTree(m.g); npcs.delete(n); } });
     G.npcs.forEach(n => { const m = npcModel(n); m.g.visible = n.visible !== false; m.g.position.set(wx(n.x), gy(n.x, n.y), wz(n.y)); const a = Math.atan2(p.y - n.y, p.x - n.x); m.g.rotation.set(0, Math.PI / 2 - a, 0); });
+    // village pets (js/pets.js): a bare anchor per animal carries its pixel sprite
+    { const list = AB.Pets ? AB.Pets.list : [];
+      pets.forEach((m, q) => { if (!list.includes(q)) { land.remove(m.g); pets.delete(q); } });
+      list.forEach(q => {
+        let m = pets.get(q);
+        if (!m) {
+          const g = new THREE.Group(); land.add(g); m = { g }; pets.set(q, m);
+          spriteOf(g, q.kind, q.look, 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0,
+            pose: q.mode === 'happy' ? 'happy' : q.moving ? 'walk' : q.mode === 'sit' ? 'sit' : 'idle',
+            frame: q.mode === 'happy' ? Math.floor(t * 10) % 4 : q.moving ? Math.floor(wph * 8) % 8 : Math.floor((t + q.t * 0.1) * 4) % 8 }), (g) => -g.rotation.y);
+        }
+        m.g.visible = true; m.g.position.set(wx(q.x), gy(q.x, q.y), wz(q.y)); m.g.rotation.set(0, -q.face, 0);
+      }); }
     // enemies
     foes.forEach((m, e) => { if (!G.enemies.includes(e)) { land.remove(m.g); disposeTree(m.g); foes.delete(e); } });
     G.enemies.forEach(e => {
@@ -1056,6 +1107,14 @@
         const hop = e.aware ? Math.abs(Math.sin(e.t * 5)) : Math.abs(Math.sin(e.t * 2.5)) * 0.4, sq = 1 + (e.aware ? Math.sin(e.t * 5) * 0.12 : 0);
         m.g.position.set(wx(e.x), hop * 0.28 + gy(e.x, e.y), wz(e.y)); m.g.rotation.set(0, Math.PI / 2 - want, 0); m.body.scale.set(sq, 0.9 / sq, sq);
         m.body.material.emissive.set(e.flash > 0 ? '#ffffff' : '#000000'); m.body.material.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
+      } else if (m.kind === 'beast3d') {
+        let d = (want - m.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * Math.min(1, dt * 8);
+        const x = wx(e.x), z = wz(e.y), sp = m.last ? Math.hypot(x - m.last[0], z - m.last[1]) / Math.max(dt, 1e-3) : 0; m.last = [x, z];
+        m.mv = K.clamp((m.mv || 0) + ((sp > 0.15 && sp < 30 ? 1 : 0) - (m.mv || 0)) * Math.min(1, dt * 8));
+        if ((e.lunge > 0 && !m.wasLunge) || e.shootCd > (m.lastShot == null ? 99 : m.lastShot) + 0.5) m.atkT = 0;
+        m.wasLunge = e.lunge > 0; m.lastShot = e.shootCd; m.atkT += dt;
+        m.g.position.set(x, gy(e.x, e.y), z); m.g.rotation.set(0, -m.yaw, 0);
+        m.c.pose({ t: e.t, dt, move: m.mv, speed: Math.min(sp, 8), atk: m.atkT < 0.55 ? m.atkT / 0.55 : 0, hurt: e.flash > 0 ? 1 : (e.stunT > 0 ? 0.5 : 0), flash: e.flash > 0 });
       } else if (m.kind === 'wisp' || m.kind === 'human') {
         m.g.position.set(wx(e.x), (m.kind === 'wisp' ? 0.16 + Math.sin(e.t * 4) * 0.08 : 0) + gy(e.x, e.y), wz(e.y));
         m.g.rotation.set(0, Math.PI / 2 - want, 0);
@@ -1070,7 +1129,7 @@
     });
     // bolts
     bolts.forEach(b => b.visible = false); boltLight.intensity = 0;
-    G.bolts.slice(0, bolts.length).forEach((b, i) => { const m = bolts[i]; m.visible = true; m.position.set(wx(b.x), 0.5 + hAt(b.x, b.y), wz(b.y)); if (i === 0) { boltLight.position.copy(m.position); boltLight.intensity = 3; } });
+    G.bolts.slice(0, bolts.length).forEach((b, i) => { const m = bolts[i]; m.visible = true; { const el = b.el && b.el !== 'water' ? b.el : 'water'; if (m.userData.el !== el) { m.userData.el = el; const ec = el !== 'water' && AB.Elements ? AB.Elements.col(el) : null; m.material.color.set(ec ? ec.core : '#bfe8ff'); m.material.emissive.set(ec ? ec.glow : PAL.mana); m.scale.setScalar(el === 'earth' ? 1.35 : 1); } if (i === 0) boltLight.color.set(m.material.emissive); } m.position.set(wx(b.x), 0.5 + hAt(b.x, b.y), wz(b.y)); if (i === 0) { boltLight.position.copy(m.position); boltLight.intensity = 3; } });
     enemyBolts.forEach(b => b.visible = false);
     (G.enemyBolts || []).slice(0, enemyBolts.length).forEach((b, i) => {
       const m = enemyBolts[i]; m.visible = true;

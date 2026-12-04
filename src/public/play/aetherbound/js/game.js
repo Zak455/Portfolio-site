@@ -169,7 +169,9 @@
         : ((pk.chapter || 1) >= 2 || (pk.quests && pk.quests.q_mira === 'done')) ? AB.CHAPTERS.find(c => c.id === '2p1') : null;
       if (m) { document.getElementById('titleTag').textContent = m.tag; document.title = `Aetherbound · ${m.title}`; }
     }
-    canvas.addEventListener('pointerdown', () => {
+    // a tap anywhere (but on a button or a panel) moves a cutscene to its next scene, whichever canvas is on top
+    window.addEventListener('pointerdown', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('button, a, input, #offer, #ledger, #dialogue, #pause, .sysw')) return;
       if (G.state === 'intro') AB.Intro.input();
       else if (G.state === 'cutscene2' && AB.Cutscene2) AB.Cutscene2.input();
     });
@@ -590,6 +592,10 @@
       ], () => startQuest('q_slime'));
       if (ready('q_slime')) return say([
         { who: n.name, text: 'Six. Clean. You learn faster than anyone I have ever taught. Faster than is natural.' },
+        { who: n.name, text: 'Do you know why they call it the Ashwood? Grey ash falls there out of a clear sky. Where it settles, the grass dies and the trees turn black.' },
+        { who: n.name, text: 'Wolves that drink from the ash pools come back wrong. Bigger. Hungrier. That is what an Ash Wolf is. Every year the ash creeps closer to the river, and Thornwick is on this side of it.' },
+        { who: n.name, text: 'And you. The old books have a word for children like you. Aetherbound. A soul the aether carried in from somewhere else, and bound to a new life.' },
+        K('Aetherbound. So I am not the first.', true),
         { who: n.name, text: 'Listen to me. Whatever is writing about you has not finished. And when it finishes a page, child, nothing human is left on it.' },
       ], () => { finishQuest('q_slime'); triggerMira(); });
       return say([{ who: n.name, text: pick(['Magic is a muscle. Use it until it aches.', 'Mana returns faster when you are still. Breathe.', 'Do not trust anything that offers you power for free. I have seen what a finished entry looks like.']) }]);
@@ -950,8 +956,8 @@
     if (Q('q2_steel') === 'active' && (S.flags.steelKills || 0) > 0 && (S.flags.steelKills || 0) < 4) { S.flags.steelKills = 0; U.log("Garrick's trial: magic used. Count reset.", 'warn'); }
     const a = aimAngle(); p.face = a;
     const n = L.has('splitBolt') ? 3 : 1;
-    for (let i = 0; i < n; i++) G.bolts.push(new E.Bolt(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, a + (i - (n - 1) / 2) * 0.22, L.boltDmg()));
-    E.flash(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, '#7cc6ff', 16, 0.16);
+    for (let i = 0; i < n; i++) { const b = new E.Bolt(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, a + (i - (n - 1) / 2) * 0.22, L.boltDmg()); if (AB.Elements) AB.Elements.tuneBolt(b); G.bolts.push(b); }
+    E.flash(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, AB.Elements ? AB.Elements.col(AB.Elements.cur()).col : '#7cc6ff', 16, 0.16);
     AU.sfx('cast');
     S.counts.casts++;
     L.skillXP('water', 1.5, { key: 'cast' });
@@ -1011,6 +1017,7 @@
       return;
     }
     if (!G.alive) return;
+    if (AB.Elements && AB.Elements.update(dt, G, IN)) { U.prompt(null); return; }
 
     // Movement.
     const ax = IN.axis();
@@ -1064,10 +1071,12 @@
     for (const h of W.herbs) { if (!h.alive) continue; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < Math.min(nd, 36)) { nd = d; near = { type: 'herb', o: h }; } }
     if (W.well && Math.hypot(W.well.x - p.x, W.well.y - p.y) < 66 && Q('q_fever') === 'active' && !S.flags.wellSeen) near = { type: 'well' };
     if (!near && W.blackMonolith && Math.hypot(W.blackMonolith.x - p.x, W.blackMonolith.y - p.y) < 58) near = { type: 'monolith' };
+    { const es = AB.Elements && AB.Elements.near(p); if (es) { nd = 0; near = { type: 'esource', o: es }; } }
     for (const c of (W.caches || [])) { if (S.flags['cache_' + c.id]) continue; const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < Math.min(nd, 46)) { nd = d; near = { type: 'cache', o: c }; } }
     const verb = IN.touch ? 'Tap USE' : 'E';
-    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : near.type === 'cache' ? `${verb} · Open the hidden cache` : `${verb} · Look into the well`) : null);
+    U.prompt(near ? (near.type === 'npc' ? `${verb} · Talk to ${near.o.name}` : near.type === 'herb' ? `${verb} · Gather ${near.o.kind}` : near.type === 'monolith' ? `${verb} · Listen to the Black Monolith` : near.type === 'cache' ? `${verb} · Open the hidden cache` : near.type === 'esource' ? `${verb} · ${AB.Elements.promptFor(near.o)}` : `${verb} · Look into the well`) : null);
     if (IN.take('use') && near) {
+      if (near.type === 'esource') { AB.Elements.open(near.o); return; }
       if (near.type === 'npc') { AU.sfx('ui'); talk(near.o); }
       else if (near.type === 'herb') {
         const h = near.o; h.alive = false; h.regrow = 50;

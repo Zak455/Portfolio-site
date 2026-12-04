@@ -7,7 +7,7 @@
 
   const map = {
     KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-    KeyJ: 'attack', KeyK: 'cast', KeyH: 'heal', KeyE: 'use', KeyF: 'use', Enter: 'confirm', Space: 'dash', KeyQ: 'ability', KeyR: 'rewrite',
+    KeyJ: 'attack', KeyK: 'cast', KeyH: 'heal', KeyE: 'use', KeyF: 'use', Enter: 'confirm', Space: 'dash', KeyQ: 'ability', KeyR: 'rewrite', KeyX: 'element',
     Tab: 'ledger', KeyI: 'ledger', KeyL: 'ledger', Escape: 'escape', KeyP: 'pause', KeyM: 'mute',
   };
 
@@ -32,6 +32,8 @@
       if (I.touch) return;
       const r = canvas.getBoundingClientRect();
       I.mouse.x = e.clientX - r.left; I.mouse.y = e.clientY - r.top; I.mouse.used = true;
+      // cutscenes take clicks through their own pointer handler: one click, one scene
+      if (AB.Game && (AB.Game.state === 'intro' || AB.Game.state === 'cutscene2')) return;
       if (e.button === 0) { I.pressed.attack = true; I.mheld.attack = true; }
       if (e.button === 2) { I.pressed.cast = true; I.mheld.cast = true; }
     });

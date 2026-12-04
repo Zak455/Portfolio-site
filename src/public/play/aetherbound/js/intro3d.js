@@ -7,7 +7,7 @@
   const sets = {};
   let rain, rainPos = [], pages, pageData = [], myPage, myPageMat, car, carBeams = [], carSpots = [], man, kid, umbrella, phoneMat, neonLight;
   let roomFire, roomFireLight, windowLight, mother, father, orb, orbLight, kid1, kid3, kid5, babyMira, motherYard, voidLight;
-  let KAY = null, phoneOn = true;
+  let KAY = null, phoneOn = true, kidHolds = true;
   const T0 = { city: 0, void: 21.0, birth: 36, boot: 48.3 };
 
   // ---------------------------------------------------------------- boot
@@ -89,7 +89,7 @@
       e.last = [wp.x, wp.z];
       const yaw = Math.atan2(cp.x - wp.x, cp.z - wp.z), v = AB.Sprites.view(Math.PI / 2 - e.peg.rotation.y, yaw);
       const st = Object.assign({ dir: v.dir, flip: v.flip, pose: moving ? 'walk' : 'idle', frame: moving ? Math.floor(clk * 12) % 8 : Math.floor(clk * 5) % 16 }, e.state ? e.state(clk) : {});
-      e.sp.set(st); m.material.color.setScalar(Math.min(1, 0.72 / S.R.exposure));
+      e.st = st; e.sp.set(st); m.material.color.setScalar(Math.min(1, 0.72 / S.R.exposure));
       const pitch = Math.max(0, Math.atan2(cp.y - wp.y - 0.4, Math.hypot(cp.x - wp.x, cp.z - wp.z)));
       m.position.copy(wp); m.rotation.set(-pitch * 0.45, yaw, e.peg.rotation.z + e.peg.rotation.x * 0.3);
     });
@@ -145,25 +145,32 @@
     man = A.villager(g, '#4a5160', 'hair', 1.6); man.position.set(-2.6, 0.1, -7.9); man.rotation.y = 0;
     actor(man, { body: '#3d4556', trim: '#8a93a6', hair: '#2a2420', skin: '#e9c2a0', outfit: 'coat', pants: '#2e3340', boots: '#1e2128', bag: '#5a4a3a' }, () => ({ carry: phoneOn ? 'phone' : null }), 0.06);
     phoneMat = glow('#bfe0ff', 2.2);
-    H.put(man, new THREE.BoxGeometry(0.1, 0.16, 0.015), phoneMat, [0.1, 0.42, 0.2], [-0.6, 0, 0], false)
     pointLight(man, '#9fc8ff', 1.6, 2.2, [0.1, 0.5, 0.35]);
     pointLight(g, '#7f9cff', 18, 9, [-5, 3, -4]);
     kid = A.villager(g, '#f2c230', 'cap', 0.95); kid.position.set(2.6, 0.1, 7.4); kid.rotation.y = Math.PI;
-    actor(kid, { body: '#f2c230', trim: '#3d6fb0', hair: '#6a4426', hat: 'cap', capCol: '#3d6fb0', pants: '#3d6fb0', boots: '#e8e8e8' });
-    umbrella = new THREE.Group(); kid.add(umbrella); umbrella.position.set(0, 0.62, 0);
-    H.put(umbrella, new THREE.ConeGeometry(0.42, 0.22, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#2f7fd0', roughness: 0.4, side: THREE.DoubleSide }), [0, 0.32, 0]);
-    H.put(umbrella, new THREE.CylinderGeometry(0.01, 0.01, 0.42, 6), '#ddd', [0, 0.15, 0]);
-    // the car
+    actor(kid, { body: '#f2c230', trim: '#3d6fb0', hair: '#6a4426', hat: 'cap', capCol: '#3d6fb0', pants: '#3d6fb0', boots: '#e8e8e8', umbCol: '#2f7fd0' }, () => ({ carry: kidHolds ? 'umbrella' : null }));
+    umbrella = new THREE.Group(); scene.add(umbrella);                     // origin = the kid's hand; placed each frame from his sprite
+    H.put(umbrella, new THREE.ConeGeometry(0.46, 0.24, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#2f7fd0', roughness: 0.4, side: THREE.DoubleSide }), [0, 0.66, 0]);
+    H.put(umbrella, new THREE.CylinderGeometry(0.012, 0.012, 0.66, 6), '#ddd', [0, 0.33, 0]);
+    H.put(umbrella, new THREE.TorusGeometry(0.05, 0.012, 6, 10, Math.PI), '#ddd', [0.05, 0, 0], [0, 0, Math.PI]);
+    // the bus: a big city bus, front end where the car's was so timing and cameras stay the same
     car = new THREE.Group(); g.add(car);
-    H.box(car, 3.6, 0.7, 1.7, '#22262f', [0, 0.55, 0], 0.18);
-    H.box(car, 2.0, 0.6, 1.5, '#1a1d24', [-0.2, 1.15, 0], 0.2);
-    H.put(car, new THREE.BoxGeometry(1.7, 0.42, 1.52), new THREE.MeshPhysicalMaterial({ color: '#2b3a4a', roughness: 0.05, clearcoat: 1 }), [-0.2, 1.16, 0], null, false);
-    for (const [x, z] of [[-1.2, 0.8], [1.2, 0.8], [-1.2, -0.8], [1.2, -0.8]]) H.put(car, new THREE.CylinderGeometry(0.34, 0.34, 0.26, 18), '#0b0c10', [x, 0.34, z], [Math.PI / 2, 0, 0]);
-    for (const z of [-0.55, 0.55]) {
-      H.put(car, new THREE.SphereGeometry(0.13, 14, 10), glow('#fff6dc', 8), [-1.82, 0.62, z], null, false);
-      const beam = new THREE.Mesh(new THREE.ConeGeometry(1.6, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      beam.rotation.z = -Math.PI / 2; beam.position.set(-6.3, 0.6, z); car.add(beam); carBeams.push(beam);
-      const sp = new THREE.SpotLight('#fff1d0', 0, 40, 0.45, 0.5, 1.4); sp.position.set(-1.9, 0.62, z); sp.target.position.set(-12, 0, z); car.add(sp, sp.target); carSpots.push(sp);
+    const L = 11, bx = -1.9 + L / 2;
+    H.box(car, L, 2.5, 2.5, '#c9a227', [bx, 1.75, 0], 0.22);                       // body (yellow and grey city livery)
+    H.box(car, L + 0.02, 0.5, 2.52, '#3a3f4a', [bx, 0.72, 0], 0.1);               // skirt
+    H.box(car, L - 0.6, 0.18, 2.4, '#e8e4d8', [bx + 0.2, 3.08, 0], 0.08);          // roof
+    H.box(car, L + 0.03, 0.16, 2.54, '#b0322c', [bx, 1.32, 0], 0.02);              // red stripe
+    const busGlass = new THREE.MeshPhysicalMaterial({ color: '#1d2a38', roughness: 0.06, clearcoat: 1, emissive: new THREE.Color('#ffe6b0'), emissiveIntensity: 0.25 });
+    for (const zz of [-1.26, 1.26]) H.put(car, new THREE.BoxGeometry(L - 1.6, 0.95, 0.04), busGlass, [bx + 0.5, 2.15, zz], null, false);   // side windows, warm interior
+    H.put(car, new THREE.BoxGeometry(0.06, 1.3, 2.3), new THREE.MeshPhysicalMaterial({ color: '#223040', roughness: 0.04, clearcoat: 1 }), [-1.93, 2.15, 0], null, false); // windscreen
+    H.box(car, 0.08, 0.34, 1.6, '#101216', [-1.95, 2.95, 0], 0.02);                 // route sign
+    H.put(car, new THREE.PlaneGeometry(1.5, 0.26), glow('#ffb347', 3), [-2.0, 2.95, 0], [0, -Math.PI / 2, 0], false);
+    for (const [x, z] of [[-0.2, 1.12], [-0.2, -1.12], [6.4, 1.12], [6.4, -1.12], [7.6, 1.12], [7.6, -1.12]]) H.put(car, new THREE.CylinderGeometry(0.5, 0.5, 0.34, 18), '#0b0c10', [x, 0.5, z], [Math.PI / 2, 0, 0]);
+    for (const z of [-0.85, 0.85]) {
+      H.put(car, new THREE.SphereGeometry(0.16, 14, 10), glow('#fff6dc', 8), [-1.95, 0.95, z], null, false);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(1.8, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      beam.rotation.z = -Math.PI / 2; beam.position.set(-6.4, 0.9, z); car.add(beam); carBeams.push(beam);
+      const sp = new THREE.SpotLight('#fff1d0', 0, 40, 0.45, 0.5, 1.4); sp.position.set(-2.0, 0.95, z); sp.target.position.set(-12, 0, z); car.add(sp, sp.target); carSpots.push(sp);
     }
     car.position.set(28, 0, 2.6);
     // rain: instanced streaks in a box around the camera's target
@@ -290,7 +297,8 @@
       kid.position.set(lerp(2.6, 0.2, kidK), 0.1 * (1 - kidK), lerp(7.4, 1.0, kidK)); kid.rotation.y = Math.PI;
       if (t > 17.6) { const k = seg(t, 17.6, 18.4); kid.position.set(lerp(0.2, 0.6, k), 0, lerp(1.0, 4.6, k)); kid.rotation.z = k * 0.4; }
       man.position.set(lerp(-2.6, -0.2, manRun), 0.1 * (1 - manRun), lerp(-7.9, 1.4, manRun)); man.rotation.set(manRun > 0 && manRun < 1 ? 0.35 : 0, 0, 0);
-      umbrella.rotation.z = t > 17.6 ? seg(t, 17.6, 18.4) * 1.4 : 0;
+      kidHolds = t <= 17.6;
+      if (!kidHolds) { const k = seg(t, 17.6, 18.6); umbrella.position.set(kid.position.x + 0.3 + k * 1.6, 1.2 + Math.sin(k * Math.PI) * 1.4, kid.position.z + k * 1.2); umbrella.rotation.set(k * 2.2, 0, 0.6 + k * 3.5); }
       phoneMat.color.set('#bfe0ff').multiplyScalar(t < 15 ? 2.2 : 0.2); phoneOn = t < 15;
       const carK = t < 14 ? 0 : t < 17.2 ? Math.pow(seg(t, 14, 17.2), 0.8) : 1 + (t - 17.2) * 0.12;
       car.position.set(lerp(30, 3.2, Math.min(1.08, carK)), 0, 2.6); car.rotation.y = t > 15.2 ? Math.sin(Math.min(1, (t - 15.2) / 2.5) * 1.2) * 0.12 : 0;
@@ -300,7 +308,7 @@
       if (t < 7) { const k = seg(t, 0, 7); pos = lerp3([-16, 13, 20], [-7, 3.6, 7], k); tgt = lerp3([0, 2, -3], [-2.6, 1.2, -6.5], k); fov = 30; }
       else if (t < 12.2) { const k = (t - 7) / 5.2, a = -0.5 + k * 0.7; pos = [-2.6 + Math.sin(a) * 4.6, 1.5 + k * 0.15, -7.9 + Math.cos(a) * 4.6]; tgt = [-2.6, 0.95, -7.9]; fov = 30 - k * 6; u.radial.value = 1; u.amt.value = 1.4; u.focus.value = 0.45; }
       else if (t < 15.2) { const k = seg(t, 12.2, 15.2); pos = lerp3([6, 0.5, 9], [4.5, 0.6, 6], k); tgt = lerp3([1.5, 0.8, 3], [0.5, 0.8, 1.6], k); fov = 34; u.amt.value = 1.1; u.focus.value = 0.55; }
-      else if (t < 17.4) { const k = seg(t, 15.2, 17.4); pos = lerp3([-1.2, 0.55, 3.3], [-1.0, 0.5, 3.0], k); tgt = [car.position.x, 0.7, 2.4]; fov = 38 - k * 10; roll = 0.04; u.amt.value = 0.9; R.ca = 0.03; }
+      else if (t < 17.4) { const k = seg(t, 15.2, 17.4); pos = lerp3([-1.2, 0.55, 3.3], [-1.0, 0.5, 3.0], k); tgt = [car.position.x, 1.4, 2.4]; fov = 42 - k * 10; roll = 0.04; u.amt.value = 0.9; R.ca = 0.03; }
       else { const k = seg(t, 17.4, 18.4); pos = lerp3([1.6, 1.0, 9.5], [1.2, 0.9, 6.5], k); tgt = [0.3, 0.9, 2.2]; fov = 24 + k * 22; u.amt.value = 1.2; R.ca = 0.045; }
       if (t > 18.4) { u.flash.value = t < 19.2 ? 1 : Math.max(0, 1 - (t - 19.2) / 0.8); u.fade.value = t > 20 ? Math.min(1, (t - 20) / 0.6) : 0; }
       if (t > 15.2 && t < 18.4) { const sh = 0.012 * seg(t, 15.2, 18.4); pos = [pos[0] + (Math.random() - 0.5) * sh * 4, pos[1] + (Math.random() - 0.5) * sh * 4, pos[2]]; }
@@ -356,6 +364,15 @@
     X.show(true);
     K.look(camera, pos, tgt, fov, roll);
     syncActors(dt);
+    if (kidHolds && umbrella && sets.city && sets.city.visible) {
+      const e = actors.find(a => a.peg === kid);
+      if (e && e.sp.mesh.visible) {
+        const m = e.sp.mesh; m.geometry.computeBoundingBox(); const hh = m.geometry.boundingBox.max.y, px = hh / 48, sgn = e.st && e.st.flip ? -1 : 1;
+        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); right.y = 0; right.normalize();
+        umbrella.position.copy(m.position).addScaledVector(right, sgn * 7 * px); umbrella.position.y += hh - 28 * px;
+        umbrella.rotation.set(0, 0, -sgn * 0.12);
+      }
+    }
     st.camT = pos;
     S.seek(0, 1);
   };

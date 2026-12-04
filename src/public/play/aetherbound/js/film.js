@@ -205,9 +205,21 @@
       for (let i = 0; i < 9; i++) H.box(land, 0.08, 0.5, 0.08, PAL.timber, [-5 + i * 1.0, 0.25, 2.6], 0.02);
       H.box(land, 8.2, 0.06, 0.06, PAL.timber, [-1, 0.42, 2.6], 0.02);
       river(land, -6, 6, 3.4, 0.9, '#4f7f97');
+      // the north road Sable leaves by: a dirt track out through the east gate, a signpost and a lantern
+      H.put(land, new THREE.PlaneGeometry(7.2, 0.7), new THREE.MeshStandardMaterial({ color: '#9a8466', roughness: 1 }), [2.6, 0.012, 1.55], [-Math.PI / 2, 0, -0.14], false);
+      for (const gz of [0.95, 2.25]) H.box(land, 0.14, 1.3, 0.14, PAL.timber, [5.7, 0.65, gz], 0.02);
+      H.box(land, 0.16, 0.14, 1.6, PAL.timber, [5.7, 1.32, 1.6], 0.02);
+      H.box(land, 0.06, 0.9, 0.06, PAL.timber, [4.9, 0.45, 0.8], 0.01); H.box(land, 0.7, 0.2, 0.04, '#c9a26a', [4.9, 0.82, 0.8], 0.01);
+      H.put(land, new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffcf8a').multiplyScalar(3), toneMapped: false }), [5.7, 1.18, 0.82], null, false);
+      // the ash has reached the river: a grey crust on the far bank, dead grey trunks at the water, ash scum riding the current
+      H.put(land, new THREE.PlaneGeometry(16, 4.2), new THREE.MeshStandardMaterial({ color: '#9a969c', roughness: 1, emissive: '#7c7980', emissiveIntensity: 0.55 }), [0, 0.008, 5.95], [-Math.PI / 2, 0, 0], false);
+      for (let i = 0; i < 26; i++) H.put(land, new THREE.CircleGeometry(0.12 + (i % 4) * 0.08, 7), new THREE.MeshStandardMaterial({ color: i % 3 ? '#b4b0b6' : '#77737a', roughness: 1, emissive: '#77737a', emissiveIntensity: 0.4 }), [-6.5 + i * 0.52, 0.012, 3.95 + (i * 37 % 10) * 0.08], [-Math.PI / 2, 0, 0], false);
+      [[-3.4, 3.95], [-1.2, 4.05], [1.9, 3.98], [4.2, 4.1]].forEach(([x, z], i) => { H.box(land, 0.09, 0.9 + i * 0.12, 0.09, '#4a464e', [x, 0.45 + i * 0.06, z], 0.02); H.box(land, 0.32, 0.05, 0.05, '#4a464e', [x + 0.12, 0.7 + i * 0.1, z], 0.01, [0, 0, 0.6]); });
+      s.scum = [];
+      for (let i = 0; i < 14; i++) { const m = H.box(land, 0.22 + (i % 3) * 0.08, 0.012, 0.1 + (i % 2) * 0.06, '#9c98a0', [0, 0.058, 3.1 + (i * 29 % 7) * 0.09], 0.004); s.scum.push([m, -6 + i * 0.9]); }
       // across the river, the black trees
-      const far = new THREE.Group(); far.position.set(0, 0, 5.2); land.add(far);
-      trees(far, [[-4, 0, 1.4], [-2.2, 0.4, 1.7], [-0.4, -0.1, 1.5], [1.6, 0.3, 1.8], [3.4, 0, 1.4], [5, 0.4, 1.6]], 'fir', '#1c1a22');
+      const far = new THREE.Group(); far.position.set(0, 0, 6.4); land.add(far);
+      trees(far, [[-4, 0, 1.0], [-2.2, 0.4, 1.2], [-0.4, -0.1, 1.05], [1.6, 0.3, 1.25], [3.4, 0, 1.0], [5, 0.4, 1.1]], 'fir', '#2e2a34');
       s.garrick = actor(LOOK.garrick, 1.08, [-0.6, -0.3], 0.9);
       s.kid = actor(LOOK.kay6, 0.72, [0.4, 0.5], 1.4, (c) => ({ pose: 'atk', atk: (c * 1.6) % 1, held: 'wood' }));
       s.sable = actor(LOOK.sable, 1.0, [-1.2, 0.6], 0);
@@ -224,14 +236,15 @@
       s.kay.visible = tt >= 13; s.mira.visible = tt >= 19.5;
       walk(s.mira, tt, 19.6, 22.2, [[-4.5, 1.6], [-2.2, 2.1], [-0.6, 2.4]]);
       if (tt > 22.2) s.mira.face = 1.6;
-      s.kay.face = tt > 20.4 ? -1.4 : Math.PI;
+      s.kay.face = tt > 20.4 ? -1.4 : tt < 20 ? 0 : Math.PI;   // back to us, looking over the river at the ash
       s.sun.intensity = day ? 3.0 : dawn ? 1.2 : 1.6; s.sun.color.set(day ? '#ffc995' : dawn ? '#9fb8ff' : '#e0a088');
       if (tt >= 13) s.ash(tt);
+      s.scum.forEach(([m, x0]) => { m.visible = tt >= 13; m.position.x = ((x0 + tt * 0.35 + 6) % 12) - 6; });
     },
     shots: [
       { a: 0, b: 7, cam: [[-6, 4.4, 9], [-2.6, 2.0, 5.6]], tgt: [[0, 0.6, 0], [0.2, 0.6, 0.2]], fov: 30, dof: 1.2, focus: 0.55, warm: 0.6, bg: '#e8b98f', exposure: 1.05 },
       { a: 7, b: 13, cam: [[-2.4, 0.7, 4.2], [-2.0, 0.8, 3.8]], tgt: [[2.4, 0.7, 1.2], [5.0, 0.7, 1.8]], fov: 34, dof: 1.6, focus: 0.5, cold: 0.5, bg: '#4a5878', exposure: 0.95, fadeIn: 0.8 },
-      { a: 13, b: 20, cam: [[-3.4, 1.3, 0.4], [-2.6, 1.1, 1.0]], tgt: [[0.4, 0.8, 3.4], [0.3, 0.8, 3.6]], fov: 36, dof: 1.2, focus: 0.5, radial: 1, bg: '#8a8088', exposure: 1.0, fadeIn: 1.2, fog: ['#8a8088', 0.06] },
+      { a: 13, b: 20, cam: [[1.8, 2.1, 0.5], [1.4, 1.9, 1.0]], tgt: [[-0.4, 0.2, 4.8], [-0.5, 0.2, 5.0]], fov: 36, dof: 1.2, focus: 0.5, radial: 1, bg: '#8a8088', exposure: 1.0, fadeIn: 1.2, fog: ['#8a8088', 0.06] },
       { a: 20, b: 28, cam: [[2.6, 2.0, -0.8], [3.6, 3.2, -3.6]], tgt: [[-1.0, 0.6, 2.3], [-0.8, 0.6, 2.0]], fov: 32, dof: 1.0, focus: 0.58, warm: 0.3, bg: '#c49a86', exposure: 1.05 },
     ],
     slugs: [[1.2, 6.2, 'THORNWICK', 'THE SUMMER AFTER THE ALPHA'], [13.4, 18.6, 'SIX YEARS LATER', 'AGE 12']],
@@ -278,8 +291,8 @@
     },
     shots: [
       { a: 0, b: 8, cam: [[7, 7, 12], [4, 5, 9]], tgt: [[0, 0.5, 2], [0, 0.6, 1.4]], fov: 30, dof: 1.0, focus: 0.55, cold: 0.6, bg: '#aebccc', exposure: 1.05, fog: ['#c8d2dc', 0.035] },
-      { a: 8, b: 15, cam: [[1.6, 1.2, 0.4], [1.4, 1.2, -0.6]], tgt: [[0, 0.8, 3.6], [0, 0.8, 2.4]], fov: 36, dof: 1.8, focus: 0.5, radial: 1, cold: 0.5, bg: '#aebccc', exposure: 1.0, fog: ['#c8d2dc', 0.05] },
-      { a: 15, b: 21, cam: [[0, 0.9, 3.2], [0, 2.4, 4.2]], tgt: [[0, 1.4, -3.6], [0, 1.2, -3.6]], fov: 32, dof: 0.8, focus: 0.5, cold: 0.4, bg: '#7e8ca0', exposure: 1.0, fog: ['#a8b4c4', 0.04] },
+      { a: 8, b: 15, cam: [[2.3, 1.35, 0.2], [2.1, 1.35, -0.9]], tgt: [[0, 0.8, 3.4], [0, 0.8, 2.2]], fov: 36, dof: 1.8, focus: 0.5, radial: 1, cold: 0.5, bg: '#aebccc', exposure: 1.0, fog: ['#c8d2dc', 0.05] },
+      { a: 15, b: 21, cam: [[1.9, 2.3, 3.6], [2.4, 3.2, 4.8]], tgt: [[0, 1.0, -2.8], [0, 0.9, -3.0]], fov: 32, dof: 0.8, focus: 0.5, cold: 0.4, bg: '#7e8ca0', exposure: 1.0, fog: ['#a8b4c4', 0.04] },
       { a: 21, b: 27, cam: [[-6, 5, 7], [-8, 7, 10]], tgt: [[0, 0.8, -2], [0, 0.8, -2]], fov: 30, dof: 0.9, focus: 0.56, cold: 0.5, bg: '#7e8ca0', exposure: 1.0, fog: ['#a8b4c4', 0.03] },
     ],
     slugs: [[1.2, 6.6, 'THE NORTH ROAD', 'THREE DAYS FROM THORNWICK']],
@@ -338,9 +351,9 @@
     },
     shots: [
       { a: 0, b: 9, cam: [[2.8, 1.3, 4.8], [2.0, 1.1, 3.8]], tgt: [[-0.3, 0.6, 0.4], [-0.2, 0.6, 0.3]], fov: 32, dof: 1.6, focus: 0.5, radial: 1, cold: 0.6, bg: '#b8c4d2', exposure: 1.0, fog: ['#c8d2dc', 0.06] },
-      { a: 9, b: 14, cam: [[60 + 2, 1.0, 9], [60 + 1, 5.5, 12]], tgt: [[60, 2.2, -1.6], [60, 1.6, -1.6]], fov: 34, dof: 0.6, focus: 0.5, warm: 0.4, bg: '#5a3a48', exposure: 1.45, fadeIn: 1.0, fog: ['#3a2430', 0.03] },
+      { a: 9, b: 14, cam: [[60 + 3.2, 2.4, 12], [60 + 2.4, 4.6, 13.5]], tgt: [[60, 0.5, 1.4], [60, 0.4, 1.4]], fov: 34, dof: 0.6, focus: 0.5, warm: 0.4, bg: '#5a3a48', exposure: 1.45, fadeIn: 1.0, fog: ['#3a2430', 0.03] },
       { a: 14, b: 21, cam: [[60 + 0.8, 1.2, 6.2], [60 + 0.2, 1.1, 5.4]], tgt: [[60 - 2.0, 0.8, 2.8], [60 - 2.2, 0.8, 2.8]], fov: 34, dof: 1.4, focus: 0.5, radial: 1, warm: 0.4, bg: '#5a3a48', exposure: 1.45, fog: ['#3a2430', 0.03] },
-      { a: 21, b: 29, cam: [[60 + 1, 7, 10], [60 + 2, 9, 13]], tgt: [[60, 1.2, -1.0], [60, 1.0, -1.0]], fov: 32, dof: 0.8, focus: 0.55, warm: 0.3, bg: '#3e2a36', exposure: 1.5, fog: ['#3a2430', 0.025] },
+      { a: 21, b: 29, cam: [[60 + 1, 7, 10], [60 + 2, 9, 13]], tgt: [[60, 0.8, 0.6], [60, 0.6, 0.4]], fov: 32, dof: 0.8, focus: 0.55, warm: 0.3, bg: '#3e2a36', exposure: 1.5, fog: ['#3a2430', 0.025] },
     ],
     slugs: [[9.4, 13.8, 'THREE YEARS LATER', 'OSTREL · SEAT OF THE ORDER']],
     subs: [
@@ -397,7 +410,7 @@
     },
     shots: [
       { a: 0, b: 8, cam: [[-6, 4, 7], [-4.4, 2.6, 5]], tgt: [[1.4, 0.8, -1], [2.0, 1.0, -1.2]], fov: 32, dof: 1.0, focus: 0.55, bg: '#8a807a', exposure: 1.05, fog: ['#8a807a', 0.05] },
-      { a: 8, b: 15, cam: [[1.6, 1.9, -1.8], [1.2, 1.8, -2.6]], tgt: [[0, 0.6, 2.6], [0, 0.6, 1.4]], fov: 36, dof: 1.8, focus: 0.5, radial: 1, bg: '#8a807a', exposure: 1.0, fog: ['#8a807a', 0.06] },
+      { a: 8, b: 15, cam: [[-1.5, 1.9, -1.8], [-1.2, 1.8, -2.6]], tgt: [[0, 0.6, 2.6], [0, 0.6, 1.4]], fov: 36, dof: 1.8, focus: 0.5, radial: 1, bg: '#8a807a', exposure: 1.0, fog: ['#8a807a', 0.06] },
       { a: 15, b: 21, cam: [[3, 1.8, -40 + 5], [1.8, 1.4, -40 + 3.6]], tgt: [[0, 0.6, -40], [0.4, 0.7, -40 + 0.4]], fov: 32, dof: 1.2, focus: 0.52, warm: 0.5, bg: '#5a4a44', exposure: 1.0, fadeIn: 0.8, fog: ['#5a4a44', 0.05] },
       { a: 21, b: 27, cam: [[6, 5, 8], [8, 7, 11]], tgt: [[1, 0.8, -1], [1, 0.8, -1]], fov: 30, dof: 0.9, focus: 0.56, bg: '#7a706a', exposure: 1.0, fadeIn: 0.6, fog: ['#7a706a', 0.04] },
     ],
@@ -422,7 +435,7 @@
       river(land, -7, 7, 1.4, 1.0, '#3a3a52');
       H.box(land, 1.2, 0.12, 1.5, PAL.timber, [0, 0.16, 1.4], 0.03);
       for (const sx of [-0.56, 0.56]) H.box(land, 0.06, 0.3, 1.5, PAL.timber, [sx, 0.32, 1.4], 0.02);
-      trees(land, [[-5, 3.6, 1.6], [-3, 4.2, 1.7], [-1, 4.4, 1.5], [1.2, 4.2, 1.8], [3.2, 4.4, 1.6], [5.4, 3.8, 1.5]], 'fir', '#1a1620');
+      trees(land, [[-5, 3.6, 1.6], [-3, 4.2, 1.7], [-1, 4.4, 1.5], [1.2, 4.2, 1.8], [3.2, 4.4, 1.6], [5.4, 3.8, 1.5]], 'fir', '#3a2830');
       s.wardens = [];
       for (let i = 0; i < 6; i++) { const a = actor(LOOK.warden, 1.0, [-3 + i * 1.2, 6.5], Math.PI, (c) => ({ held: 'iron' })); a.light = pointLight(root, '#ff8a3a', 0, 3, [0, 0.8, 0]); s.wardens.push(a); }
       s.mira = actor(LOOK.miraAdult, 1.0, [0.3, 1.2], 0, () => ({ held: 'iron' }));
@@ -436,8 +449,8 @@
       s.embers(tt);
     },
     shots: [
-      { a: 0, b: 7, cam: [[-5, 4, -6], [-3.6, 3, -4.6]], tgt: [[0, 0.6, 1.5], [0, 0.6, 2.0]], fov: 32, dof: 0.9, focus: 0.55, bg: '#5a1a22', exposure: 1.1, fadeIn: 1.0, fog: ['#3a1018', 0.04] },
-      { a: 7, b: 13, cam: [[1.8, 0.7, 1.8], [1.2, 0.8, 2.4]], tgt: [[-0.4, 0.8, 5.6], [-0.4, 0.8, 4.6]], fov: 34, dof: 1.6, focus: 0.5, radial: 1, bg: '#3a1018', exposure: 1.05, fog: ['#3a1018', 0.05] },
+      { a: 0, b: 7, cam: [[-5, 3.6, -1.0], [-3.8, 2.8, -0.4]], tgt: [[0.5, 0.6, 3.6], [0.5, 0.6, 3.9]], fov: 32, dof: 0.9, focus: 0.55, bg: '#5a1a22', exposure: 1.35, fadeIn: 1.0, fog: ['#3a1018', 0.04] },
+      { a: 7, b: 13, cam: [[1.8, 0.7, 1.8], [1.2, 0.8, 2.4]], tgt: [[-0.4, 0.8, 5.6], [-0.4, 0.8, 4.6]], fov: 34, dof: 1.6, focus: 0.5, radial: 1, bg: '#3a1018', exposure: 1.3, fog: ['#3a1018', 0.05] },
       { a: 13, b: 20, cam: [[1.6, 1.2, -2.2], [1.2, 1.1, -1.6]], tgt: [[-0.1, 0.8, 1.6], [-0.1, 0.85, 1.8]], fov: 36, dof: 1.0, focus: 0.5, radial: 1, bg: '#5a1a22', exposure: 1.35, fog: ['#3a1018', 0.04] },
       { a: 20, b: 27, cam: [[6, 4, -6], [8, 6, -9]], tgt: [[0, 0.8, 2], [0, 0.8, 2]], fov: 30, dof: 0.8, focus: 0.56, bg: '#5a1a22', exposure: 1.1, fog: ['#3a1018', 0.03] },
     ],
@@ -517,7 +530,7 @@
       s.petals(tt);
     },
     shots: [
-      { a: 0, b: 9.6, cam: [[3.0, 1.2, 4.8], [2.6, 1.3, 4.2]], tgt: [[0.2, 1.1, -1], [0.0, 1.2, -1.6]], fov: 38, dof: 1.4, focus: 0.45, radial: 1, warm: 0.5, bg: '#f2d6b0', exposure: 1.05, fadeIn: 1.6 },
+      { a: 0, b: 9.6, cam: [[1.9, 1.0, -0.9], [1.75, 1.0, -0.65]], tgt: [[0.6, 0.95, 2.2], [0.6, 1.0, 2.3]], fov: 38, dof: 1.4, focus: 0.45, radial: 1, warm: 0.5, bg: '#f2d6b0', exposure: 1.05, fadeIn: 1.6 },
       { a: 9.6, b: 17.8, cam: [[-2.6, 1.2, 4.0], [-2.0, 1.2, 3.6]], tgt: [[0.2, 0.8, 1.4], [0.3, 0.8, 1.6]], fov: 34, dof: 1.4, focus: 0.5, radial: 1, warm: 0.5, bg: '#f2d6b0', exposure: 1.05 },
       { a: 17.8, b: 26, cam: [[-6, 4.4, 9], [-8, 6.5, 12]], tgt: [[0, 0.6, 0], [0, 0.6, 0]], fov: 30, dof: 0.9, focus: 0.56, warm: 0.6, bg: '#f2d6b0', exposure: 1.05 },
     ],
@@ -563,7 +576,19 @@
     if (d) d();
   }
   F.skip = function () { if (film) finish(); };
-  F.input = function () {};
+  // a tap moves to the next shot; Skip ends the whole film
+  F.input = function () {
+    if (!film) return;
+    const nx = film.shots.map(sh => sh.a).filter(a => a > t + 0.05).sort((a, b) => a - b)[0];
+    const end = film.card ? film.card.a : film.len;
+    if (nx == null || nx >= film.len) { if (t < end - 0.05 && film.card) { jumpTo(end); } else finish(); return; }
+    jumpTo(nx);
+  };
+  function jumpTo(tt) {
+    if (AB.Audio) AB.Audio.stopVoice();
+    t = tt; film.subs.forEach(sb => { if (sb[0] < tt - 0.01) cues['v' + sb[3]] = true; });
+    if (film.card && tt > film.card.a + 0.01) cues.card = true;
+  }
   F.active = () => !!film;
   F._len = () => film ? film.len : 0;
   F._seek = function (tt) { t = tt; cues = {}; film && film.subs.forEach(s => { if (s[0] < tt) cues['v' + s[3]] = true; }); };
