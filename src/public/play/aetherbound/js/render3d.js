@@ -28,7 +28,7 @@
     return best;
   }
   const waterMirror = { tMirror: { value: null }, uMirrorMatrix: { value: null } }; // matrix is created once THREE is loaded
-  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
+  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), pets = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
   const cam = { x: 0, z: 0, init: false };
   let lastCut = { x: 1e9, z: 1e9 };
   const ZONE_PAL = {
@@ -75,7 +75,7 @@
     const old = cv; cv = document.createElement('canvas'); cv.id = 'gl'; cv.setAttribute('aria-hidden', 'true');
     const game = document.getElementById('game'); game.parentNode.insertBefore(cv, game);
     if (old) { try { S && S.renderer.dispose(); S && S.renderer.forceContextLoss(); } catch (e) {} old.remove(); }
-    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
+    npcs.clear(); pets.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
     const [w, h] = size(); lastAspect = innerWidth / innerHeight;
     const style = {
       id: 'aetherbound-live', duration: 1e9, fonts: [A.FONT],
@@ -112,7 +112,7 @@
     S.mirrors.forEach(m => { try { m.rt && m.rt.dispose(); } catch (e) {} });
     S.mirrors = []; S.skyLights = []; S.softLights = [];
     if (worldRoot) { scene.remove(worldRoot); disposeGroup(worldRoot); worldRoot = null; }
-    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
+    npcs.clear(); pets.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
     houses = []; caches = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; life = null; fire = null; wellWater = null; herbMesh = null; herbSig = '';
     lastCut = { x: 1e9, z: 1e9 }; cam.init = false;
     makeWorld();
@@ -981,7 +981,7 @@
         ax = vx * k; az = 1 + (vz - 1) * k; dist = far + (30 - far) * k; el = 64 - 26 * k; yaw = -48 + 36 * k;
         R.viewShift = null;
       }
-      [kay.g].forEach(o => o.visible = false); npcs.forEach(m => m.g.visible = false); foes.forEach(m => m.g.visible = false);
+      [kay.g].forEach(o => o.visible = false); npcs.forEach(m => m.g.visible = false); pets.forEach(m => m.g.visible = false); foes.forEach(m => m.g.visible = false);
       if (woods) woods.cut(0, -999, 0); lastCut = { x: 1e9, z: 1e9 };
     } else {
       const p = G.player;
@@ -1058,6 +1058,19 @@
     // villagers
     npcs.forEach((m, n) => { if (!G.npcs.includes(n)) { land.remove(m.g); disposeTree(m.g); npcs.delete(n); } });
     G.npcs.forEach(n => { const m = npcModel(n); m.g.visible = n.visible !== false; m.g.position.set(wx(n.x), gy(n.x, n.y), wz(n.y)); const a = Math.atan2(p.y - n.y, p.x - n.x); m.g.rotation.set(0, Math.PI / 2 - a, 0); });
+    // village pets (js/pets.js): a bare anchor per animal carries its pixel sprite
+    { const list = AB.Pets ? AB.Pets.list : [];
+      pets.forEach((m, q) => { if (!list.includes(q)) { land.remove(m.g); pets.delete(q); } });
+      list.forEach(q => {
+        let m = pets.get(q);
+        if (!m) {
+          const g = new THREE.Group(); land.add(g); m = { g }; pets.set(q, m);
+          spriteOf(g, q.kind, q.look, 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0,
+            pose: q.mode === 'happy' ? 'happy' : q.moving ? 'walk' : q.mode === 'sit' ? 'sit' : 'idle',
+            frame: q.mode === 'happy' ? Math.floor(t * 10) % 4 : q.moving ? Math.floor(wph * 8) % 8 : Math.floor((t + q.t * 0.1) * 4) % 8 }), (g) => -g.rotation.y);
+        }
+        m.g.visible = true; m.g.position.set(wx(q.x), gy(q.x, q.y), wz(q.y)); m.g.rotation.set(0, -q.face, 0);
+      }); }
     // enemies
     foes.forEach((m, e) => { if (!G.enemies.includes(e)) { land.remove(m.g); disposeTree(m.g); foes.delete(e); } });
     G.enemies.forEach(e => {

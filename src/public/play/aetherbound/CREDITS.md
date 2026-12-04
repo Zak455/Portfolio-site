@@ -47,3 +47,9 @@ icons are used. The fonts are unchanged: Almendra for titles, bold upright Lora 
 This pack is **not CC0**. The QAL lets the models be used inside a game, free and with no credit required, but
 they must not be passed on as assets by themselves. The kit ships no animation clips, so the game moves each
 model's own skeleton in code: idle, walk, club swing or cast, and flinch.
+
+## Village pets
+
+The dogs and cats in the towns are not from a pack. None of the CC0 kits has a dog or a cat, so they are drawn
+in code as pixel sprites in the game's own style (`js/sprites.js`, `js/pets.js`), like the wolves and slimes.
+Petting one plays the game's existing interface sounds.

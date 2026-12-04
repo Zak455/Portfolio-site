@@ -72,9 +72,9 @@
     bob: [1, 1, 0, -1, 1, 1, 0, -1], arm: [-3, -2, 0, 2, 3, 2, 0, -2],
   };
   // frames per cycle, shared with render3d so every caller loops the same counts
-  SP.FR = { walk: 8, idle: 16, act: 8, slime: 8, wolf: 8, stag: 8, wisp: 16 };
+  SP.FR = { walk: 8, idle: 16, act: 8, slime: 8, wolf: 8, stag: 8, wisp: 16, dog: 8, cat: 8 };
   // how far (in sprite heights) a character travels per walk cycle, so feet plant instead of sliding
-  SP.STRIDE = { person: 1.15, slime: 1.1, wolf: 1.9, stag: 1.2, wisp: 1 };
+  SP.STRIDE = { person: 1.15, slime: 1.1, wolf: 1.9, stag: 1.2, wisp: 1, dog: 1.6, cat: 1.5 };
   const STEEL = ramp('#a3acb6'), GOLD = '#d8b45a', BLUSH = '#e99a8c', MOUTH = '#8a4a3a', RIB = '#e0587a';
 
   function drawPerson(c, look, st) {
@@ -642,12 +642,101 @@
     for (let i = 0; i < 3; i++) { const k = ((run ? gf * 2 : idf) + i * 5) % 16, sx = 26 + Math.round(Math.sin(k * 0.8 + i) * 2), sy = 18 + lift - k; if (sy > 1 && k > 1) P(sx, sy, k < 8 ? 2 : 1, 1, k < 6 ? '#b48ae0' : '#7a5a9a'); }
   }
 
+  // ------------------------------------------------------------------ village dog, side view facing right (32 x 24 px)
+  // pose: 'idle' (stands, slow wag, ear twitch, blink), 'walk' (8 frame trot), 'sit', 'happy' (sits up, eyes shut,
+  // tongue out, tail going like mad, a little bounce). look: { body, light, ear, spot }
+  function drawDog(c, look, st) {
+    const g = c.ctx, w = 32, h = 24; g.clearRect(0, 0, w, h);
+    const { P, line, ell } = pen(g);
+    const B = ramp(look.body || '#b07a48'), L = ramp(look.light || '#f0dcc0'), Ec = look.ear || css(mix(hex(look.body || '#b07a48'), INK, 0.35));
+    const f = st.frame | 0, pose = st.pose || 'idle', walk = pose === 'walk', sit = pose === 'sit' || pose === 'happy', happy = pose === 'happy';
+    const GY = 22, ph = (f % 8) / 8 * Math.PI * 2;
+    const bob = walk ? -Math.round(Math.abs(Math.sin(ph))) : happy ? -(f % 2) : 0;
+    const wag = happy ? [3, -3][f % 2] : walk ? Math.round(Math.sin(ph * 2) * 2) : [0, 1, 2, 1, 0, -1, -2, -1][f % 8] >> (pose === 'idle' ? 0 : 1);
+    if (!sit) {
+      // tail, far legs, body, near legs
+      line(7, 12 + bob, 4, 8 + bob - wag, B[1], 2); P(3, 7 + bob - wag, 2, 2, L[1]);
+      const sw = (o) => walk ? Math.round(Math.sin(ph + o) * 2) : 0, up = (o) => walk && Math.cos(ph + o) > 0.4 ? 1 : 0;
+      line(10, 16 + bob, 10 + sw(Math.PI), GY - up(Math.PI), B[0], 2); line(20, 16 + bob, 20 + sw(0.4), GY - up(0.4), B[0], 2);
+      ell(9, 14 + bob, 4, 4, B[1]); ell(15, 14 + bob, 8, 4, B[1]); ell(21, 14 + bob, 4, 4, B[1]);
+      P(8, 10 + bob, 12, 1, B[2]); ell(20, 16 + bob, 3, 2, L[1]); P(11, 17 + bob, 8, 1, L[0]);
+      if (look.spot) { ell(13, 12 + bob, 3, 2, look.spot); }
+      line(8, 16 + bob, 8 + sw(0), GY - up(0), B[1], 2); line(18, 16 + bob, 18 + sw(Math.PI + 0.4), GY - up(Math.PI + 0.4), B[1], 2);
+      P(7 + sw(0), GY, 3, 1, B[0]); P(17 + sw(Math.PI + 0.4), GY, 3, 1, B[0]);
+      // head
+      const hx = 24, hy = 9 + bob;
+      line(20, 12 + bob, hx, hy + 1, B[1], 4);
+      ell(hx, hy, 4, 3, B[1]); P(hx + 2, hy, 5, 3, B[1]); P(hx + 2, hy + 2, 5, 1, L[1]); P(hx - 2, hy - 3, 4, 1, B[2]); P(hx + 6, hy, 2, 2, '#1d2530');
+      const tw = pose === 'idle' && f % 8 === 5 ? 1 : 0;
+      P(hx - 3, hy - 2 + tw, 2, 5, Ec); P(hx - 2, hy - 3 + tw, 2, 1, Ec);
+      if (pose === 'idle' && f % 8 === 7) P(hx + 1, hy - 1, 2, 1, '#1d2530'); else { P(hx + 1, hy - 2, 2, 2, '#1d2530'); P(hx + 1, hy - 2, 1, 1, '#ffffff'); }
+      if (walk && f % 4 < 2) P(hx + 3, hy + 3, 2, 2, '#e07a8a');
+    } else {
+      // sitting: haunch down, chest up, front legs straight; happy bounces and wags
+      line(6, 18 + bob, 2, 16 + bob - wag, B[1], 2); P(1, 15 + bob - wag, 2, 2, L[1]);
+      ell(10, 17 + bob, 5, 4, B[1]); ell(15, 13 + bob, 4, 5, B[1]); ell(16, 14 + bob, 2, 3, L[1]); P(9, 13 + bob, 3, 1, B[2]);
+      if (look.spot) ell(10, 15 + bob, 2, 2, look.spot);
+      line(15, 17 + bob, 15, GY, B[0], 2); line(18, 16 + bob, 18, GY, B[1], 2); P(17, GY, 3, 1, B[0]); P(7, GY - 1, 5, 2, B[0]);
+      const hx = 19, hy = 6 + bob - (happy ? 1 : 0);
+      ell(hx, hy, 4, 3, B[1]); P(hx + 2, hy + (happy ? -1 : 0), 5, 3, B[1]); P(hx + 2, hy + 2 + (happy ? -1 : 0), 5, 1, L[1]); P(hx + 6, hy + (happy ? -1 : 0), 2, 2, '#1d2530');
+      P(hx - 2, hy - 3, 4, 1, B[2]);
+      const flop = happy ? f % 2 : 0;
+      P(hx - 3, hy - 2 - flop, 2, 5, Ec); P(hx - 2, hy - 3 - flop, 2, 1, Ec);
+      if (happy) { P(hx, hy - 2, 1, 1, '#1d2530'); P(hx + 1, hy - 3, 1, 1, '#1d2530'); P(hx + 2, hy - 2, 1, 1, '#1d2530'); P(hx + 3, hy + 2, 2, 3, '#e07a8a'); P(hx - 1, hy, 2, 1, BLUSH); }
+      else { P(hx + 1, hy - 2, 2, 2, '#1d2530'); P(hx + 1, hy - 2, 1, 1, '#ffffff'); }
+    }
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.6)');
+    outline(g, w, h);
+  }
+
+  // ------------------------------------------------------------------ village cat, side view facing right (24 x 18 px)
+  // pose: 'idle' (stands, tail sways, blink), 'walk' (8 frame prowl), 'sit' (tail curled round its feet),
+  // 'happy' (sits, eyes shut, tail straight up with a twitching tip, purring shiver). look: { body, stripe, light }
+  function drawCat(c, look, st) {
+    const g = c.ctx, w = 24, h = 18; g.clearRect(0, 0, w, h);
+    const { P, line, ell } = pen(g);
+    const B = ramp(look.body || '#d8894a'), L = ramp(look.light || '#f4e4cc'), S = look.stripe || null;
+    const f = st.frame | 0, pose = st.pose || 'idle', walk = pose === 'walk', sit = pose === 'sit' || pose === 'happy', happy = pose === 'happy';
+    const GY = 17, ph = (f % 8) / 8 * Math.PI * 2, purr = happy ? f % 2 : 0;
+    if (!sit) {
+      const sway = walk ? Math.round(Math.sin(ph) * 1) : [0, 0, 1, 1, 1, 0, 0, -1][f % 8];
+      line(5, 10, 3, 6 + sway, B[1], 2); line(3, 6 + sway, 4, 2 + sway, B[1], 2); P(4, 1 + sway, 2, 1, S || B[0]);
+      const sw = (o) => walk ? Math.round(Math.sin(ph + o) * 1.6) : 0;
+      line(7, 12, 7 + sw(Math.PI), GY - 1, B[0], 1); line(15, 12, 15 + sw(0.5), GY - 1, B[0], 1);
+      ell(11, 11, 6, 3, B[1]); P(6, 8, 10, 1, B[2]); P(8, 13, 7, 1, L[1]);
+      if (S) for (const x of [8, 11, 14]) P(x, 8, 1, 3, S);
+      line(6, 12, 6 + sw(0), GY - 1, B[1], 2); line(14, 12, 14 + sw(Math.PI + 0.5), GY - 1, B[1], 2);
+      const hx = 18, hy = 7;
+      ell(hx, hy, 3, 3, B[1]); P(hx + 2, hy + 1, 2, 2, L[1]); P(hx + 3, hy, 1, 1, '#e08a9a');
+      P(hx - 2, hy - 4, 2, 2, B[1]); P(hx - 2, hy - 5, 1, 1, B[1]); P(hx + 1, hy - 4, 2, 2, B[1]); P(hx + 2, hy - 5, 1, 1, B[1]); P(hx - 1, hy - 3, 1, 1, '#e08a9a');
+      if (S) P(hx - 1, hy - 2, 3, 1, S);
+      if (!walk && f % 8 === 7) P(hx, hy, 2, 1, '#1d2530'); else { P(hx, hy - 1, 2, 2, '#9ad86a'); P(hx + 1, hy - 1, 1, 2, '#1d2530'); }
+    } else {
+      const x0 = purr;
+      if (happy) { const tip = f % 4 < 2 ? 1 : 0; line(6 + x0, 14, 4 + x0, 6, B[1], 2); line(4 + x0, 6, 4 + x0, 2, B[1], 2); P(5 + x0, 1 - tip, 2, 1, S || B[0]); }
+      else { line(6, 16, 12, 16, B[1], 2); P(13, 15, 2, 1, S || B[0]); }
+      ell(9 + x0, 12, 4, 5, B[1]); ell(11 + x0, 12, 2, 3, L[1]); P(6 + x0, 8, 3, 1, B[2]);
+      if (S) for (const y of [10, 13]) P(6 + x0, y, 3, 1, S);
+      line(11 + x0, 14, 11 + x0, GY - 1, B[1], 2); P(7 + x0, GY - 1, 4, 1, B[0]);
+      const hx = 13 + x0, hy = 5;
+      ell(hx, hy, 3, 3, B[1]); P(hx + 2, hy + 1, 2, 2, L[1]); P(hx + 3, hy, 1, 1, '#e08a9a');
+      P(hx - 2, hy - 4, 2, 2, B[1]); P(hx - 2, hy - 5, 1, 1, B[1]); P(hx + 1, hy - 4, 2, 2, B[1]); P(hx + 2, hy - 5, 1, 1, B[1]); P(hx - 1, hy - 3, 1, 1, '#e08a9a');
+      if (S) P(hx - 1, hy - 2, 3, 1, S);
+      if (happy) { P(hx - 1, hy - 1, 1, 1, '#1d2530'); P(hx, hy - 2, 1, 1, '#1d2530'); P(hx + 1, hy - 1, 1, 1, '#1d2530'); P(hx - 2, hy + 1, 2, 1, BLUSH); }
+      else if (f % 8 === 7) P(hx, hy, 2, 1, '#1d2530'); else { P(hx, hy - 1, 2, 2, '#9ad86a'); P(hx + 1, hy - 1, 1, 2, '#1d2530'); }
+    }
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.6)');
+    outline(g, w, h);
+  }
+
   const KINDS = {
     person: { pw: PW, ph: PH, w: 0.72, h: 1.08, draw: drawPerson },
     slime: { pw: 32, ph: 24, w: 0.78, h: 0.6, draw: drawSlime },
     wolf: { pw: 52, ph: 34, w: 1.3, h: 0.84, draw: drawWolf },
     wisp: { pw: 26, ph: 26, w: 0.8, h: 0.8, draw: drawWisp },
     stag: { pw: 48, ph: 44, w: 1.65, h: 1.5, draw: drawStag },
+    dog: { pw: 32, ph: 24, w: 0.8, h: 0.6, draw: drawDog },
+    cat: { pw: 24, ph: 18, w: 0.6, h: 0.45, draw: drawCat },
   };
 
   // SP.make(THREE, kind, look, scale) -> { mesh, set(state) }
