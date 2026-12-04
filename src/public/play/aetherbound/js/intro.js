@@ -6,13 +6,13 @@
   const st3 = {};
   // [start, end, text, voice file]. Ends cover the recorded line length.
   const subs = [
-    [0.8, 6.4, 'Thirty-four years old. Same rain, same street, same excuses.', 'n01'],
-    [7.0, 11.1, 'My mother kept calling. I kept meaning to call back.', 'n02'],
+    [0.8, 6.95, 'Thirty-four years old. Same rain, same street, same excuses.', 'n01'],
+    [7.0, 11.7, 'My mother kept calling. I kept meaning to call back.', 'n02'],
     [12.2, 17.6, 'A kid on the crossing. Headlights. I moved before I thought.', 'n03'],
-    [23.0, 27.2, 'So this is what dying looks like. A filing system.', 'n04'],
+    [23.0, 27.6, 'So this is what dying looks like. A filing system.', 'n04'],
     [29.0, 33.7, 'My page was almost empty. I had wasted all of it.', 'n05'],
-    [36.6, 42.5, 'Warm. Loud. Someone was crying, and I realised it was me.', 'n06'],
-    [42.9, 47.9, 'A woman sang words I did not know. One of them was my new name.', 'n07'],
+    [36.6, 42.85, 'Warm. Loud. Someone was crying, and I realised it was me.', 'n06'],
+    [42.9, 48.1, 'A woman sang words I did not know. One of them was my new name.', 'n07'],
   ];
   const notes = [
     [2.0, 'Mom', 'Are you eating okay?'],
