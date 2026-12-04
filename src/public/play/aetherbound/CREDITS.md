@@ -25,3 +25,15 @@ material is drawn through the game's pixel shader.
 
 Roofs and stone walls take the zone's own colour: their texture is turned grey in game and then tinted. The lit
 window panes and doorways are still the game's own, set into the kit's openings.
+
+## Interface (`ui/`)
+
+| Pack | Author | Licence | Used for |
+|---|---|---|---|
+| Fantasy UI Borders | Kenney (https://kenney.nl) | CC0 1.0 | gold panel frames on the menus, HUD, dialogue box and Ledger, and the title divider |
+| Rune Pack | Kenney (https://kenney.nl) | CC0 1.0 | the rune crests on the title and pause cards |
+| UI Pack: RPG Expansion | Kenney (https://kenney.nl) | CC0 1.0 | health, mana and experience bars |
+| UI Pack: Adventure | Kenney (https://kenney.nl) | CC0 1.0 | buttons, the dialogue name plate and the minimap ring |
+
+The border pieces are recoloured gold and the plain buttons darkened to sit on the game's dark plates. No Kenney
+icons are used. The fonts are unchanged: Almendra for titles, bold upright Lora for text.

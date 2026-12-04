@@ -445,6 +445,41 @@ body.unwritten .bar#barHp i{background:linear-gradient(#e8c572,var(--gold))}
 #endStats b{color:#ff6a70;text-shadow:0 2px 0 #000}#endStats span{color:#d9cba8;font-size:12px}
 #end .small{color:#f4ecd8;font-size:14px}#end .small b{color:var(--gold)}
 #btnSkip{font-size:15px;padding:10px 18px;min-height:44px;background:rgba(12,9,14,.85);color:#fffaf0;border:1px solid var(--gold);border-radius:6px}
+/* ===== Kenney UI skin (CC0): gold fantasy borders, rune crests, RPG bars, adventure buttons and minimap ring ===== */
+.frame,#dialogue,.lw{border-color:transparent;border-radius:3px}
+.frame::after{display:none}
+.frame::before,#dialogue::after,.lw::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:0;background:none;
+  border-style:solid;border-width:0;border-image:url(ui/frame-hud.png) 12 / 24px stretch;image-rendering:pixelated}
+#title .tcard::before,#pause .pcard::before,#chapters .chcard::before,#devAuth .devcard::before{border-image-source:url(ui/frame-ornate.png)}
+#dialogue::after{border-image-source:url(ui/frame-dialogue.png)}
+.lw{position:relative}.lw::before{border-image-source:url(ui/frame-ornate.png)}
+.hud-tl.frame::before{border-image-width:16px}
+/* rune crests */
+#title .crest{background:url(ui/rune-crest.png) center/50px 56px no-repeat;image-rendering:pixelated}
+#title .crest *{display:none}
+#pause .tag::before{content:"";display:block;width:40px;height:45px;margin:0 auto 8px;background:url(ui/rune-pause.png) center/40px 45px no-repeat}
+#title h1::after,#pause h2::after{content:"";display:block;width:192px;height:18px;margin:12px auto -4px;background:url(ui/divider.png) center/192px 18px no-repeat;image-rendering:pixelated}
+#pause h2::after{width:144px;background-size:144px 14px;height:14px;margin-top:8px}
+/* buttons: adventure pack plates */
+.btn{background:none;border:0;border-radius:0;border-image:url(ui/button-red.png) 16 fill / 8px stretch;box-shadow:none;text-shadow:0 1px 0 rgba(80,10,16,.6)}
+.btn:hover,.btn:focus-visible{background:none;filter:brightness(1.12)}
+.btn:active{transform:translateY(1px);filter:brightness(.95)}
+.btn.ghost{background:none;border:0;box-shadow:none;border-image:url(ui/button-dark.png) 16 fill / 8px stretch;color:var(--ink);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:none;filter:brightness(1.25)}
+.dev-toggle.on{background:none;filter:sepia(.6) brightness(1.2)}
+#btnSkip{background:none;border:0;border-image:url(ui/button-dark.png) 16 fill / 8px stretch}
+/* bars: RPG expansion pieces */
+.bar{background:none;box-shadow:none;border-radius:0;border-style:solid;border-width:0;border-image:url(ui/bar-back.png) 0 9 fill / 0 7px stretch;image-rendering:pixelated}
+.bar i{background:none;border-radius:0;border-style:solid;border-width:0;border-image:url(ui/bar-red.png) 0 9 fill / 0 7px stretch}
+#barMp{background:none}#barMp i{background:none;border-image-source:url(ui/bar-blue.png)}
+#barXp{background:none;border-image-width:0 3px}#barXp i{background:none;border-image-source:url(ui/bar-gold.png);border-image-width:0 3px}
+body.unwritten .bar#barHp i{background:none;border-image-source:url(ui/bar-gold.png)}
+/* minimap: adventure pack ring */
+.mapring{box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.mapring::after{content:"";position:absolute;inset:-6px;background:url(ui/minimap-ring.png) center/100% 100% no-repeat;pointer-events:none;z-index:1}
+.mapring .north{z-index:2}
+/* dialogue name plate */
+#dialogue .plate{background:none;box-shadow:none;border-radius:0;border-style:solid;border-width:0;border-image:url(ui/button-dark.png) 16 fill / 8px stretch;z-index:4;color:var(--gold)}
 /* One typeface everywhere: the title font (Zak, 2026-12-01) */
 *,*::before,*::after{font-family:Almendra,Georgia,serif!important}
 /* Readable text font for everything you read in a box (Zak, 2026-12-02): Lora, upright, no italics anywhere */
