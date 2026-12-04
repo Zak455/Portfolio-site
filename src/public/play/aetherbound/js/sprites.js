@@ -274,7 +274,8 @@
         if (pose === 'dash') { arm(sx, sy, 10, ty + 7, Bc[1]); fx.push(() => { [[ty + 1, 6], [ty + 6, 8], [ty + 11, 5], [oy + 5, 4], [FY - 2, 5]].forEach(([y, l], i) => { const o = (af * 2 + i * 3) % 5; P(o - 1, y, l - (o >> 1), 1, i % 2 ? '#e8f7ff' : '#bfe8ff'); }); P(4 - (af % 3), FY, 2, 1, '#d8ccb0'); P(1 - (af % 3), FY - 1, 2, 1, '#d8ccb0'); }); return; }
         if (crouch) { arm(sx, sy, 21, ty + 11, Bc[1]); return; }
         if (st.carry === 'baby') { arm(sx, sy, 21, ty + 6, Bc[1]); const Pk = ramp('#f2a7c0'); P(16, ty + 3, 8, 5, Pk[1]); P(16, ty + 3, 8, 1, Pk[2]); P(21, ty + 3, 3, 3, S[1]); return; }
-        if (st.carry === 'phone') { arm(sx, sy, 21, ty + 5, Bc[1]); P(21, ty + 2, 3, 5, '#2a2f3a'); P(22, ty + 3, 2, 3, '#d8efff'); return; }
+        if (st.carry === 'phone') { arm(sx, sy, 21, ty + 5, Bc[1]); P(21, ty + 2, 3, 5, '#2a2f3a'); P(22, ty + 3, 2, 3, '#eef8ff'); return; }
+        if (st.carry === 'umbrella') { arm(sx, sy, 21, ty + 3, Bc[1]); return; }
         if (look.staff) { arm(sx, sy, 22, ty + 6, Bc[1]); staff(23, ty + 6); return; }   // planted out in front, clear of the face
         const hx = sx + armSw, hy = ty + 8 - (Math.abs(armSw) >= 3 ? 1 : 0) - breath;
         arm(sx, sy, hx, hy, Bc[1]);
@@ -298,7 +299,8 @@
       if (pose === 'hurt') { both(4, ty + 3, 27, ty + 3); return; }
       if (crouch) { both(8, ty + 10, 23, ty + 10); return; }
       if (st.carry === 'baby' && front) { both(11, ty + 7, 20, ty + 7); const Pk = ramp('#f2a7c0'); P(11, ty + 4, 10, 5, Pk[1]); P(11, ty + 4, 10, 1, Pk[2]); P(11, ty + 8, 10, 1, Pk[0]); P(13, ty + 4, 4, 3, S[1]); return; }
-      if (st.carry === 'phone' && front) { both(14, ty + 7, 18, ty + 7); P(14, ty + 3, 4, 6, '#2a2f3a'); P(15, ty + 4, 2, 4, '#d8efff'); return; }
+      if (st.carry === 'phone' && front) { both(14, ty + 7, 18, ty + 7); P(14, ty + 3, 4, 6, '#2a2f3a'); P(15, ty + 4, 2, 4, '#eef8ff'); return; }
+      if (st.carry === 'umbrella') { arm(L[0], L[1], 8, ty + 9, Bc[back ? 1 : 0]); arm(R[0], R[1], 23, ty + 3, Bc[back ? 0 : 1]); return; }
       void mir;
       // arms swing against the legs: the forward hand comes in front of the body and rides up, the back one trails out
       const ls = back ? -armSw : armSw, rs = -ls;
@@ -661,9 +663,9 @@
               vec2 cell = floor(q * ${CELLS});
               float b = abB4(cell);
               float l = max(dot(outgoingLight, vec3(0.299, 0.587, 0.114)), 1e-4);
-              float sl = sqrt(l) * 8.0;
-              float lq = floor(sl + (b - 0.5) * 0.34 + 0.5) / 8.0;
-              float grain = 0.965 + 0.07 * fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+              float sl = sqrt(l) * 14.0;
+              float lq = floor(sl + (b - 0.5) * 0.12 + 0.5) / 14.0;
+              float grain = 1.0;
               outgoingLight *= clamp(lq * lq / l, 0.0, 3.0) * grain;
             }
             #include <opaque_fragment>`);

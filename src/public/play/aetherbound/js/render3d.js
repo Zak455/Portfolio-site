@@ -88,7 +88,7 @@
     tilt = S.addFilter(`uniform float focus, amt;
       void main(){
         float d = abs(vUv.y - focus);
-        float r = amt * smoothstep(0.07, 0.48, d) * 9.0 * res.y / 900.0;
+        float r = amt * smoothstep(0.22, 0.6, d) * 9.0 * res.y / 900.0;
         vec3 c = texture2D(tex, vUv).rgb;
         if (r < 0.35) { gl_FragColor = vec4(c, 1.0); return; }
         vec3 acc = c; float wt = 1.0;
@@ -1012,7 +1012,7 @@
     monoliths.forEach(m => m.fissure.emissiveIntensity = 1.6 + Math.sin(t * 3.2) * 0.8);
     // tilt-shift band sits on Kayden (or the village on the title)
     const f = R.project(R.mode === 'play' && G.player ? G.player.x : 22 * T, R.mode === 'play' && G.player ? G.player.y : 20 * T, 0.4);
-    tilt.uniforms.focus.value = 1 - f.y / innerHeight; tilt.uniforms.amt.value = R.mode === 'title' ? 1.2 : R.mode === 'reveal' ? 1.6 : 1;
+    tilt.uniforms.focus.value = 1 - f.y / innerHeight; tilt.uniforms.amt.value = R.mode === 'title' ? 0.5 : R.mode === 'reveal' ? 0.8 : 0.3;
     S.seek(0, 1);
   };
 

@@ -181,6 +181,8 @@
     gong: [['c-gong'], 0.6],
     searing: [['c-searing'], 0.5],
     underwater: [['c-underwater'], 0.6],
+    babycry: [['c-babycry'], 0.42],
+    lullaby: [['c-lullaby'], 0.5],
   };
   const bufs = {}, loading = {};
   function load(f) {
@@ -200,8 +202,15 @@
     const g = ctx.createGain(); g.gain.value = vol;
     s.connect(g); g.connect(master);
     s.start(ctx.currentTime + (delay || 0));
-    return true;
+    return { s, g };
   }
+  const live = {}; // last source per cue name, so long cinematic cues can be faded out
+  A.sfxStop = function (name, fade) {
+    const L = live[name]; if (!L || !ctx) return;
+    live[name] = null;
+    const t = ctx.currentTime, f = fade == null ? 0.6 : fade;
+    try { L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(0, t + f); L.s.stop(t + f + 0.05); } catch (e) {}
+  };
   const lastAt = {};
   A.sfx = function (name, vm) {
     if (vm != null && !(vm >= 0.03)) return;          // also drops NaN volumes from distance maths
@@ -213,7 +222,9 @@
     if (e) {
       const v = e[0][Math.floor(Math.random() * e[0].length)];
       const rate = /^(swing|hit|thud|chop|squelch|pick|splash|hurt|step|stepsnow|stepwood)$/.test(name) ? 0.93 + Math.random() * 0.14 : 1;
-      if (play(v, e[1] * (vm == null ? 1 : vm), 0, rate)) {
+      const src = play(v, e[1] * (vm == null ? 1 : vm), 0, rate);
+      if (src) {
+        live[name] = src;
         if (e[2]) play(e[2][0], e[2][1] * (vm == null ? 1 : vm), e[2][2] || 0);
         return;
       }

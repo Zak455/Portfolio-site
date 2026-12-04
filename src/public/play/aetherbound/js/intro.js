@@ -34,12 +34,16 @@
     I.cues = {};
   };
 
-  function cue(name, at, fn) { if (t >= at && !I.cues[name]) { I.cues[name] = true; fn(); } }
+  // cues passed over by a tap-to-next-scene jump are marked done without firing, so a jump never stacks sounds
+  let jumpT = -1;
+  function cue(name, at, fn) { if (t >= at && !I.cues[name]) { I.cues[name] = true; if (at >= jumpT - 0.01) fn(); } }
+  // scene starts (seconds) for tap-to-advance: street, his phone, the crossing, the void, his page, birth, the song, boot
+  const SCENES = [7, 12.2, 21.0, 29.0, 36.0, 42.6, 48.3];
 
   I.skip = function () {
     if (phase === 'boot' && !offerShown) { offerShown = true; birthOffer(); return; }
     if (phase === 'boot' || phase === 'montage') { if (AB.UI.offerOpen()) return; finish(); return; }
-    AB.Audio.stopVoice(); t = 48.3; phase = 'boot'; AB.Audio.ambience('void');
+    AB.Audio.stopVoice(); AB.Audio.sfxStop('lullaby', 0.4); AB.Audio.sfxStop('babycry', 0.3); t = 48.3; phase = 'boot'; AB.Audio.ambience('void');
   };
 
   function finish() {
@@ -61,6 +65,24 @@
   }
 
   I.input = function () {
+    // a tap moves to the next scene; Skip still jumps the whole opening
+    if (phase === 'city' || phase === 'void' || phase === 'birth') {
+      const nx = SCENES.find(a => a > t + 0.05);
+      if (nx != null) {
+        AB.Audio.stopVoice(); jumpT = nx; t = nx + 0.001;
+        AB.Audio.sfxStop('babycry', 0.3); if (nx >= 48.3) AB.Audio.sfxStop('lullaby', 0.4);
+        if (nx >= 48.3) { phase = 'boot'; AB.Audio.ambience('void'); AB.Audio.sfx('glitch'); }
+        else if (nx >= 36 && phase !== 'birth') { phase = 'birth'; AB.Audio.ambience(null); AB.Audio.sfx('gong'); }
+        else if (nx >= 21 && phase === 'city') { phase = 'void'; AB.Audio.ambienceCut && AB.Audio.ambienceCut(); AB.Audio.ambience('void'); AB.Audio.sfx('glitch'); }
+      }
+      return;
+    }
+    if (phase === 'montage' && !AB.UI.offerOpen()) {
+      const nx = Math.floor(montageT / BEAT + 1e-3) + 1;
+      AB.Audio.stopVoice();
+      if (nx >= 4) montageT = MONTAGE_END + 0.01; else montageT = nx * BEAT - 0.35;   // just before the beat so its voice and sting still fire
+      return;
+    }
     if (phase === 'boot' && waitFist && fistT < 0) {
       fistT = 0; AB.Audio.sfx('skill');
       AB.Ledger.skillXP('manaSense', 30, {});
@@ -87,7 +109,10 @@
       if (t > 36) { phase = 'birth'; AB.Audio.ambience(null); AB.Audio.sfx('gong'); }
     } else if (phase === 'birth') {
       if (Math.floor(t / 0.9) !== Math.floor((t - dt) / 0.9)) AB.Audio.sfx('heartbeat');
-      if (t > 48.3) { phase = 'boot'; AB.Audio.ambience('void'); AB.Audio.sfx('glitch'); }
+      cue('cry', 36.8, () => AB.Audio.sfx('babycry'));
+      // the lullaby is sung in an invented tongue; its last word, the new name, lands as n07 ends
+      cue('sing', 42.6, () => AB.Audio.sfx('lullaby'));
+      if (t > 48.3) { AB.Audio.sfxStop('lullaby', 1.2); phase = 'boot'; AB.Audio.ambience('void'); AB.Audio.sfx('glitch'); }
     } else if (phase === 'boot') {
       if (t > 53.8 && !waitFist) waitFist = true;
       if (fistT >= 0) { fistT += dt; if (fistT > 1.8 && !offerShown) { offerShown = true; birthOffer(); } }
@@ -234,7 +259,7 @@
       const k = Math.min(1, (lt - 6) / 2);
       ctx.globalAlpha = k; drawPage(ctx, w / 2, h * 0.42, 2.4, 0, 'ENTRY 2026-Δ-00', true); ctx.globalAlpha = 1;
     }
-    const lines = [[1.5, '[SUBJECT EXPIRED]'], [4.0, 'Cause: blunt trauma. Others recorded: 7.'], [8.0, 'Record review: 34 years. Mostly blank.'], [11.5, 'Opening new entry.']];
+    const lines = [[1.5, '[SUBJECT EXPIRED]'], [4.0, 'Cause: blunt trauma. Others recorded: 7.'], [8.0, 'Record review: 34 years. Mostly blank.'], [10.2, 'Soul carried across by the aether.'], [11.5, 'Binding to new entry: AETHERBOUND.']];
     ctx.textAlign = 'center';
     let y = h * 0.72;
     for (const [at, s] of lines) {
@@ -292,6 +317,7 @@
       '  LEVEL    1',
       '  HP 4/4   MANA 1/1',
       '  ORIGIN   Earthborn',
+      '  CLASS    AETHERBOUND',
       '  TRAIT    Ledger-Marked (no effect)',
       '  STATUS   Infant. Helpless. Watched.',
       '╚══════════════════════════════════════╝',
@@ -418,35 +444,45 @@
         ctx.fillStyle = late ? '#ff3b45' : '#fff4ec'; ctx.fillText(txt, x + 14 + jit, y + fs * 1.95);
         ctx.restore();
       }
-      // the phone: messages he never answers
+      // the phone: lock-screen notifications he never answers, big and clear like a real phone
       const pa = Math.min(fadeIn(t, 1.6, 2.4), 1 - fadeIn(t, 12.4, 13.2));
       if (pa > 0) {
-        const pw = Math.min(320, Math.max(220, w * 0.3)), x = w - pw - Math.max(16, w * 0.05);
-        let y = bh + Math.max(28, h * 0.06);
-        ctx.save(); ctx.globalAlpha = pa;
-        ctx.font = `700 14px Almendra, Georgia, serif`; ctx.textAlign = 'left';
-        ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
-        ctx.fillStyle = '#fffaf0'; ctx.fillText('23:47', x + 4, y); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a5f'; ctx.fillText('▮ 3%', x + pw - 4, y); ctx.textAlign = 'left';
-        y += 12;
+        const SANS = '-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif';
+        const fs = Math.round(Math.max(17, Math.min(26, w / 52))), pw = Math.min(w - 32, Math.max(300, Math.min(520, w * 0.38)));
+        const x = w > 700 ? w - pw - Math.max(16, w * 0.04) : (w - pw) / 2;
+        let y = bh + Math.max(24, h * 0.05);
+        ctx.save(); ctx.globalAlpha = pa; ctx.textAlign = 'left';
+        ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 6;
+        ctx.fillStyle = '#ffffff'; ctx.font = `600 ${Math.round(fs * 0.9)}px ${SANS}`; ctx.fillText('23:47', x + 6, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#ff453a'; ctx.fillText('3%', x + pw - 40, y);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; rr(ctx, x + pw - 34, y - fs * 0.62, 26, fs * 0.66, 3); ctx.stroke();
+        ctx.fillStyle = '#ff453a'; ctx.fillRect(x + pw - 31, y - fs * 0.62 + 3, 3, fs * 0.66 - 6);
+        ctx.textAlign = 'left'; y += fs * 0.7;
         for (const [at, who, msg] of notes) {
           if (t < at) continue;
-          const k = fadeIn(t, at, at + 0.35), nh = 62;
+          const k = fadeIn(t, at, at + 0.35), nh = Math.round(fs * 3.7), pad = Math.round(fs * 0.75), ic = Math.round(fs * 1.7);
           ctx.globalAlpha = pa * k;
-          const yy = y + (1 - k) * -10;
+          const yy = y + (1 - k) * -14;
+          ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 18;
+          ctx.fillStyle = 'rgba(236,238,244,0.92)'; rr(ctx, x, yy, pw, nh, fs * 0.95); ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.fillStyle = 'rgba(16,18,26,0.9)'; rr(ctx, x, yy, pw, nh, 14); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
-          ctx.fillStyle = who === 'System' ? '#ff5a5f' : '#7cc6ff'; ctx.beginPath(); ctx.arc(x + 20, yy + 21, 7, 0, 7); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.font = `800 15px Almendra, Georgia, serif`; ctx.fillText(who, x + 36, yy + 26);
-          ctx.fillStyle = '#e9edf5'; ctx.font = `600 15px Almendra, Georgia, serif`; ctx.fillText(msg, x + 16, yy + 49, pw - 28);
-          y += nh + 10;
+          const sys = who === 'System', cy = yy + nh / 2, ix = x + pad;
+          ctx.fillStyle = sys ? '#ff453a' : '#34c759'; rr(ctx, ix, cy - ic / 2, ic, ic, ic * 0.24); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          if (sys) { ctx.fillRect(ix + ic * 0.2, cy - ic * 0.16, ic * 0.5, ic * 0.32); ctx.fillRect(ix + ic * 0.72, cy - ic * 0.07, ic * 0.07, ic * 0.14); }
+          else { ctx.beginPath(); ctx.ellipse(ix + ic / 2, cy - ic * 0.04, ic * 0.32, ic * 0.26, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ix + ic * 0.3, cy + ic * 0.12); ctx.lineTo(ix + ic * 0.24, cy + ic * 0.3); ctx.lineTo(ix + ic * 0.44, cy + ic * 0.18); ctx.fill(); }
+          const tx = ix + pad + ic;
+          ctx.fillStyle = '#1c1c1e'; ctx.font = `700 ${fs}px ${SANS}`; ctx.fillText(sys ? 'Battery' : who, tx, yy + nh * 0.42);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#6e6e73'; ctx.font = `500 ${Math.round(fs * 0.78)}px ${SANS}`; ctx.fillText('now', x + pw - pad, yy + nh * 0.42); ctx.textAlign = 'left';
+          ctx.fillStyle = '#2c2c2e'; ctx.font = `500 ${fs}px ${SANS}`; ctx.fillText(sys ? '3% battery remaining' : msg, tx, yy + nh * 0.76, pw - (tx - x) - pad);
+          y += nh + Math.round(fs * 0.45);
         }
         ctx.restore();
       }
     } else if (phase === 'void') {
       const lt = t - 21.0;
       // the Ledger's readout: a framed system window in the left third, clear of his page in the centre
-      const lines = [[1.5, '[SUBJECT EXPIRED]'], [4.0, 'Cause: blunt trauma.'], [5.2, 'Others recorded: 7.'], [8.0, 'Record review: 34 years.'], [9.4, 'Mostly blank.'], [11.5, 'Opening new entry.']];
+      const lines = [[1.5, '[SUBJECT EXPIRED]'], [4.0, 'Cause: blunt trauma.'], [5.2, 'Others recorded: 7.'], [8.0, 'Record review: 34 years.'], [9.4, 'Mostly blank.'], [10.5, 'Soul carried across by the aether.'], [11.8, 'Binding to new entry: AETHERBOUND.']];
       const wide = w / h > 1.15, fs = Math.round(Math.max(14, Math.min(19, w / 64))), lh = fs * 1.75;
       const pw = Math.min(w - 32, fs * 17), x = wide ? Math.max(20, w * 0.055) : w / 2 - pw / 2, y0 = wide ? h * 0.3 : bh + 16;
       const shown = lines.filter(l => lt >= l[0]).length;
@@ -504,7 +540,7 @@
 
   function drawBootPanel(ctx, w, h) {
     const lt = t - 48.3, S = AB.Ledger.S;
-    const rows = [['NAME', S.name.toUpperCase()], ['AGE', '0'], ['LEVEL', '1'], ['HP', '4 / 4'], ['MANA', '1 / 1'], ['ORIGIN', 'Earthborn'], ['TRAIT', 'Ledger-Marked (no effect)'], ['STATUS', 'Infant. Helpless. Watched.']];
+    const rows = [['NAME', S.name.toUpperCase()], ['AGE', '0'], ['LEVEL', '1'], ['HP', '4 / 4'], ['MANA', '1 / 1'], ['ORIGIN', 'Earthborn'], ['CLASS', 'AETHERBOUND'], ['TRAIT', 'Ledger-Marked (no effect)'], ['STATUS', 'Infant. Helpless. Watched.']];
     const fs = Math.round(Math.max(14, Math.min(19, w / 50))), lh = fs * 1.75;
     const pw = Math.min(w - 32, fs * 30), ph = lh * (rows.length + 2.6), x = w / 2 - pw / 2, y = h * 0.47 - ph / 2;
     const open = fadeIn(lt, 0, 0.5);

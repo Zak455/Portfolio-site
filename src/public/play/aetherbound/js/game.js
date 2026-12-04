@@ -169,7 +169,9 @@
         : ((pk.chapter || 1) >= 2 || (pk.quests && pk.quests.q_mira === 'done')) ? AB.CHAPTERS.find(c => c.id === '2p1') : null;
       if (m) { document.getElementById('titleTag').textContent = m.tag; document.title = `Aetherbound · ${m.title}`; }
     }
-    canvas.addEventListener('pointerdown', () => {
+    // a tap anywhere (but on a button or a panel) moves a cutscene to its next scene, whichever canvas is on top
+    window.addEventListener('pointerdown', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('button, a, input, #offer, #ledger, #dialogue, #pause, .sysw')) return;
       if (G.state === 'intro') AB.Intro.input();
       else if (G.state === 'cutscene2' && AB.Cutscene2) AB.Cutscene2.input();
     });
@@ -590,6 +592,10 @@
       ], () => startQuest('q_slime'));
       if (ready('q_slime')) return say([
         { who: n.name, text: 'Six. Clean. You learn faster than anyone I have ever taught. Faster than is natural.' },
+        { who: n.name, text: 'Do you know why they call it the Ashwood? Grey ash falls there out of a clear sky. Where it settles, the grass dies and the trees turn black.' },
+        { who: n.name, text: 'Wolves that drink from the ash pools come back wrong. Bigger. Hungrier. That is what an Ash Wolf is. Every year the ash creeps closer to the river, and Thornwick is on this side of it.' },
+        { who: n.name, text: 'And you. The old books have a word for children like you. Aetherbound. A soul the aether carried in from somewhere else, and bound to a new life.' },
+        K('Aetherbound. So I am not the first.', true),
         { who: n.name, text: 'Listen to me. Whatever is writing about you has not finished. And when it finishes a page, child, nothing human is left on it.' },
       ], () => { finishQuest('q_slime'); triggerMira(); });
       return say([{ who: n.name, text: pick(['Magic is a muscle. Use it until it aches.', 'Mana returns faster when you are still. Breathe.', 'Do not trust anything that offers you power for free. I have seen what a finished entry looks like.']) }]);

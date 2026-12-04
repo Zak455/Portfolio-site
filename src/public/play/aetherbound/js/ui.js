@@ -145,6 +145,7 @@
       const tname = (AB.TITLES[S.title] || AB.TITLES.reborn).name;
       h += `<pre class="status">SUBJECT    ${S.name.toUpperCase()}
 ORIGIN     Earthborn (reborn)
+CLASS      Aetherbound
 CHAPTER    ${S.chapter || 1}${S.part === 2 ? ' (Part 2)' : ''} · AGE ${S.age}
 LEVEL      ${S.level}   (${Math.floor(S.xp / L.levelNeed(S.level) * 100)}%)
 TITLE      ${tname}
