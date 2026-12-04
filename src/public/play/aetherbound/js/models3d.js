@@ -8,7 +8,7 @@
   const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
   const cache = {};
 
-  async function parse(url) {
+  async function open(url) {
     const THREE = window.THREE;
     const buf = await (await fetch(url)).arrayBuffer();
     let g, bin;
@@ -51,6 +51,12 @@
       if (m.alphaMode === 'MASK' || (m.alphaMode === 'BLEND' && o.map)) o.alphaTest = m.alphaCutoff != null ? m.alphaCutoff : 0.5;
       return { name: m.name || '', o };
     });
+    return { g, bin, acc, mats };
+  }
+
+  async function parse(url) {
+    const THREE = window.THREE;
+    const { g, acc, mats } = await open(url);
     const groups = new Map(), box = new THREE.Box3();
     const walk = (ni, parentM) => {
       const n = g.nodes[ni], L = new THREE.Matrix4();
@@ -201,6 +207,131 @@
       Promise.resolve().then(() => { shared.delete(parent); c.flush(parent); });
     }
     return c;
+  };
+
+  // ---------------------------------------------------------------- rigged creatures
+  // A skinned model (glTF skin, UE mannequin bone names) driven by a procedural gait, since the source kit ships
+  // no animation clips: idle breathing, a walk cycle that follows the ground covered, a club swing and a hurt flinch.
+  const rigs = {};
+  function rigData(url) {
+    if (!rigs[url]) rigs[url] = open(url).then(d => {
+      const THREE = window.THREE, { g, acc } = d, geos = {};
+      g.meshes.forEach((m, mi) => {
+        geos[mi] = m.primitives.filter(p => p.mode == null || p.mode === 4).map(p => {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(acc(p.attributes.POSITION), 3));
+          if (p.attributes.NORMAL != null) geo.setAttribute('normal', new THREE.BufferAttribute(acc(p.attributes.NORMAL), 3));
+          if (p.attributes.TEXCOORD_0 != null) geo.setAttribute('uv', new THREE.BufferAttribute(acc(p.attributes.TEXCOORD_0), 2));
+          if (p.attributes.JOINTS_0 != null) geo.setAttribute('skinIndex', new THREE.BufferAttribute(acc(p.attributes.JOINTS_0), 4));
+          if (p.attributes.WEIGHTS_0 != null) geo.setAttribute('skinWeight', new THREE.BufferAttribute(acc(p.attributes.WEIGHTS_0), 4));
+          if (p.indices != null) geo.setIndex(new THREE.BufferAttribute(acc(p.indices), 1));
+          if (!geo.attributes.normal) geo.computeVertexNormals();
+          geo.computeBoundingBox();
+          return { geo, mat: p.material };
+        });
+      });
+      const ibm = (g.skins || []).map(s => { const a = acc(s.inverseBindMatrices); return s.joints.map((j, k) => new THREE.Matrix4().fromArray(a, k * 16)); });
+      const box = new THREE.Box3(); Object.values(geos).forEach(l => l.forEach(x => box.union(x.geo.boundingBox)));
+      return Object.assign(d, { geos, ibm, box });
+    }).catch(e => { console.warn('rig failed', url, e); return null; });
+    return rigs[url];
+  }
+
+  // M3.creature(parent, url, { h }) -> handle { g, ready, pose({ t, dt, move, speed, atk, hurt, flash }) }
+  //   g faces +X (the game's beast convention); move 0..1, speed in metres per second, atk 0..1 through a swing.
+  M3.creature = function (parent, url, opt) {
+    const THREE = window.THREE; opt = opt || {};
+    const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); parent.add(g);
+    inner.rotation.y = Math.PI / 2;   // glTF faces +Z; the game's beasts face +X
+    const h = { g, built: false, ph: Math.random() * 6, mats: [] };
+    h.ready = rigData(url).then(d => {
+      if (!d) return h;
+      const { g: G, geos, ibm, mats, box } = d;
+      const objs = G.nodes.map((n, i) => {
+        const isJ = (G.skins || []).some(s => s.joints.includes(i));
+        const o = isJ ? new THREE.Bone() : new THREE.Object3D(); o.name = n.name || '';
+        if (n.matrix) new THREE.Matrix4().fromArray(n.matrix).decompose(o.position, o.quaternion, o.scale);
+        else { if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); }
+        return o;
+      });
+      G.nodes.forEach((n, i) => (n.children || []).forEach(c => objs[i].add(objs[c])));
+      const root = new THREE.Group(); G.scenes[G.scene || 0].nodes.forEach(i => root.add(objs[i]));
+      const s = (opt.h || 1) / Math.max(1e-3, box.max.y - box.min.y); root.scale.setScalar(s); root.position.y = -box.min.y * s;
+      inner.add(root); g.updateMatrixWorld(true);
+      const skels = (G.skins || []).map((sk, k) => new THREE.Skeleton(sk.joints.map(j => objs[j]), ibm[k]));
+      const matCache = {};
+      const matOf = (k) => {
+        if (matCache[k]) return matCache[k];
+        const o = Object.assign({}, k != null && mats[k] ? mats[k].o : { roughness: 0.9 }); delete o.side;
+        const m = new THREE.MeshStandardMaterial(Object.assign(o, { roughness: 0.85 }));
+        if (opt.bright) m.color.multiplyScalar(opt.bright);
+        h.mats.push(m); return (matCache[k] = m);
+      };
+      G.nodes.forEach((n, i) => {
+        if (n.mesh == null) return;
+        geos[n.mesh].forEach(({ geo, mat }) => {
+          const sm = n.skin != null ? new THREE.SkinnedMesh(geo, matOf(mat)) : new THREE.Mesh(geo, matOf(mat));
+          sm.castShadow = true; sm.frustumCulled = false;
+          objs[i].add(sm);
+          // glTF skins map mesh space straight through the joints' world matrices, so the bind matrix is identity
+          if (n.skin != null) sm.bind(skels[n.skin], new THREE.Matrix4());
+        });
+      });
+      // bones by name, rest pose, and each bone's rest rotation in the model's own frame
+      const B = {}; objs.forEach(o => { if (o.isBone) B[o.name] = o; });
+      const rootQ = new THREE.Quaternion(); root.getWorldQuaternion(rootQ); rootQ.invert();
+      const restWorld = (b) => { const q = new THREE.Quaternion(); b.getWorldQuaternion(q); return rootQ.clone().multiply(q); };
+      const wpos = (b) => { const v = new THREE.Vector3(); b.getWorldPosition(v); return root.worldToLocal(v); };
+      // lower the arms from the modelling pose to the sides
+      ['l', 'r'].forEach(sd => {
+        const ua = B['upperarm_' + sd], la = B['lowerarm_' + sd]; if (!ua || !la) return;
+        const dir = wpos(la).sub(wpos(ua)).normalize(), want = new THREE.Vector3(dir.x * 0.75, -0.75, 0.3).normalize();
+        const R = new THREE.Quaternion().setFromUnitVectors(dir, want), W = restWorld(ua);
+        ua.quaternion.multiply(W.clone().invert().multiply(R).multiply(W)); g.updateMatrixWorld(true);
+      });
+      const names = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
+      h.rest = {}; names.forEach(nm => { const b = B[nm]; if (b) h.rest[nm] = { b, q: b.quaternion.clone(), W: restWorld(b), p: b.position.clone() }; });
+      // which hand holds the club: the side with the extra mesh (lower x in this kit); fall back to right
+      h.club = B.hand_l && wpos(B.hand_l).x < 0 ? 'l' : 'r';
+      h.s = s; h.built = true;
+      if (AB.Sprites && AB.Sprites.pixelize) AB.Sprites.pixelize(THREE, inner);
+      return h;
+    });
+    const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+    const tq = new THREE.Quaternion(), tw = new THREE.Quaternion();
+    // rotate bone nm by angle about a model-frame axis, on top of its rest pose
+    function turn(nm, axis, ang) {
+      const r = h.rest[nm]; if (!r || !ang) return;
+      tq.setFromAxisAngle(axis, ang); tw.copy(r.W).invert().multiply(tq).multiply(r.W);
+      r.b.quaternion.multiply(tw);
+    }
+    h.pose = function (st) {
+      if (!h.built) return;
+      const R = h.rest; Object.values(R).forEach(r => { r.b.quaternion.copy(r.q); r.b.position.copy(r.p); });
+      const t = st.t || 0, mv = st.move || 0, atk = st.atk || 0, hurt = st.hurt || 0;
+      h.ph += (st.speed || 0) * (st.dt || 0) * 5.2;
+      const p = h.ph, sw = Math.sin(p) * mv, cw = Math.cos(p);
+      // legs: thighs swing about the side axis (negative = forward), knees fold on the back swing
+      turn('thigh_l', X, -0.7 * sw); turn('thigh_r', X, 0.7 * sw);
+      turn('calf_l', X, mv * Math.max(0, cw) * 0.9); turn('calf_r', X, mv * Math.max(0, -cw) * 0.9);
+      // arms swing against the legs; the club arm winds up and slams down on an attack
+      turn('upperarm_l', X, 0.55 * sw); turn('upperarm_r', X, -0.55 * sw);
+      const breathe = Math.sin(t * 2.4 + h.ph * 0.1) * 0.04;
+      turn('spine_01', X, 0.14 * mv + breathe); turn('spine_03', X, breathe * 0.6);
+      turn('spine_02', Y, Math.sin(p) * 0.12 * mv);
+      turn('Head', X, -breathe * 0.8 + Math.sin(t * 0.9) * 0.05); turn('Head', Y, Math.sin(t * 0.7) * 0.25 * (1 - mv));
+      if (atk > 0) {
+        // wind up overhead, slam down in front, settle back
+        const up = atk < 0.45 ? atk / 0.45 : atk < 0.7 ? 1 - 0.8 * (atk - 0.45) / 0.25 : 0.2 * (1 - (atk - 0.7) / 0.3);
+        const arm = 'upperarm_' + h.club, fore = 'lowerarm_' + h.club;
+        turn(arm, X, -2.5 * up); turn(fore, X, -0.5 * up);
+        turn('spine_01', X, atk < 0.45 ? -0.2 * up : 0.3 * (1 - up)); turn('spine_02', Y, (h.club === 'l' ? -1 : 1) * 0.3 * up);
+      }
+      if (hurt > 0) { turn('spine_01', X, -0.35 * hurt); turn('Head', X, -0.3 * hurt); }
+      inner.position.y = Math.abs(Math.sin(p)) * 0.05 * mv;
+      h.mats.forEach(m => { m.emissive.set(st.flash ? '#ffffff' : '#000000'); m.emissiveIntensity = st.flash ? 0.7 : 0; });
+    };
+    return h;
   };
 
   window.AB = window.AB || {};

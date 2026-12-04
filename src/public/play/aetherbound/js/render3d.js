@@ -787,15 +787,20 @@
       n.id === 'miraAdult' ? () => ({ held: (AB.Ledger.S.chapter || 1) >= 5 ? 'iron' : null, grow: 1.08 }) : null);
     m = { g }; npcs.set(n, m); return m;
   }
+  // Monster test (asset pass step 4): the Ash Wolf is drawn as a rigged Bestiary model instead of its sprite.
+  // Same enemy logic, stats and hitbox; ?beast=sprite in the address brings the old sprite back for comparison.
+  const BEAST3D = /[?&]beast=sprite/.test(location.search) ? {} : { wolf: { url: 'models/monsters/bq_Puglin.glb', h: 0.8, bright: 1.6 } };
   function foeModel(e) {
     let m = foes.get(e); if (m) return m;
     if (e.d.kind === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
     else if (e.d.kind === 'wisp') { const g = A.villager(land, e.d.color, 'hair', 0.9); m = { kind: 'wisp', g }; }
     else if (e.d.kind === 'stag') { const w = A.wolf(land, true); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'stag', mats, ...w }; }
     else if (e.d.kind === 'human') { const g = A.villager(land, e.d.color, 'hair', e.d.boss ? 1.15 : 1.0); m = { kind: 'human', g }; }
+    else if (BEAST3D[e.type] && AB.M3) { const c = AB.M3.creature(land, BEAST3D[e.type].url, BEAST3D[e.type]); m = { kind: 'beast3d', g: c.g, c, atkT: 1, wasLunge: false }; }
     else { const w = A.wolf(land, !!e.d.boss); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'wolf', mats, ...w }; }
 
-    if (m.kind === 'slime') {
+    if (m.kind === 'beast3d') { /* a rigged model: no sprite */ }
+    else if (m.kind === 'slime') {
       const sc = e.type === 'golem' ? 1.45 : e.type === 'ashslime' ? 1.12 : 1;
       spriteOf(m.g, 'slime', { body: e.type === 'golem' ? '#6b6572' : e.type === 'ashslime' ? '#8a7f98' : PAL.slime }, sc, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
     } else if (m.kind === 'wisp') {
@@ -1056,6 +1061,13 @@
         const hop = e.aware ? Math.abs(Math.sin(e.t * 5)) : Math.abs(Math.sin(e.t * 2.5)) * 0.4, sq = 1 + (e.aware ? Math.sin(e.t * 5) * 0.12 : 0);
         m.g.position.set(wx(e.x), hop * 0.28 + gy(e.x, e.y), wz(e.y)); m.g.rotation.set(0, Math.PI / 2 - want, 0); m.body.scale.set(sq, 0.9 / sq, sq);
         m.body.material.emissive.set(e.flash > 0 ? '#ffffff' : '#000000'); m.body.material.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
+      } else if (m.kind === 'beast3d') {
+        let d = (want - m.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * Math.min(1, dt * 8);
+        const x = wx(e.x), z = wz(e.y), sp = m.last ? Math.hypot(x - m.last[0], z - m.last[1]) / Math.max(dt, 1e-3) : 0; m.last = [x, z];
+        m.mv = K.clamp((m.mv || 0) + ((sp > 0.15 && sp < 30 ? 1 : 0) - (m.mv || 0)) * Math.min(1, dt * 8));
+        if (e.lunge > 0 && !m.wasLunge) m.atkT = 0; m.wasLunge = e.lunge > 0; m.atkT += dt;
+        m.g.position.set(x, gy(e.x, e.y), z); m.g.rotation.set(0, -m.yaw, 0);
+        m.c.pose({ t: e.t, dt, move: m.mv, speed: Math.min(sp, 8), atk: m.atkT < 0.55 ? m.atkT / 0.55 : 0, hurt: e.flash > 0 ? 1 : (e.stunT > 0 ? 0.5 : 0), flash: e.flash > 0 });
       } else if (m.kind === 'wisp' || m.kind === 'human') {
         m.g.position.set(wx(e.x), (m.kind === 'wisp' ? 0.16 + Math.sin(e.t * 4) * 0.08 : 0) + gy(e.x, e.y), wz(e.y));
         m.g.rotation.set(0, Math.PI / 2 - want, 0);
