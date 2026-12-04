@@ -72,9 +72,9 @@
     bob: [1, 1, 0, -1, 1, 1, 0, -1], arm: [-3, -2, 0, 2, 3, 2, 0, -2],
   };
   // frames per cycle, shared with render3d so every caller loops the same counts
-  SP.FR = { walk: 8, idle: 16, act: 8, slime: 8, wolf: 8, stag: 8, wisp: 16, dog: 8, cat: 8 };
+  SP.FR = { walk: 8, idle: 16, act: 8, slime: 8, wolf: 8, stag: 8, wisp: 16, dog: 8, cat: 8, golem: 8 };
   // how far (in sprite heights) a character travels per walk cycle, so feet plant instead of sliding
-  SP.STRIDE = { person: 1.15, slime: 1.1, wolf: 1.9, stag: 1.2, wisp: 1, dog: 1.6, cat: 1.5 };
+  SP.STRIDE = { person: 1.15, slime: 1.1, wolf: 1.9, stag: 0.9, wisp: 1, dog: 1.6, cat: 1.5, golem: 0.9 };
   const STEEL = ramp('#a3acb6'), GOLD = '#d8b45a', BLUSH = '#e99a8c', MOUTH = '#8a4a3a', RIB = '#e0587a';
 
   function drawPerson(c, look, st) {
@@ -487,8 +487,16 @@
       else { P(mx, my, 3, 1, D); P(mx - 1, my - 1, 1, 1, D); P(mx + 3, my - 1, 1, 1, D); }            // a small smile
       if (wd >= 22) { P(cx - 9 + ex + lean, ey + 5, 2, 1, BLUSH); P(cx + 7 + ex + lean, ey + 5, 2, 1, BLUSH); }
     }
+    // ash slimes wear a cracked grey crust with embers in it, and smoke a little
+    if (look.ash) {
+      for (let y = top; y < top + Math.max(3, Math.round(ht * 0.3)); y++) { const t = (base - y) / ht, hw = Math.max(2, Math.round((wd / 2) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.3))))) - 1, x0 = cx - hw + Math.round(lean * t); P(x0, y, hw * 2, 1, (y + x0) % 3 ? '#4e4852' : '#5c5660'); }
+      const emb = (idf >> 1) % 4;
+      [[-5, 1], [1, 2], [6, 1], [-2, 3]].forEach(([ox, oy], i) => P(cx + ox + lean, top + oy, 1, 1, i === emb ? '#ffd06a' : '#e0682a'));
+      P(cx - 3 + lean, top + 2, 3, 1, '#2e2a32'); P(cx + 3 + lean, top + 1, 1, 2, '#2e2a32');
+    }
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
+    if (look.ash) for (let i = 0; i < 2; i++) { const k = (idf + i * 8) % 16, sx = cx - 2 + i * 5 + (k % 3 === 0 ? 1 : 0), sy = top - 1 - (k >> 1); if (sy > 0) P(sx, sy, 1, 1, k < 6 ? '#8a8090' : '#5c5660'); }
   }
 
   // ------------------------------------------------------------------ wolf, side view facing right (52 x 34 px)
@@ -570,76 +578,163 @@
   // ------------------------------------------------------------------ wisp (26 x 26 px)
   // a flame with a face: its tip licks side to side, wisps trail and curl underneath, the core pulses,
   // sparks lift off it and it blinks (16 frames)
+  // ------------------------------------------------------------------ marsh wisp (32 x 32 px)
+  // a teardrop of cold flame: three nested glows round a white heart, the tip licking and bending as it drifts,
+  // a curling tail of smoke underneath, hollow eyes with a red pin of light, and motes circling it (16 frames)
   function drawWisp(c, look, st) {
-    const g = c.ctx, w = 26, h = 26; g.clearRect(0, 0, w, h);
-    const { P, ell } = pen(g);
-    const Wc = ramp(look.body || '#b7a6d6'), f = st.frame | 0, ff = f % 8, bob = [0, -1, -2, -2, -1, 0, 1, 1][ff];
-    const cx = 13, cy = 13 + bob, sway = [-1, 0, 1, 1, 0, -1, -1, 0][ff];
-    // licking tip
-    P(cx - 1 + sway * 2, cy - 10, 2, 2, Wc[2]); P(cx - 1 + sway, cy - 8, 2, 3, Wc[2]); P(cx - 3 + sway, cy - 6, 6, 3, Wc[1]);
-    if (ff % 4 === 1) P(cx + 3, cy - 7, 1, 2, Wc[1]); if (ff % 4 === 3) P(cx - 4, cy - 7, 1, 2, Wc[1]);
-    ell(cx, cy, 6, 6, Wc[1]);
-    const core = ff % 4 < 2 ? 4 : 3; ell(cx, cy, core, core, Wc[2]);
-    // trailing wisps, curling in turn
-    const t1 = [3, 4, 5, 4][ff % 4], t2 = [5, 4, 3, 4][ff % 4];
-    P(cx - 4, cy + 5, 2, t1, Wc[0]); P(cx - 5 + (ff % 2), cy + 5 + t1, 1, 1, Wc[0]);
-    P(cx + 1, cy + 5, 2, t2, Wc[0]); P(cx + 3 - (ff % 2), cy + 5 + t2, 1, 1, Wc[0]);
-    P(cx - 1, cy + 5, 1, 2, Wc[0]);
-    const shut = f % 16 === 15;
-    if (shut) { P(cx - 3, cy, 2, 1, '#1d1624'); P(cx + 1, cy, 2, 1, '#1d1624'); }
-    else { P(cx - 3, cy - 1, 2, 2, '#1d1624'); P(cx + 1, cy - 1, 2, 2, '#1d1624'); P(cx - 2, cy - 1, 1, 1, '#ff4d57'); P(cx + 2, cy - 1, 1, 1, '#ff4d57'); }
+    const g = c.ctx, w = 32, h = 32; g.clearRect(0, 0, w, h);
+    const { P } = pen(g);
+    const Wc = ramp(look.body || '#b7a6d6'), base = hex(look.body || '#b7a6d6'), Pale = css(mix(base, [255, 255, 255], 0.7));
+    const f = st.frame | 0, ff = f % 16, ph = ff / 16 * Math.PI * 2;
+    const bob = Math.round(Math.sin(ph) * 1.5), cx = 16, cy = 18 + bob, sway = Math.sin(ph * 2) * 2.2, lick = [0, 1, 2, 1, 0, -1, -2, -1][ff % 8];
+    // one flame layer: rows from the tip down to the round bottom, the upper part bending with the sway
+    const layer = (r, up, dn, col) => {
+      for (let y = cy - up; y <= cy + dn; y++) {
+        let hw, off = 0;
+        if (y < cy) { const k = (cy - y) / up; hw = r * Math.pow(1 - k, 0.75); off = sway * k * k + lick * k * k * k; }
+        else { const k = (y - cy) / (dn + 0.5); hw = r * Math.sqrt(Math.max(0, 1 - k * k)); }
+        hw = Math.round(hw); if (hw < 1 && y < cy - up + 2) hw = 1; if (hw < 1) continue;
+        P(cx - hw + Math.round(off), y, hw * 2, 1, col);
+      }
+    };
+    // smoke tail, curling under the body in two strands
+    for (let i = 0; i < 7; i++) { const k = i / 6, tx = cx - 1 + Math.round(Math.sin(ph + k * 3) * (1 + k * 3)), ty = cy + 6 + i; if (ty < h) P(tx, ty, i < 4 ? 2 : 1, 1, i < 3 ? Wc[1] : Wc[0]); }
+    for (let i = 0; i < 4; i++) { const tx = cx + 3 + Math.round(Math.cos(ph + i) * 1.5), ty = cy + 6 + i; P(tx, ty, 1, 1, Wc[0]); }
+    layer(8, 15, 6, Wc[0]); layer(6.5, 13, 5, Wc[1]); layer(4.5, 9, 4, Wc[2]); layer(2.5, 4, 2, Pale);
+    P(cx - 1 + Math.round(sway * 0.2), cy, 2, 2, '#ffffff');
+    // hollow eyes with a red pin of light; they squeeze shut now and then
+    const shut = ff === 15 || ff === 7, ey = cy - 3;
+    for (const ex of [cx - 4, cx + 2]) {
+      if (shut) P(ex, ey + 1, 3, 1, '#1d1624');
+      else { P(ex, ey - 1, 3, 4, '#1d1624'); P(ex + 1, ey, 1, 1, '#ff4d57'); P(ex + 1, ey - 1, 1, 1, '#ffb0b4'); }
+    }
+    if (st.pose === 'atk' || ff % 8 === 3) { P(cx - 1, ey + 4, 2, 2, '#1d1624'); }      // a little gasp
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
-    // sparks lifting off (drawn after the outline so they float free)
-    for (let i = 0; i < 3; i++) { const k = (ff + i * 3) % 8, sx = cx - 5 + i * 5 + (k % 2), sy = cy - 6 - k; if (sy > 0) P(sx, sy, 1, 1, k < 5 ? Wc[2] : Wc[1]); }
+    // motes circling it (after the outline so they float free)
+    for (let i = 0; i < 4; i++) {
+      const a = ph + i * Math.PI / 2, mx = cx + Math.round(Math.cos(a) * 12), my = cy - 2 + Math.round(Math.sin(a) * 5);
+      if (mx >= 0 && mx < w && my >= 0) P(mx, my, 1, 1, Math.sin(a) > 0 ? Wc[2] : Wc[1]);
+    }
+    for (let i = 0; i < 2; i++) { const k = (ff + i * 8) % 16, sx = cx - 3 + i * 6 + Math.round(Math.sin(k) * 1), sy = cy - 14 - (k >> 1); if (sy > 0) P(sx, sy, 1, 1, k < 8 ? Pale : Wc[1]); }
   }
 
-  // ------------------------------------------------------------------ hollow stag (48 x 44 px)
-  // walks in 8 frames on four legs in diagonal pairs, the head nodding with each step; standing, it breathes,
-  // the core in its open ribs throbs and violet smoke curls up out of it (16 frames)
+  // ------------------------------------------------------------------ hollow stag (64 x 70 px)
+  // a gaunt, ragged stag with a bony spine, a ribcage burst open round a throbbing violet core, a bare skull with
+  // burning sockets and towering antlers hung with dead moss. It walks on long jointed legs in diagonal pairs (8
+  // frames), breathes, glows and smokes when standing (16), and lowers its antlers to charge.
   function drawStag(c, look, st) {
-    const g = c.ctx, w = 48, h = 44; g.clearRect(0, 0, w, h);
+    const g = c.ctx, w = 64, h = 70; g.clearRect(0, 0, w, h);
+    g.save(); g.translate(0, 14);                   // the body is laid out on a 56 px frame; the top 14 px are antler room
     const { P, line, ell } = pen(g);
-    const Sc = ramp(look.body || '#463f52'), Ac = ramp('#dcd6c8'), f = st.frame | 0;
-    const run = st.pose === 'walk', atk = st.pose === 'atk', gf = f % 8, idf = f % 16;
-    const ph = gf / 8 * 6.283, lift = run ? -Math.round(Math.abs(Math.sin(ph)) * 1.5) : 0;
-    const breathe = !run && !atk && idf >= 6 && idf < 13 ? 1 : 0;
-    // leg: dx swings it, a leg moving forward lifts and bends at the knee
-    const leg = (x, p, col) => {
-      const dx = run ? Math.round(3.5 * Math.sin(ph + p)) : 0, up = run && Math.cos(ph + p) > 0.3 ? 2 : 0, top = 27 + lift, fy = 40 - up, my = 34 - up;
-      const mx = x + Math.round(dx * 0.5) + (up ? 2 : 0);
-      line(x, top, mx, my, col, 2); line(mx, my, x + dx, fy, col, 2); P(x + dx - 1, fy, 3, 2, '#1e1a24');
+    // the coat is lifted well above the look colour: under the forest canopy a dark stag reads as a black hole
+    const Sc = ramp('#' + mix(hex(look.body || '#463f52'), [200, 190, 215], 0.32).map(v => (v | 0).toString(16).padStart(2, '0')).join('')), Ac = ramp('#dcd6c8'), Dk = '#1a1422', MOSS = '#5e6e4a', MOSS2 = '#7d8c5e';
+    const f = st.frame | 0, run = st.pose === 'walk', atk = st.pose === 'atk', gf = f % 8, idf = f % 16;
+    const ph = gf / 8 * Math.PI * 2, lift = run ? -Math.round(Math.abs(Math.sin(ph)) * 1.5) : 0;
+    const breathe = !run && !atk && idf >= 6 && idf < 13 ? 1 : 0, GY = 53;
+    // a leg: hind legs bend back at the hock, front legs straight with a knee; the one swinging forward lifts
+    const leg = (x, p, col, hind) => {
+      const s = run ? Math.sin(ph + p) : 0, dx = Math.round(4 * s), up = run && Math.cos(ph + p) > 0.3 ? 3 : 0, top = 30 + lift;
+      if (hind) {
+        const kx = x + 3 + Math.round(dx * 0.3), ky = 38 + lift - Math.round(up / 2), hx = x - 2 + Math.round(dx * 0.7), hy = 45 - up;
+        line(x, top, kx, ky, col, 3); line(kx, ky, hx, hy, col, 2); line(hx, hy, x + dx, GY - up, col, 2);
+      } else {
+        const kx = x + Math.round(dx * 0.5) + (up ? 2 : 0), ky = 43 - up;
+        line(x, top, kx, ky, col, 2); line(kx, ky, x + dx, GY - up, col, 2); P(kx - 1, ky - 1, 3, 2, col);
+      }
+      P(x + dx - 1, GY - up, 3, 2, '#141018'); P(x + dx, GY - up, 1, 1, '#2a2430');
     };
-    leg(15, Math.PI, Sc[0]); leg(31, 0, Sc[0]);
-    // hollowed chest + torso
-    ell(18, 22 + lift, 10, 6 + breathe, Sc[1]);
-    ell(28, 21 + lift, 8, 7 + breathe, Sc[1]);
-    // hollow ribcage void & throbbing core
-    ell(26, 22 + lift, 4, 4, '#1a1422');
+    leg(18, Math.PI, Sc[0], true); leg(44, 0, Sc[0], false);
+    // tail tuft
+    P(9, 22 + lift, 3, 2, Sc[1]); P(8, 23 + lift, 2, 3, Ac[0]);
+    // torso: haunch, belly and a deep chest
+    ell(20, 27 + lift, 9, 7 + breathe, Sc[1]); ell(31, 28 + lift, 12, 6 + breathe, Sc[1]); ell(42, 27 + lift, 7, 8 + breathe, Sc[1]);
+    P(14, 21 + lift, 30, 2, Sc[2]); ell(19, 24 + lift, 4, 2, Sc[2]);
+    // ragged fur hanging off the belly
+    for (let x = 14; x < 48; x += 2) { const dl = (x * 7 + (run ? gf : 0)) % 3; P(x, 33 + lift + breathe, 1, 1 + dl, Sc[0]); }
+    // bony spine: knuckles of vertebrae along the back
+    for (let x = 15; x <= 43; x += 3) P(x, 20 + lift - (x > 24 && x < 36 ? 0 : 0), 2, 1, Ac[0]);
+    // the burst ribcage and its core
+    ell(38, 28 + lift, 6, 6 + breathe, Dk);
     const pulse = run ? gf % 4 < 2 : idf % 8 < 4;
-    if (pulse) { P(24, 20 + lift, 5, 5, '#8a4ad0'); P(25, 21 + lift, 3, 3, '#c07aff'); } else P(25, 21 + lift, 3, 3, '#c07aff');
-    P(26, 22 + lift, 1, 1, '#ffffff');
-    for (const rx of [23, 26, 29]) line(rx, 18 + lift, rx, 25 + lift, Ac[0], 1);
-    // neck & skull head: nods with the stride, lifts with each breath
-    const nod = run ? Math.round(Math.sin(ph * 2) * 1) : -breathe;
-    const hx = atk ? 37 : 34, hy = (atk ? 16 : 12) + lift + nod;
-    line(30, 19 + lift, hx, hy + 2, Sc[1], 5);
-    ell(hx + 3, hy + 1, 5, 4, Ac[1]); P(hx + 6, hy + 1, 4, 3, Ac[2]); P(hx + 9, hy + 2, 2, 2, '#1d1624');
-    P(hx + 4, hy, 2, 2, '#ff3b45');
-    if (atk) { P(hx + 7, hy + 4, 4, 1, '#1d1624'); P(hx + 6, hy + 5, 3, 1, Ac[0]); }   // jaw dropped
-    // towering antlers
-    line(hx + 1, hy - 2, hx - 4, hy - 10, Ac[1], 2);
-    line(hx - 4, hy - 10, hx - 9, hy - 13, Ac[2], 1);
-    line(hx - 3, hy - 8, hx - 1, hy - 14, Ac[2], 1);
-    line(hx + 2, hy - 3, hx + 6, hy - 11, Ac[1], 2);
-    line(hx + 6, hy - 11, hx + 10, hy - 14, Ac[2], 1);
-    line(hx + 4, hy - 8, hx + 3, hy - 14, Ac[2], 1);
+    if (pulse) { ell(38, 28 + lift, 3, 3, '#6a34a8'); ell(38, 28 + lift, 2, 2, '#a35af0'); } else ell(38, 28 + lift, 2, 2, '#7a40c0');
+    P(37, 27 + lift, 2, 2, '#e8c8ff'); P(38, 28 + lift, 1, 1, '#ffffff');
+    for (const [rx, bend] of [[34, -1], [37, 0], [40, 1], [43, 1]]) { line(rx, 22 + lift, rx + bend, 26 + lift, Ac[2], 1); line(rx + bend, 26 + lift, rx + bend - 1, 33 + lift + breathe, Ac[1], 1); }
+    // neck, a mane of dark fur down its back
+    const nod = run ? Math.round(Math.sin(ph * 2)) : -breathe;
+    const hx = atk ? 52 : 49, hy = (atk ? 23 : 12) + lift + nod;
+    line(44, 24 + lift, hx, hy + 3, Sc[1], 6); line(43, 22 + lift, hx - 2, hy + 1, Sc[2], 1);
+    for (let i = 0; i < 5; i++) { const t = i / 4, mx = Math.round(42 + (hx - 44) * t) - 2, my = Math.round(22 + lift + (hy - 22 - lift) * t); P(mx, my, 2, 2 + (i % 2), Sc[0]); }
+    // the skull: brow, long bare snout, dark nostril, sockets with a red ember, a cracked jaw
+    ell(hx + 2, hy + 1, 5, 4, Ac[1]); P(hx + 4, hy + 1, 8, 3, Ac[1]); P(hx + 5, hy + 1, 7, 1, Ac[2]); P(hx + 11, hy + 2, 2, 2, Ac[0]);
+    P(hx + 11, hy + 1, 1, 1, Dk); P(hx + 4, hy + 4, 7, 1, Ac[0]);
+    P(hx + 1, hy - 1, 4, 3, Dk); P(hx + 2, hy, 2, 1, '#ff3b45'); P(hx + 2, hy - 1, 1, 1, '#ffb0a0');
+    P(hx + 6, hy + 2, 1, 1, Ac[0]); P(hx - 1, hy + 3, 2, 1, Ac[0]);
+    if (atk) { P(hx + 5, hy + 5, 6, 1, Dk); P(hx + 4, hy + 6, 6, 1, Ac[0]); }
+    // antlers: two great beams with three tines each, tipped forward when it charges; dead moss hangs and sways
+    const tilt = atk ? 6 : 0, sw = run ? Math.round(Math.sin(ph)) : (idf >> 2) % 2;
+    const beam = (bx, by, dir, col, tine) => {
+      const ex = bx + dir * 6 + tilt * 1.5, ey = by - 21 + tilt;
+      line(bx, by, bx + dir * 3 + tilt * 0.5, by - 9 + tilt * 0.5, col, 2); line(bx + dir * 3 + tilt * 0.5, by - 9 + tilt * 0.5, ex, ey, col, 2);
+      const pts = [[0.3, -6, -4], [0.55, dir * 8, -5], [0.8, -7, -4]];
+      pts.forEach(([t, ox, oy], i) => { const px = Math.round(bx + (ex - bx) * t), py = Math.round(by + (ey - by) * t); line(px, py, px + ox + tilt, py + oy, tine, 1);
+        if (i !== 1) { P(px + Math.round(ox / 2) + tilt, py + Math.round(oy / 2) + 1, 1, 2 + ((i + sw) % 2), MOSS); P(px + Math.round(ox / 2) + tilt, py + Math.round(oy / 2) + 3 + ((i + sw) % 2), 1, 1, MOSS2); } });
+      line(ex, ey, ex + dir * 2, ey - 3, tine, 1);
+    };
+    beam(hx + 1, hy - 3, -1, Ac[0], Ac[1]); beam(hx + 4, hy - 3, 1, Ac[1], Ac[2]);
     // near legs
-    leg(13, 0, Sc[1]); leg(29, Math.PI, Sc[1]);
+    leg(16, 0, Sc[1], true); leg(42, Math.PI, Sc[1], false);
+    g.restore();
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
-    // smoke curling up out of the ribs (after the outline: loose, soft pixels)
-    for (let i = 0; i < 3; i++) { const k = ((run ? gf * 2 : idf) + i * 5) % 16, sx = 26 + Math.round(Math.sin(k * 0.8 + i) * 2), sy = 18 + lift - k; if (sy > 1 && k > 1) P(sx, sy, k < 8 ? 2 : 1, 1, k < 6 ? '#b48ae0' : '#7a5a9a'); }
+    g.save(); g.translate(0, 14);
+    // violet smoke out of the ribs, and a glint rising from the sockets (loose pixels after the outline)
+    for (let i = 0; i < 4; i++) { const k = ((run ? gf * 2 : idf) + i * 4) % 16, sx = 38 + Math.round(Math.sin(k * 0.7 + i) * 2.5), sy = 23 + lift - k; if (sy > 1 && k > 1) P(sx, sy, k < 8 ? 2 : 1, 1, k < 6 ? '#b48ae0' : '#7a5a9a'); }
+    if (idf % 8 < 2) P(hx + 2, hy - 3, 1, 1, '#ff6a50');
+    g.restore();
+  }
+
+  // ------------------------------------------------------------------ ash golem, from the front (44 x 34 px)
+  // a hunched heap of fused stone with moss on its shoulders, molten seams that pulse, a small head sunk between
+  // huge fists, and a slow stomping walk (8 frames) where the fists swing and the ground takes the weight
+  function drawGolem(c, look, st) {
+    const g = c.ctx, w = 44, h = 34; g.clearRect(0, 0, w, h);
+    const { P, line, ell } = pen(g);
+    const R = ramp(look.body || '#6b6572'), Rd = css(mix(hex(look.body || '#6b6572'), INK, 0.6));
+    const f = st.frame | 0, mv = st.pose === 'walk', gf = f % 8, idf = f % 16, GY = 32;
+    const step = mv ? [0, 1, 2, 1, 0, 1, 2, 1][gf] : 0, side = mv ? (gf < 4 ? 1 : -1) : 0, bob = mv ? -[0, 1, 1, 0, 0, 1, 1, 0][gf] : (idf >= 8 && idf < 14 ? 1 : 0);
+    const glow = mv ? gf % 4 < 2 : idf % 8 < 5, LAVA = glow ? '#ffb04a' : '#e0682a', LAVA2 = glow ? '#fff0a0' : '#ffb04a';
+    // legs: two short pillars, the stepping one lifted
+    const legL = side > 0 ? step : 0, legR = side < 0 ? step : 0;
+    P(13, 24 + bob - legL, 7, 8, R[0]); P(13, GY - legL, 8, 2, Rd); P(24, 24 + bob - legR, 7, 8, R[0]); P(23, GY - legR, 8, 2, Rd);
+    P(14, 26 + bob - legL, 2, 4, R[1]); P(25, 26 + bob - legR, 2, 4, R[1]);
+    // body: a big boulder, lit from the top left
+    const by = 15 + bob;
+    ell(22, by, 13, 10, R[1]); ell(19, by - 3, 9, 6, R[2]); ell(26, by + 4, 10, 5, R[0]);
+    P(10, by + 6, 24, 2, R[0]);
+    // molten seams
+    line(18, by - 4, 21, by + 1, LAVA, 1); line(21, by + 1, 19, by + 6, LAVA, 1); line(21, by + 1, 26, by + 3, LAVA, 1); P(21, by + 1, 1, 1, LAVA2);
+    line(29, by - 5, 31, by - 1, LAVA, 1);
+    // moss on the shoulders
+    P(11, by - 6, 6, 2, '#5e7e44'); P(12, by - 7, 3, 1, '#86a85a'); P(29, by - 7, 5, 2, '#5e7e44'); P(30, by - 8, 2, 1, '#86a85a'); P(15, by - 5, 1, 2, '#5e7e44');
+    // head: a stone sunk between the shoulders, a dark brow slit and two ember eyes
+    ell(22, by - 8, 5, 4, R[1]); P(18, by - 11, 8, 2, R[2]); P(18, by - 8, 9, 3, Rd);
+    const blink = !mv && idf === 15;
+    if (blink) { P(19, by - 7, 2, 1, LAVA); P(24, by - 7, 2, 1, LAVA); }
+    else { P(19, by - 8, 2, 2, LAVA); P(24, by - 8, 2, 2, LAVA); P(19, by - 8, 1, 1, LAVA2); P(24, by - 8, 1, 1, LAVA2); }
+    // arms: heavy fists that swing as it walks
+    const sw = mv ? [0, 1, 2, 1, 0, -1, -2, -1][gf] : 0;
+    const arm = (sx, dir, lean) => {
+      const fx = sx + dir * 3, fy = 25 + bob + lean;
+      line(sx, by - 3, fx, fy - 4, R[0], 5); ell(fx, fy, 4, 4, R[1]); P(fx - 3, fy - 2, 3, 2, R[2]); P(fx - 2, fy + 2, 5, 1, R[0]);
+      P(fx + dir * 2, fy - 1, 1, 2, LAVA);
+    };
+    arm(8, -1, sw); arm(36, 1, -sw);
+    if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
+    outline(g, w, h);
+    // ash and sparks lifting from the seams
+    for (let i = 0; i < 3; i++) { const k = ((mv ? gf * 2 : idf) + i * 5) % 16, sx = 18 + i * 5 + (k % 2), sy = by - 9 - k; if (sy > 0 && k > 2) P(sx, sy, 1, 1, k < 7 ? '#ffb04a' : '#8a8090'); }
+    if (mv && (gf === 0 || gf === 4)) { P(side > 0 ? 9 : 32, GY + 1, 3, 1, '#9a8f84'); P(side > 0 ? 7 : 35, GY, 2, 1, '#9a8f84'); }   // dust off the stomp
   }
 
   // ------------------------------------------------------------------ village dog, side view facing right (32 x 24 px)
@@ -733,8 +828,9 @@
     person: { pw: PW, ph: PH, w: 0.72, h: 1.08, draw: drawPerson },
     slime: { pw: 32, ph: 24, w: 0.78, h: 0.6, draw: drawSlime },
     wolf: { pw: 52, ph: 34, w: 1.3, h: 0.84, draw: drawWolf },
-    wisp: { pw: 26, ph: 26, w: 0.8, h: 0.8, draw: drawWisp },
-    stag: { pw: 48, ph: 44, w: 1.65, h: 1.5, draw: drawStag },
+    wisp: { pw: 32, ph: 32, w: 0.8, h: 0.8, draw: drawWisp },
+    golem: { pw: 44, ph: 34, w: 1.07, h: 0.83, draw: drawGolem },
+    stag: { pw: 64, ph: 70, w: 1.89, h: 2.06, draw: drawStag },
     dog: { pw: 32, ph: 24, w: 0.8, h: 0.6, draw: drawDog },
     cat: { pw: 24, ph: 18, w: 0.6, h: 0.45, draw: drawCat },
   };
