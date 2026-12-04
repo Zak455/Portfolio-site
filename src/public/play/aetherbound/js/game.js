@@ -798,6 +798,7 @@
     const a = Math.atan2(p.y - src.y, p.x - src.x);
     E.moveBody(p, Math.cos(a) * 18, Math.sin(a) * 18, p.r);
     E.float(p.x, p.y - 40, '-' + Math.round(d), '#ff6a6a');
+    E.hit(p.x, p.y - 14, a, '#ff6a6a', false);
     AU.sfx('hurt'); G.shake = 6;
     if (S.hp <= 0) {
       if (L.has('secondWind') && !p.secondWindUsed) { p.secondWindUsed = true; S.hp = 1; U.log('Second Wind. Not yet.', 'warn'); return; }
@@ -836,6 +837,8 @@
     e.hp -= dmg; e.flash = 0.12; e.aware = true; e.lastSrc = src;
     if (e.d.kind === 'slime') AU.sfx('squelch');
     e.kb.x = Math.cos(ang) * (e.d.boss ? 60 : 260); e.kb.y = Math.sin(ang) * (e.d.boss ? 60 : 260);
+    E.hit(e.x, e.y - e.r, ang, src === 'sword' ? '#ffd890' : src === 'rewrite' ? '#7cc6ff' : '#9fd8ff', crit || !!e.d.boss);
+    if (src === 'sword') { G.hitStop = crit ? 0.09 : 0.05; G.shake = Math.max(G.shake || 0, crit ? 5 : 2.5); }
     E.float(e.x, e.y - e.r * 2 - 4, (crit ? 'CRIT ' : '') + dmg, crit ? '#e8b04a' : src === 'rewrite' ? '#7cc6ff' : '#ffffff', crit);
     if (src === 'sword') L.skillXP('oneHand', 5, { target: e.d.lvl, key: 'sword:' + e.type });
     else if (src === 'rewrite') L.skillXP('science', 8, { target: e.d.lvl, key: 'rw:' + e.type });
@@ -846,7 +849,10 @@
   function killEnemy(e) {
     const S = L.S;
     e.dead = true; e.respawn = e.d.kind === 'slime' ? 35 : 55;
-    E.burst(e.x, e.y - e.r, e.type === 'slime' ? '#7ab85a' : e.type === 'ashslime' ? '#a89cb8' : e.type === 'blightwolf' ? '#6a5a7e' : '#55555e', 20, 120, 0.8);
+    const kc = e.type === 'slime' ? '#7ab85a' : e.type === 'ashslime' ? '#a89cb8' : e.type === 'blightwolf' ? '#6a5a7e' : '#55555e';
+    E.burst(e.x, e.y - e.r, kc, 20, 120, 0.8);
+    E.ring(e.x, e.y, '#fff1c8', e.d.boss ? 90 : 42, e.d.boss ? 0.7 : 0.45, 3); E.motes(e.x, e.y - e.r, '#ffe6a0', e.d.boss ? 22 : 8, e.r * 2, 1.1);
+    if (e.d.boss) { G.shake = Math.max(G.shake || 0, 9); G.hitStop = 0.14; E.flash(e.x, e.y - e.r, '#fff1c8', 70, 0.4); }
     if (e.type === 'ashslime') S.counts.ash = (S.counts.ash || 0) + 1;
     if (e.type === 'blightwolf') S.counts.blight = (S.counts.blight || 0) + 1;
     if (Q('q2_steel') === 'active' && e.lastSrc === 'sword' && e.x / T > W.riverX(e.y / T) + 2) { S.flags.steelKills = (S.flags.steelKills || 0) + 1; if (S.flags.steelKills <= 4) U.log(`Steel, not water: ${S.flags.steelKills} / 4`, 'skill'); }
@@ -897,6 +903,7 @@
     if (axe) p.face = Math.atan2(tree.y - p.y, tree.x - p.x); else p.face = aimAngle();
     AU.sfx('swing');
     if (axe) { chopTree(tree); return; }
+    E.slash(p.x, p.y - 12, p.face, '#fff1d0');
     const reach = 50, dmg = L.swordDmg();
     let hit = false;
     for (const e of G.enemies) {
@@ -924,7 +931,7 @@
   function chopTree(d) {
     const S = L.S;
     {
-      d.hp--; AU.sfx('chop'); E.burst(d.x, d.y - 20, '#6a5040', 8, 70);
+      d.hp--; AU.sfx('chop'); E.burst(d.x, d.y - 20, '#6a5040', 8, 70); E.hit(d.x, d.y - 20, Math.atan2(d.y - G.player.y, d.x - G.player.x), '#c8a070', false);
       L.skillXP('woodcutting', 5, { key: 'chop' });
       if (d.hp <= 0) {
         d.alive = false; d.regrow = 150; d.hp = 3; S.counts.chops++; AU.sfx('treefall');
@@ -943,6 +950,7 @@
     const a = aimAngle(); p.face = a;
     const n = L.has('splitBolt') ? 3 : 1;
     for (let i = 0; i < n; i++) G.bolts.push(new E.Bolt(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, a + (i - (n - 1) / 2) * 0.22, L.boltDmg()));
+    E.flash(p.x + Math.cos(a) * 14, p.y - 16 + Math.sin(a) * 14, '#7cc6ff', 16, 0.16);
     AU.sfx('cast');
     S.counts.casts++;
     L.skillXP('water', 1.5, { key: 'cast' });
@@ -962,6 +970,7 @@
     S.hp += amt; S.counts.healed += amt;
     E.float(p.x, p.y - 44, '+' + Math.round(amt), '#8fe08f');
     E.burst(p.x, p.y - 16, '#8fe08f', 14, 50);
+    E.ring(p.x, p.y, '#8fe08f', 34, 0.5, 3); E.motes(p.x, p.y - 8, '#b8f5a8', 12, 26, 1.1);
     AU.sfx('heal');
     L.skillXP('healing', amt * 0.6, { key: 'heal' });
     L.skillXP('manaSense', 0.8, {});
@@ -977,6 +986,7 @@
     S.counts.rewrites = (S.counts.rewrites || 0) + 1;
     G.rings.push(new E.Ring(p.x, p.y, 125, 0.45, '#7cc6ff', L.rewriteDmg(), true));
     E.burst(p.x, p.y - 14, '#7cc6ff', 18, 120, 0.5);
+    E.flash(p.x, p.y - 14, '#bfe6ff', 44, 0.25); E.ring(p.x, p.y, '#ffffff', 125, 0.5, 2); G.shake = Math.max(G.shake || 0, 3);
     AU.sfx('glitch'); AU.sfx('skill');
     L.skillXP('science', 6, { key: 'rwPulse' });
     L.skillXP('manaSense', 1.2, {});
@@ -1025,7 +1035,7 @@
     { const tap = IN.take('heal'); if (tap || IN.held('heal')) heal(tap); }
     { const tap = IN.take('rewrite'); if (tap || IN.held('rewrite')) rewrite(tap); }
     if (G.devTick) G.devTick(p, S);
-    if (hold('dash') && L.has('aquaDash') && p.dashCd <= 0 && S.mp >= 8) { S.mp -= 8; p.dashT = 0.16; p.dashCd = 0.6; AU.sfx('splash'); L.skillXP('water', 1, { key: 'dash' }); }
+    if (hold('dash') && L.has('aquaDash') && p.dashCd <= 0 && S.mp >= 8) { S.mp -= 8; p.dashT = 0.16; p.dashCd = 0.6; E.ring(p.x, p.y, '#7cc6ff', 22, 0.3, 2); E.flash(p.x, p.y - 6, '#7cc6ff', 18, 0.18); AU.sfx('splash'); L.skillXP('water', 1, { key: 'dash' }); }
     if (hold('ability') && L.has('bloodSense') && p.senseCd <= 0) { G.senseT = 6; p.senseCd = 14; AU.sfx('heartbeat'); U.log('Blood Sense: the forest pulses red.', 'skill'); }
     if (G.senseT > 0) G.senseT -= dt;
     { const tx = p.x / T, ty = p.y / T, rx = W.riverX(ty); AU.ambDepth((tx - rx - 3) / 30, 1 - Math.abs(tx - rx) / 9); }
@@ -1145,7 +1155,7 @@
     S.time += dt;
   }
 
-  G.fx = { levelUp() { const p = G.player; if (!p) return; E.burst(p.x, p.y - 20, '#e8b04a', 30, 140, 1); E.float(p.x, p.y - 56, 'LEVEL UP', '#e8b04a', true); } };
+  G.fx = { levelUp() { const p = G.player; if (!p) return; E.burst(p.x, p.y - 20, '#e8b04a', 30, 140, 1); E.ring(p.x, p.y, '#ffd27a', 60, 0.7, 4); E.ring(p.x, p.y, '#fff4d8', 36, 0.5, 2); E.motes(p.x, p.y - 10, '#ffd27a', 26, 22, 1.5); E.flash(p.x, p.y - 20, '#ffe6a0', 36, 0.35); E.float(p.x, p.y - 56, 'LEVEL UP', '#e8b04a', true); } };
 
   // ---------- Draw ----------
   function draw(dt) {
@@ -1219,8 +1229,7 @@
     // particles: an affine fit of the ground plane around Kayden
     const m = R3.overlayTransform(p.x, p.y, 0.45);
     ctx.setTransform(dpr * m[0], dpr * m[1], dpr * m[2], dpr * m[3], dpr * m[4], dpr * m[5]);
-    for (const q of E.particles) { ctx.globalAlpha = q.life / q.max; ctx.fillStyle = q.color; ctx.fillRect(q.x - q.r / 2, q.y - q.r / 2, q.r, q.r); }
-    ctx.globalAlpha = 1;
+    E.drawParticles(ctx, true);
     const k = Math.hypot(m[0], m[1]);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textAlign = 'center';
@@ -1320,7 +1329,8 @@
         else if (U.ledgerOpen()) U.closeLedger();
         else if (!U.offerOpen()) G.setPaused(!G.paused);
       }
-      if (!G.paused) update(dt);
+      // hit-stop: a few frames of near-freeze on a solid blow (timers barely move, input still reads)
+      if (!G.paused) { if (G.hitStop > 0) { G.hitStop -= dt; update(dt * 0.08); } else update(dt); }
       if (Math.floor(G.t * 10) !== Math.floor((G.t - dt) * 10)) { U.updateHud(); U.setQuest(G.currentQuest()); U.drawMinimap(G); }
     }
     if (G.state === 'play' && !G.paused) U.cooldowns(G.player);

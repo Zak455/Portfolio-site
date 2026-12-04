@@ -32,23 +32,102 @@
   };
 
   // ---------- Particles and floating text ----------
-  E.particles = []; E.texts = [];
+  // Particle kinds: 'dot' (a small square), 'glow' (soft additive light), 'spark' (a bright streak along its
+  // velocity) and 'mote' (drifts upward). Rings are shockwaves on the ground; slashes are sword arcs.
+  E.particles = []; E.texts = []; E.fxRings = []; E.slashes = [];
+  const MAXP = 520;
+  const glowCache = {};
+  function glowSprite(color) {
+    let c = glowCache[color]; if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 32;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.28, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+    return (glowCache[color] = c);
+  }
+  const push = (q) => { if (E.particles.length < MAXP) E.particles.push(q); };
   E.burst = function (x, y, color, n, speed, life) {
+    const lf = life || 0.6, sp = speed || 80;
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28, v = (0.3 + Math.random()) * (speed || 80);
-      E.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: life || 0.6, max: life || 0.6, color, r: 1.5 + Math.random() * 2 });
+      const a = Math.random() * 6.28, v = (0.3 + Math.random()) * sp, glow = i % 2 === 1;
+      push({ kind: glow ? 'glow' : 'dot', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: lf, max: lf, color, r: glow ? 4 + Math.random() * 4 : 1.5 + Math.random() * 2, g: glow ? 30 : 60 });
+    }
+    if (n < 5) return;   // trails stay light
+    for (let i = 0; i < Math.ceil(n / 3); i++) {
+      const a = Math.random() * 6.28, v = (0.8 + Math.random()) * sp * 1.4;
+      push({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, life: lf * 0.45, max: lf * 0.45, color, r: 1.6, g: 20 });
+    }
+    E.flash(x, y, color, Math.min(34, 8 + sp * 0.12), 0.2);
+  };
+  E.flash = function (x, y, color, r, life) { push({ kind: 'glow', x, y, vx: 0, vy: 0, life: life || 0.2, max: life || 0.2, color, r, g: 0, grow: 0.6 }); };
+  E.ring = function (x, y, color, r, life, w) { if (E.fxRings.length < 24) E.fxRings.push({ x, y, color, r, life: life || 0.4, max: life || 0.4, w: w || 3 }); };
+  E.motes = function (x, y, color, n, spread, life) {
+    for (let i = 0; i < n; i++) {
+      const lf = (life || 1) * (0.6 + Math.random() * 0.6);
+      push({ kind: 'mote', x: x + (Math.random() - 0.5) * (spread || 20), y: y + (Math.random() - 0.5) * (spread || 20) * 0.5, vx: (Math.random() - 0.5) * 10, vy: -(25 + Math.random() * 40), life: lf, max: lf, color, r: 3 + Math.random() * 3, g: -10, ph: Math.random() * 6 });
     }
   };
+  // an impact: sparks thrown along the blow, a flash and a small ring
+  E.hit = function (x, y, ang, color, big) {
+    const n = big ? 14 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = ang + (Math.random() - 0.5) * 1.4, v = (120 + Math.random() * 160) * (big ? 1.3 : 1);
+      push({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0.22, max: 0.22, color: i % 3 ? '#fff4d8' : color, r: big ? 2.2 : 1.6, g: 80 });
+    }
+    E.flash(x, y, big ? '#ffd27a' : '#fff4d8', big ? 30 : 20, 0.14);
+    E.ring(x, y, color, big ? 26 : 18, 0.22, 2);
+  };
+  E.slash = function (x, y, ang, color) { if (E.slashes.length < 6) E.slashes.push({ x, y, ang, color: color || '#fff4d8', life: 0.22, max: 0.22 }); };
   E.float = function (x, y, text, color, big) { E.texts.push({ x, y, text, color: color || '#e8e1d3', life: 1, big }); };
   E.updateFx = function (dt) {
     E.particles = E.particles.filter(p => (p.life -= dt) > 0);
-    for (const p of E.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.vx *= 0.96; }
+    for (const p of E.particles) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g == null ? 60 : p.g) * dt; p.vx *= 0.96;
+      if (p.kind === 'mote') p.x += Math.sin(p.ph + p.life * 6) * 8 * dt;
+      if (p.kind === 'spark') { p.vx *= 0.9; p.vy *= 0.9; }
+    }
+    E.fxRings = E.fxRings.filter(r => (r.life -= dt) > 0);
+    E.slashes = E.slashes.filter(s => (s.life -= dt) > 0);
     E.texts = E.texts.filter(t => (t.life -= dt) > 0);
     for (const t of E.texts) t.y -= 30 * dt;
   };
+  // draws particles, rings and slashes in game coordinates; flat = the ground plane is already foreshortened (3D view)
+  E.drawParticles = function (ctx, flat) {
+    for (const p of E.particles) {
+      if (p.kind === 'glow' || p.kind === 'mote' || p.kind === 'spark') continue;
+      ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.color; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
+    }
+    // glows add light; sparks, rings and slashes are drawn solid so they still read on bright daylight ground
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of E.particles) {
+      if (p.kind !== 'glow' && p.kind !== 'mote') continue;
+      const k = p.life / p.max;
+      const r = p.r * (p.grow ? 1 + (1 - k) * p.grow * 2 : 1) * (p.kind === 'mote' ? 0.6 + 0.4 * Math.sin(k * 3.14) : 1);
+      ctx.globalAlpha = p.kind === 'mote' ? Math.min(1, k * 2) * 0.9 : k * 0.85;
+      ctx.drawImage(glowSprite(p.color), p.x - r, p.y - r, r * 2, r * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+    for (const p of E.particles) {
+      if (p.kind !== 'spark') continue;
+      ctx.globalAlpha = Math.min(1, p.life / p.max * 1.6); ctx.strokeStyle = p.color; ctx.lineWidth = p.r * 1.4;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04); ctx.stroke();
+    }
+    for (const r of E.fxRings) {
+      const k = r.life / r.max, rad = r.r * (1 - k * k * 0.85);
+      ctx.globalAlpha = k * 0.9; ctx.strokeStyle = r.color; ctx.lineWidth = r.w * (0.5 + k);
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, flat ? rad : rad * 0.7, 0, 0, 7); ctx.stroke();
+    }
+    for (const s of E.slashes) {
+      const k = s.life / s.max, u = 1 - k, a0 = s.ang - 1.25, a1 = a0 + 2.5 * Math.min(1, u * 2.4);
+      ctx.globalAlpha = Math.min(1, k * 1.5) * 0.75; ctx.strokeStyle = '#e8b04a'; ctx.lineWidth = 9 * k + 2;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, 40, flat ? 40 : 30, 0, a0, a1); ctx.stroke();
+      ctx.globalAlpha = Math.min(1, k * 1.5); ctx.strokeStyle = s.color; ctx.lineWidth = 5 * k + 1.5;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, 40, flat ? 40 : 30, 0, a0 + 0.15, a1); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  };
   E.drawFx = function (ctx) {
-    for (const p of E.particles) { ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.color; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
-    ctx.globalAlpha = 1;
+    E.drawParticles(ctx, false);
     ctx.textAlign = 'center';
     for (const t of E.texts) {
       ctx.globalAlpha = Math.min(1, t.life * 2);
@@ -262,13 +341,14 @@
     const b = this;
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
     if (Math.random() < 0.7) E.particles.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.3, max: 0.3, color: 'rgba(124,198,255,0.8)', r: 3 });
+    if (E.particles.length < 520) E.particles.push({ kind: 'glow', x: b.x, y: b.y, vx: -b.vx * 0.05, vy: -b.vy * 0.05, life: 0.26, max: 0.26, color: '#5ab4ff', r: 7, g: 0 });
     if (b.life <= 0) { b.dead = true; return; }
     if (W.solidAt(b.x, b.y + 8, 2, true) && !(W.overGap ? W.overGap(b.x, b.y + 8) : W.inWater(b.x, b.y + 8))) { b.dead = true; E.burst(b.x, b.y, '#7cc6ff', 8, 60); AB.Audio.sfx('splash'); return; }
     for (const e of g.enemies) {
       if (e.dead) continue;
       if (Math.hypot(e.x - b.x, e.y - e.r - b.y) < e.r + 6) {
         b.dead = true; g.damageEnemy(e, b.dmg, 'magic', Math.atan2(b.vy, b.vx));
-        E.burst(b.x, b.y, '#7cc6ff', 12, 90); AB.Audio.sfx('splash');
+        E.burst(b.x, b.y, '#7cc6ff', 12, 90); E.ring(b.x, b.y, '#9fd8ff', 22, 0.3, 2.5); AB.Audio.sfx('splash');
         return;
       }
     }

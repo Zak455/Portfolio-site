@@ -492,8 +492,11 @@
     st.fires.forEach((F, i) => {
       const fl = 1 + Math.sin(t * 17 + i) * 0.12 + Math.sin(t * 7.3) * 0.08; F.f.f1.scale.set(1, fl, 1); F.f.f2.scale.set(1, 2 - fl, 1); F.f.light.intensity = 2.0 * fl;
       for (let j = 0; j < 6 && sn < 24; j++, sn++) st.smoke.set(sn, [F.at[0], F.at[1] + 0.5, F.at[2]], (t * 0.3 + j / 6) % 1, { size: 0.08, rise: 1.6, drift: 0.5 });
-      if (Math.random() < dt * 3) burst([F.at[0], F.at[1] + 0.3, F.at[2]], 1, '#ffb050', 0.1, 1.2, 1.2, 0.018);
+      if (Math.random() < dt * 6) burst([F.at[0], F.at[1] + 0.3, F.at[2]], 1, Math.random() < 0.5 ? '#ffb050' : '#ffe08a', 0.12, 1.3, 1.3, 0.018);
     });
+    // embers rising off the main camp fire too
+    const cf = C.Wd.campfire;
+    if (cf && st.parts && Math.random() < dt * 5) { const at = P(cf.x / C.T, cf.y / C.T); burst([at[0], at[1] + 0.3, at[2]], 1, Math.random() < 0.5 ? '#ffb050' : '#ffe08a', 0.12, 1.3, 1.3, 0.018); }
     if (st.forge) {
       const k = 1 + Math.sin(t * 6) * 0.15 + Math.sin(t * 13.7) * 0.08; st.forge.coal.emissiveIntensity = 2.4 * k; st.forge.light.intensity = (1.0 + 1.4 * dusk) * k;
       for (let j = 0; j < 4 && sn < 24; j++, sn++) st.smoke.set(sn, st.forge.at, (t * 0.4 + j / 4) % 1, { size: 0.06, rise: 1.1, drift: 0.3 });
