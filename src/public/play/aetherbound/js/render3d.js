@@ -28,7 +28,7 @@
     return best;
   }
   const waterMirror = { tMirror: { value: null }, uMirrorMatrix: { value: null } }; // matrix is created once THREE is loaded
-  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
+  let scene, camera, worldRoot, land, sun, sky, paper, woods, houses = [], caches = [], runes = [], monoliths = [], fire, wellWater, smoke, waterTex, herbMesh, herbSig = '', deadGroups = [], sealMeshes = [], pagesGroup = null, trackMesh, tilt, kay, npcs = new Map(), pets = new Map(), foes = new Map(), bolts = [], enemyBolts = [], boltLight, glow, cards = [], cardQueue = [];
   const cam = { x: 0, z: 0, init: false };
   let lastCut = { x: 1e9, z: 1e9 };
   const ZONE_PAL = {
@@ -75,7 +75,7 @@
     const old = cv; cv = document.createElement('canvas'); cv.id = 'gl'; cv.setAttribute('aria-hidden', 'true');
     const game = document.getElementById('game'); game.parentNode.insertBefore(cv, game);
     if (old) { try { S && S.renderer.dispose(); S && S.renderer.forceContextLoss(); } catch (e) {} old.remove(); }
-    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
+    npcs.clear(); pets.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; houses = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; herbSig = ''; lastCut = { x: 1e9, z: 1e9 };
     const [w, h] = size(); lastAspect = innerWidth / innerHeight;
     const style = {
       id: 'aetherbound-live', duration: 1e9, fonts: [A.FONT],
@@ -112,7 +112,7 @@
     S.mirrors.forEach(m => { try { m.rt && m.rt.dispose(); } catch (e) {} });
     S.mirrors = []; S.skyLights = []; S.softLights = [];
     if (worldRoot) { scene.remove(worldRoot); disposeGroup(worldRoot); worldRoot = null; }
-    npcs.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
+    npcs.clear(); pets.clear(); foes.clear(); sprites = []; lanterns = []; bolts = []; enemyBolts = []; cards = []; cardQueue = [];
     houses = []; caches = []; runes = []; monoliths = []; bridges = []; deadGroups = []; sealMeshes = []; pagesGroup = null; life = null; fire = null; wellWater = null; herbMesh = null; herbSig = '';
     lastCut = { x: 1e9, z: 1e9 }; cam.init = false;
     makeWorld();
@@ -813,15 +813,26 @@
       n.id === 'miraAdult' ? () => ({ held: (AB.Ledger.S.chapter || 1) >= 5 ? 'iron' : null, grow: 1.08 }) : null);
     m = { g }; npcs.set(n, m); return m;
   }
+  // Rigged Bestiary monsters (Quaternius, see CREDITS.md): the Ash Goblin in three skins and the Ash Imp.
+  // Same enemy logic as every other foe; the models are moved by a procedural gait in models3d.js.
+  const MON = 'models/monsters/';
+  const BEAST3D = {
+    ashgoblin: { url: MON + 'bq_Puglin.glb', h: 0.8, bright: 1.6 },
+    ashgoblinR: { url: MON + 'bq_Puglin.glb', skin: MON + 'bq_Puglin_red.webp', h: 0.82, bright: 1.5 },
+    ashgoblinB: { url: MON + 'bq_Puglin.glb', skin: MON + 'bq_Puglin_blue.webp', h: 0.84, bright: 1.5 },
+    ashimp: { url: MON + 'bq_Imp.glb', h: 0.78, bright: 1.45 },
+  };
   function foeModel(e) {
     let m = foes.get(e); if (m) return m;
     if (e.d.kind === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
     else if (e.d.kind === 'wisp') { const g = A.villager(land, e.d.color, 'hair', 0.9); m = { kind: 'wisp', g }; }
     else if (e.d.kind === 'stag') { const w = A.wolf(land, true); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'stag', mats, ...w }; }
     else if (e.d.kind === 'human') { const g = A.villager(land, e.d.color, 'hair', e.d.boss ? 1.15 : 1.0); m = { kind: 'human', g }; }
+    else if (BEAST3D[e.type] && AB.M3) { const c = AB.M3.creature(land, BEAST3D[e.type].url, BEAST3D[e.type]); m = { kind: 'beast3d', g: c.g, c, atkT: 1, wasLunge: false }; }
     else { const w = A.wolf(land, !!e.d.boss); const mats = []; w.body.traverse(o => { if (o.material && o.material.color && !o.material.emissiveIntensity) { o.material = o.material.clone(); mats.push(o.material); } }); m = { kind: 'wolf', mats, ...w }; }
 
-    if (m.kind === 'slime') {
+    if (m.kind === 'beast3d') { /* a rigged model: no sprite */ }
+    else if (m.kind === 'slime') {
       const sc = e.type === 'golem' ? 1.45 : e.type === 'ashslime' ? 1.12 : 1;
       spriteOf(m.g, 'slime', { body: e.type === 'golem' ? '#6b6572' : e.type === 'ashslime' ? '#8a7f98' : PAL.slime }, sc, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
     } else if (m.kind === 'wisp') {
@@ -837,7 +848,7 @@
       }), (g) => Math.PI / 2 - g.rotation.y);
     } else {
       const boss = !!e.d.boss, bl = e.type === 'blightwolf';
-      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
+      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff', vein: '#b07ae8' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
     }
     m.yaw = 0; foes.set(e, m); return m;
   }
@@ -997,7 +1008,7 @@
         ax = vx * k; az = 1 + (vz - 1) * k; dist = far + (30 - far) * k; el = 64 - 26 * k; yaw = -48 + 36 * k;
         R.viewShift = null;
       }
-      [kay.g].forEach(o => o.visible = false); npcs.forEach(m => m.g.visible = false); foes.forEach(m => m.g.visible = false);
+      [kay.g].forEach(o => o.visible = false); npcs.forEach(m => m.g.visible = false); pets.forEach(m => m.g.visible = false); foes.forEach(m => m.g.visible = false);
       if (woods) woods.cut(0, -999, 0); lastCut = { x: 1e9, z: 1e9 };
     } else {
       const p = G.player;
@@ -1074,6 +1085,19 @@
     // villagers
     npcs.forEach((m, n) => { if (!G.npcs.includes(n)) { land.remove(m.g); disposeTree(m.g); npcs.delete(n); } });
     G.npcs.forEach(n => { const m = npcModel(n); m.g.visible = n.visible !== false; m.g.position.set(wx(n.x), gy(n.x, n.y), wz(n.y)); const a = Math.atan2(p.y - n.y, p.x - n.x); m.g.rotation.set(0, Math.PI / 2 - a, 0); });
+    // village pets (js/pets.js): a bare anchor per animal carries its pixel sprite
+    { const list = AB.Pets ? AB.Pets.list : [];
+      pets.forEach((m, q) => { if (!list.includes(q)) { land.remove(m.g); pets.delete(q); } });
+      list.forEach(q => {
+        let m = pets.get(q);
+        if (!m) {
+          const g = new THREE.Group(); land.add(g); m = { g }; pets.set(q, m);
+          spriteOf(g, q.kind, q.look, 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0,
+            pose: q.mode === 'happy' ? 'happy' : q.moving ? 'walk' : q.mode === 'sit' ? 'sit' : 'idle',
+            frame: q.mode === 'happy' ? Math.floor(t * 10) % 4 : q.moving ? Math.floor(wph * 8) % 8 : Math.floor((t + q.t * 0.1) * 4) % 8 }), (g) => -g.rotation.y);
+        }
+        m.g.visible = true; m.g.position.set(wx(q.x), gy(q.x, q.y), wz(q.y)); m.g.rotation.set(0, -q.face, 0);
+      }); }
     // enemies
     foes.forEach((m, e) => { if (!G.enemies.includes(e)) { land.remove(m.g); disposeTree(m.g); foes.delete(e); } });
     G.enemies.forEach(e => {
@@ -1083,6 +1107,14 @@
         const hop = e.aware ? Math.abs(Math.sin(e.t * 5)) : Math.abs(Math.sin(e.t * 2.5)) * 0.4, sq = 1 + (e.aware ? Math.sin(e.t * 5) * 0.12 : 0);
         m.g.position.set(wx(e.x), hop * 0.28 + gy(e.x, e.y), wz(e.y)); m.g.rotation.set(0, Math.PI / 2 - want, 0); m.body.scale.set(sq, 0.9 / sq, sq);
         m.body.material.emissive.set(e.flash > 0 ? '#ffffff' : '#000000'); m.body.material.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
+      } else if (m.kind === 'beast3d') {
+        let d = (want - m.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * Math.min(1, dt * 8);
+        const x = wx(e.x), z = wz(e.y), sp = m.last ? Math.hypot(x - m.last[0], z - m.last[1]) / Math.max(dt, 1e-3) : 0; m.last = [x, z];
+        m.mv = K.clamp((m.mv || 0) + ((sp > 0.15 && sp < 30 ? 1 : 0) - (m.mv || 0)) * Math.min(1, dt * 8));
+        if ((e.lunge > 0 && !m.wasLunge) || e.shootCd > (m.lastShot == null ? 99 : m.lastShot) + 0.5) m.atkT = 0;
+        m.wasLunge = e.lunge > 0; m.lastShot = e.shootCd; m.atkT += dt;
+        m.g.position.set(x, gy(e.x, e.y), z); m.g.rotation.set(0, -m.yaw, 0);
+        m.c.pose({ t: e.t, dt, move: m.mv, speed: Math.min(sp, 8), atk: m.atkT < 0.55 ? m.atkT / 0.55 : 0, hurt: e.flash > 0 ? 1 : (e.stunT > 0 ? 0.5 : 0), flash: e.flash > 0 });
       } else if (m.kind === 'wisp' || m.kind === 'human') {
         m.g.position.set(wx(e.x), (m.kind === 'wisp' ? 0.16 + Math.sin(e.t * 4) * 0.08 : 0) + gy(e.x, e.y), wz(e.y));
         m.g.rotation.set(0, Math.PI / 2 - want, 0);

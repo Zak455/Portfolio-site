@@ -37,3 +37,19 @@ window panes and doorways are still the game's own, set into the kit's openings.
 
 The border pieces are recoloured gold and the plain buttons darkened to sit on the game's dark plates. No Kenney
 icons are used. The fonts are unchanged: Almendra for titles, bold upright Lora for text.
+
+## Monsters (`models/monsters/`)
+
+| Pack | Author | Licence | Used for |
+|---|---|---|---|
+| Bestiary: Dungeon Monsters Kit (Standard) | Quaternius (https://quaternius.com) | Quaternius Asset License (QAL) v1.0 | the Ash Goblin (the Puglin, in its green, red and blue skins) and the Ash Imp (`bq_*`) |
+
+This pack is **not CC0**. The QAL lets the models be used inside a game, free and with no credit required, but
+they must not be passed on as assets by themselves. The kit ships no animation clips, so the game moves each
+model's own skeleton in code: idle, walk, club swing or cast, and flinch.
+
+## Village pets
+
+The dogs and cats in the towns are not from a pack. None of the CC0 kits has a dog or a cat, so they are drawn
+in code as pixel sprites in the game's own style (`js/sprites.js`, `js/pets.js`), like the wolves and slimes.
+Petting one plays the game's existing interface sounds.
