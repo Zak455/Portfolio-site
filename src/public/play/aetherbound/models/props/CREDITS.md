@@ -9,5 +9,16 @@ released under **CC0 1.0** (public domain). No attribution is required, but here
 | Stylized Nature MegaKit (Standard) | Rock_Medium_1, Rock_Medium_2, Rock_Medium_3, Bush_Common_Flowers, Mushroom_Common |
 | Medieval Village MegaKit (Standard) | Prop_Wagon |
 
+## Kenney (CC0)
+
+The `kg_*` and `kc_*` models are from **Kenney** (https://kenney.nl), also **CC0 1.0**. They were converted from
+GLB to glTF, and each kit's colour map was toned down (`tex/kenney-kg.png`, `tex/kenney-kc.png`) to sit with
+the diorama palette; the Castle Kit wrecks are darkened to read as burnt.
+
+| Pack | Models used |
+|---|---|
+| Graveyard Kit 5.0 | gravestone-cross, gravestone-round, gravestone-broken, gravestone-decorative, cross-wood, urn-round, lantern-candle, candle-multiple |
+| Castle Kit | siege-catapult-demolished, siege-ballista-demolished, siege-ram-demolished, siege-tower-demolished |
+
 Only the base colour textures are kept, cut to 256 px; the normal and roughness maps are dropped to keep the
 download small.

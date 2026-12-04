@@ -851,6 +851,7 @@
     e.dead = true; e.respawn = e.d.kind === 'slime' ? 35 : 55;
     const kc = e.type === 'slime' ? '#7ab85a' : e.type === 'ashslime' ? '#a89cb8' : e.type === 'blightwolf' ? '#6a5a7e' : '#55555e';
     E.burst(e.x, e.y - e.r, kc, 20, 120, 0.8);
+    E.smoke(e.x, e.y - e.r * 0.6, e.type === 'slime' ? '#c8e0b0' : '#b8b0c0', e.d.boss ? 9 : 4);
     E.ring(e.x, e.y, '#fff1c8', e.d.boss ? 90 : 42, e.d.boss ? 0.7 : 0.45, 3); E.motes(e.x, e.y - e.r, '#ffe6a0', e.d.boss ? 22 : 8, e.r * 2, 1.1);
     if (e.d.boss) { G.shake = Math.max(G.shake || 0, 9); G.hitStop = 0.14; E.flash(e.x, e.y - e.r, '#fff1c8', 70, 0.4); }
     if (e.type === 'ashslime') S.counts.ash = (S.counts.ash || 0) + 1;
@@ -986,7 +987,7 @@
     S.counts.rewrites = (S.counts.rewrites || 0) + 1;
     G.rings.push(new E.Ring(p.x, p.y, 125, 0.45, '#7cc6ff', L.rewriteDmg(), true));
     E.burst(p.x, p.y - 14, '#7cc6ff', 18, 120, 0.5);
-    E.flash(p.x, p.y - 14, '#bfe6ff', 44, 0.25); E.ring(p.x, p.y, '#ffffff', 125, 0.5, 2); G.shake = Math.max(G.shake || 0, 3);
+    E.flash(p.x, p.y - 14, '#bfe6ff', 44, 0.25); E.ring(p.x, p.y, '#ffffff', 125, 0.5, 2); for (let i = 0; i < 3; i++) E.tex('twirl', p.x, p.y - 8, '#9fd4ff', 46 + i * 14, 0.55, { rot: i * 2.1, vr: 7 - i, grow: 1.1 }); G.shake = Math.max(G.shake || 0, 3);
     AU.sfx('glitch'); AU.sfx('skill');
     L.skillXP('science', 6, { key: 'rwPulse' });
     L.skillXP('manaSense', 1.2, {});
@@ -1022,6 +1023,15 @@
     else mv(ax.x * sp * dt, ax.y * sp * dt);
     if (ghost && W.W && W.H) { p.x = Math.max(T, Math.min((W.W - 1) * T, p.x)); p.y = Math.max(T, Math.min((W.H - 1) * T, p.y)); }
     p.t += dt;
+    // soft footsteps (Kenney Impact Sounds): grass, snow in Greyhollow, boards on bridges; none in water or the Archive
+    if (p.moving && p.dashT <= 0 && W.zone !== 'archive') {
+      p.stepT = (p.stepT || 0) - dt;
+      if (p.stepT <= 0) {
+        p.stepT = 0.34;
+        const tile = W.tileAt(Math.floor(p.x / T), Math.floor(p.y / T));
+        if (tile !== 2) AU.sfx(tile === 3 ? 'stepwood' : W.zone === 'greyhollow' ? 'stepsnow' : 'step', 0.6);
+      }
+    } else p.stepT = 0.12;
     p.atkCd -= dt; p.castCd -= dt; p.healCd -= dt; p.rewriteCd -= dt; p.inv -= dt; p.dashCd -= dt; p.senseCd -= dt;
     if (p.swing > 0) p.swing -= dt;
     if (p.hold > 0) p.hold -= dt;

@@ -46,6 +46,30 @@
     return (glowCache[color] = c);
   }
   const push = (q) => { if (E.particles.length < MAXP) E.particles.push(q); };
+  // Textured sprites (Kenney Particle Pack and Smoke Particles, CC0), white so they can be tinted. One small
+  // atlas, fetched the first time an effect needs it; until it arrives the plain effects above carry on alone.
+  const FX = { img: null, ok: false, cache: {}, cells: { star: 0, flare: 1, light: 2, slash: 3, smoke: 4, twirl: 5, spark: 6, scorch: 7 } };
+  function fxSprite(name, color) {
+    if (!FX.img) { FX.img = new Image(); FX.img.onload = () => { FX.ok = true; }; FX.img.src = 'fx/fx.png'; }
+    if (!FX.ok) return null;
+    const key = name + color; let c = FX.cache[key]; if (c) return c;
+    const i = FX.cells[name]; c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'); g.drawImage(FX.img, (i % 4) * 128, (i >> 2) * 128, 128, 128, 0, 0, 64, 64);
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.72; g.fillStyle = color; g.fillRect(0, 0, 64, 64);
+    return (FX.cache[key] = c);
+  }
+  // name: atlas cell; r: half size in px; o: extra fields (vx, vy, g, rot, vr spin, grow, add = additive, a = peak alpha, sq = y squash)
+  E.tex = function (name, x, y, color, r, life, o) {
+    fxSprite(name, color);
+    push(Object.assign({ kind: 'tex', name, x, y, vx: 0, vy: 0, g: 0, color, r, life, max: life, rot: Math.random() * 6.28, vr: 0, grow: 0, add: true, a: 1 }, o));
+  };
+  // soft smoke puffs that rise and spread (deaths, big hits)
+  E.smoke = function (x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const lf = 0.7 + Math.random() * 0.5;
+      E.tex('smoke', x + (Math.random() - 0.5) * 18, y - Math.random() * 8, color, 12 + Math.random() * 8, lf, { vx: (Math.random() - 0.5) * 28, vy: -(14 + Math.random() * 20), g: -6, vr: (Math.random() - 0.5) * 1.5, grow: 1, add: false, a: 0.6 });
+    }
+  };
   E.burst = function (x, y, color, n, speed, life) {
     const lf = life || 0.6, sp = speed || 80;
     for (let i = 0; i < n; i++) {
@@ -64,6 +88,7 @@
   E.motes = function (x, y, color, n, spread, life) {
     for (let i = 0; i < n; i++) {
       const lf = (life || 1) * (0.6 + Math.random() * 0.6);
+      if (i % 3 === 2) { E.tex('spark', x + (Math.random() - 0.5) * (spread || 20), y + (Math.random() - 0.5) * (spread || 20) * 0.5, color, 7 + Math.random() * 5, lf, { vx: (Math.random() - 0.5) * 10, vy: -(25 + Math.random() * 40), g: -10, vr: 2, tw: Math.random() * 6 }); continue; }
       push({ kind: 'mote', x: x + (Math.random() - 0.5) * (spread || 20), y: y + (Math.random() - 0.5) * (spread || 20) * 0.5, vx: (Math.random() - 0.5) * 10, vy: -(25 + Math.random() * 40), life: lf, max: lf, color, r: 3 + Math.random() * 3, g: -10, ph: Math.random() * 6 });
     }
   };
@@ -75,6 +100,8 @@
       push({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0.22, max: 0.22, color: i % 3 ? '#fff4d8' : color, r: big ? 2.2 : 1.6, g: 80 });
     }
     E.flash(x, y, big ? '#ffd27a' : '#fff4d8', big ? 30 : 20, 0.14);
+    E.tex('star', x, y, big ? '#ffd27a' : '#fff4d8', big ? 30 : 20, big ? 0.2 : 0.15, { rot: ang + (Math.random() - 0.5) * 0.6, grow: 0.4 });
+    if (big) E.tex('scorch', x, y, color, 22, 0.22, { grow: 0.8, a: 0.8 });
     E.ring(x, y, color, big ? 26 : 18, 0.22, 2);
   };
   E.slash = function (x, y, ang, color) { if (E.slashes.length < 6) E.slashes.push({ x, y, ang, color: color || '#fff4d8', life: 0.22, max: 0.22 }); };
@@ -85,6 +112,7 @@
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g == null ? 60 : p.g) * dt; p.vx *= 0.96;
       if (p.kind === 'mote') p.x += Math.sin(p.ph + p.life * 6) * 8 * dt;
       if (p.kind === 'spark') { p.vx *= 0.9; p.vy *= 0.9; }
+      if (p.kind === 'tex') { p.rot += p.vr * dt; if (p.tw != null) p.x += Math.sin(p.tw + p.life * 6) * 8 * dt; }
     }
     E.fxRings = E.fxRings.filter(r => (r.life -= dt) > 0);
     E.slashes = E.slashes.filter(s => (s.life -= dt) > 0);
@@ -94,11 +122,13 @@
   // draws particles, rings and slashes in game coordinates; flat = the ground plane is already foreshortened (3D view)
   E.drawParticles = function (ctx, flat) {
     for (const p of E.particles) {
-      if (p.kind === 'glow' || p.kind === 'mote' || p.kind === 'spark') continue;
+      if (p.kind === 'glow' || p.kind === 'mote' || p.kind === 'spark' || p.kind === 'tex') continue;
       ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.color; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
     }
+    drawTex(ctx, flat, false);
     // glows add light; sparks, rings and slashes are drawn solid so they still read on bright daylight ground
     ctx.globalCompositeOperation = 'lighter';
+    drawTex(ctx, flat, true);
     for (const p of E.particles) {
       if (p.kind !== 'glow' && p.kind !== 'mote') continue;
       const k = p.life / p.max;
@@ -119,6 +149,12 @@
     }
     for (const s of E.slashes) {
       const k = s.life / s.max, u = 1 - k, a0 = s.ang - 1.25, a1 = a0 + 2.5 * Math.min(1, u * 2.4);
+      const sl = fxSprite('slash', '#ffd27a');
+      if (sl) {
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, k * 1.8) * 0.9;
+        ctx.save(); ctx.translate(s.x, s.y); if (!flat) ctx.scale(1, 0.75); ctx.rotate(s.ang - Math.PI / 2 + (u - 0.5) * 0.6);
+        ctx.drawImage(sl, -54, -30, 108, 108); ctx.restore(); ctx.globalCompositeOperation = 'source-over';
+      }
       ctx.globalAlpha = Math.min(1, k * 1.5) * 0.75; ctx.strokeStyle = '#e8b04a'; ctx.lineWidth = 9 * k + 2;
       ctx.beginPath(); ctx.ellipse(s.x, s.y, 40, flat ? 40 : 30, 0, a0, a1); ctx.stroke();
       ctx.globalAlpha = Math.min(1, k * 1.5); ctx.strokeStyle = s.color; ctx.lineWidth = 5 * k + 1.5;
@@ -126,6 +162,16 @@
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   };
+  function drawTex(ctx, flat, add) {
+    for (const p of E.particles) {
+      if (p.kind !== 'tex' || p.add !== add) continue;
+      const img = fxSprite(p.name, p.color); if (!img) continue;
+      const k = p.life / p.max, r = p.r * (1 + (1 - k) * p.grow);
+      ctx.globalAlpha = p.a * Math.min(1, k * 2.2) * (p.tw != null ? 0.65 + 0.35 * Math.sin(p.tw + p.life * 14) : 1);
+      ctx.save(); ctx.translate(p.x, p.y); if (!flat && p.sq !== 0) ctx.scale(1, p.sq || 1); ctx.rotate(p.rot);
+      ctx.drawImage(img, -r, -r, r * 2, r * 2); ctx.restore();
+    }
+  }
   E.drawFx = function (ctx) {
     E.drawParticles(ctx, false);
     ctx.textAlign = 'center';
