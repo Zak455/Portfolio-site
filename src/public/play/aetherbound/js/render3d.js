@@ -834,7 +834,8 @@
     if (m.kind === 'beast3d') { /* a rigged model: no sprite */ }
     else if (m.kind === 'slime') {
       const sc = e.type === 'golem' ? 1.45 : e.type === 'ashslime' ? 1.12 : 1;
-      spriteOf(m.g, 'slime', { body: e.type === 'golem' ? '#6b6572' : e.type === 'ashslime' ? '#8a7f98' : PAL.slime }, sc, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
+      if (e.type === 'golem') spriteOf(m.g, 'golem', { body: '#6b6572' }, sc, () => ({ flash: e.flash > 0 }));
+      else spriteOf(m.g, 'slime', { body: e.type === 'ashslime' ? '#8a7f98' : PAL.slime, ash: e.type === 'ashslime' }, sc, () => ({ sy: m.body.scale.y / 0.9, flash: e.flash > 0 }));
     } else if (m.kind === 'wisp') {
       spriteOf(m.g, 'wisp', { body: e.d.color }, 1.15, (mv, t) => ({ pose: mv ? 'walk' : 'idle', frame: Math.floor(t * 10) % 16, flash: e.flash > 0 }));
     } else if (m.kind === 'stag') {
