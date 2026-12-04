@@ -35,3 +35,8 @@ no attribution is required, but here they are with thanks. Files are loudness-ma
 | music-siege.mp3 | Determined Pursuit (epic orchestra loop) | Emma_MA | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop |
 | music-archive.mp3 | Forgoten tomb ambience | kindland | https://opengameart.org/content/forgoten-tomb-ambience |
 | music-epilogue.mp3 | New Sunrise | nene | https://opengameart.org/content/new-sunrise |
+
+## ElevenLabs (AI generated, 2026-12-04)
+- `c-babycry.mp3`: newborn cry for the birth scene, ElevenLabs sound effects v3. Raw take in `tools/aetherbound-voice/eleven-raw2/`.
+- `c-lullaby.mp3`: lullaby sung in an invented language, with the name "Kayden" inside it, ElevenLabs text-to-speech. Raw take in `tools/aetherbound-voice/eleven-raw2/`.
+Both normalised to -17 LUFS and encoded as 24 kHz mono 40 kbps. Made on the ElevenLabs Free plan: non-commercial, credited in the end credits. Needs a paid plan before shipping in a build that earns money.

@@ -531,7 +531,10 @@
       g.scale.setScalar(2.2);
       const b = W2.buildings.find(q => q.name === 'Break house') || W2.buildings[0];
       const [cx, cz] = tp(b.x / T + 0.9, (b.y + b.h) / T + 0.34);
-      g.position.set(cx, 0, cz); g.rotation.y = 0.5; life.cat = { g, body, head, tail, up: 0 }; }
+      const legs = [];
+      for (const lx of [-0.05, 0.05]) for (const lz of [-0.03, 0.03]) legs.push(H.put(g, new THREE.BoxGeometry(0.016, 0.06, 0.016), fur, [lx, 0.03, lz]));
+      // faces out from the house front (+z), not into the wall
+      g.position.set(cx, 0, cz); life.cat = { g, body, head, tail, legs, up: 0, walk: 0, hx: cx, hz: cz, x: cx, z: cz, tx: cx, tz: cz, hd: Math.PI / 2, mode: 'nap', timer: 6, purr: 0 }; }
     // washing on a line beside the west house, strung east-west so the camera sees the cloths face on
     { const b = W2.buildings.find(q => q.x / T === 11 && q.y / T === 16) || W2.buildings[3];
       const ty = b.y / T + 2.0, [px0, pz] = tp(b.x / T - 2.6, ty), [px1] = tp(b.x / T - 0.35, ty);
@@ -595,15 +598,37 @@
       h.g.position.set(h.x, moving ? Math.abs(Math.sin(t * (h.run > 0 ? 22 : 12) + h.hd)) * 0.02 : 0, h.z); h.g.rotation.set(0, -h.hd, h.run > 0 ? -0.15 : 0);
       h.head.position.set(0.055 + pk * 0.02, 0.12 - pk * 0.07, 0); h.head.rotation.z = -pk * 0.9;
     });
-    // cat
-    { const c = life.cat, p = c.g.position, d = kd(p.x, p.z), want = d < 1.1 ? 1 : 0;
+    // cat: naps on the step, gets up to wander the yard and stalk butterflies, trots over to greet Kayden and sits at his feet
+    { const c = life.cat, d = kd(c.x, c.z);
+      c.timer -= dt;
+      if (d < 1.4 && c.mode !== 'greet') { c.mode = 'greet'; c.timer = rnd(4, 7); }
+      if (c.mode === 'greet') {
+        if (d > 2.4 || c.timer <= 0) { c.mode = 'wander'; c.timer = rnd(3, 6); c.tx = c.hx + rnd(-1, 1); c.tz = c.hz + rnd(0.2, 1.4); }
+        else { const a = Math.atan2(c.z - kz, c.x - kx); c.tx = kx + Math.cos(a) * 0.32; c.tz = kz + Math.sin(a) * 0.32; }
+      } else if (c.timer <= 0) {
+        if (c.mode === 'nap') { c.mode = 'wander'; c.timer = rnd(8, 14); }
+        else if (Math.random() < 0.35) { c.mode = 'nap'; c.timer = rnd(8, 14); c.tx = c.hx; c.tz = c.hz; }
+        else { c.timer = rnd(2.5, 5); c.tx = c.hx + rnd(-1.3, 1.3); c.tz = c.hz + rnd(0.15, 1.6); }
+      }
+      if (c.mode === 'wander' && Math.hypot(c.tx - c.x, c.tz - c.z) < 0.05 && c.timer > 1.5) c.timer = Math.min(c.timer, rnd(1, 2.5));
+      const dx = c.tx - c.x, dz = c.tz - c.z, dd = Math.hypot(dx, dz), sp = c.mode === 'greet' ? 0.9 : 0.45;
+      const moving = dd > 0.04;
+      if (moving) { const st = Math.min(dd, sp * dt); c.x += dx / dd * st; c.z += dz / dd * st; let da = Math.atan2(dz, dx) - c.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); c.hd += da * Math.min(1, dt * 8); }
+      else if (c.mode === 'greet') { let da = Math.atan2(kz - c.z, kx - c.x) - c.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); c.hd += da * Math.min(1, dt * 5); }
+      c.walk += moving ? dt * (c.mode === 'greet' ? 16 : 10) : 0;
+      const lying = c.mode === 'nap' && !moving, want = lying ? 0 : 1;
       c.up += (want - c.up) * Math.min(1, dt * 3);
-      c.body.scale.set(0.1 - c.up * 0.03, 0.055 + c.up * 0.02, 0.06); c.body.position.y = 0.05 + c.up * 0.02;
-      c.head.position.set(0.09 - c.up * 0.03, 0.08 + c.up * 0.07, 0);
-      const look = d < 1.1 ? Math.atan2(kz - p.z, kx - p.x) + c.g.rotation.y : Math.sin(t * 0.3) * 0.3;
-      c.head.rotation.y = -Math.max(-1.2, Math.min(1.2, look));
-      c.tail.rotation.y = Math.sin(t * (1.4 + c.up * 3)) * 0.7; c.tail.rotation.z = 0.2 + c.up * 0.6;
-      c.head.rotation.z = c.up > 0.5 ? 0 : Math.sin(t * 0.7) * 0.05 - 0.15; }
+      c.g.position.set(c.x, moving ? Math.abs(Math.sin(c.walk)) * 0.006 : 0, c.z); c.g.rotation.y = -c.hd;
+      c.body.scale.set(0.1 - c.up * 0.02, 0.055 + c.up * 0.005, 0.06); c.body.position.y = 0.05 + c.up * 0.035;
+      c.legs.forEach((l, k) => { l.visible = c.up > 0.3; l.scale.y = Math.max(0.05, c.up); l.position.y = 0.03 * c.up; l.rotation.z = moving ? Math.sin(c.walk + (k % 2 ? Math.PI : 0) + (k > 1 ? Math.PI / 2 : 0)) * 0.5 : 0; });
+      // sitting at Kayden's feet: rear drops, head tips up to look at him
+      const sit = c.mode === 'greet' && !moving ? 1 : 0;
+      c.body.rotation.z = sit * 0.45;
+      c.head.position.set(0.09 - c.up * 0.01 + sit * 0.01, 0.08 + c.up * 0.05 + sit * 0.05, 0);
+      c.head.rotation.y = c.mode === 'nap' ? Math.sin(t * 0.3) * 0.3 : Math.sin(t * 0.9) * 0.15;
+      c.head.rotation.z = lying ? Math.sin(t * 0.7) * 0.05 - 0.15 : sit * 0.35;
+      c.tail.position.y = 0.05 + c.up * 0.03;
+      c.tail.rotation.y = Math.sin(t * (1.4 + c.up * 2 + sit * 2)) * (sit ? 0.35 : 0.7); c.tail.rotation.z = 0.2 + c.up * 0.5 + sit * 0.6; }
     // washing in the breeze
     life.wash.forEach(w => { w.m.rotation.x = Math.sin(t * 2.1 + w.ph) * 0.22 + Math.sin(t * 5.3 + w.ph * 2) * 0.06 + 0.12; });
     // tag: a figure-eight on the green, swapping who chases now and then

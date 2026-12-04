@@ -257,7 +257,7 @@
       ${CAST.map(([a, b]) => `<div class="row"><b>${a}</b><span>${b}</span></div>`).join('')}
       <div class="gap"></div>
       <p>Thornwick, the first morning without the Ledger.</p>
-      <p class="small">Cutscene voices: ElevenLabs (AI text-to-speech)</p>
+      <p class="small">Cutscene voices, baby cry and lullaby: ElevenLabs (AI text-to-speech and sound effects)</p>
       <p class="small">Models and interface art: Quaternius and Kenney (CC0)</p>
       <p>Thank you for playing.</p>
     </div>

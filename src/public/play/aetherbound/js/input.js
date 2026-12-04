@@ -32,6 +32,8 @@
       if (I.touch) return;
       const r = canvas.getBoundingClientRect();
       I.mouse.x = e.clientX - r.left; I.mouse.y = e.clientY - r.top; I.mouse.used = true;
+      // cutscenes take clicks through their own pointer handler: one click, one scene
+      if (AB.Game && (AB.Game.state === 'intro' || AB.Game.state === 'cutscene2')) return;
       if (e.button === 0) { I.pressed.attack = true; I.mheld.attack = true; }
       if (e.button === 2) { I.pressed.cast = true; I.mheld.cast = true; }
     });
