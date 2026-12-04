@@ -441,99 +441,130 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  // ------------------------------------------------------------------ slime (26 x 20 px)
+  // ------------------------------------------------------------------ slime (32 x 24 px)
+  // a glossy blob of gel with a darker rim, a lit core, drifting specks and a wet highlight.
   // moving, it hops in 8 frames: squat, spring up tall and thin, hang at the top, drop, splat wide, settle.
-  // sitting, it jiggles, a bubble rises through it, the shine slides, and it blinks (16 frames)
-  const HOP = { w: [4, -3, -2, -1, -2, 5, 2, 0], h: [-3, 2, 1, 0, 1, -4, -1, 0], lift: [0, 1, 3, 4, 2, 0, 0, 0] };
+  // sitting, it jiggles in a slow wave, a bubble rises through it, the shine slides, and it blinks (16 frames)
+  const HOP = { w: [5, -4, -3, -1, -2, 7, 3, 0], h: [-4, 3, 2, 0, 1, -5, -2, 0], lift: [0, 1, 4, 5, 3, 0, 0, 0] };
   function drawSlime(c, look, st) {
-    const g = c.ctx, w = 26, h = 20; g.clearRect(0, 0, w, h);
+    const g = c.ctx, w = 32, h = 24; g.clearRect(0, 0, w, h);
     const { P, ell } = pen(g);
-    const G = ramp(look.body || '#7cc46a'), f = st.frame | 0, mv = st.pose === 'walk', hf = f % 8, idf = f % 16;
-    const jig = [0, 0, 1, 1, 1, 0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0][idf];
-    const dw = mv ? HOP.w[hf] : jig, dh = mv ? HOP.h[hf] : -jig, lift = mv ? HOP.lift[hf] : 0;
-    const base = 18 - lift, wd = 20 + dw, ht = 13 + dh, cx = 13, top = base - ht;
+    const base0 = hex(look.body || '#7cc46a');
+    const D = css(mix(base0, INK, 0.62)), G = ramp(look.body || '#7cc46a'), M = css(mix(base0, [255, 250, 235], 0.14)), Hi = css(mix(base0, [255, 255, 255], 0.62));
+    const f = st.frame | 0, mv = st.pose === 'walk', hf = f % 8, idf = f % 16;
+    const wave = [0, 0, 1, 1, 2, 1, 1, 0, 0, -1, -1, -1, 0, 0, 0, 0][idf];
+    const dw = mv ? HOP.w[hf] : wave, dh = mv ? HOP.h[hf] : -wave, lift = mv ? HOP.lift[hf] : 0;
+    const base = 22 - lift, wd = 25 + dw, ht = 16 + dh, cx = 16, top = base - ht;
+    const lean = mv ? [0, 0, 1, 1, 0, -1, 0, 0][hf] : 0;   // the top trails the hop a little
+    // body, row by row: dark rim at the sides and bottom, body colour inside, a mid band toward the light
     for (let y = top; y <= base; y++) {
-      const t = (base - y) / ht, hw = Math.max(2, Math.round((wd / 2) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.4)))));
-      P(cx - hw, y, hw * 2, 1, y >= base - 1 ? G[0] : G[1]); P(cx - hw, y, 1, 1, G[0]);
+      const t = (base - y) / ht, hw = Math.max(2, Math.round((wd / 2) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.3)))));
+      const x0 = cx - hw + Math.round(lean * t);
+      P(x0, y, hw * 2, 1, y >= base - 1 ? G[0] : G[1]);
+      P(x0, y, 1, 1, D); P(x0 + 1, y, 1, 1, G[0]); P(x0 + hw * 2 - 1, y, 1, 1, G[0]);
+      if (t > 0.35 && t < 0.92) P(x0 + 2, y, Math.max(1, Math.round(hw * 0.7)), 1, M);
     }
-    if (lift === 0) P(cx - wd / 2 - 1, base, wd + 2, 1, G[0]);                            // puddle lip on the ground
-    else { P(cx - 4, base + 1, 2, 1, G[0]); P(cx + 3, base + 1, 2, 2, G[0]); }             // drips trailing off it in the air
-    if (mv && hf === 5) { P(1, 18, 2, 1, G[1]); P(23, 18, 2, 1, G[1]); P(3, 16, 1, 1, G[2]); P(22, 16, 1, 1, G[2]); }  // splash on landing
-    ell(cx + 1, top + ht * 0.55, Math.max(2, Math.round(wd * 0.28)), Math.max(2, Math.round(ht * 0.25)), G[2]);   // lit core
+    P(cx - wd / 2 + 1, base - 1, wd - 2, 1, G[0]); P(cx - wd / 2 + 3, base, wd - 6, 1, D);
+    if (lift === 0) P(cx - wd / 2 - 1, base + 1, wd + 2, 1, G[0]);                                // puddle lip on the ground
+    else { P(cx - 5, base + 1, 2, 1, G[0]); P(cx + 4, base + 1, 2, 2, G[0]); P(cx + 4, base + 3, 1, 1, G[0]); }   // drips in the air
+    if (mv && hf === 5) { P(0, 22, 3, 1, G[1]); P(29, 22, 3, 1, G[1]); P(2, 20, 1, 1, G[2]); P(29, 20, 1, 1, G[2]); P(5, 21, 1, 1, M); P(26, 21, 1, 1, M); }
+    // lit core and drifting specks inside the gel
+    ell(cx + 2 + lean, top + Math.round(ht * 0.58), Math.max(2, Math.round(wd * 0.27)), Math.max(2, Math.round(ht * 0.24)), G[2]);
+    for (let i = 0; i < 3; i++) { const k = (idf + i * 5) % 16, sx = cx - 6 + i * 6 + (k >> 3), sy = base - 3 - ((k * ht / 22) | 0); if (sy > top + 3) P(sx, sy, 1, 1, G[0]); }
+    // wet shine: a big highlight and a small one, sliding a pixel as it breathes
     const sh = mv ? 0 : (idf >> 2) % 2;
-    P(cx - 6 + sh, top + 2, 3, 2, '#ffffff'); P(cx - 7 + sh, top + 4, 1, 2, '#ffffff'); P(cx - 3 + sh, top + 1, 1, 1, G[2]);
-    if (!mv) { const by = base - 2 - Math.floor(idf * ht / 18); if (by > top + 2) { P(cx + 4, by, 2, 2, G[2]); P(cx + 4, by, 1, 1, '#ffffff'); } }
+    P(cx - 8 + sh + lean, top + 3, 4, 2, Hi); P(cx - 9 + sh + lean, top + 5, 1, 3, Hi); P(cx - 7 + sh + lean, top + 2, 2, 1, '#ffffff'); P(cx - 4 + sh + lean, top + 2, 1, 1, Hi);
+    P(cx + 7 + lean, top + 5, 1, 1, Hi);
+    if (!mv) { const by = base - 3 - Math.floor(idf * ht / 17); if (by > top + 3) { P(cx + 5, by, 2, 2, G[2]); P(cx + 5, by, 1, 1, '#ffffff'); } }
     if (st.dir !== 'back') {
-      const ex = st.dir === 'side' ? 3 : 0, ey = top + Math.round(ht * 0.45) - (mv && lift >= 3 ? 1 : 0), shut = (!mv && idf === 15) || (mv && hf === 5);
-      for (const x of [cx - 5 + ex, cx + 2 + ex]) {
-        if (shut) P(x, ey + 2, 3, 1, '#1d2530');
-        else { P(x, ey, 3, 4, '#ffffff'); P(x + 1, ey + 1, 2, 3, '#1d2530'); P(x + 1, ey + 1, 1, 1, '#ffffff'); }
+      const ex = st.dir === 'side' ? Math.min(2, Math.max(0, Math.floor(wd / 2) - 10)) : 0, ey = top + Math.round(ht * 0.42) - (mv && lift >= 4 ? 1 : 0) + lean, shut = (!mv && idf === 15) || (mv && hf === 5);
+      for (const x of [cx - 6 + ex + lean, cx + 2 + ex + lean]) {
+        if (shut) { P(x, ey + 2, 4, 1, '#1d2530'); }
+        else { P(x, ey, 4, 5, '#ffffff'); P(x + 1, ey + 1, 3, 4, '#1d2530'); P(x + 1, ey + 1, 1, 1, '#ffffff'); P(x + 2, ey + 3, 1, 1, '#4a5a70'); }
       }
-      if (mv && lift >= 3) { P(cx - 1 + ex, ey + 5, 3, 2, '#2d4a26'); }                    // "wheee": mouth open at the top of the hop
-      else P(cx - 1 + ex, ey + 5, 3, 1, '#2d4a26');
+      const mx = cx - 1 + ex + lean, my = ey + 6;
+      if (mv && lift >= 4) { P(mx, my, 3, 2, D); P(mx + 1, my + 1, 1, 1, '#e07a8a'); }                // "wheee" at the top of the hop
+      else { P(mx, my, 3, 1, D); P(mx - 1, my - 1, 1, 1, D); P(mx + 3, my - 1, 1, 1, D); }            // a small smile
+      if (wd >= 22) { P(cx - 9 + ex + lean, ey + 5, 2, 1, BLUSH); P(cx + 7 + ex + lean, ey + 5, 2, 1, BLUSH); }
     }
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
   }
 
-  // ------------------------------------------------------------------ wolf, side view facing right (42 x 27 px)
-  // gallop in 8 frames: the spine stretches and bunches, legs reach and gather in pairs, the head dips and the tail
-  // streams; idle it pants with its tongue out, breathes, wags and flicks an ear; lunge with open jaws.
-  // The boss has a mane and a scar.
-  const EXT = [1, 0.6, 0, -0.6, -1, -0.6, 0, 0.6];
+  // ------------------------------------------------------------------ wolf, side view facing right (52 x 34 px)
+  // a lean grey wolf with a darker saddle, a pale ruff and belly, a bushy tail and a long muzzle.
+  // gallop in 8 frames: the spine bunches and stretches, the legs (three joints each) reach and gather in pairs,
+  // the head dips and the tail streams; idle it breathes, pants, wags, glances and flicks an ear; the lunge is a
+  // full leap with the jaws open. look.boss adds a heavy mane, a scar and a red stare; look.vein adds blight cracks.
   function drawWolf(c, look, st) {
-    const g = c.ctx, w = 42, h = 27; g.clearRect(0, 0, w, h);
+    const g = c.ctx, w = 52, h = 34; g.clearRect(0, 0, w, h);
     const { P, line, ell } = pen(g);
-    const Wc = ramp(look.body || '#6d6f7c'), Lc = ramp(look.light || '#c9cad3'), f = st.frame | 0, run = st.pose === 'walk', lunge = st.pose === 'atk', boss = !!look.boss;
-    const gf = f % 8, idf = f % 8, ex = run ? EXT[gf] : 0;
-    const lift = run ? [-2, -2, -1, 0, 0, 0, -1, -2][gf] : 0, reach = lunge ? 2 : 0, breathe = !run && !lunge && idf >= 4 ? 1 : 0;
-    const stretch = run ? Math.round(ex * 1.5) : 0;
-    const fr = Math.round(ex > 0 ? 5 * ex : 2.5 * ex), hr = Math.round(ex > 0 ? -5 * ex : -2.5 * ex);   // reach far, gather only a little under the belly
-    const off = (k) => run ? { fa: fr, fb: fr - 2, ba: hr, bb: hr + 2 }[k]
-      : lunge ? { fa: 4, fb: 3, ba: -3, bb: -2 }[k] : 0;
-    const raise = (k) => run && Math.abs(off(k)) < 2 ? 1 : 0;
-    const hipY = 17 + lift + (run && ex < 0 ? -1 : 0), chestY = 17 + lift + (run && ex > 0 ? -1 : 0);
-    // a leg in two segments: a front leg bends its wrist back as it lifts, a hind leg kinks at the hock
-    const leg = (x, k, col, paw, hind) => {
-      const top = hind ? hipY : chestY, fy = 24 - raise(k), dx = off(k), my = Math.round((top + fy) / 2) + 1;
-      const mx = x + Math.round(dx * 0.5) + (hind ? -2 : raise(k) ? -1 : 1);
-      line(x, top, mx, my, col, 2); line(mx, my, x + dx, fy, col, 2); P(x + dx - 1, fy + 1, 3, 1, paw);
+    const b0 = hex(look.body || '#6d6f7c');
+    const Wc = ramp(look.body || '#6d6f7c'), Lc = ramp(look.light || '#c9cad3'), Dk = css(mix(b0, INK, 0.62));
+    const f = st.frame | 0, run = st.pose === 'walk', lunge = st.pose === 'atk', boss = !!look.boss, gf = f % 8, idf = f % 8;
+    const ph = gf / 8 * Math.PI * 2, GY = 32;
+    const stretch = run ? Math.round(Math.cos(ph) * 2) : lunge ? 3 : 0;
+    const lift = run ? -Math.round(Math.max(0, Math.sin(ph)) * 2) : lunge ? -3 : 0;
+    const breathe = !run && !lunge && idf >= 4 ? 1 : 0;
+    const pitch = run ? Math.round(Math.sin(ph + 0.6)) : lunge ? -1 : 0;           // chest up / down against the hips
+    const hipX = 15 - stretch, hipY = 19 + lift - pitch, shX = 35 + stretch, shY = 19 + lift + pitch;
+    // a leg in three joints: upper from the body, lower, and a short paw; angles in radians from straight down
+    const leg = (x, y, a, bend, hind, col, paw) => {
+      const l1 = hind ? 6 : 5, l2 = hind ? 5 : 5;
+      const k1 = hind ? a + 0.5 : a, kx = x + Math.sin(k1) * l1, ky = y + Math.cos(k1) * l1;
+      const k2 = hind ? a - 0.6 - bend : a - bend, fx = kx + Math.sin(k2) * l2, fy = Math.min(GY - 1, ky + Math.cos(k2) * l2);
+      line(x, y, kx, ky, col, hind ? 3 : 2); line(kx, ky, fx, fy, col, 2);
+      const lifted = fy < GY - 2;
+      P(Math.round(fx) - 1, Math.round(fy) + 1, 3, 1, paw); if (!lifted) P(Math.round(fx) + 1, Math.round(fy) + 1, 1, 1, paw);
     };
-    // tail
-    const tw = run ? Math.round(-ex * 2) : lunge ? -2 : [0, -1, -2, -1, 0, 1, 2, 1][idf];
-    const tx = 10 - stretch;
-    line(tx, 11 + lift, tx - 5, 8 + lift + tw, Wc[1], 3); line(tx - 5, 8 + lift + tw, tx - 8, 11 + lift + tw, Wc[1], 2); P(tx - 9, 10 + lift + tw, 2, 2, Lc[1]);
-    // far legs
-    leg(15 - stretch, 'bb', Wc[0], Wc[0], true); leg(30 + reach + stretch, 'fb', Wc[0], Wc[0], false);
-    // body: haunch, barrel, chest; it lengthens as the legs reach and bunches as they gather
-    ell(13 - stretch, 13 + lift + (hipY - 17 - lift), 4, 5, Wc[1]);
-    ell(20 + reach / 2, 13 + lift, 11 + Math.max(0, stretch), 5 - (ex < -0.5 ? 0 : 0), Wc[1]);
-    ell(20 + reach / 2, 16 + lift, 9, 1, Lc[0]);
-    P(12 - stretch, 8 + lift, 14 + stretch * 2, 1, Wc[2]); P(14, 9 + lift, 2, 1, Wc[2]); P(19, 9 + lift, 3, 1, Wc[2]); P(24, 9 + lift, 2, 1, Wc[2]);
-    P(9 - stretch, 13 + lift, 1, 4, Wc[0]); P(15, 15 + lift, 1, 2, Wc[0]);
-    if (boss) ell(28 + reach + stretch, 10 + lift, 4, 6, Wc[0]);
-    ell(29 + reach + stretch, 13 + lift, 3, 4 + breathe, Lc[1]);
-    // neck and head: the head dips on each reach and comes up as the legs gather
-    const hx = 30 + reach + stretch, hy = (lunge ? 9 : 7) + lift + (run ? (ex > 0.5 ? 1 : 0) : 0) + (breathe && !lunge ? 0 : 0);
-    line(27 + reach + stretch, 12 + lift, hx + 1, hy + 1, Wc[1], 5);
-    ell(hx + 2, hy, 4, 3, Wc[1]); P(hx + 1, hy + 2, 4, 2, Lc[1]);
-    P(hx + 5, hy, 4, 3, Wc[1]); P(hx + 5, hy + 2, 4, 1, Lc[1]); P(hx + 5, hy, 4, 1, Wc[2]); P(hx + 9, hy, 1, 2, '#1d2530');
+    const swing = (o) => run ? Math.sin(ph + o) * 0.85 : 0;
+    const bendOf = (o) => run ? Math.max(0, Math.cos(ph + o)) * 1.2 : 0;
+    const legA = (k) => lunge ? { fa: 1.0, fb: 0.8, ba: -1.0, bb: -0.8 }[k] : swing({ fa: 0, fb: -0.55, ba: Math.PI, bb: Math.PI - 0.55 }[k]);
+    const legB = (k) => lunge ? 0.2 : bendOf({ fa: 0, fb: -0.55, ba: Math.PI, bb: Math.PI - 0.55 }[k]);
+    // tail: a bushy plume in three puffs, streaming at a run, wagging when still
+    const wag = run ? Math.round(-Math.cos(ph) * 2) : lunge ? -3 : [0, -1, -2, -1, 0, 1, 2, 1][idf];
+    const tx = hipX - 4, ty = hipY - 5;
+    ell(tx - 2, ty - 1 + Math.round(wag / 2), 3, 2, Wc[1]); ell(tx - 6, ty - 1 + wag, 3, 2, Wc[1]); ell(tx - 9, ty + wag, 2, 2, Wc[1]);
+    P(tx - 11, ty + wag, 2, 2, Lc[1]); P(tx - 7, ty - 3 + wag, 3, 1, Wc[2]); P(tx - 3, ty - 3, 2, 1, Wc[2]);
+    // far legs (shadowed)
+    leg(hipX + 1, hipY + 2, legA('bb'), legB('bb'), true, Wc[0], Dk); leg(shX - 1, shY + 2, legA('fb'), legB('fb'), false, Wc[0], Dk);
+    // body: haunch, barrel and deep chest; a darker saddle on the back, a pale belly underneath
+    ell(hipX, hipY - 1, 6, 6, Wc[1]);
+    for (let x = hipX; x <= shX; x++) { const t = (x - hipX) / Math.max(1, shX - hipX), cy = Math.round(hipY + (shY - hipY) * t) - 1, ry = 5 + Math.round(Math.sin(t * Math.PI) * 0.6) - (t > 0.4 && t < 0.75 ? 1 : 0); P(x, cy - ry, 1, ry * 2 + 1, Wc[1]); P(x, cy - ry, 1, 2, Dk); P(x, cy - ry + 2, 1, 1, Wc[0]); P(x, cy + ry - 1, 1, 2, Lc[0]); }
+    ell(shX, shY - 1, 6, 6 + breathe, Wc[1]);
+    ell(shX + 1, shY + 1, 4, 4 + breathe, Lc[1]); P(shX - 1, shY + 3, 3, 2, Lc[2]);                     // pale ruff on the chest
+    P(hipX - 3, hipY - 6, 7, 1, Wc[2]); P(hipX + 4, hipY - 7, (shX - hipX) - 6, 1, Wc[2]);              // lit back line
+    for (let i = 0; i < 4; i++) P(hipX + 5 + i * 4, hipY - 5 + (i % 2), 2, 1, Wc[0]);                    // fur breaks in the saddle
+    P(hipX - 5, hipY - 2, 1, 4, Wc[0]); P(hipX - 1, hipY + 3, 2, 1, Wc[0]);
+    if (boss) { ell(shX - 1, shY - 4, 6, 7, Dk); for (let i = 0; i < 5; i++) P(shX - 6 + i * 2, shY - 11 + (i % 2), 1, 2, Dk); ell(shX, shY - 3, 4, 5, Wc[0]); }
+    if (look.vein) { line(hipX + 2, hipY - 3, hipX + 8, hipY + 1, look.vein, 1); line(hipX + 8, hipY + 1, hipX + 12, hipY - 2, look.vein, 1); line(shX - 4, shY - 3, shX - 1, shY + 2, look.vein, 1); }
+    // neck and head: the head dips on each reach and comes up as the legs gather; it glances when idle
+    const glance = !run && !lunge && (idf === 2 || idf === 3) ? -1 : 0;
+    const hx = shX + 4, hy = shY - 8 + (lunge ? 2 : 0) + (run ? Math.round(Math.max(0, Math.sin(ph)) * 1.5) : 0) + glance;
+    line(shX, shY - 3, hx + 1, hy + 2, Wc[1], 6); P(shX + 1, shY - 7, 3, 1, Wc[2]);
+    ell(hx + 2, hy, 4, 4, Wc[1]); P(hx, hy - 3, 5, 1, Wc[2]);
+    // long muzzle with a pale underjaw and a dark nose
+    P(hx + 5, hy - 1, 6, 3, Wc[1]); P(hx + 5, hy - 1, 6, 1, Wc[2]); P(hx + 5, hy + 2, 5, 1, Lc[1]); P(hx + 11, hy - 1, 2, 2, '#1d2530');
+    P(hx + 1, hy + 2, 4, 2, Lc[1]);
     // ears: laid back at a run, pricked when still, one flicks now and then
-    const earBack = run || lunge, flick = !run && !lunge && idf === 6;
-    if (earBack) { P(hx - 1, hy - 4, 3, 2, Wc[1]); P(hx - 2, hy - 4, 1, 1, Wc[1]); P(hx, hy - 3, 1, 1, '#8a6a6a'); }
-    else { P(hx, hy - 5 + (flick ? 1 : 0), 2, 3, Wc[1]); P(hx + 1, hy - 6 + (flick ? 1 : 0), 1, 1, Wc[1]); P(hx, hy - 4, 1, 2, '#8a6a6a'); }
-    P(hx + 3, hy - 4, 2, 2, Wc[0]);
-    P(hx + 4, hy - 1, 2, 1, look.eye || '#ffd04a'); P(hx + 5, hy - 1, 1, 1, '#1d2530');
-    if (boss) { P(hx + 3, hy - 3, 1, 4, '#d8b0b0'); P(hx + 4, hy - 2, 1, 1, '#d8b0b0'); }
-    if (lunge) { P(hx + 5, hy + 3, 4, 1, '#6a2a2a'); P(hx + 4, hy + 4, 4, 1, Wc[1]); P(hx + 6, hy + 3, 1, 1, '#ffffff'); P(hx + 8, hy + 3, 1, 1, '#ffffff'); P(hx + 6, hy + 4, 1, 1, '#ffffff'); }
-    else if (!run) { P(hx + 6, hy + 3, 3, 1, '#6a2a2a'); P(hx + 6, hy + 4, 2, 1 + (idf % 2), '#d8707a'); }   // panting
-    else if (gf % 4 === 1) P(hx + 7, hy + 3, 2, 1, '#6a2a2a');
+    const earBack = run || lunge, flick = !run && !lunge && idf === 6 ? 1 : 0;
+    if (earBack) { P(hx - 2, hy - 5, 4, 2, Wc[1]); P(hx - 3, hy - 5, 1, 1, Wc[1]); P(hx - 1, hy - 4, 2, 1, '#8a6a6a'); }
+    else { P(hx - 1, hy - 7 + flick, 3, 4, Wc[1]); P(hx, hy - 8 + flick, 1, 1, Wc[1]); P(hx, hy - 6 + flick, 1, 2, '#8a6a6a'); P(hx + 3, hy - 6, 2, 3, Wc[0]); P(hx + 3, hy - 7, 1, 1, Wc[0]); }
+    // eye with a brow ridge and a glint
+    P(hx + 3, hy - 2, 3, 1, Wc[0]); P(hx + 4, hy - 1, 2, 1, look.eye || '#ffd04a'); P(hx + 5, hy - 1, 1, 1, '#1d2530');
+    if (boss) { P(hx + 3, hy - 4, 1, 5, '#d8b0b0'); P(hx + 4, hy - 3, 1, 1, '#d8b0b0'); P(hx + 2, hy + 1, 1, 1, '#d8b0b0'); }
+    if (lunge) {
+      P(hx + 5, hy + 2, 7, 1, '#5a1e22'); P(hx + 5, hy + 3, 6, 2, Wc[1]); P(hx + 5, hy + 3, 6, 1, '#5a1e22');
+      for (const tt of [6, 8, 10]) { P(hx + tt, hy + 2, 1, 1, '#ffffff'); P(hx + tt - 1, hy + 4, 1, 1, '#ffffff'); }
+    } else if (!run) { P(hx + 6, hy + 2, 4, 1, '#6a2a2a'); P(hx + 7, hy + 3, 2, 1 + (idf % 2), '#d8707a'); }   // panting
+    else if (gf % 4 === 1) P(hx + 8, hy + 2, 3, 1, '#6a2a2a');
     // near legs
-    leg(13 - stretch, 'ba', Wc[1], Wc[0], true); leg(28 + reach + stretch, 'fa', Wc[1], Wc[0], false);
-    if (run && (gf === 3 || gf === 7)) { P(2, 25, 2, 1, '#b8ac90'); P(4, 24, 1, 1, '#c8bca0'); }   // kicked-up dust
+    leg(hipX - 1, hipY + 2, legA('ba'), legB('ba'), true, Wc[1], Wc[0]); leg(shX + 1, shY + 2, legA('fa'), legB('fa'), false, Wc[1], Wc[0]);
+    if (run && (gf === 3 || gf === 7)) { P(3, 31, 2, 1, '#b8ac90'); P(6, 30, 1, 1, '#c8bca0'); P(1, 30, 1, 1, '#c8bca0'); }   // kicked-up dust
     if (st.flash) tint(g, w, h, 'rgba(255,255,255,0.75)');
     outline(g, w, h);
-    if (boss) { P(hx + 4, hy - 1, 2, 1, look.eye || '#ff3a2a'); }
+    if (boss) { P(hx + 4, hy - 1, 2, 1, look.eye || '#ff3a2a'); P(hx + 6, hy - 1, 1, 1, 'rgba(255,90,60,0.8)'); }   // the stare burns over the outline
+    if (look.vein && idf % 4 < 2) P(hipX + 8, hipY + 1, 1, 1, '#ffffff');
   }
 
   // ------------------------------------------------------------------ wisp (26 x 26 px)
@@ -613,8 +644,8 @@
 
   const KINDS = {
     person: { pw: PW, ph: PH, w: 0.72, h: 1.08, draw: drawPerson },
-    slime: { pw: 26, ph: 20, w: 0.78, h: 0.6, draw: drawSlime },
-    wolf: { pw: 42, ph: 27, w: 1.3, h: 0.84, draw: drawWolf },
+    slime: { pw: 32, ph: 24, w: 0.78, h: 0.6, draw: drawSlime },
+    wolf: { pw: 52, ph: 34, w: 1.3, h: 0.84, draw: drawWolf },
     wisp: { pw: 26, ph: 26, w: 0.8, h: 0.8, draw: drawWisp },
     stag: { pw: 48, ph: 44, w: 1.65, h: 1.5, draw: drawStag },
   };

@@ -822,7 +822,7 @@
       }), (g) => Math.PI / 2 - g.rotation.y);
     } else {
       const boss = !!e.d.boss, bl = e.type === 'blightwolf';
-      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
+      spriteOf(m.g, 'wolf', bl ? { body: '#3e3648', light: '#8a7a98', eye: '#c07aff', vein: '#b07ae8' } : { body: boss ? '#4f5160' : PAL.wolf, eye: boss ? '#ff3a2a' : '#ffd04a', boss }, boss ? 1.5 : 1, (mv, t, a, yaw, wph) => ({ dir: 'side', flip: Math.cos(a) * Math.cos(yaw) - Math.sin(a) * Math.sin(yaw) < 0, pose: e.lunge > 0 ? 'atk' : mv ? 'walk' : 'idle', frame: mv ? Math.floor(wph * 8) % 8 : Math.floor(t * 4) % 8, flash: e.flash > 0 }), (g) => -g.rotation.y);
     }
     m.yaw = 0; foes.set(e, m); return m;
   }
