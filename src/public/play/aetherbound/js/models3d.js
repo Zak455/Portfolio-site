@@ -293,6 +293,11 @@
       h.rest = {}; names.forEach(nm => { const b = B[nm]; if (b) h.rest[nm] = { b, q: b.quaternion.clone(), W: restWorld(b), p: b.position.clone() }; });
       // which hand holds the club: the side with the extra mesh (lower x in this kit); fall back to right
       h.club = B.hand_l && wpos(B.hand_l).x < 0 ? 'l' : 'r';
+      // optional second skin: another base colour texture from the same kit
+      if (opt.skin) {
+        const t = new THREE.TextureLoader().load(opt.skin); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
+        h.mats.forEach(m => { if (m.map) { m.map = t; m.needsUpdate = true; } });
+      }
       h.s = s; h.built = true;
       if (AB.Sprites && AB.Sprites.pixelize) AB.Sprites.pixelize(THREE, inner);
       return h;

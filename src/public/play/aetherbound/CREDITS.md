@@ -38,13 +38,12 @@ window panes and doorways are still the game's own, set into the kit's openings.
 The border pieces are recoloured gold and the plain buttons darkened to sit on the game's dark plates. No Kenney
 icons are used. The fonts are unchanged: Almendra for titles, bold upright Lora for text.
 
-## Monster test (`models/monsters/`)
+## Monsters (`models/monsters/`)
 
 | Pack | Author | Licence | Used for |
 |---|---|---|---|
-| Bestiary: Dungeon Monsters Kit (Standard) | Quaternius (https://quaternius.com) | Quaternius Asset License (QAL) v1.0 | the Puglin, standing in for the Ash Wolf as a test (`bq_Puglin.glb`) |
+| Bestiary: Dungeon Monsters Kit (Standard) | Quaternius (https://quaternius.com) | Quaternius Asset License (QAL) v1.0 | the Ash Goblin (the Puglin, in its green, red and blue skins) and the Ash Imp (`bq_*`) |
 
-This pack is **not CC0**. The QAL lets the model be used inside a game, free and with no credit required, but the
-model must not be passed on as an asset by itself. The kit ships no animation clips, so the game moves the
-model's own skeleton in code: idle, walk, club swing and flinch. Add `?beast=sprite` to the address to see the
-old wolf sprite.
+This pack is **not CC0**. The QAL lets the models be used inside a game, free and with no credit required, but
+they must not be passed on as assets by themselves. The kit ships no animation clips, so the game moves each
+model's own skeleton in code: idle, walk, club swing or cast, and flinch.

@@ -787,9 +787,15 @@
       n.id === 'miraAdult' ? () => ({ held: (AB.Ledger.S.chapter || 1) >= 5 ? 'iron' : null, grow: 1.08 }) : null);
     m = { g }; npcs.set(n, m); return m;
   }
-  // Monster test (asset pass step 4): the Ash Wolf is drawn as a rigged Bestiary model instead of its sprite.
-  // Same enemy logic, stats and hitbox; ?beast=sprite in the address brings the old sprite back for comparison.
-  const BEAST3D = /[?&]beast=sprite/.test(location.search) ? {} : { wolf: { url: 'models/monsters/bq_Puglin.glb', h: 0.8, bright: 1.6 } };
+  // Rigged Bestiary monsters (Quaternius, see CREDITS.md): the Ash Goblin in three skins and the Ash Imp.
+  // Same enemy logic as every other foe; the models are moved by a procedural gait in models3d.js.
+  const MON = 'models/monsters/';
+  const BEAST3D = {
+    ashgoblin: { url: MON + 'bq_Puglin.glb', h: 0.8, bright: 1.6 },
+    ashgoblinR: { url: MON + 'bq_Puglin.glb', skin: MON + 'bq_Puglin_red.webp', h: 0.82, bright: 1.5 },
+    ashgoblinB: { url: MON + 'bq_Puglin.glb', skin: MON + 'bq_Puglin_blue.webp', h: 0.84, bright: 1.5 },
+    ashimp: { url: MON + 'bq_Imp.glb', h: 0.78, bright: 1.45 },
+  };
   function foeModel(e) {
     let m = foes.get(e); if (m) return m;
     if (e.d.kind === 'slime') { const s = A.slime(land); s.body.material = s.body.material.clone(); m = { kind: 'slime', ...s }; }
@@ -1065,7 +1071,8 @@
         let d = (want - m.yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); m.yaw += d * Math.min(1, dt * 8);
         const x = wx(e.x), z = wz(e.y), sp = m.last ? Math.hypot(x - m.last[0], z - m.last[1]) / Math.max(dt, 1e-3) : 0; m.last = [x, z];
         m.mv = K.clamp((m.mv || 0) + ((sp > 0.15 && sp < 30 ? 1 : 0) - (m.mv || 0)) * Math.min(1, dt * 8));
-        if (e.lunge > 0 && !m.wasLunge) m.atkT = 0; m.wasLunge = e.lunge > 0; m.atkT += dt;
+        if ((e.lunge > 0 && !m.wasLunge) || e.shootCd > (m.lastShot == null ? 99 : m.lastShot) + 0.5) m.atkT = 0;
+        m.wasLunge = e.lunge > 0; m.lastShot = e.shootCd; m.atkT += dt;
         m.g.position.set(x, gy(e.x, e.y), z); m.g.rotation.set(0, -m.yaw, 0);
         m.c.pose({ t: e.t, dt, move: m.mv, speed: Math.min(sp, 8), atk: m.atkT < 0.55 ? m.atkT / 0.55 : 0, hurt: e.flash > 0 ? 1 : (e.stunT > 0 ? 0.5 : 0), flash: e.flash > 0 });
       } else if (m.kind === 'wisp' || m.kind === 'human') {
