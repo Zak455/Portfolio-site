@@ -90,6 +90,8 @@
   };
 
   I.update = function (dt) {
+    // the shove plays in slow motion so it reads: about 1.6 s of real time for half a second of film
+    if (phase === 'city' && t > 17.8 && t < 18.4) dt *= 0.33;
     t += dt; lastDt = dt;
     if (phase !== 'boot' && phase !== 'montage') for (const sb of subs) cue('v' + sb[3], sb[0], () => AB.Audio.voice(sb[3]));
     if (phase === 'city') {

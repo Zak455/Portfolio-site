@@ -7,7 +7,7 @@
   const sets = {};
   let rain, rainPos = [], pages, pageData = [], myPage, myPageMat, car, carBeams = [], carSpots = [], man, kid, umbrella, phoneMat, neonLight;
   let roomFire, roomFireLight, windowLight, mother, father, orb, orbLight, kid1, kid3, kid5, babyMira, motherYard, voidLight;
-  let KAY = null, phoneOn = true, kidHolds = true;
+  let KAY = null, phoneOn = true, kidHolds = true, manPose = -1; const headGlow = [];
   const T0 = { city: 0, void: 21.0, birth: 36, boot: 48.3 };
 
   // ---------------------------------------------------------------- boot
@@ -143,7 +143,7 @@
     sets.cityLights = [moon];
     // the man, the kid, the phone
     man = A.villager(g, '#4a5160', 'hair', 1.6); man.position.set(-2.6, 0.1, -7.9); man.rotation.y = 0;
-    actor(man, { body: '#3d4556', trim: '#8a93a6', hair: '#2a2420', skin: '#e9c2a0', outfit: 'coat', pants: '#2e3340', boots: '#1e2128', bag: '#5a4a3a' }, () => ({ carry: phoneOn ? 'phone' : null }), 0.06);
+    actor(man, { body: '#3d4556', trim: '#8a93a6', hair: '#2a2420', skin: '#e9c2a0', outfit: 'coat', pants: '#2e3340', boots: '#1e2128', bag: '#5a4a3a' }, () => (manPose >= 0 ? { pose: 'atk', atk: manPose } : { carry: phoneOn ? 'phone' : null }), 0.06);
     phoneMat = glow('#bfe0ff', 2.2);
     pointLight(man, '#9fc8ff', 1.6, 2.2, [0.1, 0.5, 0.35]);
     pointLight(g, '#7f9cff', 18, 9, [-5, 3, -4]);
@@ -167,7 +167,7 @@
     H.put(car, new THREE.PlaneGeometry(1.5, 0.26), glow('#ffb347', 3), [-2.0, 2.95, 0], [0, -Math.PI / 2, 0], false);
     for (const [x, z] of [[-0.2, 1.12], [-0.2, -1.12], [6.4, 1.12], [6.4, -1.12], [7.6, 1.12], [7.6, -1.12]]) H.put(car, new THREE.CylinderGeometry(0.5, 0.5, 0.34, 18), '#0b0c10', [x, 0.5, z], [Math.PI / 2, 0, 0]);
     for (const z of [-0.85, 0.85]) {
-      H.put(car, new THREE.SphereGeometry(0.16, 14, 10), glow('#fff6dc', 8), [-1.95, 0.95, z], null, false);
+      const hg = glow('#fff6dc', 8); headGlow.push(hg); H.put(car, new THREE.SphereGeometry(0.16, 14, 10), hg, [-1.95, 0.95, z], null, false);
       const beam = new THREE.Mesh(new THREE.ConeGeometry(1.8, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       beam.rotation.z = -Math.PI / 2; beam.position.set(-6.4, 0.9, z); car.add(beam); carBeams.push(beam);
       const sp = new THREE.SpotLight('#fff1d0', 0, 40, 0.45, 0.5, 1.4); sp.position.set(-2.0, 0.95, z); sp.target.position.set(-12, 0, z); car.add(sp, sp.target); carSpots.push(sp);
@@ -293,23 +293,29 @@
       rain.instanceMatrix.needsUpdate = true;
       neonLight.intensity = 14 * (Math.random() < 0.04 ? 0.2 : 1);
       // the action
-      const kidK = seg(t, 12.4, 15.6), manRun = seg(t, 16.6, 18.3);
-      kid.position.set(lerp(2.6, 0.2, kidK), 0.1 * (1 - kidK), lerp(7.4, 1.0, kidK)); kid.rotation.y = Math.PI;
-      if (t > 17.6) { const k = seg(t, 17.6, 18.4); kid.position.set(lerp(0.2, 0.6, k), 0, lerp(1.0, 4.6, k)); kid.rotation.z = k * 0.4; }
-      man.position.set(lerp(-2.6, -0.2, manRun), 0.1 * (1 - manRun), lerp(-7.9, 1.4, manRun)); man.rotation.set(manRun > 0 && manRun < 1 ? 0.35 : 0, 0, 0);
-      kidHolds = t <= 17.6;
-      if (!kidHolds) { const k = seg(t, 17.6, 18.6); umbrella.position.set(kid.position.x + 0.3 + k * 1.6, 1.2 + Math.sin(k * Math.PI) * 1.4, kid.position.z + k * 1.2); umbrella.rotation.set(k * 2.2, 0, 0.6 + k * 3.5); }
+      // the kid walks into the bus lane and freezes in the headlights; the man sprints in from the far kerb
+      // and shoves him clear at 17.9, ending up where the kid stood as the bus arrives at 18.4
+      const kidK = seg(t, 12.4, 15.6), manRun = seg(t, 16.3, 17.9), shove = seg(t, 17.9, 18.25);
+      kid.position.set(lerp(2.6, 0.2, kidK), 0.1 * (1 - kidK), lerp(7.4, 2.4, kidK)); kid.rotation.set(0, t > 15.8 ? Math.PI / 2 : Math.PI, 0);
+      if (t > 17.9) { const k = seg(t, 17.9, 18.7), e = 1 - Math.pow(1 - k, 2.2); kid.position.set(lerp(0.2, 0.7, e), Math.sin(k * Math.PI) * 0.45, lerp(2.4, 5.6, e)); kid.rotation.set(0, Math.PI, k * 0.5); }
+      man.position.set(lerp(-2.6, 0.0, manRun) + shove * 0.1, 0.1 * (1 - manRun), lerp(-7.9, 1.75, manRun) + shove * 0.55); man.rotation.set(manRun > 0 && manRun < 1 ? 0.35 : 0, t > 18.15 ? Math.PI / 2 : 0, 0);
+      { const ma = actors.find(a => a.peg === man); if (ma) ma.sp.mesh.material.emissiveIntensity = t > 17.7 && t < 18.4 ? 0.75 : t > 16 ? 0.4 : 0.06; }
+      headGlow.forEach(m => { m.emissiveIntensity = t > 17.7 && t < 18.4 ? 2.2 : 8; });
+      manPose = t > 17.75 && t < 18.35 ? seg(t, 17.75, 18.2) : -1;
+      kidHolds = t <= 17.9;
+      if (!kidHolds) { const k = seg(t, 17.9, 18.9); umbrella.position.set(kid.position.x + 0.3 + k * 1.6, 1.2 + Math.sin(k * Math.PI) * 1.4, kid.position.z + k * 1.2); umbrella.rotation.set(k * 2.2, 0, 0.6 + k * 3.5); }
       phoneMat.color.set('#bfe0ff').multiplyScalar(t < 15 ? 2.2 : 0.2); phoneOn = t < 15;
-      const carK = t < 14 ? 0 : t < 17.2 ? Math.pow(seg(t, 14, 17.2), 0.8) : 1 + (t - 17.2) * 0.12;
-      car.position.set(lerp(30, 3.2, Math.min(1.08, carK)), 0, 2.6); car.rotation.y = t > 15.2 ? Math.sin(Math.min(1, (t - 15.2) / 2.5) * 1.2) * 0.12 : 0;
+      // the bus front (1.95 ahead of its origin) reaches the man at 18.4, then rolls on
+      car.position.set(t < 14 ? 30 : t < 18.4 ? lerp(30, 2.1, Math.pow(seg(t, 14, 18.4), 0.85)) : 2.1 - (t - 18.4) * 3, 0, 2.6); car.rotation.y = t > 15.2 ? Math.sin(Math.min(1, (t - 15.2) / 2.5) * 1.2) * 0.12 : 0;
       const beam = t > 13.4 ? Math.min(1, (t - 13.4) / 1.2) : 0;
       carSpots.forEach(s => s.intensity = 160 * beam); carBeams.forEach(b => b.material.opacity = 0.05 * beam);
       // cameras
       if (t < 7) { const k = seg(t, 0, 7); pos = lerp3([-16, 13, 20], [-7, 3.6, 7], k); tgt = lerp3([0, 2, -3], [-2.6, 1.2, -6.5], k); fov = 30; }
       else if (t < 12.2) { const k = (t - 7) / 5.2, a = -0.5 + k * 0.7; pos = [-2.6 + Math.sin(a) * 4.6, 1.5 + k * 0.15, -7.9 + Math.cos(a) * 4.6]; tgt = [-2.6, 0.95, -7.9]; fov = 30 - k * 6; u.radial.value = 1; u.amt.value = 1.4; u.focus.value = 0.45; }
       else if (t < 15.2) { const k = seg(t, 12.2, 15.2); pos = lerp3([6, 0.5, 9], [4.5, 0.6, 6], k); tgt = lerp3([1.5, 0.8, 3], [0.5, 0.8, 1.6], k); fov = 34; u.amt.value = 1.1; u.focus.value = 0.55; }
-      else if (t < 17.4) { const k = seg(t, 15.2, 17.4); pos = lerp3([-1.2, 0.55, 3.3], [-1.0, 0.5, 3.0], k); tgt = [car.position.x, 1.4, 2.4]; fov = 42 - k * 10; roll = 0.04; u.amt.value = 0.9; R.ca = 0.03; }
-      else { const k = seg(t, 17.4, 18.4); pos = lerp3([1.6, 1.0, 9.5], [1.2, 0.9, 6.5], k); tgt = [0.3, 0.9, 2.2]; fov = 24 + k * 22; u.amt.value = 1.2; R.ca = 0.045; }
+      else if (t < 16.4) { const k = seg(t, 15.2, 16.4); pos = lerp3([-3.0, 0.75, 4.9], [-2.6, 0.7, 4.5], k); tgt = [lerp(0.2, car.position.x, 0.45), 1.1, 2.4]; fov = 38 - k * 5; roll = 0.04; u.amt.value = 0.9; R.ca = 0.03; }   // the kid frozen against the headlights
+      else if (t < 17.7) { pos = [man.position.x - 1.9, 1.35, man.position.z - 2.6]; tgt = [0.15, 0.85, 2.3]; fov = 40; u.amt.value = 1.0; R.ca = 0.03; }   // running with him
+      else { const k = seg(t, 17.7, 18.4); pos = lerp3([-3.7, 1.1, 1.9], [-3.2, 1.0, 2.0], k); tgt = [0.3, 0.8, 2.95]; fov = 42 - k * 4; u.amt.value = 0.45; R.ca = 0.045; }   // the shove, side on, bus in frame
       if (t > 18.4) { u.flash.value = t < 19.2 ? 1 : Math.max(0, 1 - (t - 19.2) / 0.8); u.fade.value = t > 20 ? Math.min(1, (t - 20) / 0.6) : 0; }
       if (t > 15.2 && t < 18.4) { const sh = 0.012 * seg(t, 15.2, 18.4); pos = [pos[0] + (Math.random() - 0.5) * sh * 4, pos[1] + (Math.random() - 0.5) * sh * 4, pos[2]]; }
     } else if (ph === 'void') {
