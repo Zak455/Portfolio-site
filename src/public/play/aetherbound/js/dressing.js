@@ -157,8 +157,11 @@
         const pv = new THREE.Group(); pv.position.set(0.3, 2.45, -0.3); g.add(pv); H.box(pv, 0.34, 0.16, 0.01, '#6a2a2a', [0.17, 0, 0], 0.003); st.flags.push(pv);
       } else if (p.type === 'stall') {
         const g = group(tx, ty), cloth = C.K.canvasTex(64, 16, (c2) => { for (let i = 0; i < 8; i++) { c2.fillStyle = i % 2 ? '#efe4cf' : p.col; c2.fillRect(i * 8, 0, 8, 16); } });
-        for (const sx of [-0.42, 0.42]) for (const sz of [-0.22, 0.22]) H.box(g, 0.04, sz < 0 ? 0.78 : 0.62, 0.04, PAL.timber, [sx, sz < 0 ? 0.39 : 0.31, sz], 0.01);
-        H.box(g, 0.9, 0.26, 0.34, '#8a6440', [0, 0.13, 0], 0.02); H.box(g, 0.94, 0.04, 0.38, '#a8804e', [0, 0.28, 0], 0.01);
+        // posts and counter from the Medieval Village kit (CC0); the striped awning and the goods stay the game's own
+        const kit = AB.M3.collector(), raw = { raw: true };
+        for (const sx of [-0.42, 0.42]) for (const sz of [-0.22, 0.22]) kit.add('models/village/mv_Corner_Exterior_Wood.glb', 'post', raw, { p: [sx, 0, sz], s: [0.3, (sz < 0 ? 0.78 : 0.62) / 3, 0.3] });
+        for (const sx of [-0.225, 0.225]) kit.add('models/village/mv_Prop_Crate.glb', 'counter', raw, { p: [sx, 0, 0], s: [0.42, 0.29, 0.32] });
+        kit.flush(g);
         const aw = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.56), new THREE.MeshStandardMaterial({ map: cloth, side: THREE.DoubleSide, roughness: 0.9 })); aw.position.set(0, 0.72, 0.02); aw.rotation.x = -Math.PI / 2 + 0.35; aw.castShadow = true; g.add(aw);
         const goods = p.col === '#a8453a' ? ['#c8323c', '#e05a3a', '#8ab040', '#e8c040'] : ['#d8c8a0', '#8a6a4a', '#5a8a9a', '#c8a060'];
         for (let i = 0; i < 14; i++) H.put(g, new THREE.SphereGeometry(0.035, 8, 6), goods[i % 4], [-0.38 + (i % 7) * 0.12, 0.33, i < 7 ? -0.06 : 0.07]);

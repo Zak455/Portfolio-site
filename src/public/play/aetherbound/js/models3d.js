@@ -98,6 +98,22 @@
     return out;
   }
 
+  const greys = new Map();
+  function grey(t) {
+    if (greys.has(t)) return greys.get(t);
+    const THREE = window.THREE, out = t.clone(); out.image = null;
+    const make = () => {
+      const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+      let sum = 0; for (let i = 0; i < a.length; i += 4) sum += a[i] * 0.299 + a[i + 1] * 0.587 + a[i + 2] * 0.114;
+      const mean = sum / (a.length / 4) || 1;
+      for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, (a[i] * 0.299 + a[i + 1] * 0.587 + a[i + 2] * 0.114) * 200 / mean); a[i] = a[i + 1] = a[i + 2] = l; }
+      x.putImageData(d, 0, 0); out.image = c; out.needsUpdate = true;
+    };
+    if (t.image && t.image.width) make(); else { const iv = setInterval(() => { if (t.image && t.image.width) { clearInterval(iv); make(); } }, 50); }
+    greys.set(t, out); return out;
+  }
+
   const M3 = {};
   M3.load = function (url) { if (!cache[url]) cache[url] = parse(url).catch(e => { console.warn('model failed', url, e); return null; }); return cache[url]; };
 
@@ -127,7 +143,8 @@
       if (!md || !list.length) return h;
       const k = opt.h ? opt.h / md.size.y : opt.w ? opt.w / Math.max(md.size.x, md.size.z) : 1;
       const cx = (md.box.min.x + md.box.max.x) / 2, cz = (md.box.min.z + md.box.max.z) / 2;
-      const fit = new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-cx, -md.box.min.y, -cz));
+      // opt.raw keeps the kit's own origin and units (modular pieces line up on it)
+      const fit = opt.raw ? new THREE.Matrix4() : new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-cx, -md.box.min.y, -cz));
       if (opt.yaw) fit.premultiply(new THREE.Matrix4().makeRotationY(opt.yaw));
       md.parts.forEach(pt => {
         const geo = pt.geo.clone(); geo.applyMatrix4(fit);
@@ -135,6 +152,9 @@
         const tinted = !!(opt.tint && opt.tint.test(pt.mat.name));
         if (tinted) o.color = new THREE.Color('#ffffff');
         if (opt.recolor && opt.recolor[pt.mat.name]) o.color = new THREE.Color(opt.recolor[pt.mat.name]);
+        if (opt.bright) for (const k in opt.bright) if (pt.mat.name.indexOf(k) >= 0) o.color = (o.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(opt.bright[k]);
+        // a tinted texture is turned grey first, so the tint gives the colour and the texture only the detail
+        if (tinted && o.map && opt.grey) o.map = grey(o.map);
         let mat = new THREE.MeshStandardMaterial(o);
         if (opt.mat) mat = opt.mat(mat, pt.mat.name) || mat;
         const m = new THREE.InstancedMesh(geo, mat, list.length);
@@ -156,6 +176,31 @@
     const it = { p: [0, 0, 0] };
     g.userData.h = M3.instances(g, url, [it], opt);
     return g;
+  };
+
+  // Collect placements of many pieces (keyed by model and options) and make one instanced set per key.
+  // add(url, key, opt, item); flush(parent, [dx, dy, dz]) places them all, offset into the parent's frame.
+  M3.collector = function () {
+    const groups = new Map();
+    return {
+      add(url, key, opt, item) { const k = url + '|' + key; if (!groups.has(k)) groups.set(k, { url, key, opt, list: [] }); groups.get(k).list.push(item); },
+      flush(parent, off) {
+        groups.forEach(g => { if (off) g.list.forEach(it => { it.p = [it.p[0] + off[0], it.p[1] + off[1], it.p[2] + off[2]]; }); M3.instances(parent, g.url, g.list, g.opt); });
+        groups.clear();
+      },
+      into(other, off) { groups.forEach(g => g.list.forEach(it => other.add(g.url, g.key, g.opt, Object.assign({}, it, { p: [it.p[0] + off[0], it.p[1] + off[1], it.p[2] + off[2]] })))); groups.clear(); },
+      groups,
+    };
+  };
+  // one shared collector per parent that flushes itself once the current build finishes (a microtask later)
+  const shared = new WeakMap();
+  M3.shared = function (parent) {
+    let c = shared.get(parent);
+    if (!c) {
+      c = M3.collector(); shared.set(parent, c);
+      Promise.resolve().then(() => { shared.delete(parent); c.flush(parent); });
+    }
+    return c;
   };
 
   window.AB = window.AB || {};

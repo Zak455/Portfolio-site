@@ -16,3 +16,12 @@ More detail per folder: `models/props/CREDITS.md` (set dressing) and `fx/CREDITS
 
 Trees come from the Kenney kit only. Leaves, petals and grass take the zone's own colour as a tint, and every
 material is drawn through the game's pixel shader.
+
+## Village (`models/village/`)
+
+| Pack | Author | Licence | Used for |
+|---|---|---|---|
+| Medieval Village MegaKit (Standard) | Quaternius (https://quaternius.com) | CC0 1.0 | house walls, windows, doors, timber corners, round-tile roofs, chimneys, fences, the well roof and posts, market stall posts and counters, stone walls (`mv_*`), plus the wagon in `models/props/` |
+
+Roofs and stone walls take the zone's own colour: their texture is turned grey in game and then tinted. The lit
+window panes and doorways are still the game's own, set into the kit's openings.

@@ -173,7 +173,7 @@
     });
 
     // buildings and props
-    const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng));
+    const rng = K.rng(3); houses = Wd.buildings.map(b => A.cottage(land, b, rng, { shared: true }));
     monoliths = []; flags = [];
     Wd.props.forEach(p => {
       if (AB.Props3D && AB.Props3D.prop(land, p, wx, wz, Wd.zone)) return;
@@ -183,8 +183,11 @@
       else if (p.type === 'monolith' && A.blackMonolith) monoliths.push(A.blackMonolith(land, p));
       else if (p.type === 'wall') {
         const w = p.w / T * A.U, d = p.d / T * A.U, x = wx(p.x), z = wz(p.y - p.d / 2), wc = WALLCOL[Wd.zone] || WALLCOL.greyhollow;
-        H.box(land, w, 0.82, d, wc[0], [x, 0.41, z], 0.03);
-        H.box(land, w + 0.05, 0.08, d + 0.07, wc[1], [x, 0.86, z], 0.02);
+        // Medieval Village brick wall sections (CC0), greyed and tinted to the zone's stone, along the wall's run
+        const along = w >= d, len = along ? w : d, n = Math.max(1, Math.round(len / 0.62)), seg = len / n, y0 = hAtW(x, z);
+        for (let i = 0; i < n; i++) { const o = -len / 2 + (i + 0.5) * seg;
+          AB.M3.shared(land).add('models/village/mv_Wall_UnevenBrick_Straight.glb', 'wall' + Wd.zone, { raw: true, tint: /./, grey: true, lift: 1.05 },
+            { p: along ? [x + o, y0, z + 0.11 * (along ? d / 0.4 : 1)] : [x + 0.11 * w / 0.4, y0, z + o], r: [0, along ? 0 : Math.PI / 2, 0], s: [seg / 2, 0.86 / 3.12, (along ? d : w) / 0.4], c: wc[1] }); }
       }
       else if (p.type === 'rock') {
         const s = p.s || 1, g = H.put(land, new THREE.DodecahedronGeometry(0.34 * s, 0), ROCKCOL[Wd.zone] || PAL.stone[1], [wx(p.x), 0.2 * s, wz(p.y)], [p.x * 0.013, p.y * 0.021, 0.2]);

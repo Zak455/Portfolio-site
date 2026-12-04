@@ -295,36 +295,68 @@
     });
   }
 
-  // a cottage: stone plinth, cream walls with timber, a pitched roof, windows that light up, a door, a chimney
-  function cottage(parent, b, rng) {
+  // a cottage built from Medieval Village MegaKit pieces (Quaternius, CC0; models/village/mv_*): plaster or brick
+  // wall sections round a stone plinth, timber corners, a round-tile roof in the house's own colour and a brick
+  // chimney. The lit window panes and the doorway glow stay the game's own, set into the kit's openings.
+  // opts.shared: draw the pieces with every other house in one instanced set (the zone build); otherwise the
+  // pieces live in the house's own group, so the house can be moved after it is made (films, the intro).
+  const MV = 'models/village/mv_';
+  function cottage(parent, b, rng, opts) {
     const w = b.w / TS * U, d = b.h / TS * U, g = new THREE.Group(); g.position.set(wx(b.x) + w / 2, 0, wz(b.y) + d / 2); parent.add(g);
     const big = b.name === 'Break house' || b.name === 'Timber Tavern' || b.name === 'Order Citadel' || b.name === 'March Fort' || b.name === 'Ash Refinery', shed = b.name.includes('shed');
     const customRoof = /Order|Bind|March|Ash Refinery|Triage|Sable|Watchtower|Smithy|Timber/.test(b.name || '');
     const roofCol = customRoof ? b.roof : big ? PAL.slate : shed ? PAL.thatch : ['#8a5a48', PAL.terracotta, '#5d7f6a', PAL.thatch, '#6b6f86', PAL.terracotta][(b.x / 32 + b.y / 32) % 6 | 0];
-    const wallH = big ? 1.25 : 0.95, dd = d * 0.75, cz = d * 0.12;
+    const wallH = big ? 1.25 : 0.95, dd = d * 0.75, cz = d * 0.12, S = wallH / 3.12, base = 0.08;
     put(g, loft(ring(w + 0.2, dd + 0.2, 0.14), [...lip(0.05, 0.1), [0, 0, Math.PI / 2]]), PAL.stone[1], [0, 0, cz]);
-    box(g, w - 0.1, wallH, dd, shed ? PAL.kraft : PAL.cream, [0, wallH / 2 + 0.08, cz], 0.08);
-    if (!shed) for (const x of [-w / 2 + 0.06, w / 2 - 0.06]) box(g, 0.08, wallH, 0.08, PAL.timber, [x, wallH / 2 + 0.08, cz + dd / 2], 0.02);
-    put(g, gable(dd + 0.45, big ? 0.95 : 0.75, w + 0.22), roofCol, [0, wallH + 0.04, cz], [0, Math.PI / 2, 0]);
-    const fz = cz + dd / 2 + 0.01, wins = [];
-    const n = Math.max(2, Math.floor(w / 0.9));
-    for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * w / n; if (Math.abs(x) < 0.4) continue; wins.push(windowPane(g, 0.32, 0.32, [x, wallH * 0.62, fz], 0, PAL.timber)); }
-    box(g, 0.52, 0.78, 0.06, PAL.timber, [0, 0.47, fz], 0.03);
-    const doorway = lampPaint(PAL.dark, '#ffca7a'); decal(g, 0.4, 0.68, 0.04, doorway, [0, 0.42, fz + 0.035]);
-    box(g, 0.4, 0.68, 0.045, big ? PAL.mustard : PAL.kraft, [0, 0.42, fz + 0.05], 0.02);
+    const kit = AB.M3.collector(), brick = big || /Citadel|Fort|Refinery|Smithy|Watchtower/.test(b.name || '');
+    const wall = (kind) => MV + (brick ? 'Wall_UnevenBrick_' : 'Wall_Plaster_') + (kind === 'win' ? 'Window_Wide_Flat' : kind === 'door' ? (brick ? 'Straight' : 'Door_Flat') : 'Straight') + '.glb';
+    const W = w - 0.1, nF = Math.max(3, Math.round(W / (2 * S)) | 1), mF = Math.max(1, Math.round(dd / (2 * S)));
+    const fz = cz + dd / 2, sxF = W / nF / 2, sxS = dd / mF / 2, wins = [];
+    const WALL = { raw: true, bright: { UnevenBrick: 1.45, Plaster: 1.35 } };
+    const piece = (url, p, ry, sx, tag) => kit.add(url, tag || 'w', WALL, { p, r: [0, ry, 0], s: [sx, S, S] });
+    for (let i = 0; i < nF; i++) {
+      const x = -W / 2 + (i + 0.5) * W / nF, door = i === (nF - 1) / 2, win = !door && !shed;
+      piece(wall(door ? 'door' : win ? 'win' : 'plain'), [x, base, fz - 0.09 * S], 0, sxF);
+      piece(wall('plain'), [x, base, cz - dd / 2 + 0.09 * S], Math.PI, sxF);
+      if (win) {
+        wins.push(windowPane(g, 1.2 * sxF, 0.95 * S, [x, base + 1.8 * S, fz - 0.03], 0, PAL.timber));
+        if (!brick) kit.add(MV + 'WindowShutters_Wide_Flat_Open.glb', 'sh', { raw: true }, { p: [x, base, fz - 0.09 * S], r: [0, 0, 0], s: [sxF, S, S * 0.5] });
+      }
+    }
+    for (let j = 0; j < mF; j++) {
+      const z = cz - dd / 2 + (j + 0.5) * dd / mF;
+      piece(wall('plain'), [W / 2 - 0.09 * S, base, z], Math.PI / 2, sxS);
+      piece(wall('plain'), [-W / 2 + 0.09 * S, base, z], -Math.PI / 2, sxS);
+    }
+    for (const x of [-W / 2, W / 2]) for (const z of [cz - dd / 2, fz]) kit.add(MV + 'Corner_Exterior_Wood.glb', 'c', { raw: true }, { p: [x, base, z], s: [S * 1.2, wallH / 3, S * 1.2] });
+    // the roof: the kit's 4x6 round-tile roof turned so its ridge runs along the house, stretched to fit
+    const roofH = big ? 0.95 : 0.75, ry = (roofH + 0.2) / 4.24;
+    kit.add(MV + 'Roof_RoundTiles_4x6.glb', 'roof', { raw: true, tint: /RoundTiles/, grey: true, lift: 1.0 }, { p: [0, wallH + base + 0.52 * ry - 0.1, cz], r: [0, Math.PI / 2, 0], s: [(dd + 0.5) / 5.52, ry, (w + 0.3) / 7.58], c: roofCol });
+    // the doorway glow and the door leaf sit in the kit's door opening
+    const doorway = lampPaint(PAL.dark, '#ffca7a'); decal(g, 0.95 * sxF, 2.0 * S, 0.04, doorway, [0, base + 1.0 * S, fz - 0.06]);
+    box(g, 0.9 * sxF, 1.95 * S, 0.04, big ? PAL.mustard : PAL.kraft, [0, base + 0.98 * S, fz - 0.04], 0.01);
     let chimney = null;
-    if (!shed) { const cx = w * 0.28, czz = cz - 0.1; box(g, 0.26, 0.7, 0.26, PAL.stone[0], [cx, wallH + 0.55, czz], 0.04); chimney = [g.position.x + cx, wallH + 0.95, g.position.z + czz]; }
+    if (!shed) {
+      const cx = w * 0.28, czz = cz - 0.1;
+      kit.add(MV + 'Prop_Chimney2.glb', 'ch', { raw: true }, { p: [cx, wallH + 0.2, czz], s: [0.28, 0.7 / 3, 0.28] });
+      chimney = [g.position.x + cx, wallH + 0.95, g.position.z + czz];
+    }
+    if (opts && opts.shared) kit.into(AB.M3.shared(parent), [g.position.x, gH(b.x + b.w / 2, b.y + b.h / 2), g.position.z]);
+    else kit.flush(g);
     return { g, wins, doorway, chimney };
   }
 
+  // the well: the stone ring and water stay; posts, a gabled plank roof and the bucket are Medieval Village pieces
   function well(parent, p) {
     const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); parent.add(g);
     put(g, loft(ring(0.9, 0.9, 0.44, 8), [...lip(0.06, 0.38), [0, 0, Math.PI / 2]]), PAL.stone[0]);
     put(g, new THREE.CylinderGeometry(0.34, 0.34, 0.02, 24), new THREE.MeshStandardMaterial({ color: '#3d7d8f', roughness: 0.2 }), [0, 0.3, 0], null, false);
-    for (const s of [-1, 1]) box(g, 0.07, 0.95, 0.07, PAL.timber, [s * 0.4, 0.75, 0], 0.02);
-    put(g, gable(1.15, 0.38, 0.7), PAL.terracotta, [0, 1.18, 0]);
-    put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.8, 10), PAL.timber, [0, 1.0, 0], [0, 0, Math.PI / 2]);
-    box(g, 0.16, 0.16, 0.16, PAL.kraft, [0.05, 0.72, 0], 0.03);
+    const kit = AB.M3.collector(), raw = { raw: true };
+    for (const sx of [-1, 1]) kit.add(MV + 'Corner_Exterior_Wood.glb', 'post', raw, { p: [sx * 0.4, 0.28, 0], s: [0.45, 0.9 / 3, 0.45] });
+    for (const sz of [-1, 1]) kit.add(MV + 'Roof_Wooden_2x1.glb', 'roof', raw, { p: [0, 1.02, 0], r: [0, sz > 0 ? 0 : Math.PI, 0], s: [0.55, 0.3, 0.27] });
+    kit.add(MV + 'Prop_Crate.glb', 'bucket', raw, { p: [0.05, 0.64, 0], s: [0.15, 0.15, 0.15] });
+    kit.flush(g);
+    put(g, new THREE.CylinderGeometry(0.05, 0.05, 0.8, 10), PAL.timber, [0, 0.98, 0], [0, 0, Math.PI / 2]);
     return g;
   }
   function dummy(parent, p) {
@@ -346,7 +378,12 @@
     const light = new THREE.PointLight('#ff9a4a', 3, 4, 2); light.position.set(0, 0.5, 0); g.add(light);
     return { g, f1, f2, light, flame };
   }
-  function fence(parent, p) { const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); parent.add(g); box(g, 0.07, 0.34, 0.07, PAL.cream, [0, 0.17, 0], 0.02); box(g, 0.52, 0.05, 0.04, PAL.cream, [0, 0.25, 0], 0.015); box(g, 0.52, 0.05, 0.04, PAL.cream, [0, 0.12, 0], 0.015); return g; }
+  // a fence panel: the Medieval Village wooden fence, drawn with every other panel in one instanced set
+  function fence(parent, p) {
+    const g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); parent.add(g);
+    AB.M3.shared(parent).add(MV + 'Prop_WoodenFence_Single.glb', 'fence', { raw: true, bright: { WoodTrim: 1.25 } }, { p: [g.position.x, gH(p.x, p.y), g.position.z], s: [0.27, 0.42, 0.6] });
+    return g;
+  }
   function standingStone(parent, p, i) {
     const h = (p.h / 30) * 0.9, g = new THREE.Group(); g.position.set(wx(p.x), 0, wz(p.y)); g.rotation.y = i * 0.7; parent.add(g);
     put(g, K.roundedBox(0.42, h, 0.28, 0.1, 4), PAL.stone[2], [0, h / 2 - 0.04, 0], [0, 0, (i % 2 ? 0.06 : -0.05)]);
