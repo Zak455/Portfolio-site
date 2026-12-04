@@ -364,28 +364,26 @@
     return { g, fissure };
   }
 
-  // instanced trees: round lollipops in the village, gumdrop firs in the Ashwood, darker ones near the circle
+  // instanced trees from the Kenney Nature Kit (CC0, models/nature/kn_*): broadleaf kinds in the village and the
+  // woods, pines in the Ashwood. Each kind is one instanced mesh per material; the leaves take the zone's own
+  // colour per tree (autumn, dark, blighted), the bark keeps the kit's. Falls back to nothing until a model loads.
+  const ROUND = ['tree_default', 'tree_oak', 'tree_fat', 'tree_simple', 'tree_detailed'], PINE = ['tree_pineRoundA', 'tree_pineRoundC', 'tree_pineTallA', 'tree_cone'];
   function forest(parent, trees) {
-    const round = trees.filter(t => !t.pine), firs = trees.filter(t => t.pine);
-    const trunkG = new THREE.CylinderGeometry(0.06, 0.09, 0.6, 8); trunkG.translate(0, 0.3, 0);
-    const ballG = new THREE.SphereGeometry(0.52, 18, 12); ballG.scale(1, 0.92, 1); ballG.translate(0, 0.98, 0);
-    const small = new THREE.SphereGeometry(0.3, 14, 10); small.translate(0.3, 0.74, 0.22);
-    const firG = new THREE.LatheGeometry([[0, 0.38], [0.4, 0.4], [0.5, 0.52], [0.47, 0.72], [0.3, 1.2], [0.1, 1.68], [0, 1.75]].map(([a, b]) => new THREE.Vector2(a, b)), 18);
-    const mk = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); m.castShadow = m.receiveShadow = true; m.count = n; parent.add(m); return m; };
-    const trunks = mk(trunkG, paint(PAL.trunk), trees.length), balls = mk(ballG, paint('#ffffff'), round.length), smalls = mk(small, paint('#ffffff'), round.length), fir = mk(firG, paint('#ffffff'), firs.length);
-    const c = new THREE.Color();
-    trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95));
-    round.forEach((t, i) => { const s = t.s * 0.95, p = [wx(t.x), gH(t.x, t.y), wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); c.set(t.blighted ? '#1f1a26' : t.col ? t.col : t.dark ? PAL.leaf[3] : PAL.leaf[t.hue < 0.33 ? 2 : 0]); balls.setColorAt(i, c); smalls.setColorAt(i, c); });
-    firs.forEach((t, i) => { K.place(fir, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s); fir.setColorAt(i, c.set(t.blighted ? '#2c2338' : t.dark ? PAL.leaf[3] : PAL.leaf[1])); });
+    const kinds = {};
+    const leaf = (t) => t.blighted ? (t.pine ? '#2c2338' : '#1f1a26') : t.col ? t.col : t.dark ? PAL.leaf[3] : t.pine ? PAL.leaf[1] : PAL.leaf[t.hue < 0.33 ? 2 : 0];
+    const spot = (t, k) => ({ p: [wx(t.x), gH(t.x, t.y), wz(t.y)], r: [0, t.hue * 6, 0], s: t.s * (t.pine ? 1 : 0.95) * k, c: leaf(t) });
+    trees.forEach((t, i) => {
+      const set = t.pine ? PINE : ROUND, n = Math.abs(Math.round(t.x * 0.37 + t.y * 0.61 + i * 0.13)) % set.length, name = set[n];
+      (kinds[name] = kinds[name] || { name, pine: !!t.pine, ts: [] }).ts.push(t);
+    });
+    const hs = Object.values(kinds).map(kd => ({ kd, h: AB.M3.instances(parent, 'models/nature/kn_' + kd.name + '.glb', kd.ts.map(t => spot(t, 1)),
+      { h: kd.pine ? 1.85 : 1.7, tint: /^leafs/, lift: 1.15, recolor: { woodBark: PAL.trunk, woodBarkDark: '#6a4a36' } }) }));
     // cutaway: trees standing between the lens and the action sink down to stumps so the player is never hidden
     function cut(cx, cz, r = 3.2) {
       const k = (t) => { const x = wx(t.x) - cx, z = wz(t.y) - cz; if (z < -0.6) return 1; const d = Math.hypot(x * 0.8, z * 0.55); return 0.25 + 0.75 * K.smooth(r * 0.6, r, d); };
-      trees.forEach((t, i) => K.place(trunks, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * 0.95 * k(t)));
-      round.forEach((t, i) => { const s = t.s * 0.95 * k(t), p = [wx(t.x), gH(t.x, t.y), wz(t.y)]; K.place(balls, i, p, [0, t.hue * 6, 0], s); K.place(smalls, i, p, [0, t.hue * 6, 0], s); });
-      firs.forEach((t, i) => K.place(fir, i, [wx(t.x), gH(t.x, t.y), wz(t.y)], [0, t.hue * 6, 0], t.s * k(t)));
-      trunks.instanceMatrix.needsUpdate = balls.instanceMatrix.needsUpdate = smalls.instanceMatrix.needsUpdate = fir.instanceMatrix.needsUpdate = true;
+      hs.forEach(({ kd, h }) => h.setAll((it, i) => { const t = kd.ts[i], o = spot(t, k(t)); it.s = o.s; return it; }));
     }
-    return { trunks, balls, smalls, fir, round, firs, cut };
+    return { cut, ready: Promise.all(hs.map(x => x.h.ready)) };
   }
   // foraged herbs, each a small plant that sits in the world: Silverleaf (a silvery rosette with white flowers),
   // Duskberry (a dark leafy bush hung with purple berries), Bellcap (a cluster of red, white-spotted mushrooms).

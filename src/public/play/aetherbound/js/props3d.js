@@ -75,6 +75,8 @@
     const k = spot.h ? spot.h / md.size.y : spot.w / Math.max(md.size.x, md.size.z);
     inner.scale.setScalar(k); inner.position.y = -md.box.min.y * k;
     spot.g.add(inner);
+    // keep the pixel look: models arrive after the world was pixelized, so shade them here
+    if (AB.Sprites && AB.Sprites.pixelize) AB.Sprites.pixelize(THREE, inner);
   }
   function want(spot) {
     if (models[spot.name]) return fill(spot);
@@ -91,7 +93,7 @@
     const s = p.s || 1, n = Math.abs(Math.round(p.x * 3 + p.y * 7));
     if (p.type === 'barrel') return { name: 'Barrel', h: 0.46 };
     if (p.type === 'crate') return { name: 'Crate_Wooden', h: 0.4 * s };
-    if (p.type === 'rock') return { name: 'Rock_Medium_' + (1 + n % 3), w: 0.8 * s };
+    if (p.type === 'rock') return n % 2 ? { name: 'Rock_Medium_' + (1 + n % 3), w: 0.8 * s } : { glb: 'models/nature/un_Rock_Moss_' + (1 + (n >> 1) % 3) + '.glb', w: 0.85 * s };
     if (p.type === 'pk') return { name: p.m, h: p.h };
     return null;
   }
@@ -105,6 +107,7 @@
       g.position.set(wx(p.x), 0, wz(p.y));
       g.rotation.y = p.rot != null ? p.rot : (p.x * 0.013 + p.y * 0.021) * 6;
       land.add(g);
+      if (k.glb) { AB.M3.instances(g, k.glb, [{ p: [0, 0, 0] }], { w: k.w }); return true; }
       want(Object.assign({ g }, k));
       return true;
     },

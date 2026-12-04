@@ -258,6 +258,7 @@
       <div class="gap"></div>
       <p>Thornwick, the first morning without the Ledger.</p>
       <p class="small">Cutscene voices: ElevenLabs (AI text-to-speech)</p>
+      <p class="small">Models and interface art: Quaternius and Kenney (CC0)</p>
       <p>Thank you for playing.</p>
     </div>
     <div class="menu"><button class="btn" id="epStay">Keep walking Thornwick</button><button class="btn ghost" id="epTitle">Back to title</button></div>`;

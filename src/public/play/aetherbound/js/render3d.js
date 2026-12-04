@@ -486,10 +486,10 @@
       const c = COLS[Math.floor(Math.random() * COLS.length)], k = 6 + Math.floor(Math.random() * 7);
       for (let i = 0; i < k; i++) { const a = rnd(0, 6.3), r = Math.sqrt(Math.random()) * 0.7; spots.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, Math.random() < 0.8 ? c : '#f6f1e8']); }
     }
-    const heads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.06, 0), new THREE.MeshStandardMaterial({ roughness: 0.7 }), spots.length);
-    const stems = new THREE.InstancedMesh(new THREE.BoxGeometry(0.018, 0.08, 0.018), new THREE.MeshStandardMaterial({ color: '#4f8a3c', roughness: 1 }), spots.length);
-    spots.forEach((s, i) => { const [x, z] = tp(s[0], s[1]), hgt = rnd(0.1, 0.17); K.place(stems, i, [x, hgt / 2, z], null, [1, hgt / 0.08, 1]); K.place(heads, i, [x, hgt + 0.01, z], [rnd(0, 3), rnd(0, 3), 0], rnd(0.8, 1.25)); heads.setColorAt(i, new THREE.Color(s[2])); });
-    heads.castShadow = false; land.add(heads, stems);
+    // each spot is a Kenney Nature Kit flower (CC0), its petals in the bed's colour
+    const fl = [[], [], []];
+    spots.forEach((s, i) => { const [x, z] = tp(s[0], s[1]); fl[i % 3].push({ p: [x, 0, z], r: [0, rnd(0, 6.3), 0], s: rnd(0.85, 1.2), c: s[2] }); });
+    ['A', 'B', 'C'].forEach((v, i) => AB.M3.instances(land, 'models/nature/kn_flower_red' + v + '.glb', fl[i], { h: 0.17, tint: /^color/, recolor: { grass: '#4f8a3c' }, shadow: false }));
     life.clusters = clusters.map(c => tp(c[0], c[1]));
     // butterflies: two wing planes on a body, flapping; they drift between flower clusters and rest on them
     life.flies = [];
