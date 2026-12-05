@@ -1169,6 +1169,15 @@
     });
   }
 
+  // Colliders for solid things that only exist in the 3D set (dressing, village life, modelled props).
+  // render3d measures them after every build and hands them here; they replace the previous set.
+  world.addSolids = function (list) {
+    world.colliders = world.colliders.filter(c => !c.r3);
+    list.forEach(c => { c.r3 = true; world.colliders.push(c); });
+    bucketize();
+  };
+  world.rebucket = () => bucketize();
+
   world.init = function () { world.loadZone('thornwick'); };
   AB.World = world;
 })();

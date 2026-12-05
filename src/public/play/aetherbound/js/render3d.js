@@ -156,11 +156,11 @@
     makeTerrain(Wd, groundMat);
     const liftFrom = land.children.length;
     // bridges
-    bridges = [];
+    bridges = []; const bridgeGroups = [];
     const bridgeRows = Wd.bridgeRows || [];
     const slope = x => Math.atan(-1.0 * x / (1.62 * 1.62));
     bridgeRows.forEach(by => {
-      const bridge = new THREE.Group(); bridge.position.set(wx(Wd.riverX(by) * T), 0, wz((by + 0.5) * T)); land.add(bridge); bridges.push([bridge.position.x, bridge.position.z]);
+      const bridge = new THREE.Group(); bridge.position.set(wx(Wd.riverX(by) * T), 0, wz((by + 0.5) * T)); land.add(bridge); bridgeGroups.push(bridge); bridges.push([bridge.position.x, bridge.position.z]);
       for (let i = -6; i <= 6; i++) { const x = i * 0.25;
         H.box(bridge, 0.25, 0.08, 1.45, i % 2 ? PAL.kraft : '#b88a5a', [x, arcY(x) + 0.04, 0], 0.02, [0, 0, slope(x)]);
         for (const s of [-1, 1]) H.box(bridge, 0.27, 0.1, 0.08, '#6b4a2e', [x, arcY(x) - 0.04, s * 0.6], 0.01, [0, 0, slope(x)]); }
@@ -292,6 +292,68 @@
     if (Wd.zone === 'thornwick' && Wd.theme !== 'siege') makeLife();
     if (Wd.lamps || Wd.zone === 'thornwick') makeLanterns(Wd.lamps);
     pixelize(worldRoot);
+    const builtTo = land.children.length;
+    const skipRoots = () => [bridgeGroups, sprites, kay, bolts, enemyBolts, boltLight, glow, trackMesh, smoke, caches, deadGroups, sealMeshes, runes, houses, woods, herbMesh, pagesGroup, life];
+    const myLand = land;
+    solidify(liftFrom, builtTo, skipRoots());
+    // modelled props stream in a moment later; measure again once they have arrived
+    [1500, 4000, 9000].forEach(ms => setTimeout(() => { if (land === myLand) solidify(liftFrom, builtTo, skipRoots()); }, ms));
+  }
+
+  // Everything solid in the set gets a collider, so Kayden can't walk through a barrow, a washing post or a
+  // market stall that world.js never listed as an obstacle. Each piece of the set is measured where it stands:
+  // anything taller than a shin whose footprint is still open ground becomes a circle (round things) or a box
+  // (long things). Moving life (people, animals, bolts, particles) and pieces that already have colliders or
+  // must stay walkable (bridges) are skipped. Ground cover is instanced and low, so it stays walk-through.
+  function solidify(from, to, skipRoots) {
+    const Wd = AB.World; if (!Wd || !Wd.addSolids) return;
+    const skip = new Set();
+    const grab = (v, d) => {
+      if (!v || d > 5 || typeof v !== 'object' || ArrayBuffer.isView(v)) return;
+      if (v.isObject3D) { skip.add(v); return; }
+      if (v instanceof Map) { v.forEach(x => grab(x, d + 1)); return; }
+      (Array.isArray(v) ? v : Object.values(v)).forEach(x => grab(x, d + 1));
+    };
+    grab(skipRoots, 0);
+    const st = AB.Dress && AB.Dress._st && AB.Dress._st();
+    // dressing's moving life; its fires, banners and props stay solid
+    if (st) Object.keys(st).forEach(k => { if (k !== 'fires' && k !== 'flags' && k !== 'occ') grab(st[k], 1); });
+    Wd.addSolids([]);                                                                 // measure against world.js colliders only
+    land.updateMatrixWorld(true);
+    const px = x => (x + A.MW / 2) / A.U * T, pz = z => (z + A.MD / 2) / A.U * T;
+    const box = new THREE.Box3(), foot = new THREE.Box3(), mb = new THREE.Box3(), out = [];
+    const solidMesh = m => m.isMesh && !m.isSprite && !m.isInstancedMesh && m.visible && !skip.has(m) && m.geometry && !(m.material && m.material.transparent && m.material.opacity < 0.6);
+    const measure = (o, into) => { into.makeEmpty(); o.traverseVisible(m => { if (!solidMesh(m)) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); mb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); into.union(mb); }); };
+    const visit = (o, depth, path) => {
+      if (skip.has(o) || o.isSprite || o.isPoints || o.isLine || o.isLight || o.isInstancedMesh || !o.visible) return;
+      measure(o, box);
+      if (box.isEmpty()) return;
+      const sx = box.max.x - box.min.x, sz = box.max.z - box.min.z;
+      if (sx > 3 || sz > 3) { if (depth < 5) o.children.forEach((c, k) => visit(c, depth + 1, path + '.' + k)); return; }
+      const g = Wd.heightAt(px((box.min.x + box.max.x) / 2), pz((box.min.z + box.max.z) / 2));
+      if (box.max.y - Math.max(box.min.y, g) < 0.22 || box.min.y > g + 0.45) return;   // ankle-high, or hanging overhead
+      // the footprint is what stands on the ground: a lantern's post, not the arm it hangs from
+      foot.makeEmpty();
+      o.traverseVisible(m => { if (!solidMesh(m)) return; mb.copy(m.geometry.boundingBox || m.geometry.computeBoundingBox() || m.geometry.boundingBox).applyMatrix4(m.matrixWorld); if (mb.min.y < g + 0.3) foot.union(mb); });
+      if (foot.isEmpty()) return;
+      const x0 = px(foot.min.x), x1 = px(foot.max.x), y0 = pz(foot.min.z), y1 = pz(foot.max.z), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      let hit = 0;
+      for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) if (Wd.solidAt(x0 + (x1 - x0) * i / 4, y0 + (y1 - y0) * j / 4, 0)) hit++;
+      if (hit) return;                                                                 // already (partly) solid
+      const w = x1 - x0, d = y1 - y0, lo = Math.min(w, d), hi = Math.max(w, d);
+      const c = hi < 1.2 * lo + 4 ? { type: 'circle', x: cx, y: cy, r: Math.max(4, Math.min(16, (w + d) / 4 * 0.85)) }
+        : { type: 'rect', x: cx - Math.max(5, w * 0.8) / 2, y: cy - Math.max(5, d * 0.8) / 2, w: Math.max(5, w * 0.8), h: Math.max(5, d * 0.8) };
+      c.src = path; out.push(c);
+    };
+    for (let i = from; i < Math.min(to, land.children.length); i++) visit(land.children[i], 0, '' + i);
+    Wd.addSolids(out);
+    R._solids = out;
+    // anyone now standing inside a new collider steps out to open ground
+    const G = AB.Game, E = AB.Ent;
+    if (G && E && E.freeSpot) {
+      if (G.player) { const [x, y] = E.freeSpot(G.player.x, G.player.y, G.player.r || 9); G.player.x = x; G.player.y = y; }
+      (G.enemies || []).forEach(e => { const [x, y] = E.freeSpot(e.x, e.y, e.r || 10); e.x = x; e.y = y; });
+    }
   }
 
 
@@ -470,7 +532,7 @@
     for (let i = 0; i < n; i++) { const a = rnd(0, 6.3), v = rnd(0.3, 0.8); life.drops.p.push({ x, y: WY, z, vx: Math.cos(a) * v, vy: rnd(0.8, 1.6) * up, vz: Math.sin(a) * v, t: 0 }); }
     if (life.drops.p.length > 24) life.drops.p.splice(0, life.drops.p.length - 24);
   }
-  // village life, second pass: flower beds, butterflies, chickens, a cat on the mill step, washing on a line,
+  // village life, second pass: flower beds, butterflies, chickens, washing on a line,
   // two kids playing tag, petals on the wind and fireflies at dusk. All visual; nothing here touches the game.
   function makeLife2() {
     const W2 = AB.World, tp = (tx, ty) => [wx(tx * T), wz(ty * T)];
@@ -520,22 +582,6 @@
       const [hx, hz] = tp(26.4 + rnd(-0.6, 0.6), 12.2 + rnd(-0.8, 0.8));
       life.hens.push({ g, head, x: hx, z: hz, hx, hz, tx: hx, tz: hz, hd: rnd(0, 6), wait: rnd(0, 2), peck: 0, run: 0 });
     }
-    // the family cat: curled on the Break house step, tail swishing; sits up and watches Kayden when he comes close
-    { const g = new THREE.Group(); land.add(g); const fur = '#d9893e', dk = '#a85e24';
-      const body = H.put(g, new THREE.SphereGeometry(1, 12, 10), fur, [0, 0.05, 0]); body.scale.set(0.1, 0.055, 0.06);
-      const head = new THREE.Group(); head.position.set(0.09, 0.08, 0); g.add(head);
-      H.put(head, new THREE.SphereGeometry(0.042, 12, 10), fur, [0, 0, 0]);
-      for (const s of [-1, 1]) H.put(head, new THREE.ConeGeometry(0.015, 0.03, 4), dk, [0, 0.042, s * 0.022]);
-      for (const s of [-1, 1]) H.put(head, new THREE.BoxGeometry(0.006, 0.008, 0.008), '#2a3a20', [0.04, 0.008, s * 0.016]);
-      const tail = new THREE.Group(); tail.position.set(-0.09, 0.05, 0); g.add(tail);
-      H.put(tail, new THREE.BoxGeometry(0.11, 0.018, 0.018), dk, [-0.055, 0, 0]);
-      g.scale.setScalar(2.2);
-      const b = W2.buildings.find(q => q.name === 'Break house') || W2.buildings[0];
-      const [cx, cz] = tp(b.x / T + 0.9, (b.y + b.h) / T + 0.34);
-      const legs = [];
-      for (const lx of [-0.05, 0.05]) for (const lz of [-0.03, 0.03]) legs.push(H.put(g, new THREE.BoxGeometry(0.016, 0.06, 0.016), fur, [lx, 0.03, lz]));
-      // faces out from the house front (+z), not into the wall
-      g.position.set(cx, 0, cz); life.cat = { g, body, head, tail, legs, up: 0, walk: 0, hx: cx, hz: cz, x: cx, z: cz, tx: cx, tz: cz, hd: Math.PI / 2, mode: 'nap', timer: 6, purr: 0 }; }
     // washing on a line beside the west house, strung east-west so the camera sees the cloths face on
     { const b = W2.buildings.find(q => q.x / T === 11 && q.y / T === 16) || W2.buildings[3];
       const ty = b.y / T + 2.0, [px0, pz] = tp(b.x / T - 2.6, ty), [px1] = tp(b.x / T - 0.35, ty);
@@ -599,37 +645,6 @@
       h.g.position.set(h.x, moving ? Math.abs(Math.sin(t * (h.run > 0 ? 22 : 12) + h.hd)) * 0.02 : 0, h.z); h.g.rotation.set(0, -h.hd, h.run > 0 ? -0.15 : 0);
       h.head.position.set(0.055 + pk * 0.02, 0.12 - pk * 0.07, 0); h.head.rotation.z = -pk * 0.9;
     });
-    // cat: naps on the step, gets up to wander the yard and stalk butterflies, trots over to greet Kayden and sits at his feet
-    { const c = life.cat, d = kd(c.x, c.z);
-      c.timer -= dt;
-      if (d < 1.4 && c.mode !== 'greet') { c.mode = 'greet'; c.timer = rnd(4, 7); }
-      if (c.mode === 'greet') {
-        if (d > 2.4 || c.timer <= 0) { c.mode = 'wander'; c.timer = rnd(3, 6); c.tx = c.hx + rnd(-1, 1); c.tz = c.hz + rnd(0.2, 1.4); }
-        else { const a = Math.atan2(c.z - kz, c.x - kx); c.tx = kx + Math.cos(a) * 0.32; c.tz = kz + Math.sin(a) * 0.32; }
-      } else if (c.timer <= 0) {
-        if (c.mode === 'nap') { c.mode = 'wander'; c.timer = rnd(8, 14); }
-        else if (Math.random() < 0.35) { c.mode = 'nap'; c.timer = rnd(8, 14); c.tx = c.hx; c.tz = c.hz; }
-        else { c.timer = rnd(2.5, 5); c.tx = c.hx + rnd(-1.3, 1.3); c.tz = c.hz + rnd(0.15, 1.6); }
-      }
-      if (c.mode === 'wander' && Math.hypot(c.tx - c.x, c.tz - c.z) < 0.05 && c.timer > 1.5) c.timer = Math.min(c.timer, rnd(1, 2.5));
-      const dx = c.tx - c.x, dz = c.tz - c.z, dd = Math.hypot(dx, dz), sp = c.mode === 'greet' ? 0.9 : 0.45;
-      const moving = dd > 0.04;
-      if (moving) { const st = Math.min(dd, sp * dt); c.x += dx / dd * st; c.z += dz / dd * st; let da = Math.atan2(dz, dx) - c.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); c.hd += da * Math.min(1, dt * 8); }
-      else if (c.mode === 'greet') { let da = Math.atan2(kz - c.z, kx - c.x) - c.hd; da = Math.atan2(Math.sin(da), Math.cos(da)); c.hd += da * Math.min(1, dt * 5); }
-      c.walk += moving ? dt * (c.mode === 'greet' ? 16 : 10) : 0;
-      const lying = c.mode === 'nap' && !moving, want = lying ? 0 : 1;
-      c.up += (want - c.up) * Math.min(1, dt * 3);
-      c.g.position.set(c.x, moving ? Math.abs(Math.sin(c.walk)) * 0.006 : 0, c.z); c.g.rotation.y = -c.hd;
-      c.body.scale.set(0.1 - c.up * 0.02, 0.055 + c.up * 0.005, 0.06); c.body.position.y = 0.05 + c.up * 0.035;
-      c.legs.forEach((l, k) => { l.visible = c.up > 0.3; l.scale.y = Math.max(0.05, c.up); l.position.y = 0.03 * c.up; l.rotation.z = moving ? Math.sin(c.walk + (k % 2 ? Math.PI : 0) + (k > 1 ? Math.PI / 2 : 0)) * 0.5 : 0; });
-      // sitting at Kayden's feet: rear drops, head tips up to look at him
-      const sit = c.mode === 'greet' && !moving ? 1 : 0;
-      c.body.rotation.z = sit * 0.45;
-      c.head.position.set(0.09 - c.up * 0.01 + sit * 0.01, 0.08 + c.up * 0.05 + sit * 0.05, 0);
-      c.head.rotation.y = c.mode === 'nap' ? Math.sin(t * 0.3) * 0.3 : Math.sin(t * 0.9) * 0.15;
-      c.head.rotation.z = lying ? Math.sin(t * 0.7) * 0.05 - 0.15 : sit * 0.35;
-      c.tail.position.y = 0.05 + c.up * 0.03;
-      c.tail.rotation.y = Math.sin(t * (1.4 + c.up * 2 + sit * 2)) * (sit ? 0.35 : 0.7); c.tail.rotation.z = 0.2 + c.up * 0.5 + sit * 0.6; }
     // washing in the breeze
     life.wash.forEach(w => { w.m.rotation.x = Math.sin(t * 2.1 + w.ph) * 0.22 + Math.sin(t * 5.3 + w.ph * 2) * 0.06 + 0.12; });
     // tag: a figure-eight on the green, swapping who chases now and then
@@ -656,7 +671,18 @@
       const x = fx + b.ox + Math.sin(t * 0.3 * b.sp + b.ph) * 0.6, z = fz + b.oz + Math.cos(t * 0.27 * b.sp + b.ph) * 0.5, y = b.oy + Math.sin(t * 0.8 * b.sp + b.ph) * 0.12;
       b.s.position.set(x, y, z); b.s.material.opacity = fk * Math.max(0, Math.sin(t * 1.7 * b.sp + b.ph * 3)) ; });
   }
-  R._life = () => life; R._npcs = () => npcs; R._sprites = () => sprites;
+  // where the people and larger animals of the 3D set stand, in game pixels [x, y, radius], so Kayden bumps into
+  // them instead of walking through (game.js); villagers, farmers, children, sheep and hens
+  R.bodies = function () {
+    if (!R.ok || !A || !land) return [];
+    const out = [], px = x => (x + A.MW / 2) / A.U * T, pz = z => (z + A.MD / 2) / A.U * T;
+    const add = (g, r) => { if (g && g.visible !== false && g.parent) out.push([px(g.position.x), pz(g.position.z), r]); };
+    const st = AB.Dress && AB.Dress._st && AB.Dress._st();
+    if (st) { (st.people || []).forEach(a => add(a.g, 9)); (st.sheep || []).forEach(q => add(q.g, 9)); (st.hens || []).forEach(q => add(q.g, 4)); }
+    if (life) { (life.kids || []).forEach(k => add(k.g, 7)); (life.farmers || []).forEach(f => add(f.g, 9)); (life.hens || []).forEach(h => add(h.g, 4)); }
+    return out;
+  };
+  R._life = () => life; R._npcs = () => npcs; R._sprites = () => sprites; R._dbg = () => ({ land, worldRoot, A, THREE });
   function lifeTick(G, dt, fx, fz, kx, kz) {
     if (!life) return;
     const t = G.t || 0, near = (x, z) => Math.max(0, 1 - Math.hypot(x - fx, z - fz) / 6);
