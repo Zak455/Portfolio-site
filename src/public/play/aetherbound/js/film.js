@@ -7,6 +7,7 @@
   AB.Film = F;
   let THREE, K, A, H, PAL, S = null, cv = null, scene, camera, fx, built = false;
   let film = null, t = 0, done = null, cues = {}, root = null, set = null, lights = [], actors = [], clk = 0;
+  let sway = [], chimneys = [], smoke = [], air = null, birds = null, shotI = -1, cutT = -9, snap = null, snapOk = false, leakT = -9;
 
   // ---------------------------------------------------------------- looks (match the village sprites)
   const LOOK = {
@@ -49,7 +50,10 @@
       scene = S.scene; camera = S.camera;
       S.setApi({ update() {} });
       // the same lens as the opening: focus pull (band or radial), warm grade, white flash, fade and letterbox
-      fx = S.addFilter(`uniform float focus, amt, radial, flash, fade, bars, warm, cold;
+      // plus light shafts streaming from the sun (a radial blur of the bright parts of the frame towards the
+      // sun's spot on screen), a split-tone grade (cool shadows, warm highlights) and a soft breathing vignette
+      fx = S.addFilter(`uniform float focus, amt, radial, flash, fade, bars, warm, cold, shafts, tone, leak;
+        uniform vec2 sunP; uniform vec3 shaftCol;
         void main(){
           vec2 uv = vUv; float d = radial > 0.5 ? length((uv - vec2(0.5, focus)) * vec2(res.x / res.y, 1.0)) * 0.8 : abs(uv.y - focus);
           float r = amt * smoothstep(0.04, 0.5, d) * 10.0 * res.y / 900.0;
@@ -57,12 +61,25 @@
           if (r > 0.35) { vec3 acc = c; float wt = 1.0;
             for (int i = 0; i < 22; i++) { float a = float(i) * 2.39996; float rr = sqrt((float(i) + 0.5) / 22.0) * r; acc += texture2D(tex, uv + vec2(cos(a), sin(a)) * rr / res).rgb; wt += 1.0; }
             c = acc / wt; }
+          if (shafts > 0.01) {
+            vec2 dl = (uv - sunP) * (0.85 / 26.0); vec2 sp = uv; float il = 1.0; vec3 sh = vec3(0.0);
+            float jit = fract(sin(dot(uv * res, vec2(12.9898, 78.233))) * 43758.5453);
+            sp -= dl * jit;
+            for (int i = 0; i < 26; i++) { sp -= dl; vec3 s = texture2D(tex, clamp(sp, 0.001, 0.999)).rgb; float l = max(0.0, dot(s, vec3(0.3, 0.59, 0.11)) - 0.78); sh += s * l * il; il *= 0.93; }
+            c += sh * shaftCol * shafts * 0.22;
+          }
+          float lum = dot(c, vec3(0.3, 0.59, 0.11));
+          c = mix(c, c * mix(vec3(0.9, 0.98, 1.1), vec3(1.07, 1.0, 0.9), smoothstep(0.12, 0.8, lum)), tone);
           c = mix(c, c * vec3(1.06, 0.98, 0.86), warm);
           c = mix(c, c * vec3(0.86, 0.95, 1.08), cold);
+          // a warm light leak drifting across the frame on a cut
+          if (leak > 0.001) { float lx = uv.x - (leak * 1.6 - 0.3); c += vec3(1.0, 0.55, 0.25) * exp(-lx * lx * 9.0) * (1.0 - abs(uv.y - 0.4)) * sin(leak * 3.14159) * 0.35; }
           c = mix(c, vec3(1.0), flash); c *= 1.0 - fade;
-          if (uv.y < bars || uv.y > 1.0 - bars) c = vec3(0.0);
+          float bb = bars + 0.0015 * sin(time * 0.0);
+          if (uv.y < bb || uv.y > 1.0 - bb) c = vec3(0.0);
           gl_FragColor = vec4(c, 1.0);
-        }`, { focus: { value: 0.5 }, amt: { value: 0 }, radial: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, bars: { value: 0.1 }, warm: { value: 0 }, cold: { value: 0 } });
+        }`, { focus: { value: 0.5 }, amt: { value: 0 }, radial: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, bars: { value: 0.1 }, warm: { value: 0 }, cold: { value: 0 },
+              shafts: { value: 0 }, tone: { value: 0.5 }, leak: { value: 0 }, sunP: { value: new THREE.Vector2(0.5, 0.8) }, shaftCol: { value: new THREE.Vector3(1, 0.9, 0.75) } });
       K.env(S, { top: '#101833', horizon: '#1a2236', bottom: '#06070a', intensity: 0.25 });
       F.ok = true;
     } catch (e) { console.warn('3D films unavailable', e); F.ok = false; }
@@ -135,10 +152,10 @@
   }
   function house(parent, x, z, w, d, name, rot, roof) {
     const c = A.cottage(parent, { x: 0, y: 0, w: w * 32, h: d * 32, name: name || 'Cottage', roof: roof || '#5e3a4a' }, K.rng(Math.round(x * 7 + z * 13)));
-    c.g.position.set(x, 0, z); c.g.rotation.y = rot || 0; return c;
+    c.g.position.set(x, 0, z); c.g.rotation.y = rot || 0; chimneys.push([parent, x + w * 0.12, z - d * 0.04, w]); return c;
   }
   function trees(parent, list, kind, tint) {
-    list.forEach(([x, z, s]) => { const g = H.tree(parent, x, z, s || 1.2, kind || 'round'); if (tint) g.traverse(o => { if (o.isMesh && o.material && o.position.y > 0.4) { o.material = o.material.clone(); o.material.color.set(tint); } }); });
+    list.forEach(([x, z, s]) => { const g = H.tree(parent, x, z, s || 1.2, kind || 'round'); if (g) sway.push({ g, ph: x * 1.7 + z * 0.9, k: 1 / (s || 1.2), r0: g.rotation.z, x0: g.rotation.x }); if (tint) g.traverse(o => { if (o.isMesh && o.material && o.position.y > 0.4) { o.material = o.material.clone(); o.material.color.set(tint); } }); });
   }
   function brazier(parent, p, s) { const c = A.campfire(parent, { x: 0, y: 0 }); c.g.position.set(p[0], p[1] || 0, p[2]); c.g.scale.setScalar(s || 1); c.light.power = 40; c.light.distance = 8; return c; }
   function river(parent, x0, x1, z, wdt, col) {
@@ -555,7 +572,7 @@
     if (init()) {
       clearSet();
       root = new THREE.Group(); scene.add(root); actors = []; lights = [];
-      try { set = film.build(); AB.Sprites.pixelize(THREE, root, 18); }
+      try { set = film.build(); lensSetup(); AB.Sprites.pixelize(THREE, root, 18); }
       catch (e) { console.warn('film build failed', e); set = null; }
     }
     F.show(F.ok && !!set);
@@ -567,7 +584,7 @@
       root = null;
     }
     lights.forEach(l => { if (l.parent) l.parent.remove(l); });
-    lights = []; actors = []; set = null;
+    lights = []; actors = []; set = null; lensClear();
   }
   function finish() {
     const d = done; done = null; film = null;
@@ -590,8 +607,9 @@
     if (film.card && tt > film.card.a + 0.01) cues.card = true;
   }
   F.active = () => !!film;
+  F._dbg = () => ({ smoke: smoke.length, chim: chimneys.length, s0: smoke[0] && [smoke[0].sp.position.toArray(), smoke[0].sp.material.opacity, smoke[0].sp.visible, smoke[0].sp.parent && smoke[0].sp.parent.type], sway: sway.length, cam: camera && camera.position.toArray() });
   F._len = () => film ? film.len : 0;
-  F._seek = function (tt) { t = tt; cues = {}; film && film.subs.forEach(s => { if (s[0] < tt) cues['v' + s[3]] = true; }); };
+  F._seek = function (tt) { t = tt; snapOk = false; cutT = -9; shotI = -1; cues = {}; film && film.subs.forEach(s => { if (s[0] < tt) cues['v' + s[3]] = true; }); };
 
   F.update = function (dt) {
     if (!film) return;
@@ -603,13 +621,125 @@
     if (t >= film.len) finish();
   };
 
+  // ---------------------------------------------------------------- the lens and the air
+  // Shared by every film so they all move and breathe the same way:
+  //  * camera moves glide on an arc round what they look at (a crane or orbit, not a straight slide) and never
+  //    quite stop, with a slow hand-held drift and a touch of roll;
+  //  * each new shot opens with a short focus pull, and shots cross-dissolve instead of hard cutting;
+  //  * light shafts stream from the sun, trees sway in the wind, clouds pass over the sun, out-of-focus dust
+  //    drifts close to the lens and birds cross the sky in the open-air films;
+  //  * the letterbox closes in at the start and out at the end like a curtain.
+  const noise = (x) => Math.sin(x) * 0.5 + Math.sin(x * 2.31 + 1.3) * 0.3 + Math.sin(x * 4.77 + 2.1) * 0.2;
+  function softDot() {
+    return K.canvasTex(64, 64, (ctx) => { const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64); });
+  }
+  // dust and pollen hanging in the light right in front of the lens: big, soft and out of focus
+  function makeAir(col) {
+    const n = 34, mat = new THREE.MeshBasicMaterial({ map: softDot(), color: new THREE.Color(col), transparent: true, opacity: 0.22, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, n); m.frustumCulled = false; m.renderOrder = 20; scene.add(m);
+    const rr = K.rng(11), ps = Array.from({ length: n }, () => ({ x: rr.range(-1, 1), y: rr.range(-0.6, 0.6), z: rr.range(0.25, 1), s: rr.range(0.5, 1.4), ph: rr.range(0, 6.3), sp: rr.range(0.3, 1) }));
+    const v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), mtx = new THREE.Matrix4();
+    return {
+      m, tick(tt) {
+        const asp = camera.aspect, tf = Math.tan(camera.fov * Math.PI / 360);
+        q.copy(camera.quaternion);
+        ps.forEach((p, i) => {
+          const dist = 0.9 + p.z * 5.5, hw = dist * tf * asp, hh = dist * tf;
+          const x = ((p.x + tt * 0.012 * p.sp + noise(tt * 0.2 + p.ph) * 0.05 + 3) % 2) - 1, y = ((p.y + Math.sin(tt * 0.3 * p.sp + p.ph) * 0.08 + tt * 0.008 * p.sp + 3.6) % 1.2) - 0.6;
+          v.set(x * hw * 1.1, y * hh * 2, -dist).applyQuaternion(camera.quaternion).add(camera.position);
+          const near = 1 - p.z, size = (0.02 + near * near * 0.16) * p.s * (dist / 3);
+          sc.setScalar(size * (0.85 + Math.sin(tt * 1.3 + p.ph) * 0.15)); mtx.compose(v, q, sc); m.setMatrixAt(i, mtx);
+        });
+        m.instanceMatrix.needsUpdate = true;
+      },
+    };
+  }
+  // a loose flock crossing the sky, re-launched at the start of every wide shot
+  function makeBirds(col) {
+    const n = 9, mat = new THREE.MeshBasicMaterial({ color: col || '#2a2630', side: THREE.DoubleSide, fog: false });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.06, -0.16, 0.02, 0, 0, 0, -0.04, 0, 0, 0.06, 0.16, 0.02, 0, 0, 0, -0.04], 3));
+    const list = Array.from({ length: n }, (_, i) => { const g = new THREE.Mesh(geo, mat); g.visible = false; root.add(g); return { g, ox: (i % 3) * 0.5 + Math.random() * 0.3, oy: Math.floor(i / 3) * 0.25 + Math.random() * 0.2, oz: Math.random() * 0.6, ph: Math.random() * 6 }; });
+    let o = null, d = null, t0 = 0;
+    return {
+      launch(tt, cam, tgt) {
+        const fwd = new THREE.Vector3(tgt[0] - cam[0], 0, tgt[2] - cam[2]).normalize(), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+        const dist = Math.hypot(tgt[0] - cam[0], tgt[2] - cam[2]) + 5;
+        o = new THREE.Vector3(cam[0], cam[1] + 2.6 + Math.random(), cam[2]).addScaledVector(fwd, dist).addScaledVector(right, -dist * 0.9);
+        d = right.multiplyScalar(1.6).addScaledVector(fwd, 0.2); t0 = tt;
+      },
+      tick(tt) {
+        list.forEach(b => {
+          if (!o) { b.g.visible = false; return; }
+          const lt = tt - t0; b.g.visible = lt < 14;
+          b.g.position.copy(o).addScaledVector(d, lt).add(new THREE.Vector3(-b.ox, b.oy + Math.sin(lt * 1.2 + b.ph) * 0.08, b.oz));
+          b.g.rotation.set(0, Math.atan2(d.x, d.z), 0); b.g.scale.set(1.4, 1 + Math.sin(tt * 11 + b.ph) * 0.9, 1.4);
+        });
+      },
+    };
+  }
+  function lensSetup() {
+    shotI = -1; cutT = -9; leakT = -9; snapOk = false;
+    const id = Object.keys(FILMS).find(k => FILMS[k] === film);
+    const look = { c2: ['#ffe2b8', 1], c2p2: ['#dfe9ff', 1], c3: ['#e8eeff', 0], c4: ['#ffd8b0', 1], c5: ['#ff9a6a', 0], c6: ['#ff8a96', 0], ep: ['#fff0c8', 1] }[id] || ['#ffe8c8', 0];
+    air = makeAir(look[0]);
+    // a thread of smoke from every chimney, curling off downwind
+    const dot = softDot(); smoke = [];
+    chimneys.forEach(([parent, x, z, w], ci) => {
+      parent.updateMatrixWorld(true);
+      const base = parent.localToWorld(new THREE.Vector3(x, w > 3.5 ? 1.75 : 1.45, z));
+      for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: id === 'c5' ? '#3a2a2c' : '#b4aea8', transparent: true, opacity: 0, depthWrite: false })); root.add(sp); smoke.push({ sp, base, ph: i / 9, ci }); }
+    }); birds = look[1] ? makeBirds(id === 'c4' ? '#1c1a1e' : '#2a2630') : null;
+  }
+  function lensClear() {
+    if (air) { scene.remove(air.m); air.m.geometry.dispose(); air.m.material.map.dispose(); air.m.material.dispose(); air = null; }
+    birds = null; sway.length = 0; chimneys.length = 0; smoke = [];
+  }
+  // camera at shot progress k: an arc round the subject when the subject holds still, a straight track when
+  // the camera pans to follow something
+  // a graded sky behind every set instead of a flat colour: deeper at the top, a lit haze at the horizon
+  const skies = {};
+  function skyTex(hex) {
+    if (skies[hex]) return skies[hex];
+    const c = new THREE.Color(hex), top = c.clone().multiplyScalar(0.5), hz = c.clone().lerp(new THREE.Color('#fff1dc'), 0.28);
+    const tx = K.canvasTex(8, 256, (ctx) => { const g = ctx.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#' + top.getHexString()); g.addColorStop(0.55, '#' + c.getHexString()); g.addColorStop(0.78, '#' + hz.getHexString()); g.addColorStop(1, '#' + c.clone().multiplyScalar(0.8).getHexString()); ctx.fillStyle = g; ctx.fillRect(0, 0, 8, 256); });
+    tx.colorSpace = THREE.SRGBColorSpace; skies[hex] = tx; return tx;
+  }
+  let _a = null, _b = null, _sp = null;
+  function shotCam(sh, k) {
+    if (!_a) { _a = new THREE.Vector3(); _b = new THREE.Vector3(); _sp = new THREE.Vector3(); }
+    const t0 = sh.tgt[0], t1 = sh.tgt[1], tgt = lerp3(t0, t1, k);
+    _a.set(sh.cam[0][0] - t0[0], sh.cam[0][1] - t0[1], sh.cam[0][2] - t0[2]); _b.set(sh.cam[1][0] - t1[0], sh.cam[1][1] - t1[1], sh.cam[1][2] - t1[2]);
+    const tMove = Math.hypot(t1[0] - t0[0], t1[1] - t0[1], t1[2] - t0[2]);
+    if (tMove > 0.3 * Math.min(_a.length(), _b.length())) return { pos: lerp3(sh.cam[0], sh.cam[1], k), tgt };
+    const r0 = _a.length(), r1 = _b.length(), az0 = Math.atan2(_a.x, _a.z), az1 = Math.atan2(_b.x, _b.z);
+    let da = az1 - az0; da = Math.atan2(Math.sin(da), Math.cos(da));
+    const el0 = Math.asin(_a.y / r0), el1 = Math.asin(_b.y / r1), r = lerp(r0, r1, k), az = az0 + da * k, el = lerp(el0, el1, k);
+    return { pos: [tgt[0] + Math.sin(az) * Math.cos(el) * r, tgt[1] + Math.sin(el) * r, tgt[2] + Math.cos(az) * Math.cos(el) * r], tgt };
+  }
   function render(dt) {
     const R = S.R, u = fx.uniforms;
     const sh = film.shots.find(s => t >= s.a && t < s.b) || film.shots[film.shots.length - 1];
-    const k = seg(t, sh.a, sh.b);
-    const asp = innerWidth / innerHeight; u.bars.value = asp > 1.2 ? Math.max(0, Math.min(0.12, (1 - asp / 2.39) / 2)) : 0.05;
-    u.flash.value = 0; u.amt.value = sh.dof == null ? 0.8 : sh.dof; u.radial.value = sh.radial ? 1 : 0; u.focus.value = sh.focus || 0.5;
-    u.warm.value = sh.warm || 0; u.cold.value = sh.cold || 0;
+    // a new shot: keep the last frame of the old one to dissolve from, and launch the birds over wide shots
+    if (sh !== film.shots[shotI]) {
+      const first = shotI < 0; shotI = film.shots.indexOf(sh);
+      if (!first && !sh.fadeIn && !sh.cut && cv.width) {
+        if (!snap) snap = document.createElement('canvas');
+        if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height; }
+        try { const sc = snap.getContext('2d'); sc.drawImage(cv, 0, 0); snapOk = true; cutT = t; } catch (e) { snapOk = false; }
+      }
+      if (!first && (sh.warm || 0) > 0.2) leakT = t;
+      if (birds && sh.cam && Math.hypot(sh.cam[0][0] - sh.tgt[0][0], sh.cam[0][2] - sh.tgt[0][2]) > 4 && Math.random() < 0.85) birds.launch(t, sh.cam[0], sh.tgt[0]);
+    }
+    const x = clamp((t - sh.a) / (sh.b - sh.a)), k = x * 0.55 + ease(x) * 0.45;       // never fully at rest
+    const asp = innerWidth / innerHeight, barT = asp > 1.2 ? Math.max(0, Math.min(0.12, (1 - asp / 2.39) / 2)) : 0.05;
+    // the letterbox opens like a curtain at the start and closes at the very end
+    u.bars.value = lerp(0.5, barT, seg(t, 0.1, 1.9)) + (0.5 - barT) * seg(t, film.len - 0.9, film.len);
+    u.flash.value = 0; u.radial.value = sh.radial ? 1 : 0; u.focus.value = sh.focus || 0.5;
+    // focus pull: every shot opens soft and racks into focus
+    const dof = sh.dof == null ? 0.8 : sh.dof;
+    u.amt.value = lerp(Math.max(dof * 2.6, 2.4), dof, seg(t, sh.a, sh.a + 1.1));
+    u.warm.value = sh.warm || 0; u.cold.value = sh.cold || 0; u.tone.value = sh.tone == null ? 0.55 : sh.tone;
+    u.leak.value = t - leakT < 1.4 ? (t - leakT) / 1.4 : 0;
     // dip from black at the start, at shots that ask for it, and out at the end
     let fade = 1 - clamp(t / 1.2);
     if (sh.fadeIn) fade = Math.max(fade, 1 - clamp((t - sh.a) / sh.fadeIn));
@@ -617,13 +747,33 @@
     if (nx && nx.fadeIn) fade = Math.max(fade, clamp((t - (sh.b - 0.5)) / 0.5));
     fade = Math.max(fade, clamp((t - (film.len - 1.2)) / 1.0));
     u.fade.value = fade;
-    R.exposure = sh.exposure || 1; R.vignette = 0.55; R.saturation = 1.05; R.bloom = 0.7; R.grain = 0.045; R.ca = 0.012;
-    scene.background.set(sh.bg || '#05070c'); scene.environmentIntensity = 0.45;
+    R.exposure = (sh.exposure || 1) * (1 + noise(t * 0.35) * 0.015); R.vignette = 0.6 + noise(t * 0.2 + 4) * 0.04; R.saturation = 1.08; R.contrast = 1.12; R.bloom = 0.8; R.grain = 0.05; R.ca = 0.014;
+    scene.background = skyTex(sh.bg || '#05070c'); scene.environmentIntensity = 0.45;
     scene.fog = sh.fog ? new THREE.FogExp2(sh.fog[0], sh.fog[1]) : null;
     if (film.tick) film.tick(set, t, dt);
-    const pos = lerp3(sh.cam[0], sh.cam[1], k), tgt = lerp3(sh.tgt[0], sh.tgt[1], k);
-    K.look(camera, pos, tgt, sh.fov || 30, sh.roll || 0);
+    // clouds drifting over the sun, and the trees moving in the same wind
+    const cloud = 1 - Math.max(0, noise(t * 0.18 + 2)) * 0.22, wind = 0.6 + Math.max(0, noise(t * 0.25)) * 0.8;
+    let sunL = null;
+    lights.forEach(l => { if (!l.isDirectionalLight) return; sunL = sunL || l; const ud = l.userData; if (ud.set !== l.intensity) ud.base = l.intensity; l.intensity = ud.base * cloud; ud.set = l.intensity; });
+    sway.forEach(w => { w.g.rotation.z = w.r0 + (Math.sin(t * 0.9 + w.ph) * 0.022 + Math.sin(t * 2.3 + w.ph * 1.7) * 0.006) * wind * w.k; w.g.rotation.x = w.x0 + Math.sin(t * 0.7 + w.ph * 0.6) * 0.012 * wind * w.k; });
+    // the camera: arc or track, a breathing hand-held drift, a hint of roll
+    const c = shotCam(sh, k), dist = Math.hypot(c.pos[0] - c.tgt[0], c.pos[1] - c.tgt[1], c.pos[2] - c.tgt[2]), hh = 0.006 * dist + 0.01;
+    const pos = [c.pos[0] + noise(t * 0.53) * hh, c.pos[1] + noise(t * 0.61 + 7) * hh * 0.7, c.pos[2] + noise(t * 0.47 + 3) * hh];
+    const tgt = [c.tgt[0] + noise(t * 0.41 + 5) * hh * 0.5, c.tgt[1] + noise(t * 0.37 + 9) * hh * 0.4, c.tgt[2]];
+    K.look(camera, pos, tgt, (sh.fov || 30) - x * 0.8, (sh.roll || 0) + noise(t * 0.29 + 11) * 0.006);
+    camera.updateMatrixWorld();
+    // light shafts from wherever the sun sits on screen (fading out as it leaves the frame or goes behind us)
+    if (sunL) {
+      _sp.copy(sunL.position).sub(sunL.target.position).normalize().multiplyScalar(60).add(camera.position).project(camera);
+      const sx = _sp.x * 0.5 + 0.5, sy = _sp.y * 0.5 + 0.5, behind = _sp.z > 1, off = Math.max(0, Math.hypot(sx - 0.5, sy - 0.5) - 0.55);
+      u.sunP.value.set(clamp(sx, -0.6, 1.6), clamp(sy, -0.6, 1.6));
+      const sc = sunL.color; u.shaftCol.value.set(0.6 + sc.r * 0.5, 0.55 + sc.g * 0.45, 0.45 + sc.b * 0.4);
+      u.shafts.value = behind ? 0 : (sh.shafts == null ? 1 : sh.shafts) * Math.max(0, 1 - off * 1.4) * cloud * Math.min(1.2, sunL.intensity / 2.2);
+    } else u.shafts.value = 0;
     syncActors(dt);
+    if (air) air.tick(t);
+    smoke.forEach(p => { const k = (t * 0.16 + p.ph + p.ci * 0.37) % 1; p.sp.position.set(p.base.x + k * 0.9 * wind + Math.sin(k * 6 + p.ci) * 0.08, p.base.y + k * 1.1, p.base.z - k * 0.2); p.sp.scale.setScalar(0.16 + k * 0.5); p.sp.material.opacity = Math.sin(k * Math.PI) * 0.5; });
+    if (birds) birds.tick(t);
     S.seek(0, 1);
   }
 
@@ -729,6 +879,8 @@
       ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, w, h);
       const bh = barH(w, h); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, bh); ctx.fillRect(0, h - bh, w, bh);
     }
+    // cross-dissolve: the last frame of the previous shot fades out over the new one
+    if (F.ok && set && snapOk && t - cutT < 0.9 && t >= cutT) { ctx.save(); ctx.globalAlpha = 1 - ease(clamp((t - cutT) / 0.9)); ctx.drawImage(snap, 0, 0, w, h); ctx.restore(); }
     (film.slugs || []).forEach(s => slug(ctx, w, h, s[0], s[1], s[2], s[3]));
     ledgerWin(ctx, w, h, film.ledger); ledgerWin(ctx, w, h, film.ledger2);
     for (const s of film.subs) if (t >= s[0] && t <= s[1]) filmSub(ctx, w, h, s[2], Math.min(1, (t - s[0]) * 2, (s[1] - t) * 2), s[4]);

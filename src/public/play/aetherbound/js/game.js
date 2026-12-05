@@ -794,6 +794,25 @@
     });
   }
 
+  // Kayden's own walk: walls and props as for everyone (E.moveBody), and he can't walk through people or animals
+  // either. A step is only refused when it brings him closer to someone, so nobody can ever pin him in place.
+  function bodiesNear(p) {
+    const out = [];
+    for (const n of G.npcs) if (n.visible && Math.abs(n.x - p.x) < 80 && Math.abs(n.y - p.y) < 80) out.push([n.x, n.y, 10]);
+    if (AB.Pets && AB.Pets.list) for (const q of AB.Pets.list) if (Math.abs(q.x - p.x) < 80 && Math.abs(q.y - p.y) < 80) out.push([q.x, q.y, 6]);
+    if (AB.R3 && AB.R3.bodies) for (const b of AB.R3.bodies()) if (Math.abs(b[0] - p.x) < 80 && Math.abs(b[1] - p.y) < 80) out.push(b);
+    return out;
+  }
+  function bumps(list, x, y, r, ox, oy) {
+    for (const [bx, by, br] of list) { const d = Math.hypot(x - bx, y - by); if (d < br + r && d < Math.hypot(ox - bx, oy - by)) return true; }
+    return false;
+  }
+  function moveSolid(p, dx, dy) {
+    const list = bodiesNear(p), r = p.r * 0.8;
+    if (dx && !W.solidAt(p.x + dx, p.y, p.r) && !bumps(list, p.x + dx, p.y, r, p.x, p.y)) p.x += dx;
+    if (dy && !W.solidAt(p.x, p.y + dy, p.r) && !bumps(list, p.x, p.y + dy, r, p.x, p.y)) p.y += dy;
+  }
+
   // ---------- Combat ----------
   G.hurtPlayer = function (dmg, src) {
     const p = G.player, S = L.S;
@@ -1023,7 +1042,7 @@
     const ax = IN.axis();
     const sp = L.speed() * (p.dashT > 0 ? 3.2 : 1) * (G.cheatOn && G.cheatOn('speed') ? 2 : 1);
     const ghost = G.cheatOn && G.cheatOn('noclip');
-    const mv = (dx, dy) => { if (ghost) { p.x += dx; p.y += dy; } else E.moveBody(p, dx, dy, p.r); };
+    const mv = (dx, dy) => { if (ghost) { p.x += dx; p.y += dy; } else moveSolid(p, dx, dy); };
     p.moving = ax.x !== 0 || ax.y !== 0;
     if (p.moving) { p.face = Math.atan2(ax.y, ax.x); p.still = 0; } else p.still += dt;
     if (p.dashT > 0) { p.dashT -= dt; mv(Math.cos(p.face) * sp * dt, Math.sin(p.face) * sp * dt); }

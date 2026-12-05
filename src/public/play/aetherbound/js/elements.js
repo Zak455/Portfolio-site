@@ -54,6 +54,7 @@
     src = { el, x: sp.x, y: sp.y }; X._hud = false;
     W.props.push({ type: 'esource', el, x: sp.x, y: sp.y });
     if (W.colliders) W.colliders.push({ type: 'circle', x: sp.x, y: sp.y, r: 10 });
+    if (W.rebucket) W.rebucket();
   }
   const loadZone = W.loadZone;
   W.loadZone = function () { const r = loadZone.apply(this, arguments); try { place(); } catch (e) { console.warn('element source', e); } return r; };
