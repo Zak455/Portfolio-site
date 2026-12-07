@@ -92,6 +92,7 @@ var XT = (typeof window < "u" && window.HOLLOWMERE_AUDIO_BASE) || "audio/",
     bone: "x-bone.mp3",
     flesh: "x-flesh.mp3",
     goreDown: "x-gore-down.mp3",
+    banshee: "banshee-scream.mp3",
   },
   td = 0.55;
 function DA() {
@@ -1072,6 +1073,11 @@ function DA() {
       setProfile: z,
       keen(N = 0.12) {
         ye(N, s);
+      },
+      banshee(N = 0.72, W = 0.35) {
+        u("banshee", { vol: N, delay: W, fade: 1.2, bus: m }) ||
+          u("wail", { vol: N * 0.85, dur: 4.5, fade: 1.5, delay: W }) ||
+          ye(0.18, s);
       },
       howl(N = 0.09) {
         ut(N);
@@ -12831,7 +12837,7 @@ var C1_OPENING_SHOTS = [
         img: "cinematics/f1-cwing-corridor.jpg",
         fx: "horror",
         motion: "hm-shot-tilt",
-        sfx: "whisper",
+        sfx: "banshee",
         voice: "f1-end-2",
         dur: 12390,
       },
@@ -13085,7 +13091,7 @@ var C1_OPENING_SHOTS = [
       img: "cinematics/f1-cwing-corridor.jpg",
       fx: "horror",
       motion: "hm-shot-tilt",
-      sfx: "riser",
+      sfx: "banshee",
       voice: "c2-tease-4",
       dur: 7990,
     },
@@ -13199,7 +13205,7 @@ function buildOpeningShots(cfg) {
       img: openImgs[slot] || posterImg,
       fx,
       motion: motions[idx % motions.length],
-      sfx: idx === 0 ? "riser" : "page",
+      sfx: cfg.id === "f1" && idx === 0 ? "banshee" : idx === 0 ? "riser" : "page",
       voice: voices[idx + (cfg.hook ? 1 : 0)],
       dur: Math.min(5800, 3400 + line.length * 36),
     });
