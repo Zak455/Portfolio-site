@@ -14391,8 +14391,9 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
     playSeqRef = (0, pr.useRef)(0),
     doneRef = (0, pr.useRef)(!1),
     muRef = (0, pr.useRef)(mu),
-    flagsRef = (0, pr.useRef)(flags);
-  ((muRef.current = mu), (flagsRef.current = flags));
+    flagsRef = (0, pr.useRef)(flags),
+    oRef = (0, pr.useRef)(o);
+  ((muRef.current = mu), (flagsRef.current = flags), (oRef.current = o));
   let stopVoice = (0, pr.useCallback)(
       (unduck = !0) => {
         playSeqRef.current++;
@@ -14408,14 +14409,14 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
     ),
     playKey = (0, pr.useCallback)(
       (key) => {
-        if ((stopVoice(!0), !key || muRef.current || !au || !au.current)) return;
+        if ((stopVoice(!0), doneRef.current || !key || muRef.current || !au || !au.current)) return;
         let seq = playSeqRef.current;
         let onEnd = () => {
           ((vRef.current = null),
             au.current && au.current.unduck && au.current.unduck());
         };
         let tryPlay = () => {
-          if (playSeqRef.current !== seq || muRef.current || !au.current) return !1;
+          if (doneRef.current || playSeqRef.current !== seq || muRef.current || !au.current) return !1;
           try {
             let h = au.current.voice(key, onEnd);
             if (h) return ((vRef.current = h), !0);
@@ -14426,7 +14427,7 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
           let lp = au.current.loadVoice && au.current.loadVoice(key);
           if (lp && lp.then) {
             lp.then(() => {
-              if (playSeqRef.current !== seq || muRef.current) return;
+              if (doneRef.current || playSeqRef.current !== seq || muRef.current) return;
               if (!tryPlay() && typeof Audio < "u") {
                 try {
                   let el = new Audio(cv + key + ".mp3");
@@ -14449,13 +14450,14 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
     ),
     finish = (0, pr.useCallback)(() => {
       if (doneRef.current) return;
-      ((doneRef.current = !0), stopVoice(!0), o(flagsRef.current));
-    }, [stopVoice, o]),
+      ((doneRef.current = !0), stopVoice(!0), oRef.current(flagsRef.current));
+    }, [stopVoice]),
     beat = (a && a.beats && a.beats[idx]) || null;
   ((0, pr.useEffect)(() => {
     if (mu) stopVoice(!0);
   }, [mu, stopVoice]),
     (0, pr.useEffect)(() => {
+      if (doneRef.current) return;
       if (!beat) {
         finish();
         return;
@@ -14473,12 +14475,12 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
       [chosen, s],
     ),
     advance = (0, pr.useCallback)(() => {
-      if (!beat) return;
+      if (doneRef.current || !beat) return;
       if (beat.choices && beat.choices.length && !chosen) return;
       (s && s("page"),
-        stopVoice(!0),
-        setChosen(null),
-        idx + 1 >= a.beats.length ? finish() : setIdx((x) => x + 1));
+        idx + 1 >= a.beats.length
+          ? finish()
+          : (stopVoice(!0), setChosen(null), setIdx((x) => x + 1)));
     }, [beat, chosen, a, idx, s, stopVoice, finish]);
   (0, pr.useEffect)(() => {
     let onKey = (e) => {
