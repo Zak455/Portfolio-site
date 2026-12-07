@@ -707,7 +707,7 @@ function DA() {
       preloadMusic(N) {
         N && typeof fetch == "function" && loadBgm(N);
       },
-      setMusic(N, W = 0.34, V = 1.8) {
+      setMusic(N, W = 0.42, V = 1.8) {
         let ce = r();
         if (!N) {
           bgmCur = null;
@@ -775,7 +775,7 @@ function DA() {
           l.gain.linearRampToValueAtTime(0.55, r() + 0.3),
           bgmDuck.gain.cancelScheduledValues(r()),
           bgmDuck.gain.setValueAtTime(bgmDuck.gain.value, r()),
-          bgmDuck.gain.linearRampToValueAtTime(0.36, r() + 0.35),
+          bgmDuck.gain.linearRampToValueAtTime(0.5, r() + 0.35),
           {
             stop() {
               try {
@@ -18101,9 +18101,9 @@ function u2({
       if (!e.current || !e.current.setMusic) return;
       let chTrack = CASE_MUSIC[a.id] || "c1-manor";
       if (cin && cin.music === "evp") e.current.setMusic(chTrack, 0.07, 0.7);
-      else if (cin && cin.music) e.current.setMusic(cin.music, 0.4, 1.4);
-      else if (g === "debrief") e.current.setMusic("cut-end", 0.3, 1.8);
-      else e.current.setMusic(chTrack, 0.34, 1.8);
+      else if (cin && cin.music) e.current.setMusic(cin.music, 0.48, 1.4);
+      else if (g === "debrief") e.current.setMusic("cut-end", 0.38, 1.8);
+      else e.current.setMusic(chTrack, 0.42, 1.8);
     }, [g, cin, a.id, e]),
     (0, tt.useEffect)(
       () => () => {
@@ -20947,7 +20947,7 @@ function f2({
     e.current &&
       (e.current.setProfile(a.ambience || "pond"),
       e.current.setAmbience(!0),
-      e.current.setMusic && e.current.setMusic("f10-pond", 0.38, 2));
+      e.current.setMusic && e.current.setMusic("f10-pond", 0.46, 2));
   }, [e, a.ambience]),
     (0, qt.useEffect)(() => {
       e.current && e.current.setSanity(c);
@@ -33740,11 +33740,11 @@ function y2() {
   ((scrRef.current = a), (cfgRef.current = t));
   let syncMusic = (0, ln.useCallback)((scr, cfg) => {
     if (!y.current || !y.current.setMusic) return;
-    if (scr === "cold" || scr === "tease") y.current.setMusic("cut-open", 0.4, 1.6);
-    else if (scr === "archive") y.current.setMusic("archive", 0.34, 1.8);
+    if (scr === "cold" || scr === "tease") y.current.setMusic("cut-open", 0.48, 1.6);
+    else if (scr === "archive") y.current.setMusic("archive", 0.4, 1.8);
     else if (scr === "play" && cfg)
-      y.current.setMusic(CASE_MUSIC[cfg.id] || "c1-manor", cfg.finale ? 0.38 : 0.34, 1.8);
-    else y.current.setMusic("hub", 0.32, 2);
+      y.current.setMusic(CASE_MUSIC[cfg.id] || "c1-manor", cfg.finale ? 0.46 : 0.42, 1.8);
+    else y.current.setMusic("hub", 0.38, 2);
   }, []);
   ((0, ln.useEffect)(() => {
     try {
