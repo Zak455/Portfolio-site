@@ -93,6 +93,12 @@ var XT = (typeof window < "u" && window.HOLLOWMERE_AUDIO_BASE) || "audio/",
     flesh: "x-flesh.mp3",
     goreDown: "x-gore-down.mp3",
     banshee: "banshee-scream.mp3",
+    tox: "lab-tox.mp3",
+    trace: "lab-trace.mp3",
+    scanDone: "lab-scan-done.mp3",
+    scratch1: "paper-scratch-1.mp3",
+    scratch2: "paper-scratch-2.mp3",
+    scratch3: "paper-scratch-3.mp3",
   },
   td = 0.55;
 function DA() {
@@ -859,12 +865,8 @@ function DA() {
           te(0, 0.6, 0.25, "highpass", 2e3),
           q(40, 0, 1.2, "sine", 0.35, 28));
       },
-      static(N = 2.4) {
-        if (
-          u("emf", { vol: 0.5, dur: N, offset: Math.random() * 30, fade: 0.3 })
-        ) {
-          for (let W = 0; W < N; W += 0.25 + Math.random() * 0.4)
-            te(W, 0.03, 0.04, "highpass", 4e3);
+      static(N = 2.8) {
+        if (u("emf", { vol: 0.56, dur: N, offset: 0, fade: 0.35 })) {
           return;
         }
         for (let W = 0; W < N; W += 0.05 + Math.random() * 0.12)
@@ -877,10 +879,8 @@ function DA() {
           );
         q(330, 0, N, "square", 0.006, 990);
       },
-      uvHum(N = 2.6) {
-        if (
-          u("uv", { vol: 0.55, dur: N, offset: Math.random() * 20, fade: 0.4 })
-        ) {
+      uvHum(N = 2.8) {
+        if (u("uv", { vol: 0.58, dur: N, offset: 0, fade: 0.4 })) {
           q(3600, 0.1, N - 0.2, "sine", 0.003);
           return;
         }
@@ -890,12 +890,12 @@ function DA() {
       },
       evp(N = 2.8) {
         let W = u("evp", {
-            vol: 0.5,
+            vol: 0.6,
             dur: N,
-            offset: Math.random() * 4,
-            fade: 0.5,
+            offset: 0,
+            fade: 0.45,
           }),
-          V = te(0, N, W ? 0.04 : 0.09, "bandpass", 700, 6);
+          V = te(0, N, W ? 0.025 : 0.09, "bandpass", 700, 6);
         (V.frequency.setValueAtTime(400, r()),
           V.frequency.linearRampToValueAtTime(2200, r() + N * 0.5),
           V.frequency.linearRampToValueAtTime(500, r() + N),
@@ -903,11 +903,20 @@ function DA() {
             te(ce, 0.35, 0.06, "bandpass", 1100 + Math.random() * 900, 12),
           ));
       },
+      toxScan(N = 2.8) {
+        u("tox", { vol: 0.62, dur: N, offset: 0, fade: 0.45 }) ||
+          (te(0, N, 0.05, "bandpass", 650, 4), q(240, 0, N, "sine", 0.015, 320));
+      },
+      traceScan(N = 2.8) {
+        u("trace", { vol: 0.56, dur: N, offset: 0, fade: 0.4 }) ||
+          (q(880, 0, 0.2, "triangle", 0.02, 1320), te(0, N, 0.03, "highpass", 2400));
+      },
       tick() {
         u("click", { vol: 0.3 }) || q(900, 0, 0.04, "triangle", 0.025);
       },
       scanDone() {
-        (q(660, 0, 0.12, "sine", 0.04), q(990, 0.1, 0.3, "sine", 0.04));
+        u("scanDone", { vol: 0.5, fade: 0.15 }) ||
+          (q(660, 0, 0.12, "sine", 0.04), q(990, 0.1, 0.3, "sine", 0.04));
       },
       whisper() {
         let N = Math.random() < 0.5 ? "whisperA" : "whisperB";
@@ -1198,7 +1207,18 @@ function DA() {
       brush(N = 0.75) {
         if (e.state === "suspended") e.resume().catch(() => {});
         let W = Math.max(0.35, Math.min(1, N)),
-          V = r(),
+          sk = ["scratch1", "scratch2", "scratch3"][Math.floor(Math.random() * 3)];
+        if (
+          u(sk, {
+            vol: 0.35 + 0.4 * W,
+            dur: 0.15 + Math.random() * 0.06,
+            offset: Math.random() * 0.12,
+            rate: 0.88 + Math.random() * 0.24,
+            fade: 0.05,
+          })
+        )
+          return;
+        let V = r(),
           dur = 0.075 + Math.random() * 0.03,
           mk = (type, freq, Q, peak, d) => {
             let src = e.createBufferSource();
@@ -15528,7 +15548,7 @@ function HmScratch({
     x.arc(q.x, q.y, 22, 0, Math.PI * 2);
     x.fill();
     const now = Date.now();
-    if (strokeDist.current >= 14 && now - lastSfx.current >= 55) {
+    if (strokeDist.current >= 16 && now - lastSfx.current >= 95) {
       const speed = Math.min(1, 0.45 + strokeDist.current / 55);
       strokeDist.current = 0;
       lastSfx.current = now;
@@ -18333,7 +18353,11 @@ function u2({
             ? It("uvHum", Dr / 1e3)
             : G.scan === "evp"
               ? It("evp", Dr / 1e3)
-              : It("tick"),
+              : G.scan === "tox"
+                ? It("toxScan", Dr / 1e3)
+                : G.scan === "trace"
+                  ? It("traceScan", Dr / 1e3)
+                  : It("tick"),
         (scanTimerRef.current = setTimeout(() => {
           scanTimerRef.current = null;
           $(null);
