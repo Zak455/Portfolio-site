@@ -17705,7 +17705,7 @@ function HmLab({ caseId, id, ev, sfx, onDone, onClose }) {
         hmH(
           "button",
           { onClick: () => onDone({ skipped: true }), style: { ...hmBtn(), marginTop: 10, fontSize: 10, opacity: 0.7 } },
-          "SKIP · QUICK SCAN",
+          "SKIP · LOG EVIDENCE",
         ),
       phase !== "play" &&
         hmH(
@@ -17871,6 +17871,7 @@ function u2({
     [kt, Se] = (0, tt.useState)(!1),
     [cin, setCin] = (0, tt.useState)(null),
     [hmFx, setHmFx] = (0, tt.useState)(null),
+    [hmScanned, setHmScanned] = (0, tt.useState)(() => new Set()),
     [activeTool, setActiveTool] = (0, tt.useState)("torch"),
     [discovered, setDiscovered] = (0, tt.useState)(() => new Set()),
     [fieldToast, setFieldToast] = (0, tt.useState)(null),
@@ -17882,8 +17883,15 @@ function u2({
     We = (0, tt.useRef)(100),
     Gt = (0, tt.useRef)(new Set()),
     Qt = (0, tt.useRef)(null),
-    Wi = (0, tt.useRef)(0);
+    Wi = (0, tt.useRef)(0),
+    scanTimerRef = (0, tt.useRef)(null);
   ((We.current = L), (At.current = t));
+  (0, tt.useEffect)(
+    () => () => {
+      scanTimerRef.current && clearTimeout(scanTimerRef.current);
+    },
+    [],
+  );
   let mr = (0, tt.useRef)(null),
     Zn = (0, tt.useCallback)(() => {
       if (mr.current) {
@@ -18175,8 +18183,44 @@ function u2({
         ),
         q(null));
     },
+    logEvidence = (k) => {
+      if (R.has(k)) return;
+      let G = c[k];
+      (X((me) => new Set(me).add(k)),
+        It("scanDone"),
+        Sn(G.fact, G.anomaly ? "anomaly" : "fact"),
+        G.flag && Ze((me) => new Set(me).add(G.flag)),
+        G.scanSfx && setTimeout(() => It(G.scanSfx), 300),
+        G.scan === "evp" && EVP_TAPES[`${a.id}:${k}`]
+          ? (G.scanCurse && Ko(G.scanCurse),
+            setCin({
+              shots: EVP_TAPES[`${a.id}:${k}`].shots,
+              title: EVP_TAPES[`${a.id}:${k}`].title,
+              tint: EVP_TAPES[`${a.id}:${k}`].tint || "#A855F7",
+              skipLabel: "CLOSE TAPE",
+              onAfter: G.scanCurse
+                ? () => {
+                    (It("whisper"),
+                      setTimeout(() => {
+                        qi(!0, a.monster) || z(1);
+                      }, 350));
+                  }
+                : void 0,
+            }))
+          : G.scanCurse &&
+            (Ko(G.scanCurse),
+            G.scan === "evp" &&
+              (It("whisper"),
+              setTimeout(() => {
+                qi(!0, a.monster) || z(1);
+              }, 1100))));
+    },
     Jo = (k) => {
-      if (Z) return;
+      if (Z || R.has(k)) return;
+      if (hmLabCfg(a.id, k) && hmScanned.has(k)) {
+        (It("tick"), setHmFx(k));
+        return;
+      }
       let G = c[k];
       ($(k),
         G.scan === "emf"
@@ -18186,37 +18230,17 @@ function u2({
             : G.scan === "evp"
               ? It("evp", Dr / 1e3)
               : It("tick"),
-        setTimeout(() => {
-          (X((me) => new Set(me).add(k)),
-            $(null),
-            It("scanDone"),
-            Sn(G.fact, G.anomaly ? "anomaly" : "fact"),
-            G.flag && Ze((me) => new Set(me).add(G.flag)),
-            G.scanSfx && setTimeout(() => It(G.scanSfx), 300),
-            G.scan === "evp" && EVP_TAPES[`${a.id}:${k}`]
-              ? (G.scanCurse && Ko(G.scanCurse),
-                setCin({
-                  shots: EVP_TAPES[`${a.id}:${k}`].shots,
-                  title: EVP_TAPES[`${a.id}:${k}`].title,
-                  tint: EVP_TAPES[`${a.id}:${k}`].tint || "#A855F7",
-                  skipLabel: "CLOSE TAPE",
-                  onAfter: G.scanCurse
-                    ? () => {
-                        (It("whisper"),
-                          setTimeout(() => {
-                            qi(!0, a.monster) || z(1);
-                          }, 350));
-                      }
-                    : void 0,
-                }))
-              : G.scanCurse &&
-                (Ko(G.scanCurse),
-                G.scan === "evp" &&
-                  (It("whisper"),
-                  setTimeout(() => {
-                    qi(!0, a.monster) || z(1);
-                  }, 1100))));
-        }, Dr));
+        (scanTimerRef.current = setTimeout(() => {
+          scanTimerRef.current = null;
+          $(null);
+          if (hmLabCfg(a.id, k)) {
+            (setHmScanned((me) => new Set(me).add(k)),
+              It("scanDone"),
+              setHmFx(k));
+          } else {
+            logEvidence(k);
+          }
+        }, Dr)));
     },
     Xi = (k, ...G) =>
       ht((me) => ({
@@ -18487,7 +18511,7 @@ function u2({
                   ? (F((m) => Math.min(100, m + (r.clean ? 4 : 2))),
                     Sn(r.clean ? "Sharp deduction. Your head clears. (+4% sanity)" : "Good deduction. (+2% sanity)", "clue"))
                   : Ko(3, "A wrong call. Doubt creeps in"));
-              Jo(k);
+              logEvidence(k);
             },
           }, `${a.id}:${hmFx}`),
         cin &&
@@ -19364,6 +19388,7 @@ function u2({
                                     me = G.icon,
                                     yt = R.has(k),
                                     mt = Z === k,
+                                    sc = hmScanned.has(k),
                                     St = qA[G.scan];
                                   return (0, E.jsxs)(
                                     "article",
@@ -19419,7 +19444,7 @@ function u2({
                                             "mt-3 text-sm text-slate-300 leading-relaxed",
                                           children: G.scene,
                                         }),
-                                        (mt || yt) &&
+                                        (mt || yt || sc) &&
                                           (0, E.jsxs)("div", {
                                             className:
                                               "mt-3 rounded-lg border border-[#1C2333] bg-[#06080D] p-2",
@@ -19438,7 +19463,9 @@ function u2({
                                                   " ",
                                                   mt
                                                     ? "\xB7 LIVE"
-                                                    : "\xB7 ARCHIVED",
+                                                    : yt
+                                                      ? "\xB7 ARCHIVED"
+                                                      : "\xB7 READY",
                                                 ],
                                               }),
                                               (0, E.jsxs)("div", {
@@ -19520,13 +19547,14 @@ function u2({
                                               })
                                             : (0, E.jsxs)("button", {
                                                 disabled: !!Z,
-                                                onClick: () => (hmLabCfg(a.id, k) ? (It("tick"), setHmFx(k)) : Jo(k)),
+                                                onClick: () => Jo(k),
                                                 className:
                                                   "mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-500/50 px-3 py-2 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-40",
                                                 children: [
                                                   (0, E.jsx)(St, { size: 16 }),
-                                                  " Run ",
-                                                  fv[G.scan].toLowerCase(),
+                                                  sc && hmLabCfg(a.id, k)
+                                                    ? " Open Lab & Log Evidence"
+                                                    : " Run " + fv[G.scan].toLowerCase(),
                                                   G.scanCurse
                                                     ? (0, E.jsx)(As, {
                                                         size: 13,
