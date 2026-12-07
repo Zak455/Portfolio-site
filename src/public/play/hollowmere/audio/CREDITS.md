@@ -10,8 +10,8 @@ Recorded sound effects come from the **Sonniss #GameAudioGDC 2024 bundle** (roya
 | sting-metal-hit.mp3 | Jake Fielding, Haunted Metal Vol.1 | Contradictions and wrong accusations |
 | fail-wail.mp3 | Jake Fielding, Haunted Metal Vol.2 | Blackout and wrong banishment |
 | fail-breath.mp3 | UberDuo, Inhale (Tanja) | Panicked breathing at blackout |
-| whisper-metal.mp3 | Jake Fielding, Haunted Metal Vol.3 | Hallucinations, cursed objects |
-| whisper-glass.mp3 | Mechanical Wave, Glass | Hallucinations, cursed objects |
+| whisper-metal.mp3 | 344 Audio, Supernatural Ghosts (female ghostly breath; GDC 2020 bundle) | Hallucinations, cursed objects |
+| whisper-glass.mp3 | 344 Audio, Supernatural Ghosts (male ghostly voice; GDC 2020 bundle) | Hallucinations, cursed objects |
 | lab-emf.mp3 | Pole Position, Electric Guitar Pickup Interference | EMF spike scan |
 | lab-uv-hum.mp3 | Jake Fielding, Fridge Hums | UV blacklight sweep |
 | lab-evp-tape.mp3 | Used Bin Loops, Lo-Tech Degraded Tape FX | EVP audio analysis |

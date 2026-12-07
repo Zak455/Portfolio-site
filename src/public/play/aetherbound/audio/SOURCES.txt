@@ -1,5 +1,5 @@
 Aetherbound SFX - source list
-All sources are relative to: E:\WORK\Sonniss.com - GDC 2024 - Game Audio Bundle (Sonniss GDC 2024 Game Audio Bundle; bundle left unmodified).
+All sources are relative to: E:\WORK\MEGA AUDIO BUNDLE - EVERYTHING I WILL EVER NEED (every Sonniss GDC bundle, base to 2024, one folder per library; files left unmodified).
 Time ranges are positions in the source file (m:ss.sss).
 
 amb-city-rain.mp3
@@ -123,19 +123,19 @@ sfx-chop.mp3
   notes:  main snap (3rd of 4 events); mono, 0.170 s, 44.1 kHz, peak -1 dBFS, 128 kbps, tail cut below -50 dBFS + 30 ms fade-out
 
 sfx-heal.mp3
-  source: Doex Studio - 90s Anime SFX Pack\Short_PowerUp_005.wav
-  range:  0:04.325 - 0:05.765
-  notes:  2nd of 4 takes; mono, 1.440 s, 44.1 kHz, peak -1 dBFS, 128 kbps, tail cut below -50 dBFS + 30 ms fade-out
+  source: Sound Spark LLC – Magic Spells, Buffs and Attacks\Ice_Spell_Ice_Spell_Buff_Positive_02.wav
+  range:  0:00.000 - 0:01.880
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-hit1.mp3
-  source: Rogue Waves - Anime Studio\FGHTImpt_Fight Combo x4_RogueWaves_AnimeStudio.wav
-  range:  0:00.232 - 0:00.412
-  notes:  2nd of the 4 hits; mono, 0.180 s, 44.1 kHz, peak -1 dBFS, 128 kbps, tail cut below -50 dBFS + 30 ms fade-out
+  source: Gamemaster Audio - Punch Sound Pack\punch_general_body_impact_03.wav
+  range:  0:00.000 - 0:00.480
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-hit2.mp3
-  source: Rogue Waves - Anime Studio\FGHTImpt_Fight Combo x4_RogueWaves_AnimeStudio.wav
-  range:  0:00.612 - 0:00.962
-  notes:  4th of the 4 hits; mono, 0.350 s, 44.1 kHz, peak -1 dBFS, 128 kbps, hit the max length so ends with a 42 ms fade
+  source: The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions\Hand-to-Hand Combat - Body Hits - Deep Punch 02.wav
+  range:  0:00.000 - 0:00.210
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-horn.mp3
   source: Dramatic Cat - Audi Q7\VEHHorn_Audi Q7 EXTERIOR Horn Short And Long MONO_DRCA_AUQ7_Kmr81i.wav
@@ -148,9 +148,9 @@ sfx-pop.mp3
   notes:  mono, 0.100 s, 44.1 kHz, peak -1 dBFS, 128 kbps, tail cut below -50 dBFS + 30 ms fade-out
 
 sfx-punch.mp3
-  source: Doex Studio - 90s Anime SFX Pack\Noise_Punch_006.wav
-  range:  0:00.052 - 0:00.552
-  notes:  mono, 0.500 s, 44.1 kHz, peak -1 dBFS, 128 kbps, hit the max length so ends with a 60 ms fade
+  source: Gamemaster Audio - Punch Sound Pack\punch_grit_wet_impact_05.wav
+  range:  0:00.000 - 0:00.510
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-rustle.mp3
   source: Sonic Bat - Videogame Foley Essentials Vol. II\SBvfe2_Dry Tree Branches Contact 024.wav
@@ -163,9 +163,9 @@ sfx-shield.mp3
   notes:  2nd of 5 takes (loudest); mono, 0.600 s, 44.1 kHz, peak -1 dBFS, 128 kbps, hit the max length so ends with a 72 ms fade
 
 sfx-slash.mp3
-  source: Rogue Waves - Anime Studio\WEAPSwrd_Mecha Energy Sword Cut_RogueWaves_AnimeStudio.wav
-  range:  0:00.007 - 0:00.607
-  notes:  mono, 0.600 s, 44.1 kHz, peak -1 dBFS, 128 kbps, hit the max length so ends with a 72 ms fade
+  source: David Dumais Audio - Melee Weapons Sound Effects Pack 1\SWSH_Sword Slash Impact V2 Assorted 18_DDUMAIS_NONE.wav
+  range:  0:00.000 - 0:01.010
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-splash.mp3
   source: BluezoneCorp - Designed Water\Bluezone_BC0298_designed_water_impact_006.wav
@@ -183,14 +183,14 @@ sfx-stone.mp3
   notes:  mono, 0.800 s, 44.1 kHz, peak -1 dBFS, 128 kbps, hit the max length so ends with a 96 ms fade
 
 sfx-swing.mp3
-  source: Rescopic Sound - Distinct Whooshes\WHSH_Pure SciFi-Whoosh Fast 03_RSCPC_DW.wav
-  range:  0:00.381 - 0:00.881
-  notes:  mono, 0.500 s, 44.1 kHz, peak -1 dBFS, 128 kbps, loudest 0.5 s of the whoosh (peak sweep), 40 ms fade-in / 120 ms fade-out
+  source: David Dumais Audio - Weapon Sounds - Weapon Swings\MeleeSwingsPack_96khz_Stereo_NormalSwings39.wav
+  range:  0:00.000 - 0:01.080
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-swing2.mp3
-  source: Rescopic Sound - Distinct Whooshes\WHSH_Airy-Whoosh Wind Gust 11_RSCPC_DW.wav
-  range:  0:01.171 - 0:01.671
-  notes:  mono, 0.500 s, 44.1 kHz, peak -1 dBFS, 128 kbps, loudest 0.5 s of the whoosh (peak sweep), 40 ms fade-in / 120 ms fade-out
+  source: David Dumais Audio - Weapon Sounds - Weapon Swings\MeleeSwingsPack_96khz_Stereo_HighSwings15.wav
+  range:  0:00.000 - 0:00.430
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
 
 sfx-treefall.mp3
   source: Mechanical Wave - Lumberjack\WOODBrk_Tree Crack and Fall-13_MWSFX_TJ.wav
@@ -238,3 +238,68 @@ ui-pop.mp3
   notes:  mono, 0.210 s, 44.1 kHz, peak -1 dBFS, 128 kbps, tail cut below -50 dBFS + 30 ms fade-out
 
 Not produced: sfx-brake.mp3 - no tire skid / brake screech recording found in the car folders (Pole Position cars, Dramatic Cat Audi Q2/Q7, Bryan Gold Corvette, Justsoundeffects Renault R4) or Bolt Berlin Vignettes; the only 'brake' file is a Porsche interior parking-brake lever, which is not a skid.
+
+sfx-heartbeat.mp3
+  source: Airborne Sound - Human\Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav
+  range:  0:00.000 - 0:01.300
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 128 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-grass-0.mp3
+  source: PMSFX - STEPS Dry Grass & Shrubs\PM_SDGS_113 Footstep Step Dry Grass Shrubs Pine Needles Meadow .wav
+  range:  0:00.000 - 0:00.790
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-grass-1.mp3
+  source: PMSFX - STEPS Dry Grass & Shrubs\PM_SDGS_14 Footstep Step Dry Grass Shrubs Pine Needles Meadow .wav
+  range:  0:00.000 - 0:00.500
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-grass-2.mp3
+  source: PMSFX - STEPS Dry Grass & Shrubs\PM_SDGS_186 Footstep Step Dry Grass Shrubs Pine Needles Meadow .wav
+  range:  0:00.000 - 0:00.450
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-grass-3.mp3
+  source: RYK-Sounds - Footstep\grass 3 single step 3.wav
+  range:  0:00.000 - 0:00.660
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-snow-0.mp3
+  source: Studio 23 - Ultimate Footstep Collection\S23_SFX_Footsteps_Snow_Singles_Sequence.wav
+  range:  0:00.100 - 0:00.450
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-snow-1.mp3
+  source: Studio 23 - Ultimate Footstep Collection\S23_SFX_Footsteps_Snow_Singles_Sequence.wav
+  range:  0:01.090 - 0:01.450
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-snow-2.mp3
+  source: Studio 23 - Ultimate Footstep Collection\S23_SFX_Footsteps_Snow_Singles_Sequence.wav
+  range:  0:03.080 - 0:03.450
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-snow-3.mp3
+  source: RYK-Sounds - Footstep\snow 7 single step 2.wav
+  range:  0:00.000 - 0:00.750
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-wood-0.mp3
+  source: RYK-Sounds - Footstep\wooden floor 1 loop.wav
+  range:  0:00.000 - 0:00.480
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-wood-1.mp3
+  source: RYK-Sounds - Footstep\wooden floor 1 loop.wav
+  range:  0:00.520 - 0:01.000
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-wood-2.mp3
+  source: RYK-Sounds - Footstep\wooden floor 1 loop.wav
+  range:  0:01.050 - 0:01.500
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)
+
+step-wood-3.mp3
+  source: RYK-Sounds - Footstep\wooden floor 1 loop.wav
+  range:  0:01.540 - 0:02.050
+  notes:  mono, 44.1 kHz, peak -1 dBFS, 64 kbps, lead silence and tail below -50 dBFS cut, 30 ms fade-out (older Sonniss GDC bundle, 2026-12-07 pass)

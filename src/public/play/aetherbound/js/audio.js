@@ -138,10 +138,10 @@
     }
   }
 
-  // ---------- Recorded sounds (Sonniss GDC 2024 edits in audio/) ----------
+  // ---------- Recorded sounds (Sonniss GDC bundle edits in audio/) ----------
   // name -> [variants, volume, extra layers]. Anything missing falls back to the synth above.
   const BANK = {
-    swing: [['sfx-swing', 'sfx-swing2'], 0.45],
+    swing: [['sfx-swing', 'sfx-swing2'], 0.7],
     hit: [['sfx-hit1', 'sfx-hit2', 'sfx-slash'], 0.7],
     thud: [['sfx-punch'], 0.6],
     cast: [['sfx-bolt'], 0.55],
@@ -153,9 +153,10 @@
     squelch: [['sfx-squelch'], 0.6],
     shield: [['sfx-shield'], 0.6],
     hurt: [['sfx-punch', 'k-hurt-0', 'k-hurt-1'], 0.55],
-    step: [['k-step-grass-0', 'k-step-grass-1', 'k-step-grass-2'], 0.22],
-    stepsnow: [['k-step-snow-0', 'k-step-snow-1'], 0.22],
-    stepwood: [['k-step-wood-0', 'k-step-wood-1'], 0.24],
+    step: [['step-grass-0', 'step-grass-1', 'step-grass-2', 'step-grass-3'], 0.26],
+    stepsnow: [['step-snow-0', 'step-snow-1', 'step-snow-2', 'step-snow-3'], 0.28],
+    stepwood: [['step-wood-0', 'step-wood-1', 'step-wood-2', 'step-wood-3'], 0.24],
+    heartbeat: [['sfx-heartbeat'], 0.7],
     die: [['c-boom'], 0.7],
     skill: [['ui-confirm'], 0.4],
     level: [['ui-confirm'], 0.5, ['c-gong', 0.45, 0.05]],

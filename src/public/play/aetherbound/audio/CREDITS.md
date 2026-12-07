@@ -1,6 +1,6 @@
 # Audio credits
 
-Sound effects and ambience are edits of clips from the **Sonniss "GameAudioGDC 2024" bundle**
+Sound effects and ambience are edits of clips from the **Sonniss "GameAudioGDC" bundles** (2024, plus the base, 2016 to 2020 and 2023 bundles)
 (royalty-free, commercial use allowed, no attribution required). The raw bundle files are not
 redistributed here, only short trimmed, re-encoded game-ready edits. `SOURCES.txt` lists the
 source file and time range for every clip.
@@ -15,11 +15,24 @@ Narration lives in `../voice/`.
 
 | File | Source pack | Original |
 |---|---|---|
-| k-step-grass-0..2 | Impact Sounds | footstep_grass_000..002 |
-| k-step-snow-0..1 | Impact Sounds | footstep_snow_000..001 |
-| k-step-wood-0..1 | Impact Sounds | footstep_wood_000..001 |
 | k-hurt-0..1 | Impact Sounds | impactPunch_medium_000..001 |
 | k-pick-0..1 | RPG Audio | handleSmallLeather, handleSmallLeather2 |
+
+## Older Sonniss bundles (sound pass, 2026-12-07)
+
+Real recordings replacing the earlier sci-fi and anime placeholders. Royalty-free, commercial use allowed, no attribution required; credited here anyway.
+
+| File | Source library | Used for |
+|---|---|---|
+| sfx-swing, sfx-swing2 | David Dumais Audio, Weapon Sounds: Weapon Swings | Weapon swings |
+| sfx-slash | David Dumais Audio, Melee Weapons Pack 1 | Sword hits |
+| sfx-hit1, sfx-punch | Gamemaster Audio, Punch Sound Pack | Body hits, thuds, getting hurt |
+| sfx-hit2 | The Chris Alan, Hand-to-Hand Combat | Body hits |
+| sfx-heal | Sound Spark LLC, Magic Spells, Buffs and Attacks | Healing |
+| sfx-heartbeat | Airborne Sound, Human | Blood Sense |
+| step-grass-0..3 | PMSFX, STEPS Dry Grass & Shrubs; RYK-Sounds, Footstep | Footsteps on grass and earth |
+| step-snow-0..3 | Studio 23, Ultimate Footstep Collection; RYK-Sounds, Footstep | Footsteps in snow |
+| step-wood-0..3 | RYK-Sounds, Footstep | Footsteps on wooden floors |
 
 ## Music
 
