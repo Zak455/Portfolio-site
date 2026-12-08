@@ -32,6 +32,19 @@ var XT = (typeof window < "u" && window.HOLLOWMERE_AUDIO_BASE) || "audio/",
     f9: "f9-hospice",
     f10: "f10-pond",
   },
+  BGM_KEYS = {
+    "cut-open": 73.42,
+    "cut-end": 65.41,
+    "c1-manor": 98.0,
+    "f10-pond": 82.41,
+    hub: 87.31,
+    "f1-prison": 69.3,
+    "f5-mirror": 61.74,
+    "f4-water": 55.0,
+    "f7-coast": 73.42,
+    "f9-hospice": 77.78,
+    archive: 58.27,
+  },
   $T = {
     room: "amb-room-tone.mp3",
     eerie: "amb-eerie.mp3",
@@ -174,15 +187,179 @@ function DA() {
     (y.release.value = 0.25));
   let m = e.createGain();
   ((m.gain.value = 1), m.connect(y), y.connect(t));
+  let bgmTone = e.createBiquadFilter();
+  ((bgmTone.type = "lowpass"),
+    (bgmTone.frequency.value = 18e3),
+    (bgmTone.Q.value = 0.65));
+  let bgmVoiceDip = e.createBiquadFilter();
+  ((bgmVoiceDip.type = "peaking"),
+    (bgmVoiceDip.frequency.value = 1850),
+    (bgmVoiceDip.Q.value = 1.1),
+    (bgmVoiceDip.gain.value = 0));
+  let bgmWarmth = e.createBiquadFilter();
+  ((bgmWarmth.type = "lowshelf"),
+    (bgmWarmth.frequency.value = 145),
+    (bgmWarmth.gain.value = 0));
+  let bgmBreath = e.createGain();
+  bgmBreath.gain.value = 1;
   let bgmDuck = e.createGain();
   bgmDuck.gain.value = 1;
   let bgmBus = e.createGain();
-  ((bgmBus.gain.value = 1), bgmDuck.connect(bgmBus), bgmBus.connect(t));
+  ((bgmBus.gain.value = 1),
+    bgmTone.connect(bgmVoiceDip),
+    bgmVoiceDip.connect(bgmWarmth),
+    bgmWarmth.connect(bgmBreath),
+    bgmBreath.connect(bgmDuck),
+    bgmDuck.connect(bgmBus),
+    bgmBus.connect(t));
+  let bgmAccent = e.createGain();
+  ((bgmAccent.gain.value = 1), bgmAccent.connect(bgmBus));
+  let tenFilt = e.createBiquadFilter();
+  ((tenFilt.type = "lowpass"),
+    (tenFilt.frequency.value = 340),
+    (tenFilt.Q.value = 0.8));
+  let tenGain = e.createGain();
+  ((tenGain.gain.value = 0),
+    tenFilt.connect(tenGain),
+    tenGain.connect(bgmAccent));
+  let tenOsc1 = e.createOscillator(),
+    tenOsc2 = e.createOscillator(),
+    disOsc = e.createOscillator(),
+    disGain = e.createGain();
+  ((tenOsc1.type = "triangle"),
+    (tenOsc1.frequency.value = 73.42),
+    (tenOsc2.type = "sine"),
+    (tenOsc2.frequency.value = 73.42 * 1.498),
+    (disOsc.type = "sine"),
+    (disOsc.frequency.value = 73.42 * 2 * 1.0595),
+    (disGain.gain.value = 0),
+    tenOsc1.connect(tenFilt),
+    tenOsc2.connect(tenFilt),
+    disOsc.connect(disGain),
+    disGain.connect(bgmAccent),
+    tenOsc1.start(),
+    tenOsc2.start(),
+    disOsc.start());
   let bgmCache = {},
     bgmPending = {},
     bgmCur = null,
     bgmActive = null,
     bgmSeq = 0,
+    isMuted = !1,
+    bgmState = { mode: "hub", intensity: 0, sanity: 100, urgency: 0 },
+    bgmRate = 1,
+    bgmPulseTimer = null,
+    bgmShotLock = !1,
+    bgmRoot = () => BGM_KEYS[bgmCur] || 73.42,
+    bgmRamp = (param, val, dur = 1.2, exp = !1) => {
+      if (!param) return;
+      try {
+        let now = r(),
+          d = Math.max(0.03, dur);
+        param.cancelScheduledValues(now);
+        if (exp) {
+          let cur = Math.max(1e-4, param.value || 1e-4),
+            tgt = Math.max(1e-4, val);
+          param.setValueAtTime(cur, now);
+          param.exponentialRampToValueAtTime(tgt, now + d);
+        } else {
+          param.setValueAtTime(param.value, now);
+          param.linearRampToValueAtTime(val, now + d);
+        }
+      } catch {}
+    },
+    mNote = (freq, delay = 0, dur = 2.0, vol = 0.03, cut = 2600) => {
+      if (isMuted) return;
+      try {
+        let T = r() + delay,
+          o1 = e.createOscillator(),
+          o2 = e.createOscillator(),
+          flt = e.createBiquadFilter(),
+          gn = e.createGain();
+        o1.type = "sine";
+        o1.frequency.setValueAtTime(freq, T);
+        o2.type = "triangle";
+        o2.frequency.setValueAtTime(freq * 2 * 1.003, T);
+        let g2 = e.createGain();
+        g2.gain.value = 0.16;
+        flt.type = "lowpass";
+        flt.frequency.value = cut;
+        flt.Q.value = 0.7;
+        gn.gain.setValueAtTime(1e-4, T);
+        gn.gain.exponentialRampToValueAtTime(Math.max(2e-4, vol), T + 0.035);
+        gn.gain.exponentialRampToValueAtTime(1e-4, T + dur);
+        o1.connect(flt);
+        o2.connect(g2);
+        g2.connect(flt);
+        flt.connect(gn);
+        gn.connect(bgmAccent);
+        o1.start(T);
+        o2.start(T);
+        o1.stop(T + dur + 0.06);
+        o2.stop(T + dur + 0.06);
+      } catch {}
+    },
+    syncBgmPulse = (on, urgency = 0.5) => {
+      if (bgmPulseTimer) {
+        clearTimeout(bgmPulseTimer);
+        bgmPulseTimer = null;
+      }
+      if (!on || isMuted) return;
+      let fire = () => {
+        if (!bgmPulseTimer) return;
+        if (!isMuted && e.state === "running") {
+          let R = bgmRoot(),
+            v = 0.042 + Math.min(1, Math.max(0, urgency)) * 0.035;
+          mNote(R, 0, 0.24, v, 240);
+          mNote(R * 0.5, 0, 0.28, v * 0.75, 190);
+        }
+        let ms = Math.round(920 - Math.min(1, Math.max(0, urgency)) * 360);
+        bgmPulseTimer = setTimeout(fire, ms);
+      };
+      bgmPulseTimer = setTimeout(fire, 180);
+    },
+    applyBgmMood = (st, dur = 1.4) => {
+      let mode = (st && st.mode) || "hub",
+        intensity = Math.min(1, Math.max(0, (st && st.intensity) || 0)),
+        sanity = st && typeof st.sanity == "number" ? st.sanity : 100,
+        urgency = Math.min(1, Math.max(0, (st && st.urgency) || 0)),
+        preset =
+          {
+            hub: { lp: 15500, breath: 0.96, warmth: 0.6 },
+            scene: { lp: 18e3, breath: 0.96 + intensity * 0.22, warmth: intensity * 3.0 },
+            inspect: { lp: 4200, breath: 0.86 + intensity * 0.08, warmth: 2.0 },
+            lab: { lp: 2500, breath: 0.78 + intensity * 0.1, warmth: 2.8 },
+            talk: { lp: 5400 - intensity * 900, breath: 0.86 + intensity * 0.16, warmth: 2.2 + intensity * 2.0 },
+            board: { lp: 9600, breath: 0.96 + intensity * 0.12, warmth: 1.8 },
+            accuse: { lp: 15e3, breath: 1.24, warmth: 5.0 },
+            archive: { lp: 7600, breath: 0.95, warmth: 1.4 },
+            "archive-choice": { lp: 4400, breath: 0.86, warmth: 2.4 },
+            debrief: { lp: 18e3, breath: 1.06, warmth: 1.5 },
+            finale: { lp: 16500 - urgency * 4500, breath: 1.02 + intensity * 0.22 + urgency * 0.12, warmth: 2.4 + intensity * 2.8 + urgency * 1.6 },
+          }[mode] || { lp: 15500, breath: 0.98, warmth: 1.0 },
+        calm = mode === "hub" || mode === "debrief",
+        dread = !calm && sanity < 72 ? Math.min(1, (72 - sanity) / 62) : 0,
+        lp = calm ? preset.lp : Math.max(1350, preset.lp * (1 - dread * 0.42)),
+        tenLvl = calm
+          ? 0
+          : Math.min(0.068, Math.max(0, (intensity - 0.25) * 0.045 + urgency * 0.032 + dread * 0.032)),
+        disLvl =
+          !calm && (dread > 0.45 || mode === "accuse" || urgency > 0.7)
+            ? Math.min(0.016, dread * 0.014 + (mode === "accuse" ? 0.008 : 0) + Math.max(0, urgency - 0.65) * 0.015)
+            : 0;
+      bgmRate = calm ? 1 : 1 - dread * 0.024;
+      bgmRamp(bgmTone.frequency, lp, dur, !0);
+      bgmRamp(bgmBreath.gain, preset.breath, dur, !1);
+      bgmRamp(bgmWarmth.gain, preset.warmth, dur, !1);
+      bgmRamp(tenFilt.frequency, 260 + intensity * 220 + urgency * 180, dur, !0);
+      bgmRamp(tenGain.gain, tenLvl, dur, !1);
+      bgmRamp(disGain.gain, disLvl, dur, !1);
+      bgmActive &&
+        bgmActive.src &&
+        bgmActive.src.playbackRate &&
+        bgmRamp(bgmActive.src.playbackRate, bgmRate, Math.max(1.2, dur), !1);
+      syncBgmPulse(mode === "accuse" || (mode === "finale" && urgency >= 0.45), urgency);
+    },
     loadBgm = (N) =>
       bgmPending[N] ||
       (bgmPending[N] = fetch(bgmBase + N + ".mp3")
@@ -695,8 +872,10 @@ function DA() {
     Zt = {
       ctx: e,
       setMuted(N) {
-        (t.gain.cancelScheduledValues(r()),
-          t.gain.linearRampToValueAtTime(N ? 0 : 0.85, r() + 0.25));
+        ((isMuted = !!N),
+          t.gain.cancelScheduledValues(r()),
+          t.gain.linearRampToValueAtTime(N ? 0 : 0.85, r() + 0.25),
+          N && syncBgmPulse(!1));
       },
       preloadVoices(N) {
         if (typeof fetch != "function") return;
@@ -712,6 +891,9 @@ function DA() {
         if (!N) {
           bgmCur = null;
           bgmSeq++;
+          syncBgmPulse(!1);
+          bgmRamp(tenGain.gain, 0, 0.8, !1);
+          bgmRamp(disGain.gain, 0, 0.8, !1);
           if (bgmActive) {
             let pe = bgmActive;
             bgmActive = null;
@@ -733,6 +915,10 @@ function DA() {
           return;
         }
         bgmCur = N;
+        let R = BGM_KEYS[N] || 73.42;
+        bgmRamp(tenOsc1.frequency, R, 1.4, !0);
+        bgmRamp(tenOsc2.frequency, R * 1.498, 1.4, !0);
+        bgmRamp(disOsc.frequency, R * 2 * 1.0595, 1.4, !0);
         let xe = ++bgmSeq;
         if (bgmActive) {
           let pe = bgmActive;
@@ -748,15 +934,172 @@ function DA() {
           if (!buf || bgmSeq !== xe) return;
           let T = r(),
             src = e.createBufferSource();
-          ((src.buffer = buf), (src.loop = !0));
+          ((src.buffer = buf),
+            (src.loop = !0),
+            src.playbackRate && (src.playbackRate.value = bgmRate));
           let gNode = e.createGain();
           (gNode.gain.setValueAtTime(1e-4, T),
             gNode.gain.linearRampToValueAtTime(W, T + V),
             src.connect(gNode),
-            gNode.connect(bgmDuck),
+            gNode.connect(bgmTone),
             src.start(T),
             (bgmActive = { id: N, src, g: gNode }));
         });
+      },
+      setMusicState(partial = {}, dur = 1.4) {
+        bgmState = { ...bgmState, ...partial };
+        bgmShotLock = !1;
+        applyBgmMood(bgmState, dur);
+      },
+      scoreShot(shot = {}, idx = 0, total = 1) {
+        bgmShotLock = !0;
+        syncBgmPulse(!1);
+        let frac = total > 1 ? idx / (total - 1) : 0.5,
+          setRate = (rv, d = 1.2) => {
+            bgmRate = rv;
+            bgmActive &&
+              bgmActive.src &&
+              bgmActive.src.playbackRate &&
+              bgmRamp(bgmActive.src.playbackRate, rv, d, !1);
+          };
+        if (shot.k === "vac" || shot.sfx === "vacuum") {
+          setRate(1, 0.4);
+          bgmRamp(bgmDuck.gain, 0.02, 0.08, !1);
+          bgmRamp(bgmBreath.gain, 0.65, 0.2, !1);
+          bgmRamp(tenGain.gain, 0, 0.15, !1);
+          bgmRamp(disGain.gain, 0, 0.15, !1);
+          return;
+        }
+        if (shot.k === "title" || shot.sfx === "titleHit" || shot.k === "crack") {
+          setRate(1, 0.3);
+          bgmRamp(bgmDuck.gain, 1, 0.12, !1);
+          bgmRamp(bgmTone.frequency, 18e3, 0.25, !0);
+          bgmRamp(bgmBreath.gain, 1.32, 0.25, !1);
+          bgmRamp(bgmWarmth.gain, 5.2, 0.25, !1);
+          bgmRamp(tenGain.gain, 0.045, 0.3, !1);
+          bgmRamp(disGain.gain, 0, 0.3, !1);
+          Zt.musicMoment("title-slam");
+          return;
+        }
+        if (shot.sfx === "banshee") {
+          setRate(0.988, 0.5);
+          bgmRamp(bgmDuck.gain, 0.22, 0.2, !1);
+          setTimeout(() => {
+            bgmShotLock && bgmRamp(bgmDuck.gain, 1, 3.2, !1);
+          }, 900);
+          bgmRamp(bgmTone.frequency, 6500, 0.4, !0);
+          bgmRamp(bgmBreath.gain, 1.14, 0.5, !1);
+          bgmRamp(bgmWarmth.gain, 3.5, 0.6, !1);
+          bgmRamp(tenGain.gain, 0.036, 0.5, !1);
+          bgmRamp(disGain.gain, 0.012, 0.5, !1);
+          return;
+        }
+        if (shot.k === "tape" || shot.fx === "tape") {
+          setRate(0.992, 0.6);
+          bgmRamp(bgmDuck.gain, 1, 0.8, !1);
+          bgmRamp(bgmTone.frequency, 1500, 0.7, !0);
+          bgmRamp(bgmBreath.gain, 0.62, 0.7, !1);
+          bgmRamp(bgmWarmth.gain, 1.2, 0.7, !1);
+          bgmRamp(tenGain.gain, 0.018, 0.8, !1);
+          bgmRamp(disGain.gain, 0, 0.8, !1);
+          return;
+        }
+        if (shot.k === "dawn" || shot.fx === "dawn" || shot.sfx === "win") {
+          setRate(1, 0.8);
+          bgmRamp(bgmDuck.gain, 1, 0.8, !1);
+          bgmRamp(bgmTone.frequency, 18e3, 1.2, !0);
+          bgmRamp(bgmBreath.gain, 1.14, 1.2, !1);
+          bgmRamp(bgmWarmth.gain, 2.0, 1.2, !1);
+          bgmRamp(tenGain.gain, 0, 1.0, !1);
+          bgmRamp(disGain.gain, 0, 1.0, !1);
+          Zt.musicMoment("dawn");
+          return;
+        }
+        if (shot.fx === "horror" || shot.sfx === "sting" || shot.sfx === "shatter") {
+          setRate(0.986, 0.8);
+          bgmRamp(bgmDuck.gain, 1, 0.5, !1);
+          bgmRamp(bgmTone.frequency, 5200, 0.7, !0);
+          bgmRamp(bgmBreath.gain, 1.18, 0.7, !1);
+          bgmRamp(bgmWarmth.gain, 4.4, 0.7, !1);
+          bgmRamp(tenGain.gain, 0.048, 0.7, !1);
+          bgmRamp(disGain.gain, 0.012, 0.7, !1);
+          return;
+        }
+        setRate(1, 0.9);
+        bgmRamp(bgmDuck.gain, 1, 0.9, !1);
+        bgmRamp(bgmTone.frequency, 4200 + frac * 13800, 1.3, !0);
+        bgmRamp(bgmBreath.gain, 0.82 + frac * 0.34, 1.3, !1);
+        bgmRamp(bgmWarmth.gain, 0.8 + frac * 3.0, 1.3, !1);
+        bgmRamp(tenGain.gain, frac > 0.4 ? (frac - 0.4) * 0.045 : 0, 1.2, !1);
+        bgmRamp(disGain.gain, 0, 1.0, !1);
+      },
+      musicMoment(kind) {
+        let R = bgmRoot();
+        if (kind === "clue") {
+          mNote(R * 4, 0, 1.8, 0.026, 2800);
+          mNote(R * 6, 0.09, 2.0, 0.028, 3000);
+          mNote(R * 9, 0.21, 2.2, 0.024, 3200);
+          bgmRamp(bgmBreath.gain, 1.14, 0.25, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 1.3), 1300);
+        } else if (kind === "breakthrough") {
+          mNote(R * 2, 0, 2.2, 0.036, 2200);
+          mNote(R * 3, 0.11, 2.5, 0.036, 2600);
+          mNote(R * 4, 0.24, 2.8, 0.032, 3000);
+          bgmRamp(bgmTone.frequency, 14500, 0.45, !0);
+          bgmRamp(bgmBreath.gain, 1.16, 0.35, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 1.6), 1600);
+        } else if (kind === "anomaly") {
+          mNote(R * 4, 0, 2.6, 0.03, 2400);
+          mNote(R * 4 * 1.0595, 0.06, 2.8, 0.028, 2200);
+          mNote(R * 4 * 1.414, 0.14, 3.0, 0.03, 2000);
+          mNote(R, 0, 1.6, 0.065, 220);
+          bgmRamp(bgmTone.frequency, 1500, 0.35, !0);
+          bgmRamp(bgmBreath.gain, 0.78, 0.35, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 1.8), 1500);
+        } else if (kind === "contra") {
+          mNote(R, 0, 2.0, 0.062, 260);
+          mNote(R * 2, 0.05, 2.2, 0.048, 1200);
+          mNote(R * 2.378, 0.13, 2.4, 0.042, 1800);
+          bgmRamp(bgmBreath.gain, 1.26, 0.15, !1);
+          bgmRamp(bgmWarmth.gain, 4.8, 0.2, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 2.6), 600);
+        } else if (kind === "crack") {
+          mNote(R, 0, 3.0, 0.064, 240);
+          mNote(R * 1.5, 0.06, 3.2, 0.048, 800);
+          mNote(R * 2, 0.14, 3.4, 0.044, 1600);
+          mNote(R * 2.378, 0.24, 3.5, 0.038, 2200);
+          bgmRamp(bgmTone.frequency, 18e3, 0.35, !0);
+          bgmRamp(bgmBreath.gain, 1.3, 0.25, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 2.8), 1200);
+        } else if (kind === "wrong") {
+          mNote(R * 4 * 1.0595, 0, 1.6, 0.03, 1600);
+          mNote(R * 4, 0.16, 1.9, 0.032, 1300);
+          mNote(R, 0.04, 1.5, 0.04, 220);
+          bgmRamp(bgmBreath.gain, 0.74, 0.25, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 1.4), 1100);
+        } else if (kind === "choice") {
+          mNote(R * 2, 0, 1.8, 0.024, 1500);
+          mNote(R * 3, 0.1, 2.0, 0.022, 1800);
+          bgmRamp(bgmBreath.gain, 1.06, 0.25, !1);
+          setTimeout(() => !bgmShotLock && applyBgmMood(bgmState, 1.2), 1000);
+        } else if (kind === "solve") {
+          mNote(R * 2, 0, 3.4, 0.044, 1800);
+          mNote(R * 3, 0.1, 3.5, 0.042, 2400);
+          mNote(R * 4, 0.2, 3.6, 0.04, 3000);
+          mNote(R * 5.04, 0.31, 3.8, 0.036, 3400);
+          mNote(R * 9, 0.42, 3.8, 0.026, 3800);
+          bgmRamp(bgmTone.frequency, 18e3, 0.6, !0);
+          bgmRamp(bgmBreath.gain, 1.22, 0.5, !1);
+          bgmRamp(tenGain.gain, 0, 1.2, !1);
+          bgmRamp(disGain.gain, 0, 1.2, !1);
+        } else if (kind === "title-slam") {
+          mNote(R, 0, 2.8, 0.068, 220);
+          mNote(R * 1.5, 0.05, 3.0, 0.045, 700);
+          mNote(R * 2, 0.12, 3.0, 0.038, 1400);
+        } else if (kind === "dawn") {
+          mNote(R * 4, 0, 3.0, 0.026, 2600);
+          mNote(R * 6, 0.18, 3.2, 0.022, 3000);
+        }
       },
       loadVoice(N) {
         return typeof fetch == "function" ? p(N) : Promise.resolve();
@@ -775,7 +1118,10 @@ function DA() {
           l.gain.linearRampToValueAtTime(0.55, r() + 0.3),
           bgmDuck.gain.cancelScheduledValues(r()),
           bgmDuck.gain.setValueAtTime(bgmDuck.gain.value, r()),
-          bgmDuck.gain.linearRampToValueAtTime(0.5, r() + 0.35),
+          bgmDuck.gain.linearRampToValueAtTime(0.55, r() + 0.3),
+          bgmVoiceDip.gain.cancelScheduledValues(r()),
+          bgmVoiceDip.gain.setValueAtTime(bgmVoiceDip.gain.value, r()),
+          bgmVoiceDip.gain.linearRampToValueAtTime(-3.8, r() + 0.3),
           {
             stop() {
               try {
@@ -791,10 +1137,16 @@ function DA() {
           l.gain.linearRampToValueAtTime(1, r() + 1.2),
           bgmDuck.gain.cancelScheduledValues(r()),
           bgmDuck.gain.setValueAtTime(bgmDuck.gain.value, r()),
-          bgmDuck.gain.linearRampToValueAtTime(1, r() + 1.4));
+          bgmDuck.gain.linearRampToValueAtTime(1, r() + 1.1),
+          bgmVoiceDip.gain.cancelScheduledValues(r()),
+          bgmVoiceDip.gain.setValueAtTime(bgmVoiceDip.gain.value, r()),
+          bgmVoiceDip.gain.linearRampToValueAtTime(0, r() + 1.1));
       },
       setSanity(N) {
-        ((M = N), A(N));
+        ((M = N),
+          A(N),
+          (bgmState.sanity = N),
+          !bgmShotLock && applyBgmMood(bgmState, 1.6));
       },
       setAmbience(N) {
         (l.gain.cancelScheduledValues(r()),
@@ -1084,6 +1436,12 @@ function DA() {
         ye(N, s);
       },
       banshee(N = 0.72, W = 0.35) {
+        let now = r();
+        bgmDuck.gain.cancelScheduledValues(now);
+        bgmDuck.gain.setValueAtTime(bgmDuck.gain.value, now);
+        bgmDuck.gain.linearRampToValueAtTime(0.2, now + W + 0.18);
+        bgmDuck.gain.setValueAtTime(0.2, now + W + 0.9);
+        bgmDuck.gain.linearRampToValueAtTime(1, now + W + 4.1);
         u("banshee", { vol: N, delay: W, fade: 1.2, bus: m }) ||
           u("wail", { vol: N * 0.85, dur: 4.5, fade: 1.5, delay: W }) ||
           ye(0.18, s);
@@ -1148,6 +1506,7 @@ function DA() {
           };
         if (
           (V(l.gain, 1),
+          V(bgmDuck.gain, 1),
           V(L.gain, f("room") ? 0.025 : 0.05),
           V(Z.gain, ie),
           f("glassRev"))
@@ -13305,6 +13664,7 @@ function CinDirector({
         p = setTimeout(() => {
           ((timerDone = !0), maybeAdvance());
         }, h);
+      au && au.current && au.current.scoreShot && au.current.scoreShot(c, d, a.length);
       if (o && c.sfx) {
         if (c.sfx === "vacuum") o("vacuum", 0.7);
         else if (c.sfx === "titleHit") {
@@ -14464,15 +14824,22 @@ function BA({ scene: a, audio: au, muted: mu, sfx: s, onDone: o }) {
       }
       playKey(chosen ? chosen.replyVoice : beat.voice);
       return () => stopVoice(!0);
-    }, [idx, chosen, beat, playKey, stopVoice, finish]));
+    }, [idx, chosen, beat, playKey, stopVoice, finish]),
+    (0, pr.useEffect)(() => {
+      if (doneRef.current || !au || !au.current || !au.current.setMusicState) return;
+      let total = (a && a.beats && a.beats.length) || 1,
+        mode = beat && beat.choices && beat.choices.length && !chosen ? "archive-choice" : "archive";
+      au.current.setMusicState({ mode, intensity: idx / total, sanity: 100, urgency: 0 }, 1.2);
+    }, [idx, chosen, beat, a, au]));
   let pick = (0, pr.useCallback)(
       (c) => {
         if (chosen || !c) return;
         (s && s("blip"),
+          au && au.current && au.current.musicMoment && au.current.musicMoment("choice"),
           c.flag && setFlags((f) => ({ ...f, [c.flag]: !0 })),
           setChosen(c));
       },
-      [chosen, s],
+      [chosen, s, au],
     ),
     advance = (0, pr.useCallback)(() => {
       if (doneRef.current || !beat) return;
@@ -17815,6 +18182,7 @@ function HmLab({ caseId, id, ev, sfx, onDone, onClose }) {
           sfx: snd,
           onWin: (first) => {
             if (!first) setClean(false);
+            snd("musicMoment", "clue");
             setPhase("deduce");
           },
         }),
@@ -17854,6 +18222,7 @@ function HmLab({ caseId, id, ev, sfx, onDone, onClose }) {
                 onClick: () => {
                   setPick(i);
                   snd(i === cfg.ans ? "chime" : "fail");
+                  snd("musicMoment", i === cfg.ans ? "breakthrough" : "wrong");
                 },
                 style: {
                   display: "block",
@@ -18105,9 +18474,39 @@ function u2({
       else if (g === "debrief") e.current.setMusic("cut-end", 0.38, 1.8);
       else e.current.setMusic(chTrack, 0.42, 1.8);
     }, [g, cin, a.id, e]),
+    (0, tt.useEffect)(() => {
+      if (!e.current || !e.current.setMusicState || cin) return;
+      if (g === "debrief") {
+        e.current.setMusicState({ mode: "debrief", intensity: 0.2, sanity: 100, urgency: 0 }, 1.8);
+        return;
+      }
+      let prog = Math.min(1, (O.length * 0.35 + R.size * 0.65) / Math.max(1, p)),
+        comp = w === "talk" ? (100 - (he[ie] ?? 100)) / 100 : 0,
+        crackBoost = Math.min(0.25, rt.size * 0.12),
+        intensity = Math.min(1, prog * 0.65 + comp * 0.45 + crackBoost + (ce ? 0.45 : 0)),
+        mode = ce
+          ? "accuse"
+          : Z || hmFx
+            ? "lab"
+            : ue
+              ? "inspect"
+              : w === "lab"
+                ? "lab"
+                : w === "talk"
+                  ? "talk"
+                  : w === "board"
+                    ? "board"
+                    : "scene",
+        urgency = ce ? 0.85 : Z ? 0.45 : comp * 0.6;
+      e.current.setMusicState({ mode, intensity, sanity: L, urgency }, 1.2);
+    }, [g, cin, w, Z, hmFx, ue, ce, L, O.length, R.size, p, he, ie, rt.size, e]),
     (0, tt.useEffect)(
       () => () => {
-        e.current && (e.current.setSanity(100), e.current.setSuspense(!1));
+        e.current &&
+          (e.current.setSanity(100),
+          e.current.setSuspense(!1),
+          e.current.setMusicState &&
+            e.current.setMusicState({ mode: "hub", intensity: 0, sanity: 100, urgency: 0 }, 1.2));
       },
       [e],
     ),
@@ -18302,6 +18701,7 @@ function u2({
       O.includes(k) ||
         (K((G) => [...G, k]),
         It("chime"),
+        It("musicMoment", "clue"),
         Sn(
           `Bagged: ${c[k].name} (${c[k].spot.toLowerCase()}). Lab: ${c[k].method}.`,
           "clue",
@@ -18313,6 +18713,7 @@ function u2({
       let G = c[k];
       (X((me) => new Set(me).add(k)),
         It("scanDone"),
+        It("musicMoment", G.anomaly ? "anomaly" : "breakthrough"),
         Sn(G.fact, G.anomaly ? "anomaly" : "fact"),
         G.flag && Ze((me) => new Set(me).add(G.flag)),
         G.scanSfx && setTimeout(() => It(G.scanSfx), 300),
@@ -18439,7 +18840,8 @@ function u2({
           gr(`${k.id}-d${St}`),
           ke((Jt) => ({ ...Jt, [k.id]: Math.min(100, Jt[k.id] + 5) })),
           Ko(5),
-          It("whisper"));
+          It("whisper"),
+          It("musicMoment", "wrong"));
         return;
       }
       if (mt.contra) {
@@ -18450,6 +18852,7 @@ function u2({
           z(2),
           N(k.id),
           It("sting"),
+          It("musicMoment", k.crack && St <= 10 ? "crack" : "contra"),
           F((Jt) => nI(Jt + 6, 0, 100)),
           Xi(k.id, {
             who: "them",
@@ -18492,6 +18895,7 @@ function u2({
       ].filter(Boolean).length;
       if (G === 3) {
         pe(!1);
+        It("musicMoment", "solve");
         let endShots = getEndingShots(a);
         if (endShots) {
           setCin({
@@ -18511,6 +18915,7 @@ function u2({
       }
       (U((me) => me + 1),
         oe(G),
+        It("musicMoment", "wrong"),
         qi(!0, "accuse")
           ? setTimeout(() => It("fail"), td * 1e3 + 400)
           : (It("fail"), It("sting"), z(3), re(!0)),
@@ -20931,6 +21336,7 @@ function f2({
     ),
     ue = a.beats[u],
     q = u === a.beats.length - 1,
+    urgBucket = g || M ? 0 : w < 0.25 ? 0.95 : w < 0.5 ? 0.65 : w < 0.75 ? 0.35 : 0.15,
     te = { ice: c, resolve: p, gun: y, seals: o };
   ((0, qt.useEffect)(() => {
     if (t) stopVoice(!0);
@@ -20952,9 +21358,37 @@ function f2({
     (0, qt.useEffect)(() => {
       e.current && e.current.setSanity(c);
     }, [c, e]),
+    (0, qt.useEffect)(() => {
+      if (!e.current || !e.current.setMusicState) return;
+      if (M) {
+        e.current.setMusicState(
+          {
+            mode: M === "fail" ? "accuse" : "debrief",
+            intensity: M === "fail" ? 1 : 0.3,
+            sanity: M === "fail" ? 15 : 100,
+            urgency: 0,
+          },
+          1.4,
+        );
+        return;
+      }
+      e.current.setMusicState(
+        {
+          mode: "finale",
+          intensity: Math.min(1, (u / Math.max(1, a.beats.length - 1)) * 0.75 + (q ? 0.25 : 0)),
+          sanity: c,
+          urgency: Math.max(urgBucket, q ? 0.6 : 0),
+        },
+        1.1,
+      );
+    }, [u, c, q, g, M, urgBucket, a.beats.length, e]),
     (0, qt.useEffect)(
       () => () => {
-        e.current && (e.current.setSanity(100), e.current.setSuspense(!1));
+        e.current &&
+          (e.current.setSanity(100),
+          e.current.setSuspense(!1),
+          e.current.setMusicState &&
+            e.current.setMusicState({ mode: "hub", intensity: 0, sanity: 100, urgency: 0 }, 1.2));
       },
       [e],
     ),
@@ -20981,6 +21415,7 @@ function f2({
   let ae = (0, qt.useCallback)(
     (ye) => {
       (S(ye),
+        $("musicMoment", ye === "true" ? "solve" : ye === "fail" ? "anomaly" : "crack"),
         ye === "fail"
           ? ($("crack", 0.2),
             i && (F({ n: Date.now() }), $("scare", !0, 0, "widow")))
@@ -21012,6 +21447,7 @@ function f2({
         return;
       }
       ($("crack", 0.12),
+        $("musicMoment", "wrong"),
         K((ye) => ye + 1),
         h((ye) => Pp(ye - 14)),
         x((ye) => Pp(ye + 5)),
@@ -21033,6 +21469,7 @@ function f2({
           ye.resolve && x((Ie) => Pp(Ie + ye.resolve)),
           ye.gun && (m(!0), $("cock")),
           ye.resolve <= -15 && $("chime"),
+          $("musicMoment", ye.resolve <= -15 ? "contra" : ye.ice <= -10 ? "wrong" : "choice"),
           v({ say: ye.say || ye.label, text: ye.reply, voice: ye.replyVoice }));
       }
     },
@@ -33744,7 +34181,11 @@ function y2() {
     else if (scr === "archive") y.current.setMusic("archive", 0.4, 1.8);
     else if (scr === "play" && cfg)
       y.current.setMusic(CASE_MUSIC[cfg.id] || "c1-manor", cfg.finale ? 0.46 : 0.42, 1.8);
-    else y.current.setMusic("hub", 0.38, 2);
+    else {
+      y.current.setMusic("hub", 0.38, 2);
+      y.current.setMusicState &&
+        y.current.setMusicState({ mode: "hub", intensity: 0, sanity: 100, urgency: 0 }, 1.6);
+    }
   }, []);
   ((0, ln.useEffect)(() => {
     try {
