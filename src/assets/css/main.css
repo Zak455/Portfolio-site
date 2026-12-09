@@ -1057,3 +1057,7 @@ details[open] > summary .acc-icon::after { transform: translate(-50%, -50%) rota
 .mo-nav button, .mo-close { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
 .mo-close { position: fixed; top: 14px; right: 14px; font-size: 24px; }
 @media (max-width: 520px) { .mo-grid--teaser .mo-text { display: none; } .mo-grid--teaser .mo-play { width: 36px; height: 36px; left: 10px; bottom: 10px; } .mo-grid--teaser .mo-title { font-size: .98rem; } }
+.mo-card--wide { grid-column: span 2; }
+.mo-card--wide .mo-card-img { aspect-ratio: auto; height: calc(100% - 0px); }
+.mo-card--wide .mo-card-img img { aspect-ratio: 1080 / 764; height: auto; }
+@media (max-width: 520px) { .mo-card--wide { grid-column: auto; } }

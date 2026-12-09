@@ -19,8 +19,8 @@ export function motionTile(m, { eager = false } = {}) {
 
 function creativeCard(c) {
   const files = pageFiles(c);
-  return `<button class="mo-card" type="button" data-mo-gallery="${files.map((f) => `${I}${f}.webp`).join(',')}" data-mo-title="${esc(c.title)}" data-mo-client="${esc(c.client)}">
-    <span class="mo-card-img"><img src="${I}${files[0]}-540.webp" alt="${esc(c.title)}: ${esc(c.client)} social creative" loading="lazy" width="540" height="675">${files.length > 1 ? `<span class="mo-badge">${files.length} slides</span>` : ''}</span>
+  return `<button class="mo-card${c.shape === 'wide' ? ' mo-card--wide' : ''}" type="button" data-mo-gallery="${files.map((f) => `${I}${f}.webp`).join(',')}" data-mo-title="${esc(c.title)}" data-mo-client="${esc(c.client)}">
+    <span class="mo-card-img"><img src="${I}${files[0]}-540.webp" alt="${esc(c.title)}: ${esc(c.client)} social creative" loading="lazy" width="540" height="${c.shape === 'wide' ? 382 : 675}">${files.length > 1 ? `<span class="mo-badge">${files.length} slides</span>` : ''}</span>
     <span class="mo-meta"><span class="mo-client">${esc(c.client)}</span><span class="mo-title">${esc(c.title)}</span>${c.text ? `<span class="mo-text">${esc(c.text)}</span>` : ''}</span>
   </button>`;
 }
