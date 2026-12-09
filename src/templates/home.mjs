@@ -99,11 +99,13 @@ function work(projects, extra) {
         <p class="lab-intro">Interactive browser builds engineered with React, Three.js, Canvas, Web Audio and AI-assisted workflows, exploring spatial UI, progression systems, motion and tactile feel directly in the browser.</p>
       </div>
       <div class="lab-grid">${lab.map(moreCard).join('')}</div>
+      <p class="hub-more"><a class="text-link" href="/play/">All playable games ${arrowRight}</a></p>
     </div>` : ''}
     <div class="archive" data-fade>
       <p class="eyebrow">Also in the archive</p>
       <p>${esc(extra.body)}</p>
     </div>
+    <p class="hub-more hub-more--center" data-fade><a class="btn btn-dark" href="/work/">See all case studies ${arrowRight}</a></p>
   </div>
 </section>`;
 }

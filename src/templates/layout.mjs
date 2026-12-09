@@ -65,6 +65,12 @@ export function footer(site) {
         ${c.cvAtsPdf ? `<a href="${esc(c.cvAtsPdf)}" download>Download CV (ATS PDF)</a>` : ''}
       </div>
       <div class="foot-col">
+        <p class="foot-label">Explore</p>
+        <a href="/work/">All case studies</a>
+        <a href="/play/">Playable games</a>
+        <a href="/motion/">Motion work</a>
+      </div>
+      <div class="foot-col">
         <p class="foot-label">Elsewhere</p>
         <a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗<span class="sr-only"> (opens in a new tab)</span></a>
         ${c.github ? `<a href="${esc(c.github)}" target="_blank" rel="noopener">GitHub ↗<span class="sr-only"> (opens in a new tab)</span></a>` : ''}

@@ -68,7 +68,7 @@ export function caseStudyPage({ site, project: p, next, sectionOrder }) {
   ${site.showPlaceholders ? `<!-- Sections waiting for content (edit content/projects.mjs): ${pending.map((s) => s.title).join(', ') || 'none'} -->` : ''}
   <header class="cs-hero">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/#work">Work</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/work/">Work</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
       <div class="cs-head-grid">
         <div class="cs-head-copy">
           <p class="eyebrow" data-fade>${esc(p.number)} · ${esc(p.category)}</p>
@@ -122,6 +122,6 @@ export function notFoundPage() {
     <p class="eyebrow">404</p>
     <h1 class="nf-title">Page not found.</h1>
     <p>This page doesn’t exist, but the work does.</p>
-    <a class="btn btn-primary" href="/">Back to home ${arrowRight}</a>
+    <div class="btn-row"><a class="btn btn-primary" href="/">Back to home ${arrowRight}</a><a class="btn btn-secondary" href="/work/">All case studies</a><a class="btn btn-secondary" href="/play/">Games</a><a class="btn btn-secondary" href="/motion/">Motion work</a></div>
   </section>`;
 }
