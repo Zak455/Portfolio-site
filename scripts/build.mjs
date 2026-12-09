@@ -14,6 +14,7 @@ import { cvPage } from '../src/templates/cv.mjs';
 import { cvAtsPage } from '../src/templates/cv-ats.mjs';
 import { deckPage } from '../src/templates/deck.mjs';
 import { motionPage } from '../src/templates/motion.mjs';
+import { workIndexPage, playIndexPage } from '../src/templates/hub.mjs';
 import { motionIntro, motionGroups, creatives } from '../content/motion.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -40,6 +41,20 @@ const write = async (path, html) => {
 await write('/', layout({
   site, path: '/', assetVersion, bodyClass: 'page-home',
   body: homePage({ site, projects, additionalWork, about, experience, education, publications, certifications, capabilities, tools, playground, story, services, faq, motionGroups }),
+}));
+
+await write('/work/', layout({
+  site, path: '/work/', home: false, assetVersion, bodyClass: 'page-hub',
+  title: 'All case studies',
+  description: `Product design case studies and playable prototypes by ${site.name}.`,
+  body: workIndexPage({ site, projects }),
+}));
+
+await write('/play/', layout({
+  site, path: '/play/', home: false, assetVersion, bodyClass: 'page-hub',
+  title: 'Playable browser games',
+  description: `Browser games designed and built by ${site.name}.`,
+  body: playIndexPage({ site, projects }),
 }));
 
 await write('/motion/', layout({

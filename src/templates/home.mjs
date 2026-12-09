@@ -58,7 +58,7 @@ function areas(extra) {
 // The first 4 enterprise/product projects get the big stacking cards; the remaining
 // product work sits in a compact grid; playable code builds get their own Design Engineering showcase.
 const FEATURED = 4;
-function moreCard(p) {
+export function moreCard(p) {
   return `<article class="more-card" aria-labelledby="m-${esc(p.slug)}" data-fade>
   <a class="more-visual" href="/work/${esc(p.slug)}/" tabindex="-1" aria-hidden="true" data-cursor="View case">${productShot(p, { sizes: '(min-width: 960px) 44vw, 92vw' })}</a>
   <p class="work-meta"><span>${esc(p.number)}</span>${esc(p.category)}</p>
