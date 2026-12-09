@@ -1,3 +1,5 @@
+import { motionIntro } from '../../content/motion.mjs';
+const mStat = (i) => motionIntro.stats[i].n; // 0 posts, 1 videos, 2 creatives
 // ─────────────────────────────────────────────────────────────────────────────
 //  CV page (/cv/): one A4 sheet, built from the same content as the portfolio.
 //  The PDF in src/assets/cv/ is printed from this page (see README → "CV").
@@ -16,6 +18,7 @@ function impact({ site, projects }) {
     { n: `${site.experienceYears}+`, l: 'years in enterprise SaaS at Spintly' },
     { n: String(projects.filter((p) => !p.personal).length), l: 'product case studies, web & mobile' },
     { n: '100K+', l: 'Play Store downloads, OptiSpaces.ai app' },
+    { n: mStat(1), l: `videos & ${mStat(2)} campaign creatives on LinkedIn` },
   ];
 }
 
@@ -31,7 +34,7 @@ export function cvPage({ site, about, experience, education, publications, certi
     ['apple-wallet-integration', 'Designed the Apple Wallet employee badge experience', ' with development and R&D, launched in India across iPhone & Apple Watch (Express Mode, Power Reserve).'],
     ['spintly-global-website', 'Led the 2026 Spintly global website redesign', ' (live at spintly.com), backed by competitor benchmarking (Verkada, Brivo, Kisi, HID, Apple) and reusable components.'],
     ['scypher', 'Rebranded and redesigned Scypher', ', aligning enterprise UI/UX, product positioning and animated 6-step credential architecture storytelling.'],
-    [null, 'Elevated product polish with motion & code', ': micro-interactions, onboarding animations and working browser prototypes in HTML/CSS/JS, React and Three.js.'],
+    [null, `Made ${mStat(1)} videos & ${mStat(2)} campaign creatives`, ` for Spintly & OptiSpaces.ai since 2023 (product films, launches, carousels), plus micro-interactions and browser prototypes in React & Three.js.`],
   ];
 
   return `<!doctype html>
@@ -67,7 +70,7 @@ export function cvPage({ site, about, experience, education, publications, certi
     .contact b { color: #fff; font-weight: 600; }
     .contact .web { color: var(--blue-2); font-weight: 700; font-size: 11px; }
 
-    .impact { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .impact { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); }
     .impact div { padding: 4mm 5mm 3.8mm 13mm; border-right: 1px solid var(--line); }
     .impact div + div { padding-left: 5mm; }
     .impact div:last-child { border-right: 0; }

@@ -1,3 +1,5 @@
+import { motionIntro } from '../../content/motion.mjs';
+const mStat = (i) => motionIntro.stats[i].n; // 0 posts, 1 videos, 2 creatives
 // ─────────────────────────────────────────────────────────────────────────────
 //  PORTFOLIO INTERVIEW DECK (/deck/): 21-slide 16:9 interactive presentation
 //  + Presenter Notes (N) + 45-min Pacing Timer + Interview Prep Kit (P)
@@ -589,7 +591,7 @@ const SLIDES = [
         <div class="sl-grid-2">
           <div class="sl-card"><span class="sl-num">01 · Enterprise SaaS Depth</span><h3>Taming multi-module complexity</h3><p>Audit legacy workflows, benchmark category leaders, weigh tradeoffs openly, and ship clean high-density portals.</p></div>
           <div class="sl-card"><span class="sl-num">02 · Design Systems &amp; QA Velocity</span><h3>Built to accelerate engineering</h3><p>Exhaustive component matrices, explicit Lottie handoff specs, and QA-embedded iteration that removes months of rework.</p></div>
-          <div class="sl-card"><span class="sl-num">03 · Motion &amp; Narrative Craft</span><h3>Making complex tech intuitive</h3><p>After Effects motion, micro-interactions, and interactive product storytelling that convert enterprise buyers and delight daily users.</p></div>
+          <div class="sl-card"><span class="sl-num">03 · Motion &amp; Narrative Craft</span><h3>Making complex tech intuitive</h3><p>${mStat(1)} videos and ${mStat(2)} campaign creatives for Spintly &amp; OptiSpaces.ai since 2023, plus micro-interactions and interactive product storytelling.</p></div>
           <div class="sl-card"><span class="sl-num">04 · Design Engineering &amp; AI</span><h3>Prototyping beyond static frames</h3><p>Engineering degree + live HTML/CSS/JS, React, Three.js, and AI-assisted rapid prototyping to validate feel before build.</p></div>
         </div>
       </div>`,

@@ -798,8 +798,9 @@ export const projects = [
     company: 'Personal project',
     play: '/play/aetherbound/',
     glance: [{ n: '6', l: 'playable chapters (ages 6 to 24)' }, { n: '9', l: 'skills that level only by use' }, { n: '3', l: 'endings driven by Directives and Science' }],
-    // Screenshot of the playable build at /play/aetherbound/, captured Nov 2026.
-    shot: { base: '/assets/img/work/aetherbound', alt: 'Aetherbound title screen: a Chapter 1 card beside a 3D diorama of the village, river and forest', caption: 'Aetherbound: title screen, from the playable build on this site, Nov 2026' },
+    // Key art generated with Antigravity (Dec 2026). Kept under its own file name so the
+    // game-capture workflow (which rewrites /assets/img/work/aetherbound-*.webp) never overwrites it.
+    shot: { base: '/assets/img/work/aetherbound-key-art', alt: 'Aetherbound key art: Kayden on a bridge casting blue magic toward a black obelisk above Thornwick village at dusk', caption: 'Aetherbound: key art, Dec 2026' },
     number: '09',
     name: 'Aetherbound',
     category: 'Personal Project / Game Design',
@@ -843,6 +844,9 @@ export const projects = [
           'Chapters 3 through 6 follow Kayden into adulthood (ages 15 to 24): discovering a frozen Pillar inside Ostrel\'s Citadel to unlock Reverse-Write, confronting fellow 2026 arrivals along the Ash Roads, defending Thornwick against the Final Pruning Directive, and entering the Root Archive to rewrite the Ledger into Living Ink (or fall into one of two dark alternate endings).',
         ],
         media: [
+          { src: '/assets/img/work/aetherbound/poster-hero.webp', alt: 'Aetherbound hero banner: Kayden casting blue magic toward the obelisk above Thornwick, with the tagline Your next life is already being written', caption: 'Key art: "Your next life is already being written."', width: 1376, height: 768, wide: true },
+          { src: '/assets/img/work/aetherbound/poster-silkscreen.webp', alt: 'Aetherbound silkscreen-style poster: the black obelisk against a red sun, with a stag, village and falling Ledger pages', caption: 'Silkscreen poster', width: 848, height: 1264 },
+          { src: '/assets/img/work/aetherbound/poster-watercolor.webp', alt: 'Aetherbound watercolor cover: Kayden in a red cloak on a bridge facing the obelisk in a misty white forest', caption: 'Watercolor cover', width: 848, height: 1264 },
           { src: '/assets/img/work/aetherbound/boot.webp', alt: 'Aetherbound: the Ledger status window drawing itself over the cinematic opening, in a newborn\'s vision', caption: 'First boot: the Ledger appears at birth', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/aetherbound/village.webp', alt: 'Aetherbound: Thornwick village as a 3D diorama, with Kayden, his sister and their mother near the herb garden', caption: 'Thornwick, age 6, as a tabletop model', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/aetherbound/forest.webp', alt: 'Aetherbound: the river and its railed bridge in Thornwick, with ducks on the water and real reflections', caption: 'The river: ducks, fish and real reflections', width: 1440, height: 900, wide: true },

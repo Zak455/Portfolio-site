@@ -1,3 +1,5 @@
+import { motionIntro } from '../../content/motion.mjs';
+const mStat = (i) => motionIntro.stats[i].n; // 0 posts, 1 videos, 2 creatives
 // ─────────────────────────────────────────────────────────────────────────────
 //  ATS-SAFE CV page (/cv/ats/): strict single-column A4 resume designed for
 //  Workday, Greenhouse, Lever & iCIMS parsers. Built from the same content/.
@@ -93,6 +95,7 @@ export function cvAtsPage({ site, experience, education, publications, certifica
           <li><strong>Apple Wallet Employee Badge Integration (2024):</strong> Collaborated closely with development and R&amp;D teams to shape the digital credential provisioning flow and trust messaging (Express Mode, 5-hour Power Reserve, Find My suspension), launched in India on iPhone and Apple Watch.</li>
           <li><strong>Spintly Global Website (Live at spintly.com, 2026):</strong> Led competitor benchmarking (Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane, Apple), dual-audience information architecture, reusable UI components, and weekly developer/QA handoff cycles through live launch.</li>
           <li><strong>Scypher Credential Management Rebrand (2026):</strong> Rebranded and redesigned Spintly’s standalone enterprise credential platform, aligning UI/UX, product differentiation, and animated 6-step architecture storytelling for enterprise buyers and system integrators.</li>
+          <li><strong>Motion &amp; Campaign Design (${mStat(0)} LinkedIn posts since 2023):</strong> Produced ${mStat(1)} videos and animations (product explainers, launch films, festive campaigns, event edits) and ${mStat(2)} campaign creatives and carousels for Spintly and OptiSpaces.ai in After Effects, Premiere Pro, Blender, Photoshop, and Illustrator.</li>
           <li><strong>Cross-Functional Velocity, Motion &amp; AI Prototyping:</strong> Navigated legacy flows, tech-stack limits, and tight timelines through weekly cross-team iterations and AI-assisted rapid prototyping alongside micro-interactions and onboarding animations.</li>
         </ul>
       </div>
