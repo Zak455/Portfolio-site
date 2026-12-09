@@ -1,4 +1,4 @@
-import { esc, ctaBand } from './components.mjs';
+import { esc, ctaBand, arrowRight } from './components.mjs';
 import { moreCard } from './home.mjs';
 
 // Index pages for /work/ and /play/, so the parent of every case study and game URL works.
@@ -22,7 +22,7 @@ export function workIndexPage({ site, projects }) {
   <div class="more-grid">${product.map(moreCard).join('')}</div>
 </div></section>
 <section class="section section--soft" id="games" aria-labelledby="gw-t"><div class="wrap">
-  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="gw-t">Games &amp; interactive prototypes</h2><p>Play them in the browser at <a href="/play/">/play/</a>.</p></header>
+  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="gw-t">Games &amp; interactive prototypes</h2><p>Browser games I designed and engineered. Each one is fully playable.</p><p><a class="text-link" href="/play/">Play all games ${arrowRight}</a></p></header>
   <div class="lab-grid">${lab.map(moreCard).join('')}</div>
 </div></section>
 ${ctaBand(site, { eyebrow: 'Hiring?', title: 'Want a walkthrough of any of these?', text: 'Happy to take you through the process, decisions and outcomes of any case study live.', tone: 'tint' })}`;

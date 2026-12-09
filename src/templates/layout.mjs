@@ -3,6 +3,7 @@ import { esc, arrow } from './components.mjs';
 const navItems = [
   ['Work', '/#work', 'work'],
   ['Motion', '/motion/', 'motion'],
+  ['Play', '/play/', 'play'],
   ['About', '/#about', 'about'],
   ['Services', '/#services', 'services'],
   ['Experience', '/#experience', 'experience'],

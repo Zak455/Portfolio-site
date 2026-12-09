@@ -1065,3 +1065,5 @@ details[open] > summary .acc-icon::after { transform: translate(-50%, -50%) rota
 .hub-more--center { text-align: center; }
 .nf .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (min-width: 760px) and (max-width: 999px) { .foot-grid { grid-template-columns: repeat(2, 1fr); } }
+.brand-name { white-space: nowrap; }
+@media (min-width: 860px) and (max-width: 1040px) { .nav-list { gap: 18px; } .nav-link { font-size: .9rem; } }
