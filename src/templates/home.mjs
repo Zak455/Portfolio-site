@@ -265,12 +265,12 @@ function learningColumn(education, publications, certifications) {
   </aside>`;
 }
 
-export function homePage({ site, projects, additionalWork, about, experience, education = [], publications = [], certifications = [], capabilities, tools, story = [], services = [], faq = [], motionGroups = [] }) {
+export function homePage({ site, projects, additionalWork, about, experience, education = [], publications = [], certifications = [], capabilities, tools, story = [], services = [], faq = [], motionGroups = [], motionIntro }) {
   return [
     hero(site, about),
     areas(additionalWork),
     work(projects, additionalWork),
-    motionGroups.length ? motionTeaser(motionGroups) : '',
+    motionGroups.length ? motionTeaser(motionGroups, motionIntro) : '',
     aboutSection(site, about),
     ctaBand(site, { eyebrow: 'Hiring?', title: 'Liked the work? Let’s talk about your product.', text: 'I design enterprise SaaS and mobile products end to end, and prototype directly in code. Happy to walk through any case study live.' }),
     storySection(story, site),

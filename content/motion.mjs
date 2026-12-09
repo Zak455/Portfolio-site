@@ -10,6 +10,14 @@
 export const motionIntro = {
   title: 'Motion & campaign work',
   lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. Every piece was published on LinkedIn.',
+  // Counted from Spintly's LinkedIn page, Mar 2023 (when I joined) to Dec 2026.
+  // Videos and carousels are complete counts; LinkedIn only lists image posts back
+  // to Sep 2024, so the image figure is a floor.
+  stats: [
+    { n: '660+', l: 'LinkedIn posts for Spintly & OptiSpaces.ai since 2023' },
+    { n: '235+', l: 'videos & animations' },
+    { n: '425+', l: 'campaign creatives & carousels' },
+  ],
   tools: ['After Effects', 'Premiere Pro', 'Blender', 'Figma', 'Photoshop', 'Illustrator'],
 };
 

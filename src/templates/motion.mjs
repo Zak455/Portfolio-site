@@ -35,10 +35,10 @@ export function motionPage({ site, motionIntro, motionGroups, creatives }) {
     <h1 class="mo-h1" id="mo-title">${esc(motionIntro.title)}</h1>
     <p class="sec-intro">${esc(motionIntro.lead)}</p>
     <ul class="mo-facts" role="list">
-      <li><b>${count}</b><span>films &amp; animations</span></li>
-      <li><b>${creatives.length}</b><span>campaign creatives</span></li>
-      <li><b>Tools</b><span>${esc(motionIntro.tools.join(' · '))}</span></li>
+      ${motionIntro.stats.map((s) => `<li><b>${esc(s.n)}</b><span>${esc(s.l)}</span></li>`).join('')}
     </ul>
+    <p class="mo-tools">A selection of ${count} films and ${creatives.length} creatives is below.</p>
+    <p class="mo-tools"><b>Tools</b> ${esc(motionIntro.tools.join(' · '))}</p>
     <nav class="mo-chips" aria-label="Motion categories">${chips}</nav>
   </div>
 </section>
@@ -58,7 +58,7 @@ ${ctaBand(site, { eyebrow: 'Motion + product', title: 'Need a designer who can a
 }
 
 // Home teaser: four loops and a link to the full page.
-export function motionTeaser(motionGroups) {
+export function motionTeaser(motionGroups, motionIntro) {
   const pick = ['facility-platform', 'christmas', 'mesh-io', 'website-launch'];
   const all = motionGroups.flatMap((g) => g.items);
   const items = pick.map((id) => all.find((m) => m.id === id)).filter(Boolean);
@@ -67,7 +67,7 @@ export function motionTeaser(motionGroups) {
     <header class="sec-head" data-fade>
       <p class="eyebrow">Motion design</p>
       <h2 class="sec-title" id="motion-title">I make products move, too.</h2>
-      <p class="sec-intro">Product films, launch videos and campaign creatives for Spintly and OptiSpaces.ai: ${all.length} pieces, all published.</p>
+      <p class="sec-intro">Product films, launch videos and campaign creatives for Spintly and OptiSpaces.ai: ${motionIntro ? `${esc(motionIntro.stats[1].n)} videos and ${esc(motionIntro.stats[2].n)} creatives since 2023, all published on LinkedIn.` : `${all.length} pieces, all published.`}</p>
     </header>
     <div class="mo-grid mo-grid--teaser">${items.map((m) => motionTile(m)).join('')}</div>
     <p class="mo-more" data-fade><a class="btn btn-dark" href="/motion/">See all motion work <span aria-hidden="true">→</span></a></p>

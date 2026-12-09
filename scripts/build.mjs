@@ -40,7 +40,7 @@ const write = async (path, html) => {
 
 await write('/', layout({
   site, path: '/', assetVersion, bodyClass: 'page-home',
-  body: homePage({ site, projects, additionalWork, about, experience, education, publications, certifications, capabilities, tools, playground, story, services, faq, motionGroups }),
+  body: homePage({ site, projects, additionalWork, about, experience, education, publications, certifications, capabilities, tools, playground, story, services, faq, motionGroups, motionIntro }),
 }));
 
 await write('/work/', layout({
