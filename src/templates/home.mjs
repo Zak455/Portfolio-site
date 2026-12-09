@@ -1,5 +1,6 @@
 import { esc, arrow, arrowRight, picture, productShot, ctaBand } from './components.mjs';
 import { serviceIcon } from './motion-graphics.mjs';
+import { motionTeaser } from './motion.mjs';
 
 // One section heading style everywhere: small eyebrow, clear title, optional intro.
 function head({ eyebrow, title, intro, id, dark = false, center = false }) {
@@ -262,11 +263,12 @@ function learningColumn(education, publications, certifications) {
   </aside>`;
 }
 
-export function homePage({ site, projects, additionalWork, about, experience, education = [], publications = [], certifications = [], capabilities, tools, story = [], services = [], faq = [] }) {
+export function homePage({ site, projects, additionalWork, about, experience, education = [], publications = [], certifications = [], capabilities, tools, story = [], services = [], faq = [], motionGroups = [] }) {
   return [
     hero(site, about),
     areas(additionalWork),
     work(projects, additionalWork),
+    motionGroups.length ? motionTeaser(motionGroups) : '',
     aboutSection(site, about),
     ctaBand(site, { eyebrow: 'Hiring?', title: 'Liked the work? Let’s talk about your product.', text: 'I design enterprise SaaS and mobile products end to end, and prototype directly in code. Happy to walk through any case study live.' }),
     storySection(story, site),

@@ -13,6 +13,8 @@ import { caseStudyPage, notFoundPage } from '../src/templates/case-study.mjs';
 import { cvPage } from '../src/templates/cv.mjs';
 import { cvAtsPage } from '../src/templates/cv-ats.mjs';
 import { deckPage } from '../src/templates/deck.mjs';
+import { motionPage } from '../src/templates/motion.mjs';
+import { motionIntro, motionGroups, creatives } from '../content/motion.mjs';
 
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
@@ -37,7 +39,14 @@ const write = async (path, html) => {
 
 await write('/', layout({
   site, path: '/', assetVersion, bodyClass: 'page-home',
-  body: homePage({ site, projects, additionalWork, about, experience, education, publications, certifications, capabilities, tools, playground, story, services, faq }),
+  body: homePage({ site, projects, additionalWork, about, experience, education, publications, certifications, capabilities, tools, playground, story, services, faq, motionGroups }),
+}));
+
+await write('/motion/', layout({
+  site, path: '/motion/', home: false, assetVersion, bodyClass: 'page-motion',
+  title: 'Motion & campaign work',
+  description: `Product films, launch videos, festive campaigns, UI motion and social creatives by ${site.name}.`,
+  body: motionPage({ site, motionIntro, motionGroups, creatives }),
 }));
 
 for (const [i, project] of projects.entries()) {

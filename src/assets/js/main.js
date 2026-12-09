@@ -351,3 +351,66 @@
     img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   });
 })();
+
+/* Motion tiles: muted loops load and play only while on screen (and only with motion on).
+   Clicking a tile opens the full cut with sound; a creative card opens a swipeable gallery. */
+(function () {
+  var loops = Array.prototype.slice.call(document.querySelectorAll('[data-mo-loop]'));
+  var openers = Array.prototype.slice.call(document.querySelectorAll('[data-mo-open], [data-mo-gallery]'));
+  if (!loops.length && !openers.length) return;
+  var root = document.documentElement;
+  var visible = new Set();
+  function apply(v) {
+    var on = root.classList.contains('motion') && visible.has(v);
+    if (on) {
+      if (!v.src) v.src = v.getAttribute('data-src');
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    } else if (v.src) v.pause();
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); apply(en.target); });
+    }, { rootMargin: '120px 0px' });
+    loops.forEach(function (v) { io.observe(v); });
+  }
+  new MutationObserver(function () { loops.forEach(apply); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  if (typeof HTMLDialogElement === 'undefined') return;
+  var dlg = document.createElement('dialog');
+  dlg.className = 'mo-dialog';
+  dlg.innerHTML = '<div class="mo-dialog-inner"><div class="mo-stage"></div><div class="mo-cap"><b></b><span></span><div class="mo-nav" hidden><button type="button" data-dir="-1" aria-label="Previous slide">‹</button><button type="button" data-dir="1" aria-label="Next slide">›</button></div></div></div><button class="mo-close" type="button" aria-label="Close">×</button>';
+  document.body.appendChild(dlg);
+  var stage = dlg.querySelector('.mo-stage'), capB = dlg.querySelector('.mo-cap b'), capS = dlg.querySelector('.mo-cap span'), nav = dlg.querySelector('.mo-nav');
+  function close() { dlg.close(); }
+  dlg.addEventListener('close', function () { stage.innerHTML = ''; });
+  dlg.querySelector('.mo-close').addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('mo-dialog-inner') || e.target === stage) close(); });
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var strip = stage.querySelector('.mo-strip'); if (!strip) return;
+    var img = strip.querySelector('img');
+    strip.scrollBy({ left: (+b.getAttribute('data-dir')) * ((img ? img.clientWidth : 300) + 16), behavior: 'smooth' });
+  });
+  dlg.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var b = nav.querySelector('[data-dir="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]'); if (!nav.hidden) b.click(); }
+  });
+  openers.forEach(function (o) {
+    o.addEventListener('click', function () {
+      capB.textContent = o.getAttribute('data-mo-title');
+      capS.textContent = o.getAttribute('data-mo-client');
+      var src = o.getAttribute('data-mo-open');
+      if (src) {
+        var v = document.createElement('video');
+        v.src = src; v.controls = true; v.autoplay = true; v.playsInline = true;
+        var poster = o.querySelector('video'); if (poster) v.poster = poster.getAttribute('poster');
+        stage.appendChild(v); nav.hidden = true;
+      } else {
+        var files = o.getAttribute('data-mo-gallery').split(',');
+        var strip = document.createElement('div'); strip.className = 'mo-strip';
+        files.forEach(function (f, i) { var im = document.createElement('img'); im.src = f; im.alt = o.getAttribute('data-mo-title') + ', slide ' + (i + 1) + ' of ' + files.length; strip.appendChild(im); });
+        stage.appendChild(strip); nav.hidden = files.length < 2;
+      }
+      dlg.showModal();
+    });
+  });
+})();

@@ -1,0 +1,92 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  MOTION & CAMPAIGN WORK
+//  Videos and social creatives from my LinkedIn posts and the Spintly /
+//  OptiSpaces.ai posts I made in-house. Files live in
+//  src/assets/video/motion/<id>.mp4 (full, with sound), <id>-loop.mp4 (6 s muted
+//  preview) and <id>.webp (poster); creatives in src/assets/img/motion/.
+//  shape: 'wide' (16:9), 'square' or 'tall' (9:16) sets the tile shape.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const motionIntro = {
+  title: 'Motion & campaign work',
+  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. Every piece was published on LinkedIn.',
+  tools: ['After Effects', 'Premiere Pro', 'Blender', 'Figma', 'Photoshop', 'Illustrator'],
+};
+
+export const motionGroups = [
+  {
+    id: 'product',
+    label: 'Product films',
+    intro: 'Explainers that show hardware and software working together, from first prototype to the finished platform.',
+    items: [
+      { id: 'facility-platform', title: 'One platform for the whole facility', client: 'OptiSpaces.ai', shape: 'wide', text: 'Character-led explainer walking through access, visitors, attendance and analytics across a building portfolio.' },
+      { id: 'why-spintly', title: 'Why Spintly', client: 'Spintly', shape: 'wide', text: 'Brand explainer contrasting wired access control with Spintly’s wireless, cloud-managed approach.' },
+      { id: 'scypher', title: 'People forget cards. Not phones.', client: 'Spintly · Scypher', shape: 'wide', text: 'Credential management film: cards, QR, phone, NFC wallet and biometrics in one system.' },
+      { id: 'mesh-io', title: 'Introducing Mesh IO', client: 'Spintly', shape: 'wide', text: 'Product launch film for the Mesh IO controller, with 3D renders and animated spec callouts.' },
+      { id: 'product-starts', title: 'Where the product starts', client: 'Spintly', shape: 'wide', text: 'Behind-the-scenes cut of hardware R&D: 3D-printed prototypes, testing and integration.' },
+      { id: 'elevator-locker', title: 'Elevator & locker access', client: 'OptiSpaces.ai', shape: 'wide', text: 'Feature announcement for floor-level elevator control and smart locker access.' },
+      { id: 'cafeteria', title: 'Cafeteria management', client: 'OptiSpaces.ai', shape: 'tall', text: 'Vertical UI walkthrough of zone planning and headcount for workplace cafeterias.' },
+    ],
+  },
+  {
+    id: 'launch',
+    label: 'Launches & brand',
+    intro: 'Short, punchy pieces for launches, partner programs and my own motion explorations.',
+    items: [
+      { id: 'website-launch', title: 'Our new website is live', client: 'Spintly', shape: 'wide', text: 'Launch film for the redesigned spintly.com, animating real page sections in 3D space.' },
+      { id: 'new-look', title: 'We locked our own website', client: 'Spintly', shape: 'tall', text: 'Teaser reel for the website relaunch, built around a playful locked-site gag.' },
+      { id: 'partner-connect', title: 'Partner Connect, Mumbai', client: 'Spintly', shape: 'tall', text: 'Event promo for the partner meet, mixing city footage with kinetic type.' },
+      { id: 'saas-motion', title: 'SaaS product promo', client: 'Personal', shape: 'wide', text: 'Glow-style product motion study: kinetic type, device line art and soft 3D shapes.' },
+    ],
+  },
+  {
+    id: 'festive',
+    label: 'Festive & seasonal',
+    intro: 'Seasonal campaigns that still sell the product, with the app and hardware written into every greeting.',
+    items: [
+      { id: 'christmas', title: 'Unlock doors with your phone', client: 'Spintly · Christmas', shape: 'wide', text: '3D festive set with the mobile app as the hero: digital wallet, profile and access control.' },
+      { id: 'year-end', title: 'Seamless beginnings, 2026', client: 'Spintly · New Year', shape: 'wide', text: 'A door opens into the new year, ending on a particle-built 2026 lockup.' },
+      { id: 'diwali-2024', title: 'Happy Diwali', client: 'Spintly · Diwali', shape: 'wide', text: 'The app floats in from the dark before fireworks and diyas take over.' },
+      { id: 'dussehra', title: 'Let smarter access triumph', client: 'Spintly · Dussehra', shape: 'square', text: 'Illustrated festive animation that lands on the product message.' },
+      { id: 'eid', title: 'Eid Mubarak', client: 'Personal', shape: 'wide', text: 'Lantern, light rays and Arabic calligraphy, ending on my logo reveal.' },
+    ],
+  },
+  {
+    id: 'ui',
+    label: 'UI motion & VFX',
+    intro: 'Interface animation and compositing experiments.',
+    items: [
+      { id: 'dashboard', title: 'Portfolio dashboard micro-interaction', client: 'Personal', shape: 'square', text: 'Skeleton-to-data loading state with counting figures and a drawing chart line.' },
+      { id: 'parallax-forest', title: 'Parallax Fairy Forest', client: 'Personal', shape: 'wide', text: 'Scroll-driven layered parallax website, recorded in the browser.' },
+      { id: 'vfx', title: 'Upskill yourself', client: 'Personal', shape: 'wide', text: 'Live footage with tracked screen replacement and glitch compositing.' },
+    ],
+  },
+  {
+    id: 'edits',
+    label: 'Edits & event films',
+    intro: 'Interview, event and culture edits: pacing, captions and music for real footage.',
+    items: [
+      { id: 'wireless', title: 'Why we went wireless', client: 'Spintly', shape: 'wide', text: 'Founder interview edit with animated captions and lower thirds.' },
+      { id: 'ifsec-recap', title: 'IFSEC India recap', client: 'Spintly', shape: 'wide', text: 'Event recap: booth turnout, hands-on demos and conversations, cut to music.' },
+      { id: 'annual-gala', title: 'Annual Gala', client: 'Spintly', shape: 'wide', text: 'Long-form culture film of the company gala, awards and celebrations.' },
+    ],
+  },
+];
+
+// Social carousels & single creatives (LinkedIn document posts and images).
+export const creatives = [
+  { id: 'future-buildings', title: 'The future of buildings', client: 'OptiSpaces.ai', pages: 9, text: 'Nine-slide product suite tour: access, attendance, visitors, tenants, elevators, lockers and integrations.' },
+  { id: 'visio5', title: 'Which of these can fool Visio 5?', client: 'Spintly', pages: 5, text: 'Launch carousel for the Visio 5 face reader, built around a liveness-detection quiz.' },
+  { id: 'old-systems', title: 'Same office, very different experiences', client: 'OptiSpaces.ai', pages: 6, text: 'Before / after stories showing everyday access problems and how the platform fixes them.' },
+  { id: 'best-access', title: 'Smart buildings need smarter partnerships', client: 'Spintly', pages: 5, text: 'Partner program carousel for software, technology and channel partners.' },
+  { id: 'one-or-ten', title: 'On-prem vs cloud access control', client: 'Spintly', pages: 5, text: 'Side-by-side comparison carousel explaining what changes with cloud access.' },
+  { id: 'replace-infra', title: 'What’s Scypher?', client: 'Spintly · Scypher', pages: 4, text: 'Explainer for credential management: what it replaces, what stays and why it matters.' },
+  { id: 'vendor-day3', title: 'Same visitor, different experience', client: 'OptiSpaces.ai', pages: 3, text: 'Visitor management carousel comparing a manual front desk with pre-approved passes.' },
+  { id: 'monday-35', title: 'Your Monday has 35 visitors', client: 'OptiSpaces.ai', pages: 1 },
+  { id: 'cloud-onprem', title: 'Cloud or on-prem?', client: 'Spintly', pages: 0 },
+  { id: 'mobile-creds', title: 'Every delayed rollout', client: 'OptiSpaces.ai', pages: 0 },
+  { id: 'plastic-cards', title: 'Plastic cards feel older every quarter', client: 'Spintly', pages: 0 },
+  { id: 'pays-with-tap', title: 'A generation that pays with a tap', client: 'Spintly', pages: 0 },
+  { id: 'series-a', title: 'Series A: welcoming Lead Invest', client: 'Spintly', pages: 0 },
+  { id: 'versionx', title: 'Spintly × VersionX partnership', client: 'Spintly', pages: 1 },
+];
