@@ -28,6 +28,8 @@ const SCALE = Number(process.env.SCALE) || 2;
 
 // Steps: { wait: ms } · { key: 'KeyL' } · { click: [x, y] } (CSS px) · { eval: 'js' } · { clickText: 'Start' }
 //        { waitFor: 'js condition', timeout: ms }: poll until the page says it is ready (better than a fixed wait).
+//        { focusLabel: 'Investigate East wall' }: focus the element whose aria-label starts with this text
+//        (follow it with { key: 'Enter' } to press it). Works wherever a 3D scene has projected the hotspot.
 // `card: true` also writes the 16:10 project card (<slug>-800/-1440.webp).
 const HM_OPEN = [{ clickText: 'Open the file', after: 3000 }, { click: [1384, 774], after: 3500 }];
 // Aetherbound: wait until the game is running (and not paused) before staging a shot.
@@ -38,7 +40,10 @@ export const SHOTS = {
     { name: 'field-report', url: '/play/hollowmere/', load: 4500, card: true, steps: HM_OPEN },
     { name: 'crime-scene', url: '/play/hollowmere/', load: 4500, steps: [...HM_OPEN, { clickText: 'Enter the scene', after: 3500 }] },
     { name: 'seance-room', url: '/play/hollowmere/', load: 4500, steps: [...HM_OPEN, { clickText: 'Enter the scene', after: 3000 }, { clickText: 'Séance Room', after: 2500 }, { clickText: 'What happened at the séance?', after: 4000 }] },
-    { name: 'lab', url: '/play/hollowmere/', load: 4500, steps: [...HM_OPEN, { clickText: 'Enter the scene', after: 3000 }, { click: [689, 371], after: 1500 }, { clickText: 'Add to Evidence Locker', after: 1000 }, { clickText: 'Paranormal Lab', after: 1500 }, { clickText: 'Run uv blacklight sweep', after: 4500 }] },
+    // The East wall mirror is a UV clue: pick the UV Light first, or the scene only says "wrong tool".
+    // Press the hotspot by its label, not by pixel: the 3D set moves it.
+    { name: 'lab', url: '/play/hollowmere/', load: 4500, steps: [...HM_OPEN, { clickText: 'Enter the scene', after: 3000 }, { clickText: 'UV Light', after: 800 },
+      { focusLabel: 'Investigate East wall' }, { key: 'Enter', after: 1500 }, { clickText: 'Add to Evidence Locker', after: 1000 }, { clickText: 'Paranormal Lab', after: 1500 }, { clickText: 'Run uv blacklight sweep', after: 4500 }] },
   ],
   hearthwild: [
     { name: 'title', url: '/play/hearthwild/', load: 5000, card: true },
@@ -71,18 +76,38 @@ export const SHOTS = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// A cold browser start on a CI runner can take well over 10 s, so wait up to a minute,
+// and start it once more if it still does not answer.
+async function launch() {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const dir = mkdtempSync(path.join(tmpdir(), 'cap-'));
+    const proc = spawn(EDGE, [
+      '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`,
+      ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+      `--window-size=${W},${H}`, `--force-device-scale-factor=${SCALE}`, '--hide-scrollbars',
+      '--autoplay-policy=no-user-gesture-required', '--mute-audio',
+      '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', 'about:blank',
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '', exited = null;
+    proc.stderr.on('data', (d) => { err = (err + d).slice(-2000); });
+    proc.on('exit', (code) => { exited = code ?? 'signal'; });
+    proc.on('error', (e) => { exited = e.message; });
+    let ver;
+    const until = Date.now() + 60000;
+    while (!ver && exited === null && Date.now() < until) {
+      try { ver = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); } catch { await sleep(250); }
+    }
+    if (ver) return { proc, dir, ver };
+    try { proc.kill('SIGKILL'); } catch {}
+    try { rmSync(dir, { recursive: true, force: true }); } catch {}
+    console.error(`Browser (${EDGE}) did not start, attempt ${attempt}${exited !== null ? `, it exited (${exited})` : ' within 60 s'}.${err ? `\n${err.trim()}` : ''}`);
+    await sleep(2000);
+  }
+  throw new Error(`Browser (${EDGE}) did not start`);
+}
+
 async function cdp() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'cap-'));
-  const proc = spawn(EDGE, [
-    '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`,
-    ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
-    `--window-size=${W},${H}`, `--force-device-scale-factor=${SCALE}`, '--hide-scrollbars',
-    '--autoplay-policy=no-user-gesture-required', '--mute-audio',
-    '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', 'about:blank',
-  ], { stdio: 'ignore' });
-  let ver;
-  for (let i = 0; i < 50 && !ver; i++) { try { ver = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); } catch { await sleep(200); } }
-  if (!ver) throw new Error('Edge did not start');
+  const { proc, dir, ver } = await launch();
   const ws = new WebSocket(ver.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let id = 0; const pending = new Map();
@@ -132,6 +157,13 @@ async function shoot(c, slug, shot) {
     if (st.key) await key(s, st.key, st.hold);
     if (st.click) await click(s, st.click[0], st.click[1]);
     if (st.eval) await evaluate(s, st.eval);
+    if (st.focusLabel) {
+      const ok = await evaluate(s, `(() => {
+        const t = ${JSON.stringify(st.focusLabel)}.toLowerCase();
+        const el = [...document.querySelectorAll('[aria-label]')].find((e) => e.getAttribute('aria-label').toLowerCase().startsWith(t));
+        if (!el) return false; el.focus(); return document.activeElement === el; })()`);
+      if (!ok) throw new Error(`${slug}/${shot.name}: no element labelled "${st.focusLabel}"`);
+    }
     if (st.clickText) {
       // Accent- and case-insensitive "starts with"; the smallest visible match wins.
       const pos = await evaluate(s, `(() => {
