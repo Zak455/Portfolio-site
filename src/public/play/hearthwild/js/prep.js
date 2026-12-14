@@ -185,6 +185,11 @@ class PrepScene {
   }
   // Knife glyph used by several tasks.
   knife(c, x, y, rot = 0, s = 1) {
+    if (this.d3s) { // the 3D board draws a real knife: hand it the glyph's place on screen
+      const m = c.getTransform(), d = G.dpr || 1;
+      this.knifeReq = { x: (m.a * x + m.c * y + m.e) / d, y: (m.b * x + m.d * y + m.f) / d, rot: Math.atan2(m.b, m.a) + rot, s: (Math.hypot(m.a, m.b) / d) * s, t: G.t, down: this.task && this.task.knifeY != null ? this.task.knifeY : 0.5 };
+      return;
+    }
     c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
     c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(6, 90, 14, 4, 0, 0, TAU); c.fill();
     const bg = c.createLinearGradient(-10, 0, 10, 0); bg.addColorStop(0, '#9aa3ab'); bg.addColorStop(0.5, '#f4f7fa'); bg.addColorStop(1, '#b8c0c8');

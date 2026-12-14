@@ -1,7 +1,7 @@
 // Hearthwild · the prep board in 3D. Top-down camera: world (x, 0, y) is screen pixel (x, y),
 // so the 2D task logic (and the painted ingredient being worked) stays perfectly aligned.
 import { THREE, Dish3D, T, M, leaf, sprig, instanced, shadowed, canvasTex, rr, rnd, setSeed, fbm, speckle } from './dish3d.js';
-import { roundedBox, ing3d, pastryDisc } from './cook3d.js';
+import { roundedBox, ing3d, pastryDisc, heap } from './cook3d.js';
 import { makeSubject, tickSubject, dropSubject } from './subject3d.js';
 
 const TAU = Math.PI * 2;
@@ -26,7 +26,7 @@ const boardTex = () => canvasTex('board', 1024, 1024, (c, w, h) => {
 function bowl() {
   const prof = [[0, 0.04], [0.5, 0.04], [0.55, 0], [0.7, 0.02], [0.95, 0.3], [1.0, 0.44], [0.95, 0.44], [0.88, 0.3], [0.6, 0.1], [0, 0.08]].map(([x, y]) => new THREE.Vector2(x, y));
   const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M.phys({ color: '#f0e6d6', roughness: 0.35, clearcoat: 0.7, side: THREE.DoubleSide }));
-  const glaze = new THREE.Mesh(new THREE.CircleGeometry(0.8, 40), M.phys({ color: '#4e6270', roughness: 0.2, clearcoat: 1 })); glaze.rotation.x = -Math.PI / 2; glaze.position.y = 0.1;
+  const glaze = new THREE.Mesh(new THREE.CircleGeometry(0.8, 40), M.phys({ color: '#b98a5e', roughness: 0.3, clearcoat: 1 })); glaze.rotation.x = -Math.PI / 2; glaze.position.y = 0.1;
   return shadowed(new THREE.Group().add(m, glaze));
 }
 function mortar() {
@@ -41,6 +41,23 @@ function rollingPin() {
   const g = new THREE.Group(), wood = M.phys({ color: '#d4a466', roughness: 0.5, clearcoat: 0.3 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.4, 28), wood); body.rotation.z = Math.PI / 2; g.add(body);
   for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.32, 4, 12), M.phys({ color: '#9a6a3a', roughness: 0.5 })); h.rotation.z = Math.PI / 2; h.position.x = s * 0.92; g.add(h); }
+  return shadowed(g);
+}
+
+// a chef's knife in the same place and pose as the 2D glyph: blade tip at local (−4, 86), handle up
+function chefKnife() {
+  const g = new THREE.Group();
+  const sh = new THREE.Shape(); sh.moveTo(-9, -10); sh.lineTo(9, -10); sh.lineTo(8.4, 58); sh.quadraticCurveTo(5, 80, -4, 86); sh.quadraticCurveTo(-9.5, 76, -9, 64); sh.closePath();
+  const bg = new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 1.2, bevelSegments: 3, curveSegments: 16 }); bg.rotateX(Math.PI / 2);
+  const steel = M.phys({ color: '#d4dae0', metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.1 }); steel.userData.env = 1.1;
+  const blade = new THREE.Mesh(bg, steel); g.add(blade);
+  const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[8.6, 0, -8], [8.3, 0, 40], [7.6, 0, 62], [4, 0, 80], [-4, 0, 85.5]].map((p) => new THREE.Vector3(...p))), 30, 0.7, 4), M.phys({ color: '#ffffff', metalness: 1, roughness: 0.08 }));
+  edge.position.y = 0.2; g.add(edge);
+  const bolster = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 19, 16), steel); bolster.rotation.z = Math.PI / 2; bolster.scale.set(1, 1, 0.75); bolster.position.set(0, 1, -11); g.add(bolster);
+  const wood = M.phys({ map: T.wood(), color: '#8a5a34', roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3 });
+  const handle = new THREE.Mesh(roundedBox(17, 9, 60, 4, 3), wood); handle.position.set(0, 1.5, -42); g.add(handle);
+  const brass = M.phys({ color: '#e8dcc8', metalness: 0.9, roughness: 0.25 });
+  for (const zz of [-56, -40, -24]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 10, 12), brass); r.position.set(0, 1.5, zz); g.add(r); }
   return shadowed(g);
 }
 
@@ -94,6 +111,7 @@ function build(ps) {
   st.pestle = pestle(); st.pestle.visible = false; scene.add(st.pestle);
   st.berries = instanced(new THREE.SphereGeometry(1, 12, 10), M.phys({ color: '#3e4f82', roughness: 0.55, sheen: 1, sheenColor: new THREE.Color('#9ab0d8') }), 16, () => {}); st.berries.visible = false; scene.add(st.berries);
   st.powder = new THREE.Mesh(new THREE.CircleGeometry(1, 32), M.std({ color: '#46507a', roughness: 1 })); st.powder.rotation.x = -Math.PI / 2; st.powder.visible = false; scene.add(st.powder);
+  st.knife = chefKnife(); st.knife.visible = false; scene.add(st.knife);
   st.pin = rollingPin(); st.pin.visible = false; scene.add(st.pin);
   st.pastry = pastryDisc(); st.pastry.material = M.phys({ color: '#f4e4c6', roughness: 0.78, sheen: 0.6, sheenColor: new THREE.Color('#fffaf0'), bumpMap: T.pastry(), bumpScale: 0.6 }); st.pastry.visible = false; scene.add(st.pastry);
   st.flour = new THREE.Mesh(new THREE.CircleGeometry(1, 40), M.std({ map: T.soft(), color: '#fffaf0', transparent: true, opacity: 0.55, roughness: 1, depthWrite: false })); st.flour.rotation.x = -Math.PI / 2; st.flour.visible = false; scene.add(st.flour);
@@ -120,6 +138,7 @@ function build(ps) {
   return st;
 }
 
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 function tick(dt, time) {
   const st = S, ps = st.ps;
   if (!G.scene || G.scene !== ps) return;
@@ -135,11 +154,18 @@ function tick(dt, time) {
   ps.d3s = !!st.subj;
   if (st.steam) for (const sp of st.steam) { const u = sp.userData; u.life = (u.life + dt * 0.18) % 1; const L = u.life; sp.position.set(u.x + Math.sin(L * 6 + time) * 8, 30 + L * 60, u.z - 10 - L * 70); sp.scale.setScalar(20 + L * 50); sp.material.opacity = Math.sin(L * Math.PI) * 0.16; sp.material.rotation = L * 2; }
   if (st.dust) { const p = st.dust.geometry.attributes.position, b = st.dust.userData.base; for (let i = 0; i < p.count; i++) { const q = b[i]; p.setXYZ(i, q[0] + Math.sin(time * 0.15 + q[3]) * 40, q[1], q[2] + Math.cos(time * 0.11 + q[3]) * 30); } p.needsUpdate = true; }
+  // the knife, wherever the task last asked for it
+  const kr = ps.knifeReq, kOn = !!(kr && ps.d3s && G.t - kr.t < 0.12);
+  st.knife.visible = kOn;
+  if (kOn) {
+    const lift = (1 - clamp01(kr.down)) * 22 + 3;
+    st.knife.position.set(kr.x, lift, kr.y); st.knife.rotation.set(0, -kr.rot, 0.5); st.knife.scale.setScalar(kr.s);
+  }
   // bowls fill as tasks finish
   st.bowls.forEach((B, i) => {
     const b = ps.bowls[i];
-    if (b && !B.item) { B.item = ing3d(b.ing); st.scene.add(B.item); }
-    if (B.item) { const k = b ? b.t : 1; B.item.visible = !!b && !st.readyOn; B.item.position.set(B.x, B.b.position.y + B.r * 0.12 + (1 - k) * 40, B.y); B.item.scale.setScalar(B.r * 2.2 * Math.max(0.01, k)); }
+    if (b && !B.item) { B.item = heap(b.ing); B.item.rotation.y = i * 2.1; st.scene.add(B.item); }
+    if (B.item) { const k = b ? b.t : 1; B.item.visible = !!b && !st.readyOn; B.item.position.set(B.x, B.b.position.y + B.r * 0.06 + (1 - k) * 40, B.y); B.item.scale.setScalar(B.r * 1.06 * Math.max(0.01, k)); }
   });
   // ready: everything gathered on the board, slowly turning
   const ready = !ps.task && ps.bowls.length;
