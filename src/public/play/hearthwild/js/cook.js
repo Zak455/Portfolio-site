@@ -368,7 +368,7 @@ class CookScene {
       c.clearRect(0, 0, W, H);
       this.steam.draw(c); this.fx.draw(c);
       const vg = c.createRadialGradient(this.hx, this.vy, Math.min(W, H) * 0.35, this.hx, this.vy, Math.max(W, H) * 0.85);
-      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,4,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,4,0,.3)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
       this.drawTray(c, true); this.drawHeatGauge(c);
       if (this.step && !this.step.finished) this.drawPrompt(c);
       return;
