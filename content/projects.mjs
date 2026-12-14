@@ -662,8 +662,9 @@ export const projects = [
     company: 'Personal project',
     play: '/play/hollowmere/',
     glance: [{ n: '4', l: 'suspects to interrogate' }, { n: '8', l: 'crime scene hotspots' }, { n: '3', l: 'investigation spaces: scene, lab, séance room' }],
-    // Screenshot of the playable build at /play/hollowmere/, captured Nov 2026.
-    shot: { base: '/assets/img/work/hollowmere', alt: 'Hollowmere field report for Case 01, The Solstice Vigil, with the four redesigned suspect portraits', caption: 'Hollowmere: Case 01 field report, from the playable build on this site, Nov 2026' },
+    // Painted key art (generated in Canva, title set in IM Fell English), Dec 2026.
+    // Own file name so the game-capture workflow (which rewrites hollowmere-*.webp) keeps it.
+    shot: { base: '/assets/img/work/hollowmere-key-art', alt: 'Hollowmere key art: a detective holds up a lantern on a frozen lake as a veiled ghost rises from a ring of candles, a manor behind', caption: 'Hollowmere: key art, Dec 2026' },
     number: '07',
     name: 'Hollowmere',
     category: 'Personal Project / Game Design',
@@ -709,6 +710,7 @@ export const projects = [
           'Sanity ties it together. As it drops, the vignette closes in, the heartbeat speeds up, and below 40% the interface itself starts to hallucinate. At zero you black out. A correct accusation shows the full timeline, the red herrings and a rank from S to C.',
         ],
         media: [
+          { src: '/assets/img/work/hollowmere/key-art.webp', alt: 'Hollowmere key art: a detective holds up a lantern on a frozen lake as a veiled ghost rises from a ring of candles, a manor behind', caption: 'Key art: walk the scene, question the dead', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hollowmere/crime-scene.webp', alt: 'Hollowmere crime scene: the study lit by the torch around the salt circle, with glowing hotspots and the Occult Case Log', caption: 'Cursed crime scene: sweep the torch to find eight hotspots', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hollowmere/seance-room.webp', alt: 'Hollowmere séance room: Cordelia Marsh answers a question, beside her composure meter, motive and alibi', caption: 'Séance room: question suspects, then present evidence', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hollowmere/lab.webp', alt: 'Hollowmere paranormal lab: a UV blacklight sweep of the shattered mirror reveals glowing runes and a lab result', caption: 'Paranormal lab: a UV sweep turns a clue into a lab result', width: 1440, height: 900, wide: true },
