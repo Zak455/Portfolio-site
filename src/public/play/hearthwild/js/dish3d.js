@@ -466,6 +466,7 @@ function init() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true; // prep pieces are cut with clipping planes
   const pm = new THREE.PMREMGenerator(renderer);
   D.env = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   if (!/[?&]lens=0/.test(location.search)) { try { lens = createLens(renderer); } catch (e) { console.warn('cozy lens unavailable', e); lens = null; } }

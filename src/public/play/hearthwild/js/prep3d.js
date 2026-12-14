@@ -2,6 +2,7 @@
 // so the 2D task logic (and the painted ingredient being worked) stays perfectly aligned.
 import { THREE, Dish3D, T, M, leaf, sprig, instanced, shadowed, canvasTex, rr, rnd, setSeed, fbm, speckle } from './dish3d.js';
 import { roundedBox, ing3d, pastryDisc } from './cook3d.js';
+import { makeSubject, tickSubject, dropSubject } from './subject3d.js';
 
 const TAU = Math.PI * 2;
 let S = null;
@@ -48,7 +49,7 @@ function build(ps) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#2a1a10');
   const fov = 30, D0 = H / (2 * Math.tan((fov * Math.PI) / 360));
   const cam = new THREE.PerspectiveCamera(fov, W / H, 2, D0 * 3); cam.position.set(W / 2, D0, H / 2); cam.up.set(0, 0, -1); cam.lookAt(W / 2, 0, H / 2);
-  const st = { scene, cam, ps, key: W + 'x' + H, bowls: [], ready: [] };
+  const st = { scene, cam, ps, key: W + 'x' + H, bowls: [], ready: [], W, H, D0 };
   // light: low window sun with muntin shadows, warm fill
   scene.add(new THREE.HemisphereLight('#fff0dc', '#3a2010', 0.55));
   const sun = new THREE.DirectionalLight(P.light || '#ffe0b8', 2.2); sun.position.set(W * 0.1 - W * 0.9, D0 * 0.9, H * 0.05 - H * 0.6); sun.target.position.set(W / 2, 0, H / 2);
@@ -122,6 +123,14 @@ function tick(dt, time) {
   if (!G.scene || G.scene !== ps) return;
   if (innerWidth + 'x' + innerHeight !== st.key) { relayout(); return; }
   const { bx, by, s } = ps;
+  // the thing being prepared, in 3D
+  if (st.subj && st.subj.task !== ps.task) { dropSubject(st, st.subj); st.subj = null; }
+  if (!st.subj && ps.task && st.subjFail !== ps.task) {
+    try { st.subj = makeSubject(st, ps.task); } catch (e) { console.warn('3D subject unavailable', e); st.subj = null; }
+    if (!st.subj) st.subjFail = ps.task;
+  }
+  if (st.subj) { try { tickSubject(st, st.subj, time); } catch (e) { console.warn('3D subject failed', e); dropSubject(st, st.subj); st.subj = null; st.subjFail = ps.task; } }
+  ps.d3s = !!st.subj;
   if (st.steam) for (const sp of st.steam) { const u = sp.userData; u.life = (u.life + dt * 0.18) % 1; const L = u.life; sp.position.set(u.x + Math.sin(L * 6 + time) * 8, 30 + L * 60, u.z - 10 - L * 70); sp.scale.setScalar(20 + L * 50); sp.material.opacity = Math.sin(L * Math.PI) * 0.16; sp.material.rotation = L * 2; }
   if (st.dust) { const p = st.dust.geometry.attributes.position, b = st.dust.userData.base; for (let i = 0; i < p.count; i++) { const q = b[i]; p.setXYZ(i, q[0] + Math.sin(time * 0.15 + q[3]) * 40, q[1], q[2] + Math.cos(time * 0.11 + q[3]) * 30); } p.needsUpdate = true; }
   // bowls fill as tasks finish

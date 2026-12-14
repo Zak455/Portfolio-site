@@ -440,7 +440,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const q = new URLSearchParams(location.search);
   const sc = q.get('scene'), ri = +(q.get('r') || 0), r = RECIPES[ri];
   if (sc === 'forage') go(new ForageScene(r), { instant: true });
-  else if (sc === 'prep') go(new PrepScene(r), { instant: true });
+  else if (sc === 'prep') { const ps = new PrepScene(r); ps.i = Math.max(-1, (+(q.get('t') || 0)) - 1); go(ps, { instant: true }); }
   else if (sc === 'cook') go(new CookScene(r), { instant: true });
   else if (sc === 'plate') { game.brown = 0.7; go(new PlateScene(r), { instant: true }); }
   else if (sc === 'journal') go(new JournalScene(ri), { instant: true });
