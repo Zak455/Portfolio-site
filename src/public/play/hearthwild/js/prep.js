@@ -280,6 +280,7 @@ class RubTask {
       m.fillStyle = g; m.beginPath(); m.arc(cx, cy, r, 0, TAU); m.fill();
     }
     m.restore();
+    this.ver = (this.ver || 0) + 1;
     const moved = dist(px, py, x, y);
     this.last = [x, y];
     const onItem = Math.abs(x - sc.bx) < this.size * 1.1 && Math.abs(y - sc.by) < this.size;
@@ -313,11 +314,13 @@ class RubTask {
   update(dt) { this.time = (this.time || 0) + dt; }
   draw(c) {
     const sc = this.sc, box = this.box;
-    c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 6, sc.by + this.size * 0.55, this.size * 0.75, this.size * 0.14, 0, 0, TAU); c.fill();
-    c.drawImage(this.base, sc.bx - box, sc.by - box, box * 2, box * 2);
-    c.globalAlpha *= 1 - (this.fadeOut || 0);
-    c.drawImage(this.mask, sc.bx - box, sc.by - box, box * 2, box * 2);
-    c.globalAlpha = 1;
+    if (!sc.d3s) { // the 3D board draws the model and projects this mask onto it
+      c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 6, sc.by + this.size * 0.55, this.size * 0.75, this.size * 0.14, 0, 0, TAU); c.fill();
+      c.drawImage(this.base, sc.bx - box, sc.by - box, box * 2, box * 2);
+      c.globalAlpha *= 1 - (this.fadeOut || 0);
+      c.drawImage(this.mask, sc.bx - box, sc.by - box, box * 2, box * 2);
+      c.globalAlpha = 1;
+    }
     // tool at pointer
     if (!this.done && G.pointer.down) {
       const { x, y } = G.pointer;
@@ -397,13 +400,13 @@ class ChopTask {
   update() {}
   draw(c) {
     const sc = this.sc, s = this.size;
-    c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 6, sc.by + s * 0.35, s * 0.85, s * 0.12, 0, 0, TAU); c.fill();
+    if (!sc.d3s) { c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 6, sc.by + s * 0.35, s * 0.85, s * 0.12, 0, 0, TAU); c.fill(); }
     c.save(); c.translate(sc.bx, sc.by); c.rotate(this.passRot);
     const xs = [-1e4].concat(this.cuts[0].map((q) => q.at).sort((a, b) => a - b), [1e4]);
     const ys = [-1e4].concat(this.cuts[1].map((q) => -q.at).sort((a, b) => a - b), [1e4]);
     const sp0 = (this.pass === 0 ? this.spread : 1) * 10, sp1 = (this.pass === 1 ? this.spread : 0) * 10;
     const opt = Object.assign({}, this.def.opt || {});
-    for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+    if (!sc.d3s) for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
       c.save();
       const ox = (i - (xs.length - 2) / 2) * sp0, oy = (j - (ys.length - 2) / 2) * sp1;
       c.translate(ox, oy);
@@ -511,9 +514,10 @@ class TraceTask {
   update() {}
   draw(c) {
     const sc = this.sc, s = this.size, m = this.def.mode;
-    c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 6, sc.by + s * 0.35, s * 0.85, s * 0.12, 0, 0, TAU); c.fill();
+    if (!sc.d3s) { c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 6, sc.by + s * 0.35, s * 0.85, s * 0.12, 0, 0, TAU); c.fill(); }
     c.save(); c.translate(sc.bx, sc.by);
     const mo = this.morph || 0;
+    if (!sc.d3s) {
     c.globalAlpha = 1 - mo;
     if (m === 'fillet') {
       drawTrout(c, s, {});
@@ -534,6 +538,7 @@ class TraceTask {
     if (mo > 0) {
       const outName = this.out, n = m === 'joint' ? 4 : m === 'breast' ? 2 : 1;
       for (let i = 0; i < n; i++) drawSprite(c, outName, (i - (n - 1) / 2) * s * 0.55, 0, s * (n > 1 ? 0.32 : 0.6), this.outOpt || {}, 0.2 * i, mo, 0.8 + mo * 0.2);
+    }
     }
     // guides
     if (!this.done) {
@@ -612,8 +617,9 @@ class PeelTask {
   update() {}
   draw(c) {
     const sc = this.sc, s = this.size;
-    c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 8, sc.by + s * 0.25, s * 1.05, s * 0.12, 0, 0, TAU); c.fill();
+    if (!sc.d3s) { c.fillStyle = 'rgba(40,20,5,.25)'; c.beginPath(); c.ellipse(sc.bx + 8, sc.by + s * 0.25, s * 1.05, s * 0.12, 0, 0, TAU); c.fill(); }
     c.save(); c.translate(sc.bx, sc.by);
+    if (!sc.d3s) {
     ING.carrot(c, s, { peeled: 1 });
     // unpeeled skin bands clipped to the root
     c.save();
@@ -632,6 +638,7 @@ class PeelTask {
       for (let x = -s; x < s; x += 14) { c.beginPath(); c.moveTo(x, y + 1); c.lineTo(x + 4, y + bh); c.stroke(); }
     });
     c.restore();
+    }
     // band guides
     if (!this.done) this.bands.forEach((b, i) => {
       if (b >= 1) return;
