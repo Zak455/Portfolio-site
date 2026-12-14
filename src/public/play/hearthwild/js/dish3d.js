@@ -3,6 +3,7 @@
 // Exposes window.Dish3D; the 2D game falls back to its painted dishes if WebGL is missing.
 import * as THREE from 'three';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+import { createLens } from './lens.js';
 
 const TAU = Math.PI * 2;
 let seed = 1;
@@ -452,7 +453,7 @@ const BUILD = {
 
 // ── Stage ──────────────────────────────────────────────────────────────────
 const D = { ok: false };
-let renderer, cv3d, scene, camera, raf = 0, mode = null, t0 = 0, last = 0, cust = null;
+let renderer, cv3d, scene, camera, raf = 0, mode = null, t0 = 0, last = 0, cust = null, lens = null;
 const anims = [];
 let steam = [], flies = null, flames = [], lights = {}, view = null, camRig = {};
 
@@ -467,6 +468,7 @@ function init() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const pm = new THREE.PMREMGenerator(renderer);
   D.env = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  if (!/[?&]lens=0/.test(location.search)) { try { lens = createLens(renderer); } catch (e) { console.warn('cozy lens unavailable', e); lens = null; } }
   window.addEventListener('resize', size);
   return true;
 }
@@ -540,6 +542,7 @@ function tickSteam(dt) {
 function start(m) {
   scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((mt) => { if (mt.envMapIntensity !== undefined) mt.envMapIntensity = mt.metalness > 0.5 ? 0.9 : 0.42; }); });
   mode = m; cv3d.classList.add('on'); size();
+  if (lens) lens.reset(m === 'custom' ? (cust.look || {}) : LOOKS[m]);
   t0 = last = performance.now();
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
@@ -547,7 +550,7 @@ function start(m) {
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i], k = Math.min(1, (now - a.s) / a.d); a.f(k); if (k >= 1) anims.splice(i, 1); }
     tickSteam(dt);
     if (mode === 'custom') { if (cust.tick(dt, t) === false) return; } else if (mode === 'plate') camPlate(t); else camFeast(t, dt);
-    renderer.render(scene, camera);
+    if (lens) lens.render(scene, camera); else renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(loop);
 }
@@ -557,6 +560,11 @@ function stop() {
   if (cust && cust.dispose) cust.dispose(); cust = null;
   if (scene) { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); }); scene = null; }
 }
+// Lens presets for the plating stages (the custom stages bring their own).
+const LOOKS = {
+  plate: { band: 0.46, width: 0.16, soft: 0.3, top: 0.85, bot: 0.6, bloom: 0.28, thresh: 0.92, exposure: 0.94, con: 1.14, sat: 1.14, warm: 0.06, cool: 0.04, vig: 0.42 },
+  feast: { band: 0.44, width: 0.14, soft: 0.3, top: 0.9, bot: 0.7, bloom: 0.75, thresh: 0.55, sat: 1.1, warm: 0.07, cool: 0.07, vig: 0.5, exposure: 1.08, bloomTint: '#ffc890' },
+};
 const easeOut = (k) => 1 - Math.pow(1 - k, 3);
 const easeBack = (k) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 
@@ -691,6 +699,8 @@ D.thumb = (r) => {
   } catch (e) { return null; }
 };
 
+// Scenes can steer the lens while they run (focus band follows the action, light changes).
+D.look = (o, snap) => { if (lens) lens.set(o, snap); };
 // Generic hook for the other 3D stages: they build their own scene and drive it every frame.
 D.custom = (o) => {
   if (!D.ok) return false;

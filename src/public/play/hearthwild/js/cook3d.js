@@ -143,6 +143,62 @@ function jug() {
 
 // ── the stage ──────────────────────────────────────────────────────────────
 let S = null;
+// ── hearthside comforts: a braided rug, a sleeping cat, dust turning in the window light ─────────
+const rugTex = () => canvasTex('rug', 512, 512, (c, w, h) => {
+  setSeed(91); c.clearRect(0, 0, w, h);
+  const cols = ['#7a3424', '#9a6a34', '#b8a07c', '#5a4a32', '#8a4428', '#a88a50', '#6a2a1e', '#c0ae8a'];
+  for (let r = w / 2 - 4, i = 0; r > 4; r -= 13, i++) {
+    c.strokeStyle = cols[i % cols.length]; c.lineWidth = 12; c.beginPath(); c.arc(w / 2, h / 2, r, 0, TAU); c.stroke();
+    // the braid: little slanted stitches along each ring
+    c.strokeStyle = 'rgba(30,14,6,.35)'; c.lineWidth = 1.4;
+    for (let a = 0; a < TAU; a += 7 / r) { const x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r; c.beginPath(); c.moveTo(x - Math.sin(a) * 3 - Math.cos(a) * 5, y + Math.cos(a) * 3 - Math.sin(a) * 5); c.lineTo(x + Math.sin(a) * 3 + Math.cos(a) * 5, y - Math.cos(a) * 3 + Math.sin(a) * 5); c.stroke(); }
+  }
+  speckle(c, w, h, 900, ['rgba(255,240,210,.5)', 'rgba(40,20,10,.5)'], 0.5, 1.4);
+});
+function cat() {
+  const g = new THREE.Group(), fur = M.phys({ color: '#d0884a', roughness: 0.9, sheen: 1, sheenColor: new THREE.Color('#ffe2b8'), sheenRoughness: 0.5 });
+  const cream = M.phys({ color: '#f2dcc0', roughness: 0.9, sheen: 1, sheenColor: new THREE.Color('#ffffff') });
+  const body = new THREE.Mesh(blob(0.42, 0.24, 0.3, 0.05, 2, 3), fur); body.position.y = 0.2; g.add(body);
+  const belly = new THREE.Mesh(blob(0.3, 0.16, 0.2, 0.03, 2, 5), cream); belly.position.set(0.05, 0.14, 0.14); g.add(belly);
+  const head = new THREE.Group(); head.position.set(0.36, 0.2, 0.16); head.rotation.set(0.1, -0.5, -0.35); g.add(head);
+  head.add(new THREE.Mesh(blob(0.16, 0.13, 0.15, 0.03, 2, 7), fur));
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), cream); muzzle.scale.set(1, 0.7, 0.9); muzzle.position.set(0.1, -0.04, 0.05); head.add(muzzle);
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.12, 4), fur); ear.position.set(-0.02, 0.13, s * 0.08); ear.rotation.set(s * 0.3, 0, -0.2); head.add(ear);
+    const lid = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.006, 4, 10, Math.PI), M.std({ color: '#3a2010' })); lid.position.set(0.12, 0.02, s * 0.06); lid.rotation.set(0, Math.PI / 2, Math.PI); head.add(lid);
+  }
+  const tc = new THREE.CatmullRomCurve3([[-0.36, 0.14, -0.05], [-0.3, 0.1, 0.2], [0, 0.09, 0.27], [0.26, 0.1, 0.25]].map((p) => new THREE.Vector3(...p)));
+  const tail = new THREE.Mesh(new THREE.TubeGeometry(tc, 24, 0.045, 8), fur); g.add(tail);
+  for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.TorusGeometry(0.3 - i * 0.02, 0.012, 4, 20, 1.2), M.std({ color: '#a8602e', roughness: 1 })); st.rotation.set(Math.PI / 2, 0, -0.6 + i * 0.5); st.position.set(-0.05 + i * 0.08, 0.38 - Math.abs(i - 1.5) * 0.03, 0); st.scale.set(0.9, 1, 0.8); g.add(st); }
+  g.userData.body = body; g.userData.head = head;
+  return shadowed(g);
+}
+function cozy(st, o) {
+  const { scene, cam } = st, { W, H, hw, hx, fy, at, night, wq, ww, wh, P } = o;
+  setSeed(303);
+  // braided rug in front of the hearth
+  const ry = fy + (H - fy) * 0.5, rz = floorZ(cam, ry, fy), rq = at(hx, ry, rz);
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(1, 64), M.phys({ map: rugTex(), color: '#a08a78', roughness: 0.95, sheen: 1, sheenColor: new THREE.Color('#ffe0c0'), sheenRoughness: 0.8 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(rq.p.x, -fy + 1, rq.p.z); rug.scale.set(hw * 0.46, hw * 0.46, 1); rug.receiveShadow = true; scene.add(rug);
+  // a cat asleep on the warm stones, right of the fire
+  const cy = fy + (H - fy) * 0.24, cz = floorZ(cam, cy, fy), cq = at(hx + (W < H ? hw * 0.4 : hw * 0.5), cy, cz);
+  const c = cat(); c.position.set(cq.p.x, -fy, cq.p.z); c.scale.setScalar(hw * 0.2 * cq.s); c.rotation.y = 0.25; scene.add(c); st.cat = c;
+  // dust turning in the window light
+  const n = 70, pos = new Float32Array(n * 3), base = [];
+  for (let i = 0; i < n; i++) base.push([wq.p.x + rr(-0.3, 1.6) * ww, wq.p.y - rr(-0.3, 1.4) * wh, wq.p.z + rr(20, hw * 0.5), rnd() * 9]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  st.dust = new THREE.Points(g, new THREE.PointsMaterial({ map: T.soft(), color: night ? '#b8b0ff' : P.light || '#ffe0b0', size: hw * 0.012, transparent: true, opacity: night ? 0.3 : 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+  st.dust.userData.base = base; st.dust.frustumCulled = false; scene.add(st.dust);
+  // a warm pool of firelight on the floor
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ map: T.soft(), color: '#ff8a3a', transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(hx, -fy + 2, rq.p.z * 0.6); pool.scale.set(hw * 0.9, hw * 0.6, 1); scene.add(pool); st.pool = pool;
+}
+function tickCozy(st, dt, t, h, fl) {
+  if (st.cat) { const b = 1 + Math.sin(t * 1.6) * 0.025; st.cat.userData.body.scale.set(1, b, 1 + (b - 1) * 0.5); st.cat.userData.head.rotation.z = -0.35 + Math.sin(t * 0.2) * 0.04; }
+  if (st.dust) { const p = st.dust.geometry.attributes.position, b = st.dust.userData.base; for (let i = 0; i < p.count; i++) { const q = b[i]; p.setXYZ(i, q[0] + Math.sin(t * 0.13 + q[3]) * 30, q[1] + Math.sin(t * 0.09 + q[3] * 2) * 24 - ((t * 4 + q[3] * 10) % 40), q[2]); } p.needsUpdate = true; }
+  if (st.pool) st.pool.material.opacity = (0.06 + h * 0.14) * fl;
+}
+
 function build(cs) {
   const W = innerWidth, H = innerHeight, r = cs.r, P = SKYP(r.time) || {}, night = r.time === 'dusk';
   const scene = new THREE.Scene(); scene.background = new THREE.Color(night ? '#120a08' : '#24160e');
@@ -152,7 +208,7 @@ function build(cs) {
   const at = (x, y, z) => unproject(cam, x, y, z);
 
   // light
-  scene.add(new THREE.HemisphereLight(night ? '#5a4a7a' : '#ffe8cc', '#2a1408', night ? 0.18 : 0.3));
+  scene.add(new THREE.HemisphereLight(night ? '#5a4a7a' : '#ffe2c0', '#3a1a08', night ? 0.16 : 0.26));
   const sun = new THREE.DirectionalLight(P.light || '#ffd8a8', night ? 0.3 : 1.0); sun.position.set(W * 0.05, H * 0.2, hw * 2.4); sun.target.position.set(hx, -fy, 0);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 10; sc.far = hw * 8; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.5;
   scene.add(sun, sun.target);
@@ -286,7 +342,11 @@ function build(cs) {
   st.spoon = spoon(); st.spoon.visible = false; scene.add(st.spoon);
   st.jug = jug(); st.jug.visible = false; scene.add(st.jug);
   st.stream = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 10), M.phys({ color: '#b88a50', roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.9 })); st.stream.visible = false; scene.add(st.stream);
+  cozy(st, { W, H, hw, hx, fy, at, night, wq, ww, wh, P });
   scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((mt) => { if (mt.envMapIntensity !== undefined) mt.envMapIntensity = mt.metalness > 0.5 ? 0.55 : 0.25; }); });
+  // lens: the pan and the flames sit in the sharp band; the beam above and the floor below soften
+  const vy = cs.vy;
+  st.look = { band: 1 - vy / H + 0.02, width: 0.2, soft: 0.28, top: 0.6, bot: 0.45, bloom: 0.55, thresh: 0.62, sat: 1.12, con: 1.12, warm: 0.07, cool: night ? 0.07 : 0.05, vig: 0.55, exposure: 1.06, bloomTint: '#ffb870', vigTint: '#2a1208' };
   return st;
 }
 
@@ -306,7 +366,9 @@ function tick(dt, time) {
   const h = cs.heat, hw = cs.hw, vr = cs.vr, fl = 0.85 + 0.15 * Math.sin(time * 13) * Math.sin(time * 7.3);
   placeVessel(st);
   // fire
-  st.fireL.intensity = (1.8 + h * 5) * fl;
+  st.fireL.intensity = (2.4 + h * 5) * fl;
+  tickCozy(st, dt, time, h, fl);
+  Dish3D.look({ bloom: 0.45 + h * 0.55 });
   st.barkM.emissiveIntensity = (0.15 + h * 0.7) * fl;
   st.embers.material.emissiveIntensity = 0.8 + h * 2.2 * fl;
   st.back.material.emissiveIntensity = (0.03 + h * 0.12) * fl;
@@ -393,13 +455,13 @@ const scene = () => S.scene;
 
 function dispose() {}
 function relayout() {
-  const cs = S.cs; S = build(cs); Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose });
+  const cs = S.cs; S = build(cs); Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose, look: S.look });
 }
 window.Cook3D = {
   start(cs) {
     if (!Dish3D.ok) return false;
     try { S = build(cs); } catch (e) { console.warn('3D hearth unavailable', e); S = null; return false; }
-    return Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose });
+    return Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose, look: S.look });
   },
   stop() { if (S) Dish3D.stop(); S = null; },
 };

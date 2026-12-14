@@ -272,6 +272,112 @@ function waterTex(P, key) {
   return t;
 }
 
+// ── ambient life: the small things that make a clearing feel lived in ──────────
+const softDot = () => canvasTex('softdot', 64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+const cloudTex = () => canvasTex('cloudshade', 256, 256, (c, w, h) => {
+  const img = c.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    // tileable noise: sample on a torus
+    const a = x / w * TAU, b = y / h * TAU, n = fbm(2 + Math.cos(a) * 1.6 + Math.sin(b) * 0.4, 2 + Math.sin(a) * 1.6 + Math.cos(b) * 1.6);
+    const v = clamp((n - 0.48) * 4.5); const i = (y * w + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = v * 255;
+  }
+  c.putImageData(img, 0, 0);
+}, { srgb: false });
+const rayTex = () => canvasTex('sunray', 64, 256, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.25, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const s = c.createLinearGradient(0, 0, w, 0); s.addColorStop(0, 'rgba(0,0,0,1)'); s.addColorStop(0.5, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,1)');
+  c.globalCompositeOperation = 'destination-out'; c.fillStyle = s; c.fillRect(0, 0, w, h);
+});
+function wingGeo() { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(0.2, 0.5, 0.9, 0.7, 1, 0.25); s.bezierCurveTo(1.05, -0.05, 0.7, -0.2, 0.55, -0.1); s.bezierCurveTo(0.7, -0.5, 0.3, -0.7, 0, -0.1); return new THREE.ShapeGeometry(s, 6); }
+function life(st, P, r, o) {
+  const { scene, W, H, gy, D0 } = st, { x0, x1, FY, kk, kOf, night } = o;
+  const L = (st.life = { motes: null, flies: null, leaves: [], bflies: [], birds: [], rays: [], shade: null });
+  setSeed(777);
+  // drifting cloud shade over the ground, so light comes and goes like a summer afternoon
+  if (!night && r.time !== 'dusk') {
+    const ct = cloudTex().clone(); ct.needsUpdate = true; ct.wrapS = ct.wrapT = THREE.RepeatWrapping;
+    const gw = x1 - x0 + D0 * 30, gd = D0 * 14; ct.repeat.set(gw / (W * 2.2), gd / (W * 2.2));
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(gw, gd), new THREE.MeshBasicMaterial({ color: C('#1e2a5a'), alphaMap: ct, transparent: true, opacity: r.time === 'noon' ? 0.2 : 0.14, depthWrite: false, fog: true }));
+    sh.rotation.x = -Math.PI / 2; sh.position.set((x0 + x1) / 2, -FY + 1.5, -gd / 2 + D0 * 0.5); sh.renderOrder = 1; scene.add(sh); L.shade = ct;
+  }
+  // motes: pollen in the sun by day, fireflies after dusk
+  const nM = night ? 160 : 140, mp = new Float32Array(nM * 3), base = [];
+  for (let i = 0; i < nM; i++) { const z = -D0 * (0.05 + Math.pow(rnd(), 1.4) * 2.2), k = kOf(z); base.push([rr(x0, x1), -FY + rr(4, night ? 90 : 220) * kk / k, z, rnd() * 9, rr(0.5, 1.4)]); }
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+  const mm = new THREE.PointsMaterial({ map: softDot(), color: C(night ? '#e4ff8a' : '#fff1c4'), size: (night ? 9 : 5) * kk, transparent: true, opacity: night ? 0.95 : 0.55, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false });
+  L.motes = new THREE.Points(mg, mm); L.motes.userData.base = base; L.motes.frustumCulled = false; scene.add(L.motes);
+  if (night) {
+    // a few bigger fireflies that carry their own little light
+    const n = 3; for (let i = 0; i < n; i++) { const pl = new THREE.PointLight('#d8ff70', 0, D0 * 0.5, 1.4); scene.add(pl); L.birds.push({ pl, b: base[i * 7] }); }
+    return;
+  }
+  // sun shafts slanting through the trees (dawn and golden hour)
+  if (r.time === 'dawn' || r.time === 'golden' || r.time === 'morning') {
+    const rt = rayTex(), n = Math.round((x1 - x0) / W * 2.2);
+    for (let i = 0; i < n; i++) {
+      const z = -D0 * rr(0.9, 2.4), k = kOf(z), hgt = H * rr(1.1, 1.6) / k * 0.9;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W * rr(0.08, 0.2) / k, hgt), new THREE.MeshBasicMaterial({ map: rt, color: C(P.sun.slice(0, 7)).lerp(C('#ffffff'), 0.2), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      m.position.set(rr(x0 + W, x1 - W), -FY + hgt * 0.42, z); m.rotation.z = (P.sunX - 0.5) * -0.9 - 0.25; m.renderOrder = 2;
+      scene.add(m); L.rays.push({ m, ph: rnd() * 9, op: rr(0.05, 0.11) * (r.time === 'morning' ? 0.6 : 1) });
+    }
+  }
+  // falling leaves
+  const leafCols = r.time === 'golden' ? ['#d8902a', '#c0582a', '#e8b840'] : r.biome.trees === 'birch' ? ['#d8c040', '#b8c050', '#e0a838'] : ['#8aa040', '#c09038', '#6a8a30'];
+  const lg = new THREE.PlaneGeometry(1, 0.6); { const p = lg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.abs(p.getX(i)) * 0.3); lg.computeVertexNormals(); }
+  for (let i = 0; i < 26; i++) {
+    const m = new THREE.Mesh(lg, M.std({ color: C(leafCols[i % 3]), roughness: 0.7, side: THREE.DoubleSide, emissive: C(leafCols[i % 3]), emissiveIntensity: 0.12 }));
+    m.castShadow = true; scene.add(m);
+    L.leaves.push({ m, x: rr(x0, x1), z: -D0 * rr(0.1, 1.6), y: rr(0, 1), sp: rr(0.04, 0.08), ph: rnd() * 9, s: rr(7, 11) * kk });
+  }
+  // butterflies tumbling over the flowers
+  const bcol = ['#ffffff', '#ffcf5a', '#ff9a6a', '#bcd8ff'];
+  const wg = wingGeo();
+  for (let i = 0; i < 7; i++) {
+    const g = new THREE.Group(), mt = M.std({ color: C(bcol[i % 4]), roughness: 0.6, side: THREE.DoubleSide, emissive: C(bcol[i % 4]), emissiveIntensity: 0.25 });
+    const lw = new THREE.Mesh(wg, mt), rw = new THREE.Mesh(wg, mt); rw.scale.x = -1;
+    const pl = new THREE.Group(), pr = new THREE.Group(); pl.add(lw); pr.add(rw); g.add(pl, pr);
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.5, 2, 5), M.std({ color: '#2a1e14' })); body.rotation.x = Math.PI / 2; g.add(body);
+    scene.add(g);
+    L.bflies.push({ g, pl, pr, x: rr(x0 + W * 0.5, x1 - W * 0.5), z: -D0 * rr(0.15, 1.1), ph: rnd() * 9, sp: rr(0.6, 1.1), s: rr(6, 9) * kk });
+  }
+  // a small flock far off, crossing now and then
+  for (let i = 0; i < 5; i++) {
+    const s = new THREE.Shape(); s.moveTo(-1, 0.3); s.quadraticCurveTo(-0.5, 0.45, 0, 0); s.quadraticCurveTo(0.5, 0.45, 1, 0.3); s.quadraticCurveTo(0.5, 0.15, 0, -0.1); s.quadraticCurveTo(-0.5, 0.15, -1, 0.3);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 4), new THREE.MeshBasicMaterial({ color: C(P.far).lerp(C('#1a1420'), 0.55), fog: false, side: THREE.DoubleSide }));
+    scene.add(m); L.birds.push({ m, i, off: [rr(-1, 1), rr(-1, 1)] });
+  }
+}
+function tickLife(st, dt, t) {
+  const L = st.life; if (!L) return;
+  const { W, H, gy, D0, kOf } = st, camX = st.fs.camX;
+  if (L.shade) { L.shade.offset.x = t * 0.012; L.shade.offset.y = t * 0.006; }
+  if (L.motes) {
+    const p = L.motes.geometry.attributes.position, b = L.motes.userData.base, night = !L.rays.length && !L.leaves.length;
+    for (let i = 0; i < p.count; i++) { const q = b[i]; p.setXYZ(i, q[0] + Math.sin(t * 0.21 * q[4] + q[3]) * 40, q[1] + Math.sin(t * 0.33 * q[4] + q[3] * 2) * 18 + (night ? 0 : ((t * 6 * q[4]) % 60) - 30), q[2] + Math.cos(t * 0.17 + q[3]) * 30); }
+    p.needsUpdate = true;
+    if (night) L.motes.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.3);
+  }
+  for (const r of L.rays) r.m.material.opacity = r.op * (0.65 + 0.35 * Math.sin(t * 0.25 + r.ph));
+  for (const l of L.leaves) {
+    l.y += dt * l.sp; if (l.y > 1) { l.y -= 1; l.x = camX + W / 2 + rr(-W, W) * 0.8 / kOf(l.z); }
+    const k = kOf(l.z), top = -gy + H * 0.15 / k, bot = -H;
+    l.m.position.set(l.x + Math.sin(t * 0.9 + l.ph) * 50 / k + l.y * 80, lerp(top, bot, l.y), l.z);
+    l.m.rotation.set(t * 1.3 + l.ph, t * 0.7 + l.ph * 2, Math.sin(t * 2 + l.ph) * 0.9); l.m.scale.setScalar(l.s / k);
+  }
+  for (const b of L.bflies) {
+    const k = kOf(b.z), u = t * 0.25 * b.sp + b.ph, flap = Math.sin(t * 16 * b.sp + b.ph);
+    b.g.position.set(b.x + Math.sin(u) * 180 / k + Math.sin(u * 2.3) * 40 / k, -H + (40 + 30 * Math.sin(u * 1.7) + 10 * Math.abs(Math.sin(t * 5 + b.ph))) * st.fs.k / k * 1.4, b.z + Math.cos(u * 0.8) * D0 * 0.08);
+    b.g.rotation.set(0.3, Math.cos(u) > 0 ? 0.6 : -2.5, 0.2); b.pl.rotation.y = flap * 1.1; b.pr.rotation.y = -flap * 1.1; b.g.scale.setScalar(b.s / k);
+  }
+  for (const b of L.birds) {
+    if (b.pl) { const q = b.b; b.pl.position.set(q[0] + Math.sin(t * 0.21 * q[4] + q[3]) * 40, q[1], q[2]); b.pl.intensity = (0.5 + 0.5 * Math.sin(t * 2.3 + q[3])) * 1.2; continue; }
+    const cyc = 46, ph = ((t + b.i * 0.35) % cyc) / cyc; if (ph > 0.55) { b.m.visible = false; continue; }
+    b.m.visible = true; const z = -D0 * 7, k = kOf(z), u = ph / 0.55;
+    const row = Math.abs(b.i - 2), x = camX + W / 2 + (lerp(-0.7, 0.7, u) * W - row * 26 + b.off[0] * 8) / k, y = -gy * 0.35 + (-row * 14 + b.off[1] * 6 + Math.sin(u * 7) * 12) / k;
+    b.m.position.set(x, y, z); b.m.scale.set(9 / k, 9 / k * (0.4 + 0.6 * Math.abs(Math.sin(t * 7 + b.i))), 1);
+  }
+}
+
 // ── scene ───────────────────────────────────────────────────────────────────
 function build(fs) {
   const W = innerWidth, H = innerHeight, P = fs.P, r = fs.r, B = r.biome, gy = fs.gy, worldW = fs.worldW, kk = fs.k;
@@ -293,8 +399,9 @@ function build(fs) {
 
   // lights: low sun in the sky ahead, so shadows fall towards the viewer
   const elev = { dawn: 0.32, morning: 0.8, noon: 1.6, golden: 0.3, dusk: 0.6 }[r.time] || 0.7;
-  const hemi = new THREE.HemisphereLight(C(P.mid), C(P.grassDark), night ? 0.45 : 0.6); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(C(night ? '#a898e0' : P.light), night ? 1.0 : r.time === 'noon' ? 3.0 : 2.8);
+  // sky fill leans blue so shadows stay clean and cool; the ground bounce leans warm like sunlit earth
+  const hemi = new THREE.HemisphereLight(mixC(P.mid, night ? '#5a5ab0' : '#9ab8ff', 0.35), mixC(P.grassDark, night ? '#3a2a40' : '#c8904a', 0.4), night ? 0.55 : 0.75); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(night ? C('#a898e0') : mixC(P.light, '#ffd49a', 0.25), night ? 1.1 : r.time === 'noon' ? 3.2 : 3.1);
   st.sunDir = new THREE.Vector3((P.sunX - 0.5) * 2.2, elev, -1).normalize();
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = -W * 1.7; sc.right = W * 1.7; sc.top = D0 * 2; sc.bottom = -D0 * 2; sc.near = 1; sc.far = D0 * 10; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 2;
@@ -413,8 +520,17 @@ function build(fs) {
     const lamp = new THREE.PointLight('#ffb060', 1.4, cs * 2.2, 0); lamp.position.set(cx, -FY + cs * 0.3, cz + cs * 0.6); scene.add(lamp);
     st.cottage = { c, lamp, chim: new THREE.Vector3(0.3, 1.28, -0.05) };
   }
+  life(st, P, r, { x0: -W, x1: worldW + W, FY, kk, kOf, zOf, night });
   scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((mt) => { if (mt.envMapIntensity !== undefined) mt.envMapIntensity = 0.25; }); });
   st.kOf = kOf;
+  // lens: keep the clearing sharp, let the far woods and the sky melt like a tabletop model
+  const yT = gy + (H - gy) * 0.12, yB = H * 0.985;
+  st.look = {
+    band: 1 - (yT + yB) / 2 / H, width: (yB - yT) / 2 / H, soft: 0.2, top: 0.95, bot: 0.35,
+    bloom: night ? 0.6 : 0.3, thresh: night ? 0.5 : 0.85, sat: night ? 1.04 : 1.2, con: night ? 1.06 : 1.14, warm: night ? 0.02 : 0.06, cool: night ? 0.08 : 0.045,
+    vig: night ? 0.5 : 0.36, exposure: night ? 1.1 : 1.0, sunX: P.sunX, sunY: 1 - Math.min(0.92, P.sunY), sunAmt: night ? 0 : r.time === 'noon' ? 0.05 : 0.1,
+    sunTint: night ? '#8090ff' : P.sun.slice(0, 7), bloomTint: night ? '#c8d0ff' : '#ffd9a8',
+  };
   return st;
 }
 
@@ -435,6 +551,7 @@ function tick(dt, t) {
   const tgt = st.sun.target.position; tgt.set(camX + W / 2, -H, -D0 * 1.6);
   st.sun.position.copy(tgt).addScaledVector(st.sunDir, D0 * 4);
   if (st.water) st.water.offset.x = -t * 0.04;
+  tickLife(st, dt, t);
   if (st.cottage) {
     const cc = st.cottage, v = cc.chim.clone(); cc.c.localToWorld(v); const k = st.kOf(v.z);
     fs.chim = [W / 2 + (v.x - camX - W / 2) * k, gy + (-v.y - gy) * k];
@@ -475,12 +592,12 @@ function tick(dt, t) {
   }
 }
 function dispose() {}
-function relayout() { const fs = S.fs; S = build(fs); Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose }); }
+function relayout() { const fs = S.fs; S = build(fs); Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose, look: S.look }); }
 window.Forage3D = {
   start(fs) {
     if (!Dish3D.ok) return false;
     try { S = build(fs); } catch (e) { console.warn('3D forest unavailable', e); S = null; return false; }
-    return Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose });
+    return Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose, look: S.look });
   },
   stop() { if (S) Dish3D.stop(); S = null; },
   // the title screen: a golden meadow with the cottage, panning slowly
