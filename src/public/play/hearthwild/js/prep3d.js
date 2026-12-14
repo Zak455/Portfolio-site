@@ -94,7 +94,26 @@ function build(ps) {
   st.pin = rollingPin(); st.pin.visible = false; scene.add(st.pin);
   st.pastry = pastryDisc(); st.pastry.visible = false; scene.add(st.pastry);
   st.flour = new THREE.Mesh(new THREE.CircleGeometry(1, 40), M.std({ color: '#fffaf0', transparent: true, opacity: 0.5, roughness: 1 })); st.flour.rotation.x = -Math.PI / 2; st.flour.visible = false; scene.add(st.flour);
+  // a cup of tea going cold beside the board, and dust drifting in the sunbeam
+  if (W >= H) {
+    const cup = new THREE.Group(), cer = M.phys({ color: '#e8dccb', roughness: 0.3, clearcoat: 0.8 });
+    const body = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.8, 0], [0.95, 0.1], [1.05, 0.9], [0.98, 0.9], [0.88, 0.12], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 40), cer); cup.add(body);
+    const tea = new THREE.Mesh(new THREE.CircleGeometry(0.97, 32), M.phys({ color: '#7a3e14', roughness: 0.05, clearcoat: 1 })); tea.rotation.x = -Math.PI / 2; tea.position.y = 0.72; cup.add(tea);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.08, 8, 20, Math.PI * 1.3), cer); handle.position.set(1.1, 0.48, 0); handle.rotation.z = -Math.PI * 0.65; cup.add(handle);
+    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.3, 0.12, 40), cer); saucer.position.y = -0.04; cup.add(saucer);
+    const cx = Math.min(W - 60, bx + bw / 2 + 95), cz = Math.min(H - 80, by + bh * 0.28);
+    cup.position.set(cx, -30, cz); cup.scale.setScalar(34); cup.rotation.y = 0.6; scene.add(shadowed(cup));
+    st.steam = []; const sm = new THREE.SpriteMaterial({ map: T.soft(), color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+    for (let i = 0; i < 8; i++) { const sp = new THREE.Sprite(sm.clone()); sp.userData = { life: i / 8, x: cx, z: cz }; scene.add(sp); st.steam.push(sp); }
+  }
+  { const n = 60, pos = new Float32Array(n * 3), base = []; setSeed(19);
+    for (let i = 0; i < n; i++) base.push([rr(0, W * 0.6), rr(10, D0 * 0.5), rr(0, H * 0.6), rnd() * 9]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    st.dust = new THREE.Points(g, new THREE.PointsMaterial({ map: T.soft(), color: P.light || '#ffe0b0', size: 7, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    st.dust.userData.base = base; st.dust.frustumCulled = false; scene.add(st.dust); }
   scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((mt) => { if (mt.envMapIntensity !== undefined) mt.envMapIntensity = 0.35; }); });
+  // lens: board crisp, counter edges fall softly out of focus like a close-up on a real table
+  st.look = { band: 1 - by / H, width: bh / H * 0.5 + 0.03, soft: 0.25, top: 0.7, bot: 0.7, bloom: 0.35, thresh: 0.8, sat: 1.12, con: 1.1, warm: 0.07, cool: 0.04, vig: 0.5, sunX: 0.08, sunY: 0.95, sunAmt: 0.12, sunTint: P.light || '#ffd8a0' };
   return st;
 }
 
@@ -103,6 +122,8 @@ function tick(dt, time) {
   if (!G.scene || G.scene !== ps) return;
   if (innerWidth + 'x' + innerHeight !== st.key) { relayout(); return; }
   const { bx, by, s } = ps;
+  if (st.steam) for (const sp of st.steam) { const u = sp.userData; u.life = (u.life + dt * 0.18) % 1; const L = u.life; sp.position.set(u.x + Math.sin(L * 6 + time) * 8, 30 + L * 60, u.z - 10 - L * 70); sp.scale.setScalar(20 + L * 50); sp.material.opacity = Math.sin(L * Math.PI) * 0.16; sp.material.rotation = L * 2; }
+  if (st.dust) { const p = st.dust.geometry.attributes.position, b = st.dust.userData.base; for (let i = 0; i < p.count; i++) { const q = b[i]; p.setXYZ(i, q[0] + Math.sin(time * 0.15 + q[3]) * 40, q[1], q[2] + Math.cos(time * 0.11 + q[3]) * 30); } p.needsUpdate = true; }
   // bowls fill as tasks finish
   st.bowls.forEach((B, i) => {
     const b = ps.bowls[i];
@@ -137,12 +158,12 @@ function tick(dt, time) {
   }
 }
 function dispose() {}
-function relayout() { const ps = S.ps; S = build(ps); Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose }); }
+function relayout() { const ps = S.ps; S = build(ps); Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose, look: S.look }); }
 window.Prep3D = {
   start(ps) {
     if (!Dish3D.ok) return false;
     try { S = build(ps); } catch (e) { console.warn('3D board unavailable', e); S = null; return false; }
-    return Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose });
+    return Dish3D.custom({ scene: S.scene, camera: S.cam, tick, dispose, look: S.look });
   },
   stop() { if (S) Dish3D.stop(); S = null; },
 };
