@@ -96,7 +96,7 @@ export function moreCard(p) {
   <p class="work-meta"><span>${esc(p.number)}</span>${esc(p.category)}</p>
   <h4 class="more-name" id="m-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h4>
   <p class="more-summary">${esc(p.summary)}</p>
-  <p class="more-links"><a class="text-link" href="/work/${esc(p.slug)}/">Case study ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>${p.play ? `<a class="text-link" href="${esc(p.play)}">Play ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>` : ''}</p>
+  <p class="more-links"><a class="text-link" href="/work/${esc(p.slug)}/">Case study ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>${p.play ? `<a class="text-link" href="${esc(p.play)}" target="_blank" rel="noopener">Play ${arrowRight}<span class="sr-only">: ${esc(p.name)} (opens in a new tab)</span></a>` : ''}</p>
 </article>`;
 }
 
@@ -110,7 +110,7 @@ function workCard(p, i, all) {
     <p class="work-role"><strong>My role:</strong> ${esc(p.role)}</p>
     ${p.teamNote ? `<p class="work-team">${esc(p.teamNote)}</p>` : ''}
     <a class="text-link" href="/work/${esc(p.slug)}/">Read the case study ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>
-    ${p.play ? `<a class="text-link" href="${esc(p.play)}">Play the game ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>` : ''}
+    ${p.play ? `<a class="text-link" href="${esc(p.play)}" target="_blank" rel="noopener">Play the game ${arrowRight}<span class="sr-only">: ${esc(p.name)} (opens in a new tab)</span></a>` : ''}
   </div>
 </article>`;
 }
