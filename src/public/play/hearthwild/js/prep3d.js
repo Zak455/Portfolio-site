@@ -16,7 +16,7 @@ const counterTex = () => canvasTex('counter', 1024, 1024, (c, w, h) => {
   }
 }, { repeat: 1 });
 const boardTex = () => canvasTex('board', 1024, 1024, (c, w, h) => {
-  setSeed(22); const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#e6bc84'); g.addColorStop(0.5, '#d4a066'); g.addColorStop(1, '#bc844c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  setSeed(22); const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#d8a870'); g.addColorStop(0.5, '#c48e56'); g.addColorStop(1, '#a87442'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 120; i++) { c.strokeStyle = `rgba(${rnd() < 0.5 ? '130,76,34' : '255,232,195'},${rr(0.05, 0.16)})`; c.lineWidth = rr(0.6, 2.4); const y = rnd() * h; c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 20) c.lineTo(x, y + Math.sin(x * 0.01 + i) * 5); c.stroke(); }
   for (let i = 0; i < 70; i++) { c.strokeStyle = `rgba(100,56,22,${rr(0.06, 0.14)})`; c.lineWidth = 1; const x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + rr(-8, 8), y + rr(14, 34)); c.stroke(); }
   // juice groove
@@ -51,10 +51,12 @@ function build(ps) {
   const cam = new THREE.PerspectiveCamera(fov, W / H, 2, D0 * 3); cam.position.set(W / 2, D0, H / 2); cam.up.set(0, 0, -1); cam.lookAt(W / 2, 0, H / 2);
   const st = { scene, cam, ps, key: W + 'x' + H, bowls: [], ready: [], W, H, D0 };
   // light: low window sun with muntin shadows, warm fill
-  scene.add(new THREE.HemisphereLight('#fff0dc', '#3a2010', 0.55));
-  const sun = new THREE.DirectionalLight(P.light || '#ffe0b8', 2.2); sun.position.set(W * 0.1 - W * 0.9, D0 * 0.9, H * 0.05 - H * 0.6); sun.target.position.set(W / 2, 0, H / 2);
+  scene.add(new THREE.HemisphereLight('#ffeedd', '#2a1608', 0.36));
+  const sun = new THREE.DirectionalLight(P.light || '#ffdcb0', 2.35); sun.position.set(W * 0.1 - W * 0.9, D0 * 0.62, H * 0.05 - H * 0.6); sun.target.position.set(W / 2, 0, H / 2);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 10; sc.far = D0 * 4; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 1.2;
   scene.add(sun, sun.target);
+  // cool bounce from the room side, so the shadow side of each ingredient keeps its shape
+  const fill = new THREE.DirectionalLight('#b8c8ff', 0.45); fill.position.set(W * 1.6, D0 * 0.5, H * 1.4); fill.target.position.set(W / 2, 0, H / 2); scene.add(fill, fill.target);
   // invisible window frame high up, so the sun throws window-pane shadows across the counter
   const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   const fp = new THREE.Vector3().lerpVectors(sun.target.position, sun.position, 0.45);
@@ -65,7 +67,7 @@ function build(ps) {
   const ct = counterTex().clone(); ct.needsUpdate = true; ct.repeat.set(W / 720, H / 720);
   const counter = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, H * 3), M.phys({ map: ct, roughness: 0.55, clearcoat: 0.25 }));
   counter.rotation.x = -Math.PI / 2; counter.position.set(W / 2, -32, H / 2); counter.receiveShadow = true; scene.add(counter);
-  const board = new THREE.Mesh(roundedBox(bw, 30, bh, Math.min(24, bh * 0.08), 4), M.phys({ map: boardTex(), roughness: 0.62, clearcoat: 0.15 }));
+  const board = new THREE.Mesh(roundedBox(bw, 30, bh, Math.min(24, bh * 0.08), 4), M.phys({ map: boardTex(), roughness: 0.78, clearcoat: 0 }));
   // roundedBox UVs come from the box faces, which suits the top face
   board.position.set(bx, -15, by); board.castShadow = board.receiveShadow = true; scene.add(board);
   // flour dust on the board
@@ -114,7 +116,7 @@ function build(ps) {
     st.dust.userData.base = base; st.dust.frustumCulled = false; scene.add(st.dust); }
   scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((mt) => { if (mt.envMapIntensity !== undefined) mt.envMapIntensity = 0.35; }); });
   // lens: board crisp, counter edges fall softly out of focus like a close-up on a real table
-  st.look = { band: 1 - by / H, width: bh / H * 0.5 + 0.03, soft: 0.25, top: 0.7, bot: 0.7, bloom: 0.35, thresh: 0.8, sat: 1.12, con: 1.1, warm: 0.07, cool: 0.04, vig: 0.5, sunX: 0.08, sunY: 0.95, sunAmt: 0.12, sunTint: P.light || '#ffd8a0' };
+  st.look = { band: 1 - by / H, width: bh / H * 0.5 + 0.03, soft: 0.25, top: 0.7, bot: 0.7, bloom: 0.26, thresh: 0.86, exposure: 0.9, sat: 1.1, con: 1.16, warm: 0.07, cool: 0.04, vig: 0.5, sunX: 0.08, sunY: 0.95, sunAmt: 0.12, sunTint: P.light || '#ffd8a0' };
   return st;
 }
 
