@@ -39,10 +39,11 @@ const TX = {
   porcini: () => canvasTex('porcinistem', 256, 256, (c, w, h) => { setSeed(72); c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); speckle(c, w, h, 160, ['#b8a080', '#d8c8a8', '#ffffff'], 0.6, 1.8); for (let i = 0; i < 40; i++) { c.strokeStyle = 'rgba(150,120,90,.25)'; c.beginPath(); const x = rnd() * w; c.moveTo(x, 0); c.lineTo(x + rr(-20, 20), h); c.stroke(); } }),
   pcap: () => canvasTex('porcinicap2', 256, 256, (c, w, h) => { setSeed(73); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#56402a'); g.addColorStop(0.55, '#7c5a3c'); g.addColorStop(0.85, '#a08058'); g.addColorStop(1, '#d4b88e'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) { const x = rnd() * w, y = rnd() * h * 0.7; const r = c.createRadialGradient(x, y, 0, x, y, rr(10, 30)); r.addColorStop(0, 'rgba(40,18,6,.3)'); r.addColorStop(1, 'rgba(40,18,6,0)'); c.fillStyle = r; c.fillRect(0, 0, w, h); } speckle(c, w, h, 60, ['#3a2010', '#c08a58'], 0.6, 1.6); }),
   silver: () => canvasTex('silverskin2', 512, 256, (c, w, h) => { setSeed(78); c.clearRect(0, 0, w, h); for (let i = 0; i < 70; i++) { c.strokeStyle = `rgba(235,238,250,${rr(0.04, 0.14)})`; c.lineWidth = rr(6, 22); c.beginPath(); const y = rnd() * h; c.moveTo(rr(-40, w * 0.4), y); c.bezierCurveTo(w * 0.3, y + rr(-30, 30), w * 0.6, y + rr(-30, 30), rr(w * 0.6, w + 40), y + rr(-20, 20)); c.stroke(); } }),
-  venison: () => canvasTex('venisonside2', 512, 512, (c, w, h) => {
-    setSeed(74); c.fillStyle = '#82222a'; c.fillRect(0, 0, w, h);
+  venison: () => canvasTex('venisonside4', 512, 512, (c, w, h) => {
+    setSeed(74); c.fillStyle = '#74222a'; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const n = fbm(x / 60, y / 22); c.fillStyle = `rgba(${n > 0.5 ? '150,40,44' : '50,6,10'},${Math.abs(n - 0.5) * 0.8})`; c.fillRect(x, y, 4, 4); }
     for (let i = 0; i < 220; i++) { c.strokeStyle = `rgba(${rnd() < 0.5 ? '30,0,4' : '170,60,60'},${rr(0.12, 0.3)})`; c.lineWidth = rr(0.6, 1.8); c.beginPath(); const y = rnd() * h; c.moveTo(0, y); for (let x = 0; x <= w; x += 40) c.lineTo(x, y + Math.sin(x * 0.02 + i) * 4); c.stroke(); }
+    for (let i = 0; i < 24; i++) { c.strokeStyle = `rgba(225,225,240,${rr(0.04, 0.1)})`; c.lineWidth = rr(8, 20); c.beginPath(); const y = rnd() * h * 0.5; c.moveTo(rr(-40, w * 0.3), y); c.bezierCurveTo(w * 0.3, y + rr(-20, 20), w * 0.6, y + rr(-20, 20), rr(w * 0.7, w + 40), y + rr(-14, 14)); c.stroke(); }
     for (let i = 0; i < 26; i++) { c.strokeStyle = `rgba(245,220,215,${rr(0.18, 0.4)})`; c.lineWidth = rr(0.5, 1.4); c.beginPath(); let x = rnd() * w, y = rnd() * h; c.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rr(-24, 24); y += rr(-10, 10); c.lineTo(x, y); } c.stroke(); }
   }),
   skin: () => canvasTex('birdskin2', 512, 512, (c, w, h) => { setSeed(75); c.fillStyle = '#e2b896'; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { const x = rnd() * w, y = rnd() * h, r = rr(20, 70), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rnd() < 0.5 ? '200,140,120' : '240,210,170'},.35)`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } for (let y = 4; y < h; y += 9) for (let x = (y / 9) % 2 ? 0 : 4.5; x < w; x += 9) { c.fillStyle = `rgba(150,96,72,${rr(0.25, 0.5)})`; c.beginPath(); c.arc(x + rr(-1.5, 1.5), y + rr(-1.5, 1.5), rr(0.9, 1.7), 0, TAU); c.fill(); } }),
@@ -116,7 +117,7 @@ function porciniM() {
   const cap = new THREE.Mesh(capG, M.phys({ map: TX.pcap(), roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35, sheen: 0.3, sheenColor: C('#ffcf9a'), bumpMap: BT.grain(), bumpScale: 1 }));
   cap.position.set(0, 0.02, -0.34); cap.userData.flesh = '#f4e8cc'; g.add(cap);
   // the spongy pore layer under the cap
-  const pores = new THREE.Mesh(blob(0.76, 0.3, 0.09, 0.02, 2, 3, 40), M.phys({ color: '#8e8a50', roughness: 0.9, bumpMap: BT.pores(), bumpScale: 3 }));
+  const pores = new THREE.Mesh(blob(0.76, 0.3, 0.09, 0.02, 2, 3, 40), M.phys({ color: '#86784a', roughness: 0.9, bumpMap: BT.pores(), bumpScale: 3 }));
   pores.position.set(0, 0.05, -0.24); pores.userData.flesh = '#e8d8a0'; g.add(pores);
   return g;
 }
@@ -186,7 +187,7 @@ function carrotGeo(r0 = 0.17, inflate = 1) {
 }
 function carrotM(opt = {}) {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(carrotGeo(), M.phys({ color: '#e06a14', roughness: 0.55, clearcoat: 0.12, clearcoatRoughness: 0.5, bumpMap: BT.rings(), bumpScale: 1.6 })); body.userData.flesh = '#ffb24a'; g.add(body);
+  const body = new THREE.Mesh(carrotGeo(), M.phys({ color: '#e06a14', roughness: 0.55, clearcoat: 0.12, clearcoatRoughness: 0.5, bumpMap: BT.rings(), bumpScale: 1.6 })); body.userData.flesh = '#f07a20'; body.userData.cap = 'carrot'; g.add(body);
   const crown = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 10, 0, TAU, 0, Math.PI / 2), M.phys({ color: '#9a7a2a', roughness: 0.7 })); crown.rotation.z = Math.PI / 2; crown.scale.set(1, 0.25, 1); crown.position.set(-0.86, 0.17, 0); g.add(crown);
   if (!opt.noTop) {
     // feathery tops: a few stalks, each lined with tiny divided leaflets
@@ -319,14 +320,31 @@ function venisonM() {
   const g = new THREE.Group();
   const rb = (w, h, d, r) => { const geo = new THREE.BoxGeometry(w, h, d, 8, 4, 8), p = geo.attributes.position, v = new THREE.Vector3(), cc = new THREE.Vector3(); const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); cc.set(clamp(v.x, -hx, hx), clamp(v.y, -hy, hy), clamp(v.z, -hz, hz)); v.sub(cc); if (v.lengthSq() > 0) v.normalize().multiplyScalar(r); p.setXYZ(i, cc.x + v.x, cc.y + v.y, cc.z + v.z); } geo.computeVertexNormals(); return geo; };
   const meat = new THREE.Mesh(topUV(rb(1.72, 0.44, 0.84, 0.2), -0.86, 0.86, -0.42, 0.42), meatMat('#ffffff', { map: TX.venison(), roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.35, sheenColor: C('#ff9a90') })); meat.position.set(0, 0.22, 0); meat.userData.flesh = '#7a161c'; g.add(meat);
-  // a thin silvery membrane across the top, catching the light
-  const mem = new THREE.Mesh(topUV(rb(1.7, 0.02, 0.5, 0.01), -0.86, 0.86, -0.42, 0.42), M.phys({ map: TX.silver(), transparent: true, opacity: 0.5, roughness: 0.35, clearcoat: 0.3, clearcoatRoughness: 0.3, depthWrite: false }));
-  mem.position.set(0, 0.445, -0.12); g.add(mem);
   return g;
 }
 const BUILD = { chanterelle: chanterelleM, porcini: porciniM, garlic: garlicM, sorrel: sorrelM, carrot: carrotM, trout: troutM, rabbitDressed: rabbitM, pheasantPlucked: pheasantM, thyme: thymeM, venison: venisonM };
 
 function shadowAll(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
+
+// ── cut faces: the inside of a clipped solid, drawn from its back faces with the flesh pattern ──
+const CAPK = { plain: 0, carrot: 1, fungus: 2, meat: 3 };
+function capMat(flesh, kind, planes) {
+  const m = new THREE.MeshStandardMaterial({ color: flesh, roughness: 0.55, side: THREE.BackSide, clippingPlanes: planes, emissive: flesh, emissiveIntensity: 0.18 });
+  const k = CAPK[kind] || 0;
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;');
+    sh.fragmentShader = 'varying vec3 vObj;\nfloat hwH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat hwN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hwH(i),hwH(i+vec2(1,0)),f.x),mix(hwH(i+vec2(0,1)),hwH(i+vec2(1,1)),f.x),f.y);}\n' +
+      sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `vec4 diffuseColor = vec4( diffuse, opacity );
+      ${k === 1 ? `float hwT = clamp((vObj.x + 0.85) / 1.85, 0.0, 1.0); float hwR = length(vec2(vObj.y - 0.17, vObj.z)) / (0.17 * pow(1.0 - hwT, 0.75) + 0.002);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.8, 0.38), smoothstep(0.56, 0.44, hwR) * 0.75);
+        diffuseColor.rgb *= 1.0 - smoothstep(0.06, 0.0, abs(hwR - 0.5)) * 0.18 - smoothstep(0.08, 0.0, abs(hwR - 0.97)) * 0.25;` : ''}
+      ${k === 2 ? `diffuseColor.rgb *= 0.9 + 0.16 * hwN(vec2(vObj.x * 6.0, vObj.z * 60.0)) + 0.05 * hwN(vObj.xz * 90.0);` : ''}
+      ${k === 3 ? `diffuseColor.rgb *= 0.78 + 0.34 * hwN(vec2(vObj.x * 5.0, vObj.z * 70.0 + vObj.y * 40.0)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.85, 0.82), step(0.93, hwN(vObj.xz * 24.0)) * 0.5);` : ''}
+      ${k === 0 ? `diffuseColor.rgb *= 0.92 + 0.12 * hwN(vObj.xz * 50.0);` : ''}`);
+  };
+  m.customProgramCacheKey = () => 'hwcap' + k;
+  return m;
+}
 
 // ── clipped copies (chop, dice, joint) ───────────────────────────────────────
 // A piece holds its own clipping planes in local space; world copies are refreshed each frame.
@@ -338,7 +356,7 @@ function clippedCopy(model, caps) {
     const mats = [].concat(m.material).map((mt) => { const c = mt.clone(); c.clippingPlanes = world; c.clipShadows = true; return c; });
     m.material = Array.isArray(m.material) ? mats : mats[0];
     if (caps && m.userData.flesh && !m.isInstancedMesh) {
-      const cap = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: m.userData.flesh, roughness: 0.6, side: THREE.BackSide, clippingPlanes: world, emissive: m.userData.flesh, emissiveIntensity: 0.25 }));
+      const cap = new THREE.Mesh(m.geometry, capMat(m.userData.flesh, m.userData.cap || model.userData.kind, world));
       cap.position.copy(m.position); cap.rotation.copy(m.rotation); cap.scale.copy(m.scale); m.parent.add(cap);
     }
   });
@@ -380,7 +398,7 @@ export function makeSubject(st, task) {
     const dm = decalMat(tex, st, d.mode); S.extra = { tex, dm, ver: -1 };
     model.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !(m.material.transparent && m.material.opacity < 1)) { const o = new THREE.Mesh(m.geometry, dm); o.position.copy(m.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale); o.renderOrder = 3; m.parent.add(o); } });
   } else if (type === 'chop') {
-    const model = BUILD[d.ing](d.opt || {}); shadowAll(model);
+    const model = BUILD[d.ing](d.opt || {}); shadowAll(model); model.userData.kind = { chanterelle: 'fungus', porcini: 'fungus', venison: 'meat' }[d.ing] || 'plain';
     const sz = task.size * (d.ing === 'venison' ? 0.95 : 0.85);
     const frame = new THREE.Group(); root.add(frame);
     S.extra = { model, sz, frame, key: '' };
@@ -391,14 +409,14 @@ export function makeSubject(st, task) {
       const f = shadowAll(new THREE.Group().add(filletM())); f.scale.setScalar(s); f.visible = false; root.add(f);
       S.parts = [fish]; S.extra = { lift: f };
     } else if (d.mode === 'joint') {
-      const model = shadowAll(rabbitM());
+      const model = shadowAll(rabbitM()); model.userData.kind = 'meat';
       const fore = clippedCopy(model, true), hind = clippedCopy(model, true), mid = clippedCopy(model, true);
       setPlanes(fore, [[1, 0, -0.45]]); setPlanes(hind, [[-1, 0, -0.53]]); setPlanes(mid, [[-1, 0, 0.45], [1, 0, 0.53]]);
       [fore, hind, mid].forEach((p) => { p.scale.setScalar(s); root.add(p); });
       S.parts = [fore, hind, mid]; S.clipped = true;
     } else if (d.mode === 'breast') {
       const bird = shadowAll(pheasantM()); bird.scale.setScalar(s); root.add(bird);
-      const br = [0, 1].map(() => { const b = shadowAll(new THREE.Group().add(new THREE.Mesh(breastWhole(0).geometry, meatMat('#ad5044', { sheenColor: C('#ffd0c8') })))); b.scale.setScalar(s * 1.1); b.visible = false; root.add(b); return b; });
+      const br = [0, 1].map(() => { const b = shadowAll(new THREE.Group().add(new THREE.Mesh(breastWhole(0).geometry, meatMat('#a64c42', { sheenColor: C('#ffd0c8'), bumpMap: BT.grain(), bumpScale: 1 })))); b.scale.setScalar(s * 1.1); b.visible = false; root.add(b); return b; });
       S.parts = [bird]; S.extra = { br };
     } else {
       const th = shadowAll(thymeM()); th.scale.setScalar(s); root.add(th); S.parts = [th];
@@ -449,7 +467,10 @@ export function tickSubject(st, S, t) {
   if (S.type === 'rub') {
     const e = S.extra, box = task.box;
     e.dm.userData.box.set(ps.bx - box, ps.by - box, box * 2);
-    if (task.ver !== e.ver) { e.ver = task.ver; e.tex.needsUpdate = true; }
+    if (task.ver !== e.ver) { if (e.ver >= 0) e.kick = Math.min(1, (e.kick || 0) + 0.12); e.ver = task.ver; e.tex.needsUpdate = true; }
+    // each stroke gives the ingredient a little nudge, as a brush would
+    e.kick = (e.kick || 0) * 0.9; const mdl = S.root.children[0];
+    if (mdl && !task.done) { mdl.rotation.y = Math.sin(t * 38) * e.kick * 0.025; mdl.position.y = Math.abs(Math.sin(t * 38)) * e.kick * 2; }
     if (e.tex.image !== task.mask) { e.tex.image = task.mask; e.tex.needsUpdate = true; }
     e.dm.opacity = 1 - (task.fadeOut || 0);
     if (S.mode === 'scale' && task.done) S.root.children[0].rotation.z = 0;
@@ -460,27 +481,39 @@ export function tickSubject(st, S, t) {
 }
 
 function tickChop(S, task) {
-  const e = S.extra, d = task.def;
+  const e = S.extra, d = task.def, now = performance.now() / 1000;
   e.frame.rotation.y = -task.passRot;
   const xs = [-1e4].concat(task.cuts[0].map((q) => q.at).sort((a, b) => a - b), [1e4]);
   const ys = [-1e4].concat(task.cuts[1].map((q) => -q.at).sort((a, b) => a - b), [1e4]);
-  const key = xs.length + 'x' + ys.length;
+  const key = xs.length + 'x' + ys.length, lim = e.sz * 1.05;
   if (key !== e.key) {
-    e.key = key; e.frame.clear(); e.pieces = [];
+    e.key = key; e.frame.clear(); e.pieces = []; e.cutAt = now;
     for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
       const p = clippedCopy(e.model, true), inner = p.children[0];
       inner.scale.setScalar(e.sz); inner.rotation.y = -(d.rot || 0);
       const planes = [];
       if (xs[i] > -1e3) planes.push([1, 0, -xs[i]]); if (xs[i + 1] < 1e3) planes.push([-1, 0, xs[i + 1]]);
       if (ys[j] > -1e3) planes.push([0, 1, -ys[j]]); if (ys[j + 1] < 1e3) planes.push([0, -1, ys[j + 1]]);
-      setPlanes(p, planes); p.userData.ij = [i, j]; e.frame.add(p); e.pieces.push(p);
+      setPlanes(p, planes);
+      // each piece turns about its own middle, so a slice can tip over and show its cut face
+      const cx = (Math.max(xs[i], -lim) + Math.min(xs[i + 1], lim)) / 2, cz = (Math.max(ys[j], -lim) + Math.min(ys[j + 1], lim)) / 2;
+      const pv = new THREE.Group(); p.position.set(-cx, 0, -cz); pv.add(p);
+      pv.userData = { ij: [i, j], cx, cz, w: Math.min(xs[i + 1], lim) - Math.max(xs[i], -lim), seed: rnd() };
+      e.frame.add(pv); e.pieces.push(pv);
     }
     tune(e.frame);
   }
   const sp0 = (task.pass === 0 ? task.spread : 1) * 10, sp1 = (task.pass === 1 ? task.spread : 0) * 10;
-  for (const p of e.pieces) { const [i, j] = p.userData.ij; p.position.set((i - (xs.length - 2) / 2) * sp0, 0, (j - (ys.length - 2) / 2) * sp1); }
+  const since = now - (e.cutAt || 0), hop = Math.exp(-since * 7) * Math.sin(since * 22);
+  const n0 = xs.length - 1, settle = clamp(task.spread || 0), thin = !d.dice;
+  for (const pv of e.pieces) {
+    const { ij: [i, j], cx, cz, w, seed } = pv.userData;
+    pv.position.set(cx + (i - (n0 - 1) / 2) * sp0, Math.max(0, hop) * 3, cz + (j - (ys.length - 2) / 2) * sp1);
+    // thin slices lean on their neighbours once the cuts spread; dice just shuffle a little
+    const lean = thin && (e.model.userData.kind === 'fungus' || d.ing === 'carrot') && n0 > 2 && i > 0 && i < n0 - 1 && w < e.sz * 0.45 ? (i % 2 ? 1 : -1) * 0.2 * settle : 0;
+    pv.rotation.set(0, (seed - 0.5) * 0.12 * settle * (d.dice ? 1 : 0.4), lean + hop * 0.03);
+  }
 }
-
 function tickTrace(S, task, t) {
   const d = task.def, s = task.size, mo = task.morph || 0, sep = task.sep;
   const showMain = 1 - mo;
@@ -497,9 +530,13 @@ function tickTrace(S, task, t) {
     const L = S.parts[0].userData.leaves, total = task.paths[0].length, cut = 0.98 - (task.p / Math.max(1, total - 1)) * 1.9, o = new THREE.Object3D(), pt = new THREE.Vector3();
     L.xs.forEach((e, i) => {
       const gone = e.x > cut;
+      if (gone && e.at == null) e.at = t; else if (!gone) e.at = null;
       if (e.twig) pt.copy(e.twig); else { L.curve.getPointAt(clamp((0.98 - e.x) / 1.93), pt); pt.z += e.side * 0.035; }
-      o.position.set(pt.x, pt.y + e.lift, pt.z); o.rotation.set(0, e.yaw, 0);
-      const k = gone ? 0.0001 : e.s; o.scale.set(0.042 * k, 0.03 * k, 0.042 * k); o.updateMatrix(); L.im.setMatrixAt(i, o.matrix);
+      // stripped leaves tumble off the stem and settle on the board before fading
+      const f = e.at == null ? 0 : Math.min(1.6, t - e.at), out = 1 - Math.exp(-f * 4), sd = e.side || (i % 2 ? 1 : -1);
+      o.position.set(pt.x - out * 0.08, Math.max(0.006, pt.y + e.lift + Math.sin(Math.min(1, f * 2) * Math.PI) * 0.05 - out * 0.03), pt.z + sd * out * (0.14 + (i % 5) * 0.03));
+      o.rotation.set(out * 1.2 * sd, e.yaw + out * 2, 0);
+      const k = f > 1.1 ? e.s * Math.max(0.0001, 1 - (f - 1.1) * 2) : e.s; o.scale.set(0.042 * k, 0.03 * k, 0.042 * k); o.updateMatrix(); L.im.setMatrixAt(i, o.matrix);
     });
     L.im.instanceMatrix.needsUpdate = true;
   }
