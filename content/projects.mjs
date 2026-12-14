@@ -733,9 +733,9 @@ export const projects = [
     company: 'Personal project',
     play: '/play/hearthwild/',
     glance: [{ n: '5', l: 'dishes, dawn to dusk' }, { n: '3', l: 'stages: forage, prepare, cook' }, { n: '6', l: 'kinds of prep: brush, chop, fillet, peel, grind, roll' }],
-    // Key art composed from in-game captures (dawn meadow + plated dishes), Dec 2026.
+    // Painted key art (generated in Canva, title set in the game's Fraunces), Dec 2026.
     // Own file name so the game-capture workflow (which rewrites hearthwild-*.webp) keeps it.
-    shot: { base: '/assets/img/work/hearthwild-key-art', alt: 'Hearthwild key art: the title over a dawn meadow with glowing chanterelles, beside recipe cards of chanterelle toast, rabbit and thyme stew and hand pies', caption: 'Hearthwild: key art made from in-game renders, Dec 2026' },
+    shot: { base: '/assets/img/work/hearthwild-key-art', alt: 'Hearthwild key art: a thatched cottage glowing at dawn beside a wooden table of stew, chanterelles, bread, trout and blackberries', caption: 'Hearthwild: key art, Dec 2026' },
     number: '08',
     name: 'Hearthwild',
     category: 'Personal Project / Game Design',
@@ -774,7 +774,7 @@ export const projects = [
           'Cooking happens at a stone hearth. You work the bellows to keep the flame in a heat band, drag ingredients into the pan, stir in circles, flick to toss, baste, and pull the dish off at golden. The finished dish is then plated in real-time 3D, one piece at a time, under the light of that hour, and earns up to three stars in a recipe journal. After the fifth dish, all five come together on a candlelit table under the stars.',
         ],
         media: [
-          { src: '/assets/img/work/hearthwild/key-art.webp', alt: 'Hearthwild key art: the title over a dawn meadow, beside recipe cards of three finished dishes', caption: 'Key art: one day in the wild, five dishes by the fire', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/hearthwild/key-art.webp', alt: 'Hearthwild key art: a thatched cottage glowing at dawn beside a wooden table of stew, chanterelles, bread, trout and blackberries', caption: 'Key art: one day in the wild, five dishes by the fire', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hearthwild/forage.webp', alt: 'Hearthwild foraging in real-time 3D: chanterelles and wild garlic glowing in a birch meadow at first light', caption: 'Forage: chanterelles at first light, in real-time 3D', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hearthwild/fish.webp', alt: 'Hearthwild: the stream below the alders in 3D, with trout and sorrel to find', caption: 'The stream below the alders: brook trout and sorrel', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hearthwild/prep.webp', alt: 'Hearthwild preparation: jointing a rabbit on a wooden board by following dotted guide lines', caption: 'Prepare: jointing the rabbit at the board', width: 1440, height: 900, wide: true },
