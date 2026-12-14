@@ -461,7 +461,7 @@ function init() {
   cv3d = document.createElement('canvas'); cv3d.id = 'cv3d';
   document.body.insertBefore(cv3d, document.getElementById('cv'));
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv3d, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas: cv3d, antialias: true, powerPreference: 'high-performance' }); D.renderer = renderer;
   } catch (e) { cv3d.remove(); return false; }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;

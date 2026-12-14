@@ -67,7 +67,7 @@ function build(ps) {
   const ct = counterTex().clone(); ct.needsUpdate = true; ct.repeat.set(W / 720, H / 720);
   const counter = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, H * 3), M.phys({ map: ct, roughness: 0.55, clearcoat: 0.25 }));
   counter.rotation.x = -Math.PI / 2; counter.position.set(W / 2, -32, H / 2); counter.receiveShadow = true; scene.add(counter);
-  const board = new THREE.Mesh(roundedBox(bw, 30, bh, Math.min(24, bh * 0.08), 4), M.phys({ map: boardTex(), roughness: 0.78, clearcoat: 0 }));
+  const board = new THREE.Mesh(roundedBox(bw, 30, bh, Math.min(14, bh * 0.05), 4), M.phys({ map: boardTex(), roughness: 0.78, clearcoat: 0 }));
   // roundedBox UVs come from the box faces, which suits the top face
   board.position.set(bx, -15, by); board.castShadow = board.receiveShadow = true; scene.add(board);
   // flour dust on the board
@@ -95,8 +95,8 @@ function build(ps) {
   st.berries = instanced(new THREE.SphereGeometry(1, 12, 10), M.phys({ color: '#3e4f82', roughness: 0.55, sheen: 1, sheenColor: new THREE.Color('#9ab0d8') }), 16, () => {}); st.berries.visible = false; scene.add(st.berries);
   st.powder = new THREE.Mesh(new THREE.CircleGeometry(1, 32), M.std({ color: '#46507a', roughness: 1 })); st.powder.rotation.x = -Math.PI / 2; st.powder.visible = false; scene.add(st.powder);
   st.pin = rollingPin(); st.pin.visible = false; scene.add(st.pin);
-  st.pastry = pastryDisc(); st.pastry.visible = false; scene.add(st.pastry);
-  st.flour = new THREE.Mesh(new THREE.CircleGeometry(1, 40), M.std({ color: '#fffaf0', transparent: true, opacity: 0.5, roughness: 1 })); st.flour.rotation.x = -Math.PI / 2; st.flour.visible = false; scene.add(st.flour);
+  st.pastry = pastryDisc(); st.pastry.material = M.phys({ color: '#f4e4c6', roughness: 0.78, sheen: 0.6, sheenColor: new THREE.Color('#fffaf0'), bumpMap: T.pastry(), bumpScale: 0.6 }); st.pastry.visible = false; scene.add(st.pastry);
+  st.flour = new THREE.Mesh(new THREE.CircleGeometry(1, 40), M.std({ map: T.soft(), color: '#fffaf0', transparent: true, opacity: 0.55, roughness: 1, depthWrite: false })); st.flour.rotation.x = -Math.PI / 2; st.flour.visible = false; scene.add(st.flour);
   // a cup of tea going cold beside the board, and dust drifting in the sunbeam
   if (W >= H) {
     const cup = new THREE.Group(), cer = M.phys({ color: '#e8dccb', roughness: 0.3, clearcoat: 0.8 });
@@ -162,7 +162,7 @@ function tick(dt, time) {
   st.pin.visible = st.pastry.visible = st.flour.visible = !!roll;
   if (roll) {
     const p = task.p, sc = 0.85 + 0.15 * k;
-    st.flour.position.set(bx, 0.6, by); st.flour.scale.set(s * 1.3, s * 1.0, 1);
+    st.flour.position.set(bx, 0.6, by); st.flour.scale.set(s * 1.5, s * 1.2, 1);
     st.pastry.position.set(bx, 2, by); const rp = s * (0.55 + p * 0.65) * sc, th = s * 0.09 * (1 - p * 0.65); st.pastry.scale.set(rp / 0.28, th / 0.025, rp / 0.28 * 0.92);
     const yy = G.pointer.down ? task.py : by + Math.sin(time * 2) * 8 - s * 0.6;
     st.pin.position.set(bx, s * 0.1 + 6, yy); st.pin.scale.setScalar(s * 1.25);

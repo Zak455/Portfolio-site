@@ -360,14 +360,16 @@ function clippedCopy(model, caps) {
       cap.position.copy(m.position); cap.rotation.copy(m.rotation); cap.scale.copy(m.scale); m.parent.add(cap);
     }
   });
-  piece.add(copy); piece.userData = { local, world };
+  piece.add(copy); piece.userData = { local, world }; setPlanes(piece, []);
   return piece;
 }
+// Every clipped material always carries the same number of planes (spares keep everything), so
+// three.js compiles the clipping shaders once when the task starts instead of on the first cuts.
+const MAXP = 4, KEEP = [0, 0, 1e7];
 function setPlanes(piece, list) { // list of [nx, nz, c] in piece-local x/z: keep nx*x + nz*z + c >= 0
   const u = piece.userData;
-  while (u.local.length < list.length) { u.local.push(new THREE.Plane()); u.world.push(new THREE.Plane()); }
-  u.local.length = u.world.length = list.length;
-  list.forEach(([nx, nz, c], i) => u.local[i].set(new THREE.Vector3(nx, 0, nz), c));
+  while (u.local.length < MAXP) { u.local.push(new THREE.Plane()); u.world.push(new THREE.Plane()); }
+  for (let i = 0; i < MAXP; i++) { const [nx, nz, c] = list[i] || KEEP; u.local[i].set(nx || nz ? new THREE.Vector3(nx, 0, nz) : new THREE.Vector3(0, 1, 0), c); }
 }
 function syncPlanes(piece) { piece.updateMatrixWorld(true); const u = piece.userData; u.local.forEach((pl, i) => u.world[i].copy(pl).applyMatrix4(piece.matrixWorld)); }
 

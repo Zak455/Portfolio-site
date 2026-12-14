@@ -350,6 +350,17 @@ function build(cs) {
   return st;
 }
 
+// a generous bowlful: several pieces of the prepared ingredient, sized to fill a bowl of radius 1
+function heap(id) {
+  const g = new THREE.Group(); g.userData.id = id;
+  const one = ing3d(id), sz = new THREE.Box3().setFromObject(one).getSize(new THREE.Vector3()), u = 1 / Math.max(0.02, sz.x, sz.z);
+  const spots = [[0, 0, 0.62, 0.16], [0.42, 0.1, 0.5, 0.1], [-0.38, 0.22, 0.5, 0.1], [0.12, -0.44, 0.5, 0.1], [-0.2, -0.36, 0.46, 0.12], [0.34, 0.4, 0.44, 0.08], [-0.1, 0.46, 0.44, 0.1]];
+  spots.forEach(([x, z, k, y], i) => {
+    const o = i ? ing3d(id) : one; o.scale.setScalar(u * k * 1.1); o.position.set(x * 0.85, 0.12 + y, z * 0.85); o.rotation.set((i % 3 - 1) * 0.25, i * 1.7, (i % 2 - 0.5) * 0.3); g.add(o);
+  });
+  return shadowed(g);
+}
+
 function placeVessel(st) {
   const cs = st.cs, vr = cs.vr, V = cs.r.vessel;
   const base = V === 'pot' ? cs.vy + vr * 0.8 : cs.vy + vr * 0.08;
@@ -434,9 +445,9 @@ function tick(dt, time) {
     const z = Math.max(hw * 0.25, Math.min(hw * 0.6, floorZ(st.cam, tr.y + tr.s * 0.5, cs.fy))), q = unproject(st.cam, tr.x, tr.y + tr.s * 0.4, z);
     st.trayBowl.position.copy(q.p); st.trayBowl.scale.setScalar(tr.s * 1.25 * q.s);
     st.trayGlow.position.copy(q.p); st.trayGlow.scale.setScalar(tr.s * 4.5 * q.s); st.trayGlow.material.opacity = 0.18 + 0.08 * Math.sin(time * 3);
-    if (!st.trayIng || st.trayIng.userData.id !== step.def.ing) { if (st.trayIng) scene().remove(st.trayIng); st.trayIng = ing3d(step.def.ing); scene().add(st.trayIng); }
+    if (!st.trayIng || st.trayIng.userData.id !== step.def.ing) { if (st.trayIng) scene().remove(st.trayIng); st.trayIng = heap(step.def.ing); scene().add(st.trayIng); }
     const ip = tr.drag ? unproject(st.cam, tr.dx, tr.dy, 0) : { p: q.p.clone().add(new THREE.Vector3(0, tr.s * 0.15 * q.s + Math.sin(time * 2.5) * 3, 0)), s: q.s };
-    st.trayIng.visible = true; st.trayIng.position.copy(ip.p); st.trayIng.scale.setScalar(tr.s * 2.1 * ip.s * (tr.drag ? 1.15 : 1)); st.trayIng.rotation.set(0.5, time * 0.6, 0);
+    st.trayIng.visible = true; st.trayIng.position.copy(ip.p); st.trayIng.scale.setScalar(tr.s * 1.25 * ip.s * (tr.drag ? 1.1 : 1)); st.trayIng.rotation.set(0.35, time * 0.3, 0);
   } else if (st.trayIng) st.trayIng.visible = false;
   const sp = cs.spoon && (T2 === 'stir' || T2 === 'simmer' || T2 === 'baste') ? cs.spoon : null;
   st.spoon.visible = !!sp;
