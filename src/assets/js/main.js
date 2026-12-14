@@ -402,7 +402,8 @@
       if (src) {
         var v = document.createElement('video');
         v.src = src; v.controls = true; v.autoplay = true; v.playsInline = true;
-        var poster = o.querySelector('video'); if (poster) v.poster = poster.getAttribute('poster');
+        var poster = o.getAttribute('data-mo-poster') || (o.querySelector('video') && o.querySelector('video').getAttribute('poster'));
+        if (poster) v.poster = poster;
         stage.appendChild(v); nav.hidden = true;
       } else {
         var files = o.getAttribute('data-mo-gallery').split(',');

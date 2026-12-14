@@ -54,6 +54,38 @@ function areas(extra) {
 </section>`;
 }
 
+/* ── Showreel ─────────────────────────────────────────────────────────────── */
+// The 2026 reel (made in video-workflow/videos/fuzail-portfolio-reel). A light silent loop plays in the
+// phone while it is on screen (motion on only); a click opens the full 1080p cut with sound in the motion dialog.
+const REEL = '/assets/video/reel/showreel-2026';
+const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>';
+function showreel() {
+  const open = `data-mo-open="${REEL}-1080.mp4" data-mo-poster="${REEL}-frame0.webp" data-mo-title="Showreel 2026" data-mo-client="Fuzail Khan · 0:36 · sound on"`;
+  return `<section class="section section--dark reel" id="showreel" aria-labelledby="reel-title">
+  <div class="reel-dots" aria-hidden="true"></div>
+  <div class="wrap reel-grid">
+    <div class="reel-copy" data-fade>
+      <p class="eyebrow eyebrow--dark">Showreel 2026</p>
+      <h2 class="sec-title reel-title" id="reel-title">36 seconds of <span class="reel-accent">what I make<span class="reel-dot" aria-hidden="true"></span></span></h2>
+      <p class="sec-intro">Logos and brand identities, product UI, websites and the browser games I designed and built, cut to one beat.</p>
+      <ul class="reel-tags" role="list"><li>Logo &amp; brand</li><li>UI/UX</li><li>Web</li><li>Games</li></ul>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" ${open} data-magnetic><span class="reel-btn-icon">${playIcon}</span>Watch with sound</button>
+      </div>
+      <p class="reel-meta">0:36 · Vertical 9:16 · Best with sound</p>
+    </div>
+    <div class="reel-stage" data-fade>
+      <button class="reel-phone" type="button" ${open} data-cursor="Play" aria-label="Play the 2026 showreel with sound">
+        <span class="reel-screen">
+          <video muted loop playsinline preload="none" poster="${REEL}-poster.webp" data-mo-loop data-src="${REEL}-preview.mp4" aria-hidden="true"></video>
+        </span>
+        <span class="reel-play" aria-hidden="true"><span class="reel-play-btn">${playIcon}</span>Play with sound</span>
+      </button>
+    </div>
+  </div>
+</section>`;
+}
+
 /* ── Work ─────────────────────────────────────────────────────────────────── */
 // The first 4 enterprise/product projects get the big stacking cards; the remaining
 // product work sits in a compact grid; playable code builds get their own Design Engineering showcase.
@@ -269,6 +301,7 @@ export function homePage({ site, projects, additionalWork, about, experience, ed
   return [
     hero(site, about),
     areas(additionalWork),
+    showreel(),
     work(projects, additionalWork),
     motionGroups.length ? motionTeaser(motionGroups, motionIntro) : '',
     aboutSection(site, about),
