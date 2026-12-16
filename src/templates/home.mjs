@@ -222,7 +222,7 @@ function servicesSection(services, capabilities = [], tools = []) {
   const ai = capabilities.find((c) => /AI/.test(c.title));
   return `<section class="section section--dark" id="services" aria-labelledby="services-title" data-section="services">
   <div class="wrap">
-    ${head({ eyebrow: 'What I bring', title: 'How I help a product team.', intro: 'Three things I do end to end, plus the tools and AI workflow behind them.', id: 'services-title', dark: true })}
+    ${head({ eyebrow: 'What I bring', title: 'How I help a product team.', intro: 'What your team gets: fewer wrong turns, faster builds, and ideas people can try before they are built.', id: 'services-title', dark: true })}
     <ol class="card-grid card-grid--3" role="list">${services
       .map((s, i) => `<li class="card card--dark" data-fade data-glow>
         <div class="card-top"><span class="card-num">${esc(s.n)}</span><span class="mg" data-mg>${serviceIcon(i)}</span></div>
