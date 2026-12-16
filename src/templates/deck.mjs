@@ -583,16 +583,17 @@ const SLIDES = [
     notes: [
       'Bring it all home cleanly in 45 seconds before opening Q&A.',
       'Reinforce the 4 pillars you bring to a high-performing product team so the interviewer leaves with a crystal-clear mental headline of you.',
+      'For each card, lead with what their team gets, then the proof: "your engineers stop rebuilding the same component" before "7 modules unified".',
     ],
     html: () => `
       <div class="sl-pad">
         <p class="sl-eyebrow">Summary · What I Bring to Your Product Team</p>
         <h2 class="sl-h2">Research-backed product thinking, design systems &amp; code execution.</h2>
         <div class="sl-grid-2">
-          <div class="sl-card"><span class="sl-num">01 · Enterprise SaaS Depth</span><h3>Taming multi-module complexity</h3><p>Audit legacy workflows, benchmark category leaders, weigh tradeoffs openly, and ship clean high-density portals.</p></div>
-          <div class="sl-card"><span class="sl-num">02 · Design Systems &amp; QA Velocity</span><h3>Built to accelerate engineering</h3><p>Exhaustive component matrices, explicit Lottie handoff specs, and QA-embedded iteration that removes months of rework.</p></div>
-          <div class="sl-card"><span class="sl-num">03 · Motion &amp; Narrative Craft</span><h3>Making complex tech intuitive</h3><p>${mStat(1)} videos and ${mStat(2)} campaign creatives for Spintly &amp; OptiSpaces.ai since 2023, plus micro-interactions and interactive product storytelling.</p></div>
-          <div class="sl-card"><span class="sl-num">04 · Design Engineering &amp; AI</span><h3>Prototyping beyond static frames</h3><p>Engineering degree + live HTML/CSS/JS, React, Three.js, and AI-assisted rapid prototyping to validate feel before build.</p></div>
+          <div class="sl-card"><span class="sl-num">01 · Enterprise SaaS Depth</span><h3>Taming multi-module complexity</h3><p>Your team stops building on guesses: I audit legacy workflows and benchmark category leaders before a screen is drawn, so engineering time goes into the right problem.</p></div>
+          <div class="sl-card"><span class="sl-num">02 · Design Systems &amp; QA Velocity</span><h3>Built to accelerate engineering</h3><p>Developers stop rebuilding the same component five ways: one system brought 7 modules together, and QA-embedded iteration with drop-in Lottie specs took months off delivery.</p></div>
+          <div class="sl-card"><span class="sl-num">03 · Motion &amp; Narrative Craft</span><h3>Making complex tech intuitive</h3><p>Buyers grasp complex access tech at a glance: ${mStat(1)} videos and ${mStat(2)} campaign creatives for Spintly &amp; OptiSpaces.ai since 2023, plus micro-interactions users feel.</p></div>
+          <div class="sl-card"><span class="sl-num">04 · Design Engineering &amp; AI</span><h3>Prototyping beyond static frames</h3><p>Stakeholders click the idea before production code exists: React, Three.js and AI-assisted prototypes prove the feel early, so engineering commits to what already works.</p></div>
         </div>
       </div>`,
   },

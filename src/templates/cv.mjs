@@ -179,7 +179,7 @@ export function cvPage({ site, about, experience, education, publications, certi
       <main>
         <section>
           <h2>Profile</h2>
-          <p class="summary">Senior Product &amp; UI/UX Designer with an engineering background who turns complex enterprise systems into clear, responsive products. I own the path from <b>UX research and information architecture</b> to <b>scalable UI systems, motion and interactive browser prototypes</b>, working side by side with product, development and R&amp;D teams from concept to production.</p>
+          <p class="summary">Senior Product &amp; UI/UX Designer with an engineering background who turns complex enterprise systems into clear, responsive products. I own the path from <b>UX research and information architecture</b> to <b>scalable UI systems, motion and interactive browser prototypes</b>, working side by side with product, development and R&amp;D teams so they build the right thing first, ship faster on one design system and try ideas before engineering commits.</p>
         </section>
 
         <section>

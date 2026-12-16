@@ -78,7 +78,7 @@ export function cvAtsPage({ site, experience, education, publications, certifica
 
     <section>
       <h2>Summary</h2>
-      <p>Senior Product &amp; UI/UX Designer with 3+ years designing enterprise B2B SaaS, mobile applications (100K+ downloads), and hardware-connected digital experiences, backed by 6+ years in visual design and an Electronics &amp; Communication Engineering degree. Owns end-to-end product design from UX research, competitor benchmarking, and information architecture to scalable design systems, motion design, and interactive browser prototypes in HTML, CSS, JavaScript, React, and Three.js.</p>
+      <p>Senior Product &amp; UI/UX Designer with 3+ years designing enterprise B2B SaaS, mobile applications (100K+ downloads), and hardware-connected digital experiences, backed by 6+ years in visual design and an Electronics &amp; Communication Engineering degree. Owns end-to-end product design from UX research, competitor benchmarking, and information architecture to scalable design systems, motion design, and interactive browser prototypes in HTML, CSS, JavaScript, React, and Three.js. Helps product teams stop building on guesses, ship features faster on a shared design system, and test ideas with working prototypes before engineering commits.</p>
     </section>
 
     <section>
