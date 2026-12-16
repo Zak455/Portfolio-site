@@ -246,7 +246,7 @@ export function ctaBand(site, { eyebrow, title, text, tone = 'light', inline = f
         ${text ? `<p class="cta-text">${esc(text)}</p>` : ''}
       </div>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="${mail}" data-magnetic>${c.email ? 'Email me' : 'Message me'} ${arrow}</a>
+        <a class="btn btn-primary" href="${mail}" data-magnetic>${c.email ? 'Email me about a role' : 'Message me about a role'} ${arrow}</a>
         ${c.cv ? `<a class="btn btn-secondary" href="${esc(c.cv)}">View CV</a>` : ''}
         ${c.linkedin ? `<a class="cta-icon" href="${esc(c.linkedin)}" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5.2" r="2.2"/><rect x="3.1" y="9.2" width="3.8" height="11.8"/><path d="M9.3 9.2H13v1.6h.1c.5-1 1.8-1.9 3.6-1.9 3.3 0 4.5 2.1 4.5 5.2V21h-3.8v-5.7c0-1.6-.5-2.8-2.1-2.8-1.5 0-2.2 1.1-2.2 2.7V21H9.3V9.2z"/></svg></a>` : ''}
       </div>

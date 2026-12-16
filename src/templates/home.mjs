@@ -24,7 +24,7 @@ function hero(site, about) {
       <p class="hero-lead">I’m ${esc(site.name)}, ${esc(site.title)} at Spintly. I design enterprise SaaS and mobile products end to end: from UX research and systems to motion and working code prototypes.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="#work" data-magnetic>View my work ${arrowRight}</a>
-        <a class="btn btn-secondary" href="${mail(site)}">Get in touch</a>
+        <a class="btn btn-secondary" href="${mail(site)}">Email me about a role</a>
         ${site.contact.cv ? `<a class="btn btn-secondary" href="${esc(site.contact.cv)}">View CV</a>` : ''}
       </div>
       <dl class="hero-facts">

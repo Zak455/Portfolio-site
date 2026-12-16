@@ -27,7 +27,7 @@ export function nav(site, { home = true } = {}) {
     </a>
     <nav class="nav-menu" id="menu" aria-label="Primary" data-menu>
       <ul class="nav-list" role="list">${links}</ul>
-      <a class="btn btn-dark btn-sm nav-cta" href="#contact" data-magnetic>Get in touch</a>
+      <a class="btn btn-dark btn-sm nav-cta" href="#contact" data-magnetic>Discuss a role</a>
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
       <span class="sr-only" data-menu-label>Open menu</span><span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i></span>
@@ -48,7 +48,7 @@ export function footer(site) {
       <h2 class="foot-title" id="contact-title">Let’s make something <span class="accent">real.</span></h2>
       <p class="foot-lead">Have a product, a problem or a role in mind? Good work starts with a conversation.</p>
       <div class="btn-row">
-        <a class="btn btn-primary btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Send an email' : 'Message on LinkedIn'} ${arrow}</a>
+        <a class="btn btn-primary btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Tell me about your role or project' : 'Message me on LinkedIn'} ${arrow}</a>
         ${c.email ? `<button class="btn btn-ghost-dark" type="button" data-copy="${esc(c.email)}"><span data-copy-label>Copy email</span></button>` : ''}
       </div>
     </div>
