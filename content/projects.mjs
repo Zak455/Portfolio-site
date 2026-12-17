@@ -662,9 +662,9 @@ export const projects = [
     company: 'Personal project',
     play: '/play/hollowmere/',
     glance: [{ n: '4', l: 'suspects to interrogate' }, { n: '8', l: 'crime scene hotspots' }, { n: '3', l: 'investigation spaces: scene, lab, séance room' }],
-    // Painted key art (generated in Canva, title set in IM Fell English), Dec 2026.
+    // Cover built from the game's own crime-scene set, title in IM Fell English (Dec 2026).
     // Own file name so the game-capture workflow (which rewrites hollowmere-*.webp) keeps it.
-    shot: { base: '/assets/img/work/hollowmere-key-art', alt: 'Hollowmere key art: a detective holds up a lantern on a frozen lake as a veiled ghost rises from a ring of candles, a manor behind', caption: 'Hollowmere: key art, Dec 2026' },
+    shot: { base: '/assets/img/work/hollowmere-key-art', alt: 'Hollowmere cover: the locked study from the game pinned as Exhibit A, with the title set like a case file', caption: 'Hollowmere: cover, Dec 2026' },
     number: '07',
     name: 'Hollowmere',
     category: 'Personal Project / Game Design',
@@ -710,7 +710,7 @@ export const projects = [
           'Sanity ties it together. As it drops, the vignette closes in, the heartbeat speeds up, and below 40% the interface itself starts to hallucinate. At zero you black out. A correct accusation shows the full timeline, the red herrings and a rank from S to C.',
         ],
         media: [
-          { src: '/assets/img/work/hollowmere/key-art.webp', alt: 'Hollowmere key art: a detective holds up a lantern on a frozen lake as a veiled ghost rises from a ring of candles, a manor behind', caption: 'Key art: walk the scene, question the dead', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/hollowmere/key-art.webp', alt: 'Hollowmere cover: the locked study from the game pinned as Exhibit A, with the title set like a case file', caption: 'Cover: walk the scene, question the dead', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hollowmere/crime-scene.webp', alt: 'Hollowmere crime scene: the study lit by the torch around the salt circle, with glowing hotspots and the Occult Case Log', caption: 'Cursed crime scene: sweep the torch to find eight hotspots', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hollowmere/seance-room.webp', alt: 'Hollowmere séance room: Cordelia Marsh answers a question, beside her composure meter, motive and alibi', caption: 'Séance room: question suspects, then present evidence', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hollowmere/lab.webp', alt: 'Hollowmere paranormal lab: a UV blacklight sweep of the shattered mirror reveals glowing runes and a lab result', caption: 'Paranormal lab: a UV sweep turns a clue into a lab result', width: 1440, height: 900, wide: true },
@@ -735,9 +735,9 @@ export const projects = [
     company: 'Personal project',
     play: '/play/hearthwild/',
     glance: [{ n: '5', l: 'dishes, dawn to dusk' }, { n: '3', l: 'stages: forage, prepare, cook' }, { n: '6', l: 'kinds of prep: brush, chop, fillet, peel, grind, roll' }],
-    // Painted key art (generated in Canva, title set in the game's Fraunces), Dec 2026.
+    // Cover built from real in-game frames, title in the game's Fraunces (Dec 2026).
     // Own file name so the game-capture workflow (which rewrites hearthwild-*.webp) keeps it.
-    shot: { base: '/assets/img/work/hearthwild-key-art', alt: 'Hearthwild key art: a thatched cottage glowing at dawn beside a wooden table of stew, chanterelles, bread, trout and blackberries', caption: 'Hearthwild: key art, Dec 2026' },
+    shot: { base: '/assets/img/work/hearthwild-key-art', alt: 'Hearthwild cover: the cottage at dawn from the game’s title screen, with in-game forage, cook and plate scenes', caption: 'Hearthwild: cover, Dec 2026' },
     number: '08',
     name: 'Hearthwild',
     category: 'Personal Project / Game Design',
@@ -776,7 +776,7 @@ export const projects = [
           'Cooking happens at a stone hearth. You work the bellows to keep the flame in a heat band, drag ingredients into the pan, stir in circles, flick to toss, baste, and pull the dish off at golden. The finished dish is then plated in real-time 3D, one piece at a time, under the light of that hour, and earns up to three stars in a recipe journal. After the fifth dish, all five come together on a candlelit table under the stars.',
         ],
         media: [
-          { src: '/assets/img/work/hearthwild/key-art.webp', alt: 'Hearthwild key art: a thatched cottage glowing at dawn beside a wooden table of stew, chanterelles, bread, trout and blackberries', caption: 'Key art: one day in the wild, five dishes by the fire', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/hearthwild/key-art.webp', alt: 'Hearthwild cover: the cottage at dawn from the game’s title screen, with in-game forage, cook and plate scenes', caption: 'Cover: one day in the wild, five dishes by the fire', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hearthwild/forage.webp', alt: 'Hearthwild foraging in real-time 3D: chanterelles and wild garlic glowing in a birch meadow at first light', caption: 'Forage: chanterelles at first light, in real-time 3D', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hearthwild/fish.webp', alt: 'Hearthwild: the stream below the alders in 3D, with trout and sorrel to find', caption: 'The stream below the alders: brook trout and sorrel', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/hearthwild/prep.webp', alt: 'Hearthwild preparation: jointing a rabbit on a wooden board by following dotted guide lines', caption: 'Prepare: jointing the rabbit at the board', width: 1440, height: 900, wide: true },
@@ -802,9 +802,9 @@ export const projects = [
     company: 'Personal project',
     play: '/play/aetherbound/',
     glance: [{ n: '6', l: 'playable chapters (ages 6 to 24)' }, { n: '9', l: 'skills that level only by use' }, { n: '3', l: 'endings driven by Directives and Science' }],
-    // Key art generated with Antigravity (Dec 2026). Kept under its own file name so the
+    // Cover built from a real in-game frame (Dec 2026). Kept under its own file name so the
     // game-capture workflow (which rewrites /assets/img/work/aetherbound-*.webp) never overwrites it.
-    shot: { base: '/assets/img/work/aetherbound-key-art', alt: 'Aetherbound key art: Kayden on a bridge casting blue magic toward a black obelisk above Thornwick village at dusk', caption: 'Aetherbound: key art, Dec 2026' },
+    shot: { base: '/assets/img/work/aetherbound-key-art', alt: 'Aetherbound cover: Thornwick village from the game, with the title, the premise and 6 chapters, 9 skills, 3 endings', caption: 'Aetherbound: cover, Dec 2026' },
     number: '09',
     name: 'Aetherbound',
     category: 'Personal Project / Game Design',
