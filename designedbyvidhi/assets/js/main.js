@@ -328,7 +328,7 @@
       var cat = f.dataset.filter, k = 0;
       filters.forEach(function (o) { var on = o === f; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', String(on)); });
       items.forEach(function (li) {
-        var show = cat === 'all' || li.dataset.cat === cat;
+        var show = cat === 'all' || (' ' + li.dataset.cat + ' ').indexOf(' ' + cat + ' ') > -1;
         li.classList.toggle('is-hidden', !show);
         li.classList.remove('pop');
         if (show) { li.style.setProperty('--k', k++); void li.offsetWidth; li.classList.add('pop'); }
