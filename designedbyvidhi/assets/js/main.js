@@ -137,13 +137,14 @@
     })();
     var labelFor = function (el) {
       if (el.closest('.sticker')) return 'drag me';
+      if (el.closest('[data-open]')) return 'zoom';
       if (el.closest('.project-cover')) return 'ooh';
       if (el.closest('.chip-x')) return 'throw!';
       if (el.closest('.copy-email')) return 'copy';
       return '';
     };
     document.addEventListener('pointerover', function (e) {
-      var t = e.target.closest('a, button, .sticker, .project-cover, .chip-x');
+      var t = e.target.closest('a, button, .sticker, .project-cover, .chip-x, [data-open]');
       cursor.classList.toggle('is-big', !!t);
       label.textContent = t ? (labelFor(t) || (t.tagName === 'A' ? 'go' : 'click')) : '';
     });
@@ -305,4 +306,76 @@
       if (on) startPit();
     });
   }
+})();
+
+/* Poster wall: filters + lightbox (works for wall cards and project covers). */
+(function () {
+  var root = document.documentElement;
+  var wall = document.querySelector('.wall-grid');
+  var box = document.querySelector('.lightbox');
+  if (!wall || !box) return;
+  var items = Array.prototype.slice.call(wall.querySelectorAll('.wall-item'));
+  var posters = items.map(function (li) {
+    var b = li.querySelector('button'), img = b.querySelector('img'), cap = b.querySelector('.wall-cap');
+    return { id: b.dataset.open, src: '/assets/img/work/' + b.dataset.open + '.webp', alt: img.alt,
+      title: cap.querySelector('b').textContent, sub: cap.lastChild.textContent, li: li };
+  });
+
+  // Filters
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.wf'));
+  filters.forEach(function (f) {
+    f.addEventListener('click', function () {
+      var cat = f.dataset.filter, k = 0;
+      filters.forEach(function (o) { var on = o === f; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', String(on)); });
+      items.forEach(function (li) {
+        var show = cat === 'all' || li.dataset.cat === cat;
+        li.classList.toggle('is-hidden', !show);
+        li.classList.remove('pop');
+        if (show) { li.style.setProperty('--k', k++); void li.offsetWidth; li.classList.add('pop'); }
+      });
+    });
+  });
+
+  // Lightbox
+  var img = box.querySelector('.lb-img'), cap = box.querySelector('.lb-cap'), cur = 0;
+  function visible() { return posters.filter(function (p) { return !p.li.classList.contains('is-hidden'); }); }
+  function show(p) {
+    img.src = p.src; img.alt = p.alt;
+    cap.innerHTML = '';
+    var t = document.createElement('span'); t.textContent = p.title;
+    cap.appendChild(t); cap.appendChild(document.createTextNode(p.sub));
+    if (root.classList.contains('motion')) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
+  }
+  function open(id) {
+    var i = posters.findIndex(function (p) { return p.id === id; });
+    if (i < 0) return;
+    cur = i; show(posters[i]);
+    if (typeof box.showModal === 'function') box.showModal(); else box.setAttribute('open', '');
+  }
+  function step(d) {
+    var list = visible(); if (!list.length) list = posters;
+    var at = list.indexOf(posters[cur]); if (at < 0) at = 0;
+    var next = list[(at + d + list.length) % list.length];
+    cur = posters.indexOf(next); show(next);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]');
+    if (b) { e.preventDefault(); open(b.dataset.open); }
+  });
+  box.querySelector('.lb-prev').addEventListener('click', function () { step(-1); });
+  box.querySelector('.lb-next').addEventListener('click', function () { step(1); });
+  box.querySelector('.lb-close').addEventListener('click', function () { box.close(); });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+  });
+  // Swipe on touch screens
+  var sx = null;
+  box.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+  box.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+  });
 })();
