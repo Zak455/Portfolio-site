@@ -14,6 +14,18 @@
   function applyMotion() { root.classList.toggle('motion', motionOn()); }
   applyMotion();
 
+  /* ── Phone menu ─────────────────────────────────────────────── */
+  var menu = $('#menu'), menuBtn = $('.nav-toggle');
+  if (menu && menuBtn) {
+    var setMenu = function (open) { menu.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', String(open)); };
+    menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.nav')) setMenu(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
+    });
+  }
+
   /* ── Split letters (hero name + contact title) ─────────────── */
   var letterIndex = 0;
   $$('[data-letters]').forEach(function (el) {
@@ -113,7 +125,7 @@
     var label = $('.cursor-label');
     var cx = -100, cy = -100, tx = -100, ty = -100, lastSpark = 0;
     var sparks = ['✦', '✺', '●', '★', '♥'];
-    var colors = ['#DB1E6C', '#FFC93C', '#2FA866', '#7BC4FF', '#FFA8CB'];
+    var colors = ['#C9155F', '#FFC93C', '#2FA866', '#7BC4FF', '#FFA8CB'];
     window.addEventListener('pointermove', function (e) {
       tx = e.clientX; ty = e.clientY;
       var now = performance.now();
@@ -265,7 +277,7 @@
     if (!ctx || !root.classList.contains('motion')) return;
     var r = canvas.getBoundingClientRect();
     canvas.width = r.width * devicePixelRatio; canvas.height = r.height * devicePixelRatio;
-    var cols = ['#DB1E6C', '#FFC93C', '#2FA866', '#7BC4FF', '#FFA8CB', '#FFF1F5'];
+    var cols = ['#C9155F', '#FFC93C', '#2FA866', '#7BC4FF', '#FFA8CB', '#FFF1F5'];
     for (var i = 0; i < 140; i++) {
       bits.push({ x: (x - r.left) * devicePixelRatio, y: (y - r.top) * devicePixelRatio, vx: (Math.random() - .5) * 22, vy: -Math.random() * 22 - 6, s: (Math.random() * 8 + 6) * devicePixelRatio, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 0, circle: Math.random() < .35 });
     }
