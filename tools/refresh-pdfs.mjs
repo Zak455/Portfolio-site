@@ -1,6 +1,7 @@
 // Reprints the downloadable PDFs from their pages, so they always match the site:
 //   /cv/      → src/assets/cv/Fuzail-Khan-CV.pdf             (must stay 1 page)
 //   /cv/ats/  → src/assets/cv/Fuzail-Khan-CV-ATS.pdf         (must stay 1 page)
+//   /cv/motion/ → src/assets/cv/Fuzail-Khan-CV-Visual-Motion.pdf (must stay 1 page)
 //   /deck/    → src/assets/cv/Fuzail-Khan-Portfolio-Deck.pdf (one page per slide)
 // A PDF whose page count comes out wrong is NOT replaced; the old one stays and a
 // warning is printed (and shown on the GitHub Actions run).
@@ -24,6 +25,7 @@ const slides = () => (readFileSync(path.join(root, 'dist', 'deck', 'index.html')
 const JOBS = [
   { url: '/cv/', file: 'Fuzail-Khan-CV.pdf', expect: () => 1 },
   { url: '/cv/ats/', file: 'Fuzail-Khan-CV-ATS.pdf', expect: () => 1 },
+  { url: '/cv/motion/', file: 'Fuzail-Khan-CV-Visual-Motion.pdf', expect: () => 1 },
   { url: '/deck/', file: 'Fuzail-Khan-Portfolio-Deck.pdf', expect: slides },
 ];
 

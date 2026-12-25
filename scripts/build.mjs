@@ -76,7 +76,8 @@ for (const [i, project] of projects.entries()) {
 
 // Standalone CV pages (visual + ATS-safe single-column; PDFs are printed from them).
 await write('/cv/', cvPage({ site, about, experience, education, publications, certifications, capabilities, tools, projects, coreExpertise: additionalWork.coreExpertise }));
-await write('/cv/ats/', cvAtsPage({ site, experience, education, publications, certifications, capabilities, tools, coreExpertise: additionalWork.coreExpertise }));
+await write('/cv/ats/', cvAtsPage({ site, experience, education, publications, certifications, capabilities }));
+await write('/cv/motion/', cvAtsPage({ site, experience, education, publications, certifications, capabilities, version: 'motion' }));
 
 // Unlisted 45-minute Portfolio Interview Deck + Prep Kit (excluded from sitemap.xml).
 await write('/deck/', deckPage({ site }));
