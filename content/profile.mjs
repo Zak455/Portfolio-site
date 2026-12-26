@@ -3,6 +3,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const about = {
+  // The big statement on the home page.
+  statement: 'I started in 2020 with logos and posters on Fiverr. Today I design the software people use to get into their offices, and I build my prototypes in code.',
   lead: "I'm a multidisciplinary designer working where product, experience, visual communication and technology meet.",
   body: [
     'I specialise in UX research and competitor analysis for enterprise SaaS, translating insights from user behaviour, market trends and competitor research into intuitive UI systems and motion-driven experiences across web and mobile.',

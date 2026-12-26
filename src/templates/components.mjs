@@ -229,7 +229,7 @@ export function productShot(p, { sizes = '(min-width: 960px) 60vw, 92vw', priori
 /* ── Contact CTA band ─────────────────────────────────────────────────────────
    Dropped between sections (home: after every second one; case studies: mid-way
    and at the end) so a recruiter is never more than a scroll away from contact. */
-export function ctaBand(site, { eyebrow, title, text, tone = 'light', inline = false } = {}) {
+export function ctaBand(site, { title, text, tone = 'light', inline = false } = {}) {
   const c = site.contact;
   const mail = c.email ? `mailto:${esc(c.email)}` : esc(c.linkedin);
   return `<aside class="cta-band cta-band--${tone}${inline ? ' cta-band--inline' : ''}" aria-label="Contact Fuzail" data-fade>
@@ -240,7 +240,6 @@ export function ctaBand(site, { eyebrow, title, text, tone = 'light', inline = f
         <img class="cta-avatar" src="/assets/img/about/portrait-photo-560.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
       </div>
       <div class="cta-copy">
-        ${eyebrow ? `<p class="cta-eyebrow">${esc(eyebrow)}</p>` : ''}
         <p class="cta-title">${esc(title)}</p>
         ${text ? `<p class="cta-text">${esc(text)}</p>` : ''}
         ${site.availability?.enabled ? `<p class="cta-status"><i aria-hidden="true"></i>${esc(site.availability.label)}</p>` : ''}

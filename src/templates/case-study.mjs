@@ -51,7 +51,6 @@ function sectionBlock(s, i, p) {
       <h2 class="cs-title" id="${id}-t"><span class="sr-only">${n}. </span>${esc(s.title)}</h2>
     </div>
     <div class="cs-section-body" data-fade>
-      ${isRole ? '<p class="eyebrow">My contribution</p>' : ''}
       ${body}${list}
       ${isRole && p.teamNote ? `<p class="cs-team-note">${esc(p.teamNote)}</p>` : ''}
     </div>
@@ -71,7 +70,6 @@ export function caseStudyPage({ site, project: p, next, sectionOrder }) {
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/work/">Work</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
       <div class="cs-head-grid">
         <div class="cs-head-copy">
-          <p class="eyebrow" data-fade>${esc(p.number)} · ${esc(p.category)}</p>
           <h1 class="cs-name" data-fade>${esc(p.name)}</h1>
           <p class="cs-summary" data-fade>${esc(p.summary)}</p>
         </div>
@@ -98,16 +96,15 @@ export function caseStudyPage({ site, project: p, next, sectionOrder }) {
       </div>
     </aside>
     <div class="cs-content">
-      ${shown.map((s, i) => sectionBlock(s, i, p) + (i === 3 && shown.length > 6 ? ctaBand(site, { inline: true, eyebrow: 'Enjoying this case study?', title: 'Let’s talk about what I could design for you.', text: 'Senior UI/UX Designer, open to new roles. Email me or grab the one-page CV.' }) : '')).join('')}
-      ${ctaBand(site, { inline: true, tone: 'tint', eyebrow: 'Want the full story?', title: 'I’ll walk you through the process on a call.', text: 'Research, explorations, wireframes and the decisions behind this work: happy to share the details live.' })}
+      ${shown.map((s, i) => sectionBlock(s, i, p) + (i === 3 && shown.length > 6 ? ctaBand(site, { inline: true, title: 'Let’s talk about what I could design for you.', text: 'Senior UI/UX Designer, open to new roles. Email me or grab the one-page CV.' }) : '')).join('')}
+      ${ctaBand(site, { inline: true, tone: 'tint', title: 'I’ll walk you through the process on a call.', text: 'Research, explorations, wireframes and the decisions behind this work: happy to share the details live.' })}
     </div>
   </div>
 
   <nav class="next wrap" aria-label="Next project">
     <a class="next-card" href="/work/${esc(next.slug)}/">
       <span class="next-text">
-        <span class="eyebrow">Next project</span>
-        <span class="next-name">${esc(next.name)}</span>
+        <span class="next-name">Next: ${esc(next.name)}</span>
         <span class="next-cat">${esc(next.category)}</span>
         <span class="text-link">View case study ${arrowRight}</span>
       </span>
@@ -119,7 +116,6 @@ export function caseStudyPage({ site, project: p, next, sectionOrder }) {
 
 export function notFoundPage() {
   return `<section class="nf wrap">
-    <p class="eyebrow">404</p>
     <h1 class="nf-title">Page not found.</h1>
     <p>This page doesn’t exist, but the work does.</p>
     <div class="btn-row"><a class="btn btn-primary" href="/">Back to home ${arrowRight}</a><a class="btn btn-secondary" href="/work/">All case studies</a><a class="btn btn-secondary" href="/play/">Games</a><a class="btn btn-secondary" href="/motion/">Motion work</a></div>

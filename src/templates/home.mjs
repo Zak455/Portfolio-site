@@ -1,55 +1,20 @@
-import { esc, arrow, arrowRight, picture, productShot, ctaBand } from './components.mjs';
-import { serviceIcon } from './motion-graphics.mjs';
+import { esc, arrow, arrowRight, picture, productShot } from './components.mjs';
 import { motionTeaser } from './motion.mjs';
-
-// One section heading style everywhere: small eyebrow, clear title, optional intro.
-function head({ eyebrow, title, intro, id, dark = false, center = false }) {
-  return `<header class="sec-head${center ? ' sec-head--center' : ''}" data-fade>
-    <p class="eyebrow${dark ? ' eyebrow--dark' : ''}">${esc(eyebrow)}</p>
-    <h2 class="sec-title" id="${id}">${title}</h2>
-    ${intro ? `<p class="sec-intro">${esc(intro)}</p>` : ''}
-  </header>`;
-}
 
 const mail = (site) => (site.contact.email ? `mailto:${esc(site.contact.email)}` : '#contact');
 
-/* ── Hero ─────────────────────────────────────────────────────────────────── */
+/* ── Hero: what I do, who I am, one button ────────────────────────────────── */
 function hero(site, about) {
-  return `<section class="hero" aria-labelledby="hero-title" data-spotlight>
-  <div class="hero-dots" aria-hidden="true"></div>
-  <div class="wrap hero-grid">
-    <div class="hero-copy" data-fade>
-      ${site.availability?.enabled ? `<p class="pill"><span class="pill-dot" aria-hidden="true"></span>${esc(site.availability.label)}</p>` : ''}
-      <h1 class="hero-title" id="hero-title"><span class="line"><span>Designing</span></span> <span class="line"><span><span class="accent">beyond</span> the</span></span> <span class="line"><span>interface.</span></span></h1>
-      <p class="hero-lead">I’m ${esc(site.name)}, ${esc(site.title)} at Spintly. I design enterprise SaaS and mobile products end to end: from UX research and systems to motion and working code prototypes.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="#work" data-magnetic>View my work ${arrowRight}</a>
-        <a class="btn btn-secondary" href="${mail(site)}">Email me about a role</a>
-        ${site.contact.cv ? `<a class="btn btn-secondary" href="${esc(site.contact.cv)}">View CV</a>` : ''}
+  return `<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 class="hero-title" id="hero-title">Product designer <span class="hero-sub">for web and mobile apps</span></h1>
+      <div class="hero-foot">
+        <p class="hero-lead">I’m ${esc(site.name)}. I design Spintly’s access control software, from research to working prototypes.</p>
+        <a class="btn btn-lg btn-on-color" href="${mail(site)}">Email me about a role ${arrow}</a>
       </div>
-      <dl class="hero-facts">
-        <div><dt>Designing since</dt><dd>${esc(site.designingSince)}</dd></div>
-        <div><dt>Product design</dt><dd>${esc(site.experienceYears)}+ years</dd></div>
-        <div><dt>Location</dt><dd>${esc(site.place.short)}</dd></div>
-      </dl>
     </div>
-    <figure class="hero-photo" data-fade>
-      ${picture({ base: '/assets/img/about/portrait-photo', widths: [560, 1000], sizes: '(min-width: 960px) 34vw, 88vw', alt: about.portrait.alt, ratio: [1000, 1501], className: 'hero-img', priority: true })}
-      <figcaption class="hero-badge"><strong>${esc(site.name)}</strong><span>${esc(site.title)} · Spintly</span></figcaption>
-      <p class="hero-chip hero-chip--time" aria-label="Local time in Goa"><span class="pill-dot" aria-hidden="true"></span>Goa · <time data-clock>IST</time></p>
-      <p class="hero-chip hero-chip--tag" aria-hidden="true">UX → UI → Motion → Code</p>
-    </figure>
-  </div>
-</section>`;
-}
-
-/* ── Core expertise marquee ─────────────────────────────────────────────── */
-function areas(extra) {
-  const items = extra.coreExpertise.map((a) => `<li>${esc(a)}</li>`).join('<li class="sep" aria-hidden="true">✦</li>');
-  return `<section class="areas" aria-label="Core expertise">
-  <p class="sr-only">Core expertise: ${esc(extra.coreExpertise.join(', '))}</p>
-  <div class="marquee" aria-hidden="true">
-    <ul class="marquee-track" role="list">${items}<li class="sep">✦</li>${items}<li class="sep">✦</li></ul>
+    ${picture({ base: '/assets/img/about/portrait-photo', widths: [560, 1000], sizes: '(min-width: 900px) 44vw, 100vw', alt: about.portrait.alt, ratio: [1000, 1501], className: 'hero-img', priority: true })}
   </div>
 </section>`;
 }
@@ -65,14 +30,11 @@ function showreel() {
   <div class="reel-dots" aria-hidden="true"></div>
   <div class="wrap reel-grid">
     <div class="reel-copy" data-fade>
-      <p class="eyebrow eyebrow--dark">Showreel 2026</p>
       <h2 class="sec-title reel-title" id="reel-title">36 seconds of <span class="reel-accent">what I make<span class="reel-dot" aria-hidden="true"></span></span></h2>
-      <p class="sec-intro">Logos and brand identities, product UI, websites and the browser games I designed and built, cut to one beat.</p>
-      <ul class="reel-tags" role="list"><li>Logo &amp; brand</li><li>UI/UX</li><li>Web</li><li>Games</li></ul>
+      <p class="sec-intro">Logos, product UI, websites and games, cut to one beat.</p>
       <div class="btn-row">
         <button class="btn btn-primary" type="button" ${open} data-magnetic><span class="reel-btn-icon">${playIcon}</span>Watch with sound</button>
       </div>
-      <p class="reel-meta">0:36 · Vertical 9:16 · Best with sound</p>
     </div>
     <div class="reel-stage" data-fade>
       <button class="reel-phone" type="button" ${open} data-cursor="Play" aria-label="Play the 2026 showreel with sound">
@@ -87,153 +49,76 @@ function showreel() {
 }
 
 /* ── Work ─────────────────────────────────────────────────────────────────── */
-// The first 4 enterprise/product projects get the big stacking cards; the remaining
-// product work sits in a compact grid; playable code builds get their own Design Engineering showcase.
-const FEATURED = 4;
+// Card used on the /work/ and /play/ index pages.
 export function moreCard(p) {
   return `<article class="more-card" aria-labelledby="m-${esc(p.slug)}" data-fade>
   <a class="more-visual" href="/work/${esc(p.slug)}/" tabindex="-1" aria-hidden="true" data-cursor="View case">${productShot(p, { sizes: '(min-width: 960px) 44vw, 92vw' })}</a>
-  <p class="work-meta"><span>${esc(p.number)}</span>${esc(p.category)}</p>
-  <h4 class="more-name" id="m-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h4>
-  <p class="more-summary">${esc(p.summary)}</p>
+  <h3 class="more-name" id="m-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h3>
+  <p class="more-summary">${esc(p.short || p.summary)}</p>
   <p class="more-links"><a class="text-link" href="/work/${esc(p.slug)}/">Case study ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>${p.play ? `<a class="text-link" href="${esc(p.play)}" target="_blank" rel="noopener">Play ${arrowRight}<span class="sr-only">: ${esc(p.name)} (opens in a new tab)</span></a>` : ''}</p>
 </article>`;
 }
 
-function workCard(p, i, all) {
-  return `<article class="work-card" style="--i:${i}" aria-labelledby="w-${esc(p.slug)}" data-stack>
-  <a class="work-visual" href="/work/${esc(p.slug)}/" tabindex="-1" aria-hidden="true" data-cursor="View case" style="view-transition-name:shot-${esc(p.slug)}">${productShot(p, { sizes: '(min-width: 960px) 58vw, 92vw' })}</a>
-  <div class="work-text">
-    <p class="work-meta"><span>${esc(p.number)} / ${String(all.length).padStart(2, '0')}</span>${esc(p.category)}</p>
-    <h3 class="work-title" id="w-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h3>
-    <p class="work-summary">${esc(p.summary)}</p>
-    <p class="work-role"><strong>My role:</strong> ${esc(p.role)}</p>
-    ${p.teamNote ? `<p class="work-team">${esc(p.teamNote)}</p>` : ''}
-    <a class="text-link" href="/work/${esc(p.slug)}/">Read the case study ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>
-    ${p.play ? `<a class="text-link" href="${esc(p.play)}" target="_blank" rel="noopener">Play the game ${arrowRight}<span class="sr-only">: ${esc(p.name)} (opens in a new tab)</span></a>` : ''}
+// Four lead projects, each in its own size and colour; the rest are plain rows.
+const FEATURED = 4;
+function workBlock(p, i) {
+  return `<article class="wk wk--${i + 1}" aria-labelledby="w-${esc(p.slug)}" data-fade>
+  <div class="wk-text">
+    <h3 class="wk-name" id="w-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h3>
+    <p>${esc(p.short)}</p>
+    <span class="wk-more" aria-hidden="true">Read the case study ${arrowRight}</span>
   </div>
+  <div class="wk-shot" aria-hidden="true" style="view-transition-name:shot-${esc(p.slug)}">${productShot(p, { sizes: '(min-width: 900px) 56vw, 92vw' })}</div>
 </article>`;
 }
 
-function work(projects, extra) {
+function work(projects) {
   const product = projects.filter((p) => !p.personal);
-  const lab = projects.filter((p) => p.personal);
   return `<section class="section" id="work" aria-labelledby="work-title" data-section="work">
   <div class="wrap">
-    ${head({ eyebrow: 'Selected work', title: 'Products I’ve helped shape.', intro: 'Enterprise SaaS, mobile apps, hardware-connected credentials and live global web platforms shipped at Spintly. All screenshots are from the live products.', id: 'work-title' })}
-    <div class="work-stack">${product.slice(0, FEATURED).map((p, i) => workCard(p, i, product)).join('')}</div>
-    ${product.length > FEATURED ? `<h3 class="more-title" data-fade>More product &amp; brand work</h3>
-    <div class="more-grid">${product.slice(FEATURED).map(moreCard).join('')}</div>` : ''}
-    ${lab.length ? `<div class="lab-block" id="prototypes" data-fade>
-      <div class="lab-head">
-        <p class="eyebrow">Design engineering &amp; interactive prototypes</p>
-        <h3 class="lab-title">Beyond Figma: shipped in code.</h3>
-        <p class="lab-intro">Interactive browser builds engineered with React, Three.js, Canvas, Web Audio and AI-assisted workflows, exploring spatial UI, progression systems, motion and tactile feel directly in the browser.</p>
-      </div>
-      <div class="lab-grid">${lab.map(moreCard).join('')}</div>
-      <p class="hub-more"><a class="text-link" href="/play/">All playable games ${arrowRight}</a></p>
-    </div>` : ''}
-    <div class="archive" data-fade>
-      <p class="eyebrow">Also in the archive</p>
-      <p>${esc(extra.body)}</p>
-    </div>
-    <p class="hub-more hub-more--center" data-fade><a class="btn btn-dark" href="/work/">See all case studies ${arrowRight}</a></p>
+    <h2 class="sec-title" id="work-title">Work</h2>
+    <div class="wk-grid">${product.slice(0, FEATURED).map(workBlock).join('')}</div>
+    <ul class="rows" role="list" data-fade>${product.slice(FEATURED).map((p) => `<li><h3 class="row-name"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h3><p>${esc(p.short)}</p>${arrowRight}</li>`).join('')}</ul>
   </div>
 </section>`;
 }
 
-/* ── About: scroll-lit statement + bento grid ─────────────────────────────── */
-function aboutSection(site, about) {
-  const words = (t) => esc(t).split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
-  return `<section class="section section--soft" id="about" aria-labelledby="about-title" data-section="about">
+/* ── Games: one large, two small ──────────────────────────────────────────── */
+function games(projects) {
+  const list = projects.filter((p) => p.play);
+  if (!list.length) return '';
+  return `<section class="section games" id="prototypes" aria-labelledby="games-title">
   <div class="wrap">
-    <p class="eyebrow" data-fade>About</p>
+    <h2 class="sec-title" id="games-title">Games I built in code</h2>
+    <div class="gm-grid">${list.map((p) => `<article class="gm" data-fade>
+      <a class="gm-img" href="${esc(p.play)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-cursor="Play">${picture({ base: p.shot.base, widths: [800, 1440], sizes: '(min-width: 900px) 60vw, 92vw', alt: '', ratio: [1440, 900] })}</a>
+      <h3 class="gm-name">${esc(p.name)}</h3>
+      <p>${esc(p.short)}</p>
+      <p class="gm-links"><a href="${esc(p.play)}" target="_blank" rel="noopener">Play now<span class="sr-only">: ${esc(p.name)} (opens in a new tab)</span></a><a href="/work/${esc(p.slug)}/">How I made it<span class="sr-only">: ${esc(p.name)}</span></a></p>
+    </article>`).join('')}</div>
+  </div>
+</section>`;
+}
+
+/* ── About: one scroll-lit statement ──────────────────────────────────────── */
+function aboutSection(about) {
+  const words = esc(about.statement).split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
+  return `<section class="section about" id="about" aria-labelledby="about-title" data-section="about">
+  <div class="wrap">
     <h2 class="sr-only" id="about-title">About</h2>
-    <p class="statement" data-scrub>${words(about.lead + ' ' + about.body[0])}</p>
-    <div class="bento">
-      <div class="tile tile--wide" data-fade><p class="tile-label">How I work</p><p class="tile-text">${esc(about.body[1])}</p></div>
-      <div class="tile tile--blue" data-fade><p class="tile-label">Designing since</p><p class="tile-big" data-count="${esc(site.designingSince)}">${esc(site.designingSince)}</p></div>
-      <div class="tile" data-fade><p class="tile-label">Product design</p><p class="tile-big"><span data-count="${esc(site.experienceYears)}">${esc(site.experienceYears)}</span>+ yrs</p></div>
-      <div class="tile tile--dark" data-fade><p class="tile-label">Right now in Goa</p><p class="tile-big"><time data-clock>IST</time></p><p class="tile-small">${esc(site.place.coords)} · ${esc(site.place.timezone)}</p></div>
-      <blockquote class="tile tile--quote" data-fade><p>“${esc(about.philosophy)}”</p></blockquote>
-      ${about.principles.map((p, i) => `<div class="tile" data-fade><span class="card-num">0${i + 1}</span><h3 class="card-title">${esc(p.title)}</h3><p class="tile-text">${esc(p.text)}</p></div>`).join('')}
-    </div>
+    <p class="statement" data-scrub>${words}</p>
   </div>
 </section>`;
 }
 
-/* ── Story: scroll-driven journey ─────────────────────────────────────────────
-   A sticky stage (year counter, chapter, role, meter) beside a rail that fills
-   as you scroll. Without JS or with motion off, every chapter is simply shown. */
-const JOURNEY_ICONS = {
-  pen: '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"/><path d="M13.5 7.5l3 3"/>',
-  node: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.3 7.2l7.4 3.6M8.3 16.8l7.4-3.6"/>',
-  cursor: '<path d="M5 4l13 6-5.5 1.8L10.7 18z"/><path d="M13 13l5 5"/>',
-  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M6.3 17.7l2.8-2.8M14.9 9.1l2.8-2.8"/>',
-};
-const journeyIcon = (name) =>
-  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${JOURNEY_ICONS[name] || JOURNEY_ICONS.spark}</svg>`;
-
-function storySection(story, site) {
-  const nowYear = new Date().getFullYear();
-  const total = String(story.length + 1).padStart(2, '0'); // + the "what's next" chapter
-  const first = story[0];
-  return `<section class="section journey-section" id="story" aria-labelledby="story-title">
-  <div class="wrap">
-    ${head({ eyebrow: 'How I got here', title: 'From pixels to product.', intro: 'Three chapters, one thread: learning to make things people notice, then making them answer real questions.', id: 'story-title' })}
-    <div class="journey" data-journey>
-      <div class="journey-stage" aria-hidden="true">
-        <p class="journey-count"><span data-j-index>01</span><span class="journey-count-total"> / ${total}</span></p>
-        <p class="journey-year" data-j-year>${first.years[0]}</p>
-        <p class="journey-role" data-j-role>${esc(first.label)}</p>
-        <div class="journey-meter"><span></span></div>
-        <p class="journey-hint">Scroll the story</p>
-      </div>
-      <ol class="journey-list" role="list">
-        <li class="journey-rail" aria-hidden="true"><span class="journey-fill"></span></li>
-        ${story
-          .map((c, i) => `<li class="journey-item" data-j-item data-y0="${c.years[0]}" data-y1="${c.years[1] ?? nowYear}" data-label="${esc(c.label)}" style="--i:${i}">
-          <span class="journey-node">${journeyIcon(c.glyph)}<svg class="journey-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>
-          <article class="journey-card">
-            <p class="journey-period"><span>${esc(c.period)}</span> · ${esc(c.label)}</p>
-            <h3 class="journey-title">${esc(c.title)}</h3>
-            <p class="journey-text">${esc(c.text)}</p>
-            ${c.highlights?.length ? `<ul class="journey-tags" role="list">${c.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
-          </article>
-        </li>`)
-          .join('')}
-        <li class="journey-item journey-item--next" data-j-item data-y0="${nowYear}" data-y1="${nowYear}" data-label="What’s next">
-          <span class="journey-node">${journeyIcon('spark')}</span>
-          <article class="journey-card journey-card--next">
-            <p class="journey-period"><span>Chapter ${String(story.length + 1).padStart(2, '0')}</span> · What’s next</p>
-            <h3 class="journey-title">The next chapter is unwritten.</h3>
-            <p class="journey-text">${site.availability?.enabled ? `${esc(site.availability.label)}. ` : ''}If your team is building something complex that deserves to feel simple, let’s write it together.</p>
-            <a class="text-link" href="#contact">Start the conversation ${arrowRight}</a>
-          </article>
-        </li>
-      </ol>
-    </div>
-  </div>
-</section>`;
-}
-
-/* ── Services (dark) ──────────────────────────────────────────────────────── */
-function servicesSection(services, capabilities = [], tools = []) {
-  const ai = capabilities.find((c) => /AI/.test(c.title));
-  return `<section class="section section--dark" id="services" aria-labelledby="services-title" data-section="services">
-  <div class="wrap">
-    ${head({ eyebrow: 'What I bring', title: 'How I help a product team.', intro: 'What your team gets: fewer wrong turns, faster builds, and ideas people can try before they are built.', id: 'services-title', dark: true })}
-    <ol class="card-grid card-grid--3" role="list">${services
-      .map((s, i) => `<li class="card card--dark" data-fade data-glow>
-        <div class="card-top"><span class="card-num">${esc(s.n)}</span><span class="mg" data-mg>${serviceIcon(i)}</span></div>
-        <h3 class="card-title">${esc(s.title)}</h3>
-        <p>${esc(s.text)}</p>
-        <ul class="chips chips--dark" role="list">${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
-      </li>`)
-      .join('')}</ol>
-    <div class="kit" data-fade>
-      <div class="kit-row"><p class="kit-label">Tools &amp; Tech <span>Design + code</span></p><ul class="chips chips--dark" role="list">${tools.map((t) => `<li>${esc(t.name)}</li>`).join('')}</ul></div>
-      ${ai ? `<div class="kit-row"><p class="kit-label">AI in my workflow</p><ul class="chips chips--dark chips--ai" role="list">${ai.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+/* ── How I help ───────────────────────────────────────────────────────────── */
+function servicesSection(services, tools = []) {
+  return `<section class="section" id="services" aria-labelledby="services-title" data-section="services">
+  <div class="wrap help-grid">
+    <h2 class="sec-title" id="services-title">How I help a team</h2>
+    <div data-fade>
+      <ol class="help" role="list">${services.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
+      <p class="help-tools"><b>Tools:</b> ${esc(tools.map((t) => t.name).join(', '))}, and AI for research and prototyping.</p>
     </div>
   </div>
 </section>`;
@@ -244,7 +129,7 @@ function faqSection(faq, site) {
   return `<section class="section" id="faq" aria-labelledby="faq-title">
   <div class="wrap faq-grid">
     <div>
-      ${head({ eyebrow: 'FAQ', title: 'Before we begin.', id: 'faq-title' })}
+      <h2 class="sec-title" id="faq-title">Questions</h2>
       <a class="text-link" href="${mail(site)}" data-fade>Something else? Ask me ${arrow}</a>
     </div>
     <div class="accordion" data-fade>${faq
@@ -254,8 +139,6 @@ function faqSection(faq, site) {
 </section>`;
 }
 
-/* ── Toolkit ──────────────────────────────────────────────────────────────── */
-
 /* ── Experience ───────────────────────────────────────────────────────────── */
 function experienceSection(experience, learning = '') {
   const rows = experience
@@ -263,7 +146,7 @@ function experienceSection(experience, learning = '') {
       const current = /present/i.test(e.period);
       const role = e.roles?.length ? e.roles[0].title : e.role;
       const detail = [
-        e.summary ? `<p>${esc(e.summary)}</p>` : '',
+        e.summary && !e.highlights?.length ? `<p>${esc(e.summary)}</p>` : '',
         e.roles?.length ? `<ol class="xp-roles" role="list">${e.roles.map((r) => `<li><span>${esc(r.title)}</span><span class="xp-dim">${esc(r.period)}</span></li>`).join('')}</ol>` : '',
         e.highlights?.length ? `<p class="xp-label">Selected work</p><ul class="xp-list" role="list">${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '',
       ].join('');
@@ -277,7 +160,7 @@ function experienceSection(experience, learning = '') {
     .join('');
   return `<section class="section" id="experience" aria-labelledby="xp-title" data-section="experience">
   <div class="wrap">
-    ${head({ eyebrow: 'Experience', title: 'Where I’ve worked.', id: 'xp-title' })}
+    <h2 class="sec-title" id="xp-title">Where I’ve worked</h2>
     <div class="xp-grid">
       <ol class="xp-list-wrap" role="list" data-fade>${rows}</ol>
       ${learning}
@@ -297,18 +180,15 @@ function learningColumn(education, publications, certifications) {
   </aside>`;
 }
 
-export function homePage({ site, projects, additionalWork, about, experience, education = [], publications = [], certifications = [], capabilities, tools, story = [], services = [], faq = [], motionGroups = [], motionIntro }) {
+export function homePage({ site, projects, about, experience, education = [], publications = [], certifications = [], tools, services = [], faq = [], motionGroups = [] }) {
   return [
     hero(site, about),
-    areas(additionalWork),
+    work(projects),
     showreel(),
-    work(projects, additionalWork),
-    motionGroups.length ? motionTeaser(motionGroups, motionIntro) : '',
-    aboutSection(site, about),
-    ctaBand(site, { eyebrow: 'Hiring?', title: 'Liked the work? Let’s talk about your product.', text: 'I design enterprise SaaS and mobile products end to end, and prototype directly in code. Happy to walk through any case study live.' }),
-    storySection(story, site),
-    servicesSection(services, capabilities, tools),
-    ctaBand(site, { eyebrow: 'For recruiters', title: 'Hiring a Product Designer or Design Engineer?', text: '3+ years shipping enterprise SaaS & mobile products (100K+ installs). Remote from Goa or open across India.', tone: 'tint' }),
+    motionGroups.length ? motionTeaser(motionGroups) : '',
+    games(projects),
+    aboutSection(about),
+    servicesSection(services, tools),
     experienceSection(experience, learningColumn(education, publications, certifications)),
     faqSection(faq, site),
   ].join('\n');

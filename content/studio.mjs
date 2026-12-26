@@ -39,47 +39,17 @@ export const story = [
   },
 ];
 
-// "How I work" - three services for founders and teams.
+// "How I help" - three plain rows on the home page.
 export const services = [
-  {
-    n: '01',
-    title: 'Understand it.',
-    text: 'Your team stops building on guesses. Through UX research, competitor analysis and clear user flows, I find what users actually struggle with before a screen is drawn, so engineering time goes into the right problem.',
-    items: ['UX research', 'Competitor analysis', 'User flows & IA'],
-  },
-  {
-    n: '02',
-    title: 'Shape it.',
-    text: 'Developers stop rebuilding the same button five ways. One design system from the logo to the last component lets new features ship faster and look like they belong. At Spintly it brought 7 product modules together across web, iOS and Android.',
-    items: ['Product & web UI', 'Design systems', 'Brand identity'],
-  },
-  {
-    n: '03',
-    title: 'Move & prototype it.',
-    text: 'Stakeholders can click an idea before anyone writes production code. I build working prototypes in React and Three.js, and hand engineers motion they can drop straight in, so polish ships in minutes instead of days.',
-    items: ['Motion & micro-interactions', 'Code & AI prototypes', 'Developer handoff'],
-  },
+  { title: 'Find the problem', text: 'UX research, competitor analysis and user flows before I draw a screen.' },
+  { title: 'Design the product', text: 'Web and mobile UI on one design system. At Spintly it covers 7 product modules.' },
+  { title: 'Prove it in code', text: 'Prototypes your team can click, built in React and Three.js, plus the motion.' },
 ];
 
 export const faq = [
-  {
-    q: 'What roles are you looking for?',
-    a: 'Full-time Product Designer (IC3/Senior) and Design Engineer / Prototyping Designer roles on ambitious SaaS, mobile, AI or hardware-connected product teams.',
-  },
-  {
-    q: 'Where are you based, and are you open to remote or relocation?',
-    a: 'Based in Goa, India (UTC+5:30). Remote roles from Goa are preferred, and I’m open to relocating anywhere in India for the right product team.',
-  },
-  {
-    q: 'What is your notice period?',
-    a: '1 month (30 days). I can coordinate a smooth handover and start quickly.',
-  },
-  {
-    q: 'Do you build your own prototypes in code?',
-    a: 'Yes. Beyond Figma and After Effects, I build interactive web experiences and functional prototypes in HTML, CSS, JavaScript, React and Three.js, including this portfolio and the three playable browser prototypes on it. That means your team can try an idea with real users before engineering commits to building it.',
-  },
-  {
-    q: 'How do you work with product managers and engineers?',
-    a: 'Side by side from discovery to launch. With an engineering degree and 3+ years working directly with development and R&D teams, I share early, respect technical constraints and stay involved through implementation, so designs arrive buildable and there are fewer surprises at handoff.',
-  },
+  { q: 'What roles are you looking for?', a: 'Full-time Product Designer or Design Engineer roles on SaaS, mobile, AI or hardware products.' },
+  { q: 'Remote or relocation?', a: 'I’m based in Porvorim, Goa. I prefer remote, and I’m open to relocating anywhere in India.' },
+  { q: 'What is your notice period?', a: '1 month (30 days).' },
+  { q: 'Do you build your own prototypes?', a: 'Yes, in HTML, CSS, JavaScript, React and Three.js. I built this site and its three games.' },
+  { q: 'How do you work with engineers?', a: 'Side by side, from the first idea to launch. I have an engineering degree, so I share early and design what can be built.' },
 ];

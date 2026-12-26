@@ -1,12 +1,10 @@
 import { esc, arrow } from './components.mjs';
 
+// Three links only. Motion, games and the rest are linked from the home page and the footer.
 const navItems = [
   ['Work', '/work/', 'work'],
-  ['Motion', '/motion/', 'motion'],
-  ['Play', '/play/', 'play'],
-  ['About', '/#about', 'about'],
-  ['Services', '/#services', 'services'],
-  ['Experience', '/#experience', 'experience'],
+  ['CV', '/cv/', 'cv'],
+  ['Contact', '#contact', 'contact'],
 ];
 
 const mailOr = (site, fallback) => (site.contact.email ? `mailto:${site.contact.email}` : fallback);
@@ -16,7 +14,7 @@ export function nav(site, { home = true } = {}) {
   const href = (h) => (home ? h.replace('/#', '#') : h);
   const links = navItems
     .map(([label, h, id]) => `<li><a class="nav-link" href="${href(h)}" data-nav="${id}">${label}</a></li>`)
-    .join('') + (site.contact.cv ? `<li><a class="nav-link" href="${esc(site.contact.cv)}">CV</a></li>` : '');
+    .join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav-root>
   <span class="nav-progress" aria-hidden="true"><span data-progress></span></span>
@@ -27,7 +25,6 @@ export function nav(site, { home = true } = {}) {
     </a>
     <nav class="nav-menu" id="menu" aria-label="Primary" data-menu>
       <ul class="nav-list" role="list">${links}</ul>
-      <a class="btn btn-dark btn-sm nav-cta" href="#contact" data-magnetic>Discuss a role</a>
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
       <span class="sr-only" data-menu-label>Open menu</span><span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i></span>
@@ -45,11 +42,9 @@ export function footer(site) {
   <div class="wrap">
     <div class="foot-top" data-fade>
     <div class="foot-cta">
-      <p class="eyebrow eyebrow--dark">Contact</p>
-      <h2 class="foot-title" id="contact-title">Let’s make something <span class="accent">real.</span></h2>
-      <p class="foot-lead">Have a product, a problem or a role in mind? Good work starts with a conversation.</p>
+      <h2 class="foot-title" id="contact-title">Hiring a product designer?</h2>
       <div class="btn-row">
-        <a class="btn btn-primary btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Tell me about your role or project' : 'Message me on LinkedIn'} ${arrow}</a>
+        <a class="btn btn-on-color btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Email me about a role' : 'Message me on LinkedIn'} ${arrow}</a>
         ${c.email ? `<button class="btn btn-ghost-dark" type="button" data-copy="${esc(c.email)}"><span data-copy-label>Copy email</span></button>` : ''}
       </div>
     </div>
@@ -119,7 +114,7 @@ export function layout({ site, title, description, path = '/', body, home = true
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1d48e0">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">

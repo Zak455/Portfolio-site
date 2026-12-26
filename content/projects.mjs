@@ -25,6 +25,8 @@ const tbd = null; // marks a section waiting for your write-up
 export const projects = [
   {
     slug: 'optispaces',
+    // One line for the home page.
+    short: 'Spintly’s software suite under one name. I worked on the idea, the brand, the UX and the interface.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '7', l: 'product modules on one platform' }, { n: '3', l: 'surfaces: web portal, iOS & Android' }, { n: '100K+', l: 'Google Play downloads' }],
     // Sanitised NDA-safe UI recreation of the portal dashboard (dummy data, proprietary branding removed).
@@ -162,6 +164,8 @@ export const projects = [
   },
   {
     slug: 'spintly-v3',
+    // One line for the home page.
+    short: 'A cleaner, faster mobile app with its own design system. 100K+ downloads.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '3', l: 'tab navigation: Doors, Consoles, Help' }, { n: '2', l: 'stores: Google Play & App Store' }, { n: '100K+', l: 'Google Play downloads' }],
     // Built from the Google Play listing screenshots (app version 3.0), Nov 2026.
@@ -256,6 +260,8 @@ export const projects = [
   },
   {
     slug: 'apple-wallet-integration',
+    // One line for the home page.
+    short: 'Office access from Apple Wallet. Engineering built it, I worked on the product experience.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '2', l: 'devices, one badge: iPhone & Watch' }, { n: '5', l: 'hours of access with Power Reserve' }, { n: '4', l: 'steps to add a badge' }],
     // Screenshot of the live Spintly site (Scypher · Apple Wallet Access), captured Nov 2026 (2x tiles, stitched).
@@ -357,6 +363,8 @@ export const projects = [
   },
   {
     slug: 'spintly-global-website',
+    // One line for the home page.
+    short: 'I led the redesign of spintly.com, from research to final UI.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '2', l: 'audiences served by one site' }, { n: '7', l: 'credential types, one section' }, { n: '8', l: 'industries with their own path' }],
     // Screenshot of the live global site (www.spintly.com), captured Nov 2026 in the browser pane (2x tiles, stitched).
@@ -467,6 +475,8 @@ export const projects = [
   },
   {
     slug: 'scypher',
+    // One line for the home page.
+    short: 'New brand and interface for Spintly’s credential platform.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '3', l: 'credential products: mobile, Wallet, QR' }, { n: '6', l: 'step credential flow, animated' }, { n: '0', l: 'rewiring for existing systems' }],
     // Screenshot of the live Spintly site (Scypher · Mobile Credentials), captured Nov 2026 (2x tiles, stitched).
@@ -561,6 +571,8 @@ export const projects = [
   },
   {
     slug: 'optispaces-website',
+    // One line for the home page.
+    short: 'The next OptiSpaces.ai site. In progress, not public yet.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '7', l: 'products told on a single page' }, { n: '5', l: 'AI use cases in one interaction' }, { n: '6', l: 'step deployment journey' }],
     // Screenshot of the staging site, captured Nov 2026 in the browser pane (2x tiles, stitched).
@@ -657,6 +669,8 @@ export const projects = [
   },
   {
     slug: 'hollowmere',
+    // One line for the home page.
+    short: 'A paranormal detective game.',
     // Personal project: kept out of the CV's "product case studies" count.
     personal: true,
     company: 'Personal project',
@@ -730,6 +744,8 @@ export const projects = [
   },
   {
     slug: 'hearthwild',
+    // One line for the home page.
+    short: 'A cozy foraging and cooking game.',
     // Personal project: kept out of the CV's "product case studies" count.
     personal: true,
     company: 'Personal project',
@@ -797,6 +813,8 @@ export const projects = [
   },
   {
     slug: 'aetherbound',
+    // One line for the home page.
+    short: 'A fantasy RPG in a tiny 3D world.',
     // Personal project: kept out of the CV's "product case studies" count.
     personal: true,
     company: 'Personal project',
