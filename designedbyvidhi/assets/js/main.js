@@ -38,6 +38,15 @@
   }
   requestAnimationFrame(function () { document.body.classList.add('is-loaded'); });
 
+  /* ── The bits around the photo lean toward the pointer ── */
+  var hero = $('.hero'), heroBits = $('.art-bits');
+  if (hero && heroBits && window.matchMedia('(hover: hover)').matches) {
+    hero.addEventListener('pointermove', function (e) {
+      heroBits.style.setProperty('--mx', (e.clientX / window.innerWidth * 2 - 1).toFixed(2));
+      heroBits.style.setProperty('--my', (e.clientY / window.innerHeight * 2 - 1).toFixed(2));
+    }, { passive: true });
+  }
+
   /* ── Posters rise in as they arrive ── */
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {

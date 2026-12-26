@@ -66,19 +66,52 @@ button { font: inherit; color: inherit; }
 .nav-links a { display: block; padding: 11px 10px; font-weight: 700; text-decoration: none; }
 .nav-links a:hover { color: var(--sun); }
 .hero-in { position: relative; flex: 1; display: grid; justify-items: start; align-content: start; }
-.hero-rest { display: block; position: relative; z-index: 3; font-size: clamp(2.3rem, 5.3vw, 4.4rem); line-height: .96; max-width: 9.2em; margin-top: .22em; }
-.hero-lead { position: relative; z-index: 3; max-width: 25em; margin: 24px 0 26px; font-size: clamp(1.15rem, 1.7vw, 1.35rem); font-weight: 600; line-height: 1.35; }
+/* The job title, on two lines. The second word is yellow so the p’s tail can cross into it. */
+.hero .giant { font-size: min(23.2vw, 214px, 25svh); line-height: .88; }
+.hero .giant + .giant { color: var(--sun); }
+.hero-rest { display: block; position: relative; z-index: 3; font-size: clamp(1.7rem, 3.6vw, 3rem); line-height: 1; margin-top: 1.05em; }
+.hero-lead { position: relative; z-index: 3; max-width: 30em; margin: 16px 0 24px; font-size: clamp(1.15rem, 1.7vw, 1.35rem); font-weight: 600; line-height: 1.35; }
 .hero-btn { position: relative; z-index: 3; }
-.hero-photo { z-index: 2; user-select: none; -webkit-user-drag: none; }
-.motion .is-loaded .hero-photo { animation: rise 1s .35s var(--ease) both; }
-@keyframes rise { 0% { transform: translateY(30%); opacity: 0; } 100% { transform: none; } }
+/* Vidhi as a die-cut sticker: a spinning shape behind, designer bits around.
+   Every bit is placed in % of the photo, so the group scales as one. */
+.hero-art { --w: min(80vw, 400px); position: relative; z-index: 2; width: var(--w); aspect-ratio: 696 / 710; }
+.hero-photo { position: relative; width: 100%; height: 100%; filter: drop-shadow(10px 8px 0 #8E0C41); user-select: none; -webkit-user-drag: none; }
+.art-back { position: absolute; left: 1%; top: -4%; width: 92%; aspect-ratio: 1; }
+.art-shape { display: block; width: 100%; height: 100%; fill: #FF6FA5; }
+.art-bits { position: absolute; inset: 0; pointer-events: none; }
+.bit { position: absolute; overflow: visible; }
+.bit-star-1 { width: 17%; right: 2%; top: 6%; }
+.bit-star-2 { width: 8%; right: 3%; top: 26%; }
+.bit-star-3 { width: 9%; left: 8%; top: 39%; }
+.bit-rays { width: 12%; left: 29%; top: -6%; rotate: -10deg; }
+.bit-wave { width: 19%; right: 1%; top: 41%; rotate: 14deg; }
+.bit-pen { width: 23%; left: 0; top: -13%; rotate: -8deg; }
+.bit-tag { right: 1%; bottom: 15%; }
+.bit-tag > span { display: flex; align-items: flex-start; }
+.bit-tag svg { flex: none; width: clamp(24px, calc(var(--w) * .07), 36px); }
+.bit-tag b { margin: clamp(15px, calc(var(--w) * .045), 24px) 0 0 -5px; padding: .3em .7em .35em; border-radius: 4px 14px 14px 14px; background: var(--sky); color: var(--ink); font: 800 clamp(1rem, calc(var(--w) * .04), 1.3rem)/1.1 var(--body); }
+
+.motion .is-loaded .hero-photo { animation: rise .9s .3s var(--spring) both; }
+.motion .is-loaded .art-back { animation: pop .8s .15s var(--spring) both; }
+.motion .is-loaded .art-shape { animation: spin 48s linear infinite; }
+.motion .is-loaded .bit { animation: pop .6s calc(.9s + var(--d, 0) * .1s) var(--spring) both; }
+.motion .is-loaded .bit > * { animation: bob 3.6s calc(var(--d, 0) * -.7s) ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
+.motion .is-loaded [class*="bit-star"] > * { animation-name: twinkle; animation-duration: 1.9s; }
+.motion .art-bits { transform: translate(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 12px)); transition: transform .5s var(--ease); }
+.bit-star-2 { --d: 1; } .bit-rays { --d: 2; } .bit-pen { --d: 3; } .bit-wave { --d: 4; } .bit-star-3 { --d: 5; } .bit-tag { --d: 6; }
+@keyframes rise { 0% { transform: translateY(40%) rotate(5deg); opacity: 0; } 50% { opacity: 1; } 100% { transform: none; } }
+@keyframes pop { 0% { transform: scale(0) rotate(-50deg); } 100% { transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob { 0% { transform: translateY(-7%) rotate(-3deg); } 100% { transform: translateY(9%) rotate(4deg); } }
+@keyframes twinkle { 0% { transform: scale(.72) rotate(-14deg); } 100% { transform: scale(1.12) rotate(12deg); } }
 @media (min-width: 900px) {
   .hero { min-height: min(100svh, 900px); }
-  .hero-in { padding-bottom: 48px; }
-  .hero-photo { position: absolute; right: var(--gutter); top: min(16.2vw, 222px, 31svh); width: min(37.5vw, 485px, 66svh); max-width: none; }
+  .hero .giant { font-size: min(14.4vw, 194px, 25svh); }
+  .hero-in { padding-bottom: 48px; align-content: center; }
+  .hero-art { --w: min(39vw, 540px, 74svh); position: absolute; right: calc(var(--gutter) - 40px); bottom: -8px; }
 }
 @media (max-width: 899px) {
-  .hero-photo { width: min(84vw, 420px); justify-self: center; margin: 14px 0 -30%; }
+  .hero-art { justify-self: center; margin: 52px 0 -6px; }
   .hero-in { padding-bottom: 0; }
 }
 
@@ -101,7 +134,9 @@ button { font: inherit; color: inherit; }
 .wall { background: var(--pink); padding-block: clamp(64px, 8vw, 110px); }
 .wall h2 { color: var(--rose); }
 .wall-note { max-width: 27em; margin: 18px 0 clamp(28px, 4vw, 48px); font-size: clamp(1.15rem, 1.7vw, 1.35rem); font-weight: 600; }
-/* One big poster beside four small ones. The column widths in --two (phones)
+.wall h3 { margin: clamp(36px, 5vw, 60px) 0 18px; font: 400 clamp(1.8rem, 3.6vw, 2.9rem)/1 var(--display); letter-spacing: -.01em; }
+.wall-note + h3 { margin-top: 0; }
+/* One big piece beside the small ones. The column widths in --two (phones)
    and --three come from the posters’ own shapes, so all columns finish level. */
 .wall-block { display: grid; gap: 14px; grid-template-columns: var(--two); margin-bottom: 14px; }
 .wall-block .poster--big { grid-column: 1 / -1; aspect-ratio: var(--r); }
