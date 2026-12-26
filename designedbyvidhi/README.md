@@ -30,6 +30,7 @@ node serve.mjs   # http://localhost:4180
 | Change skills in the throwable pit | Edit the `<li class="chip-x …">` list in the `#pit` section |
 | Update the CV | Edit `cv/index.html` and `cv/ats/index.html`, then regenerate both PDFs (below) |
 | Change the FAQ | Edit the `<details class="faq-item">` list in the `#faq` section |
+| Change the WhatsApp number or first message | Edit both `wa.me` links in `index.html` (footer list and `.wa-fab` button) |
 | Turn motion off by default | Visitors can switch it off in the footer; it is already off for anyone with reduced motion set |
 
 ## Regenerate the CV PDFs

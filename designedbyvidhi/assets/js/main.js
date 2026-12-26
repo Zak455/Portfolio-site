@@ -157,6 +157,7 @@
     };
     document.addEventListener('pointerover', function (e) {
       var t = e.target.closest('a, button, .sticker, .project-cover, .chip-x, [data-open]');
+      if (t && t.matches('.wa-fab')) t = null; // it shows its own label, so keep the cursor small
       cursor.classList.toggle('is-big', !!t);
       label.textContent = t ? (labelFor(t) || (t.tagName === 'A' ? 'go' : 'click')) : '';
     });

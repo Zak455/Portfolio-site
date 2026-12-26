@@ -419,10 +419,22 @@ section { padding: clamp(72px, 10vw, 140px) var(--gutter); }
 .ce-tip { font: 700 1.1rem/1 var(--hand); color: var(--plum); }
 .toast { position: relative; min-height: 1.4em; font: 700 1.4rem/1 var(--hand); color: var(--sun); }
 
-.footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; max-width: var(--max); margin: 0 auto; padding: 18px var(--gutter) 40px; color: var(--ink-3); font-size: .95rem; }
+.footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; max-width: var(--max); margin: 0 auto; padding: 18px var(--gutter) 108px; color: var(--ink-3); font-size: .95rem; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .foot-links a { display: inline-block; padding: 4px 0; color: var(--ink-2); font-weight: 600; text-underline-offset: 4px; }
 .motion-toggle { font: 600 .9rem var(--display); background: var(--white); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+
+/* ── WhatsApp button: fixed bottom right (the footer's bottom padding keeps clear of it) ── */
+.wa-fab { position: fixed; right: clamp(14px, 2.4vw, 28px); bottom: clamp(18px, 2.4vw, 28px); z-index: 60; display: inline-flex; align-items: center; height: 60px; padding: 0 15px; border-radius: 999px; background: #25D366; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: var(--shadow-sm); font: 700 1rem/1 var(--display); text-decoration: none; transition: transform .3s var(--spring), box-shadow .25s var(--ease); }
+.wa-fab svg { flex: none; width: 26px; height: 26px; }
+.wa-fab-label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; line-height: 1.4; transition: max-width .4s var(--ease), margin .4s var(--ease), opacity .3s; }
+.wa-fab:hover, .wa-fab:focus-visible { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 7px 0 var(--ink); }
+.wa-fab:hover .wa-fab-label, .wa-fab:focus-visible .wa-fab-label { max-width: 180px; margin: 0 6px 0 10px; opacity: 1; }
+.wa-fab:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.wa-fab:focus-visible { border-radius: 999px; }
+.motion .wa-fab svg { animation: wa-wave 6s ease-in-out 3s infinite; }
+@keyframes wa-wave { 0%, 84%, 100% { transform: none; } 87% { transform: rotate(-16deg) scale(1.12); } 90% { transform: rotate(13deg) scale(1.12); } 93% { transform: rotate(-9deg) scale(1.06); } 96% { transform: rotate(5deg); } }
+@media print { .wa-fab { display: none; } }
 
 /* ── Reveal ─────────────────────────────────────────────────── */
 .motion [data-reveal] { opacity: 0; transform: translateY(50px) rotate(1.5deg); transition: opacity .8s var(--ease), transform 1s var(--spring); }
