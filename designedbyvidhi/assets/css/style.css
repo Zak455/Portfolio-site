@@ -175,7 +175,7 @@ button { font: inherit; color: inherit; }
 .wall-also { margin-top: 30px; font-size: clamp(1.15rem, 1.7vw, 1.35rem); font-weight: 600; }
 
 /* ── Skills ── */
-.pit { position: relative; display: flex; flex-direction: column; min-height: clamp(600px, 52vw, 680px); padding-top: clamp(64px, 8vw, 110px); overflow: hidden; background: var(--ink); color: var(--pink); touch-action: pan-y; }
+.pit { position: relative; display: flex; flex-direction: column; min-height: clamp(600px, 56vw, 740px); padding-top: clamp(64px, 7vw, 96px); overflow: hidden; background: var(--ink); color: var(--pink); touch-action: pan-y; }
 .pit h2 { max-width: 8em; pointer-events: none; }
 .pit-items { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 12px; padding: 32px var(--gutter); }
 .chip { padding: .5em .85em .55em; border-radius: 999px; font: 400 clamp(1.15rem, 2.5vw, 2.1rem)/1.1 var(--display); color: var(--ink); white-space: nowrap; user-select: none; }

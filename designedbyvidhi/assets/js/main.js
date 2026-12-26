@@ -93,6 +93,19 @@
       M.Body.setVelocity(hit, { x: (Math.random() - .5) * 8, y: -11 });
     });
 
+    // Aim for the lowest part of the pile, so it stays level and inside the box
+    function aim(s, pile) {
+      var col = W / pile.length, best = null;
+      for (var k = 0; k < 8; k++) {
+        var x = s.w / 2 + EDGE + Math.random() * Math.max(1, W - s.w - EDGE * 2);
+        var a = Math.floor((x - s.w / 2) / col), b = Math.min(pile.length, Math.ceil((x + s.w / 2) / col));
+        var top = Math.max.apply(null, pile.slice(a, b));
+        if (!best || top < best.top) best = { x: x, a: a, b: b, top: top };
+      }
+      for (var i = best.a; i < best.b; i++) pile[i] = best.top + s.h;
+      return best.x;
+    }
+
     // Measure the list as laid out, keep that height, then drop everything in
     function build() {
       pit.classList.remove('physics');
@@ -101,12 +114,13 @@
       var sizes = chips.map(function (c) { return { w: c.offsetWidth, h: c.offsetHeight }; });
       pit.classList.add('physics');
       W = stage.clientWidth; H = stage.clientHeight; quiet = 0;
-      var t = 400, far = 20000, still = { isStatic: true, friction: .3 };
+      var t = 400, far = 20000, still = { isStatic: true, friction: .3 }, pile = [];
+      while (pile.length < 40) pile.push(0);
       M.Composite.clear(engine.world, false);
       items = chips.map(function (c, i) {
         var s = sizes[i], tilt = (Math.random() - .5) * .3;
         return { el: c, w: s.w, h: s.h, tilt: tilt, inside: false, body: M.Bodies.rectangle(
-          s.w / 2 + EDGE + Math.random() * Math.max(1, W - s.w - EDGE * 2), -50 - i * 52, s.w, s.h,
+          aim(s, pile), -50 - i * 52, s.w, s.h,
           { chamfer: { radius: s.h / 2 }, restitution: .35, friction: .35, frictionAir: .012, angle: tilt * 1.8 }
         ) };
       });
