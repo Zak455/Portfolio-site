@@ -3,7 +3,7 @@
 A static, single-page portfolio with a printable CV, built without a framework or a build step.
 
 ```
-index.html               the portfolio (hero, Bouncing Buddies, printed work, concepts by type, skills, about, contact)
+index.html               the portfolio (hero, Bouncing Buddies, freelance print work, concept work by type, skills, about, contact)
 cv/index.html            the CV as a web page, laid out for one A4 sheet
 cv/ats/index.html        the same CV in one plain column, for applicant tracking systems
 404.html                 shown for any address that does not exist
