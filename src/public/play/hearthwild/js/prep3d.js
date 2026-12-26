@@ -3,22 +3,49 @@
 import { THREE, Dish3D, T, M, leaf, sprig, instanced, shadowed, canvasTex, rr, rnd, setSeed, fbm, speckle } from './dish3d.js';
 import { roundedBox, ing3d, pastryDisc, heap } from './cook3d.js';
 import { makeSubject, tickSubject, dropSubject } from './subject3d.js';
+import { miseEnPlace, scraps } from './pantry3d.js';
 
 const TAU = Math.PI * 2;
 let S = null;
 
-const counterTex = () => canvasTex('counter', 1024, 1024, (c, w, h) => {
-  setSeed(21); const ph = h / 8;
-  for (let p = 0; p < 8; p++) {
-    c.fillStyle = ['#7a4e30', '#5f3a22', '#6e4529', '#83563a'][p % 4]; c.fillRect(0, p * ph, w, ph);
-    for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(${rnd() < 0.5 ? '40,20,10' : '170,120,80'},${rr(0.06, 0.18)})`; c.lineWidth = rr(0.6, 2); const y = p * ph + rnd() * ph; c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 30) c.lineTo(x, y + Math.sin(x * 0.008 + i) * 3); c.stroke(); }
-    c.fillStyle = 'rgba(20,10,4,.6)'; c.fillRect(0, p * ph, w, 3);
+const counterTex = () => canvasTex('counter2', 1024, 1024, (c, w, h) => {
+  setSeed(21); const ph = h / 6;
+  for (let p = 0; p < 6; p++) {
+    const y0 = p * ph, base = ['#a27a52', '#8e6844', '#9c7450', '#87623f', '#a8805a', '#93704a'][p];
+    c.fillStyle = base; c.fillRect(0, y0, w, ph);
+    c.save(); c.beginPath(); c.rect(0, y0, w, ph); c.clip();
+    // cathedral grain: nested arches drifting along each plank
+    const off = rnd() * w;
+    for (let k = 0; k < 26; k++) {
+      c.strokeStyle = `rgba(${rnd() < 0.6 ? '70,40,18' : '210,170,120'},${rr(0.07, 0.2)})`; c.lineWidth = rr(0.8, 2.6);
+      const cy = y0 + ph * rr(0.1, 0.9), amp = rr(6, ph * 0.4), ax = off + rr(-200, 200);
+      c.beginPath(); for (let x = 0; x <= w; x += 8) { const d = (x - ax) / (w * 0.35), arch = Math.exp(-d * d) * amp; const yy = cy - arch + Math.sin(x * 0.012 + k) * 2.2; x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke();
+    }
+    for (let k = 0; k < 90; k++) { c.strokeStyle = `rgba(60,34,14,${rr(0.04, 0.12)})`; c.lineWidth = rr(0.5, 1.2); const yy = y0 + rnd() * ph, x = rnd() * w; c.beginPath(); c.moveTo(x, yy); c.lineTo(x + rr(30, 140), yy + rr(-1.5, 1.5)); c.stroke(); }
+    // a knot or two
+    for (let k = 0; k < (rnd() < 0.6 ? 1 : 2); k++) { const kx = rnd() * w, ky = y0 + ph * rr(0.3, 0.7); for (let r = 14; r > 1; r -= 2.4) { c.strokeStyle = `rgba(60,30,12,${0.12 + (14 - r) * 0.03})`; c.lineWidth = 1.4; c.beginPath(); c.ellipse(kx, ky, r * 1.9, r * 0.8, rr(-0.1, 0.1), 0, TAU); c.stroke(); } c.fillStyle = 'rgba(50,24,8,.55)'; c.beginPath(); c.ellipse(kx, ky, 4, 2, 0, 0, TAU); c.fill(); }
+    // wear: lighter where hands and pans pass, darker towards the ends
+    const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(40,20,8,.18)'); g.addColorStop(0.5, 'rgba(255,230,190,.08)'); g.addColorStop(1, 'rgba(40,20,8,.18)'); c.fillStyle = g; c.fillRect(0, y0, w, ph);
+    c.restore();
+    // the seam between planks, with a little light catching the far edge
+    c.fillStyle = 'rgba(28,14,6,.75)'; c.fillRect(0, y0, w, 2.5); c.fillStyle = 'rgba(255,225,180,.14)'; c.fillRect(0, y0 + 2.5, w, 1.2);
+    // a butt joint on most planks
+    if (p % 2 === 0) { const jx = rr(w * 0.2, w * 0.8); c.fillStyle = 'rgba(28,14,6,.6)'; c.fillRect(jx, y0, 2, ph); }
   }
+  // rings left by cups, a scorch from a hot pan
+  for (let i = 0; i < 3; i++) { c.strokeStyle = 'rgba(60,30,10,.12)'; c.lineWidth = rr(2, 4); c.beginPath(); c.arc(rnd() * w, rnd() * h, rr(18, 30), 0, TAU); c.stroke(); }
+  { const x = rnd() * w, y = rnd() * h, g = c.createRadialGradient(x, y, 0, x, y, 70); g.addColorStop(0, 'rgba(30,14,4,.22)'); g.addColorStop(1, 'rgba(30,14,4,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
 }, { repeat: 1 });
 const boardTex = () => canvasTex('board', 1024, 1024, (c, w, h) => {
   setSeed(22); const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#d8a870'); g.addColorStop(0.5, '#c48e56'); g.addColorStop(1, '#a87442'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 120; i++) { c.strokeStyle = `rgba(${rnd() < 0.5 ? '130,76,34' : '255,232,195'},${rr(0.05, 0.16)})`; c.lineWidth = rr(0.6, 2.4); const y = rnd() * h; c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 20) c.lineTo(x, y + Math.sin(x * 0.01 + i) * 5); c.stroke(); }
   for (let i = 0; i < 70; i++) { c.strokeStyle = `rgba(100,56,22,${rr(0.06, 0.14)})`; c.lineWidth = 1; const x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + rr(-8, 8), y + rr(14, 34)); c.stroke(); }
+  // years of knife work: fine scores crossing the middle
+  for (let i = 0; i < 900; i++) { const x = w * (0.5 + (rnd() - 0.5) * rr(0.2, 0.75)), y = h * (0.5 + (rnd() - 0.5) * rr(0.2, 0.75)), a = (rnd() < 0.5 ? 0 : Math.PI / 2) + rr(-0.5, 0.5), l = rr(6, 30); c.strokeStyle = `rgba(${rnd() < 0.7 ? '110,64,30' : '255,236,205'},${rr(0.05, 0.16)})`; c.lineWidth = rr(0.5, 1.1); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+  // old stains: berry juice and herb green, faint
+  for (const [col, n] of [['120,30,60', 3], ['70,90,30', 3], ['150,80,30', 2]]) for (let i = 0; i < n; i++) { const x = rr(0.15, 0.85) * w, y = rr(0.15, 0.85) * h, r = rr(16, 46), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},.12)`); g.addColorStop(0.7, `rgba(${col},.06)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r, r * rr(0.6, 1), rnd() * 3, 0, TAU); c.fill(); }
+  // the oiled rim darkens where hands hold the board
+  { const g = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.72); g.addColorStop(0, 'rgba(70,36,12,0)'); g.addColorStop(1, 'rgba(70,36,12,.35)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
   // juice groove
   c.strokeStyle = 'rgba(110,60,25,.45)'; c.lineWidth = 7; c.beginPath(); c.roundRect(28, 28, w - 56, h - 56, 34); c.stroke();
   c.strokeStyle = 'rgba(255,235,200,.3)'; c.lineWidth = 2; c.beginPath(); c.roundRect(33, 33, w - 66, h - 66, 30); c.stroke();
@@ -99,6 +126,8 @@ function build(ps) {
   const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 20, 20), M.phys({ map: T.linen(), color: '#e8dcc8', roughness: 0.95, sheen: 1, sheenColor: new THREE.Color('#ffffff'), side: THREE.DoubleSide }));
   { const pp = cloth.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, (fbm(pp.getX(i) * 4 + 1, pp.getY(i) * 4) - 0.5) * 0.06); cloth.geometry.computeVertexNormals(); }
   cloth.rotation.x = -Math.PI / 2; cloth.rotation.z = 0.3; prop(cloth, W < H ? 60 : bx - bw / 2 - 90, W < H ? 70 : by + bh * 0.3, 0.3, 200); cloth.position.y = -30;
+  miseEnPlace(scene, ps, W, H);
+  st.mess = ps.bowls.length; ps.bowls.forEach((b, i) => { const d = ps.r.prep[i]; if (d) scene.add(scraps(d, ps)); });
   // bowls of finished prep along the board's lower edge (same layout as the 2D version)
   const n = ps.r.prep.length, gap = Math.min(86, bw / n), y = Math.min(H - 70, by + bh / 2 + 52);
   for (let i = 0; i < n; i++) {
@@ -161,6 +190,8 @@ function tick(dt, time) {
     const lift = (1 - clamp01(kr.down)) * 22 + 3;
     st.knife.position.set(kr.x, lift, kr.y); st.knife.rotation.set(0, -kr.rot, 0.5); st.knife.scale.setScalar(kr.s);
   }
+  // each finished task leaves its honest mess on the board
+  while (st.mess < ps.bowls.length) { const d = ps.r.prep[st.mess++]; if (d) st.scene.add(scraps(d, ps)); }
   // bowls fill as tasks finish
   st.bowls.forEach((B, i) => {
     const b = ps.bowls[i];
