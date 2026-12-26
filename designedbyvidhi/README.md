@@ -3,7 +3,7 @@
 A static, single-page portfolio with a printable CV, built without a framework or a build step.
 
 ```
-index.html               the portfolio (hero, Bouncing Buddies, work by type, skills, about, contact)
+index.html               the portfolio (hero, Bouncing Buddies, printed work, concepts by type, skills, about, contact)
 cv/index.html            the CV as a web page, laid out for one A4 sheet
 cv/ats/index.html        the same CV in one plain column, for applicant tracking systems
 404.html                 shown for any address that does not exist
@@ -44,4 +44,4 @@ With the preview server running (each must stay one page):
 "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --no-pdf-header-footer --virtual-time-budget=6000 --print-to-pdf="assets/cv/Vidhi-Halarnkar-CV-ATS.pdf" http://localhost:4180/cv/ats/
 ```
 
-Motion uses Matter.js 0.19.0 (cdnjs) for the skills pit; everything else is plain CSS and JS.
+Motion uses Matter.js 0.19.0 (MIT, hosted here as `assets/js/matter.min.js`) for the skills pit; everything else is plain CSS and JS.
