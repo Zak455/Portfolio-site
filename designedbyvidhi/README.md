@@ -3,15 +3,16 @@
 A static, single-page portfolio with a printable CV, built without a framework or a build step.
 
 ```
-index.html               the portfolio (hero, work, posters, about, skills pit, journey, FAQ, contact)
+index.html               the portfolio (hero, Bouncing Buddies, poster wall, skills, about, contact)
 cv/index.html            the CV as a web page, laid out for one A4 sheet
 cv/ats/index.html        the same CV in one plain column, for applicant tracking systems
 404.html                 shown for any address that does not exist
 robots.txt, sitemap.xml  for search engines (add new pages to the sitemap)
 vercel.json              clean URLs, image caching and security headers
 assets/css/style.css     design tokens at the top, then each section
-assets/js/main.js        all motion (bouncing letters, stickers, cursor, physics, confetti)
-assets/img/              photo (480 / 900 px WebP), social image, favicon
+assets/js/main.js        all motion (bouncing letters, skills physics, confetti) and the poster viewer
+assets/img/              cut-out hero photo, original photo, social image, favicon
+assets/fonts/            Bagel Fat One (headlines) and Figtree (text), hosted here, both open licence (OFL)
 assets/cv/               Vidhi-Halarnkar-CV.pdf and Vidhi-Halarnkar-CV-ATS.pdf (generated from the two CV pages)
 serve.mjs                local preview server
 ```
@@ -26,12 +27,12 @@ node serve.mjs   # http://localhost:4180
 
 | I want to… | Do this |
 | --- | --- |
-| Choose which posters show first | Add or remove `data-top` on the `.wall-item` entries in `index.html` (nine fit the grid best); the rest sit behind "Show all" |
-| Change the link preview picture | Replace `assets/img/share-card.jpg` (1200 × 630, under 300 KB) and give it a new file name, because WhatsApp remembers old previews |
-| Change skills in the throwable pit | Edit the `<li class="chip-x …">` list in the `#pit` section |
+| Choose which posters show first | Swap `<button class="poster">` entries between the two `.wall-block` groups and `.wall-rest` in `index.html`. If shapes differ, update that block’s `--two` / `--three` column widths, which come from the posters’ width ÷ height |
+| Change the link preview picture | Replace `assets/img/share-card-2.jpg` (1200 × 630, under 300 KB) and give it a new file name, because WhatsApp remembers old previews |
+| Change skills in the throwable pit | Edit the `<li class="chip …">` list in the `#skills` section |
 | Update the CV | Edit `cv/index.html` and `cv/ats/index.html`, then regenerate both PDFs (below) |
-| Change the FAQ | Edit the `<details class="faq-item">` list in the `#faq` section |
-| Change the WhatsApp number or first message | Edit the three `wa.me` links and the `tel:` link in `index.html` (contact section, footer list and `.wa-fab` button) |
+| Change the short answers | Edit the `#about` section |
+| Change the WhatsApp number or first message | Edit the three `wa.me` links and the `tel:` link in `index.html` (hero button, contact section and `.wa-fab` button) |
 | Turn motion off by default | Visitors can switch it off in the footer; it is already off for anyone with reduced motion set |
 
 ## Regenerate the CV PDFs
