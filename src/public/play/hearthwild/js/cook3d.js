@@ -1,5 +1,6 @@
 // Hearthwild · the hearth in 3D. Mirrors CookScene's state every frame:
 // the game logic and input stay in cook.js, this module only renders.
+import { dressHearth, tickHearth, sootBrick } from './hearth3d.js';
 import { THREE, Dish3D, T, M, blob, leaf, instanced, berryCluster, chanterelle, flecks, fillet, carrotCoin, meatChunk, breastWhole, porciniSlice, handPie, juniper, shadowed, canvasTex, rr, rnd, setSeed, fbm, speckle, screenCam, unproject, floorZ } from './dish3d.js';
 
 const TAU = Math.PI * 2;
@@ -272,7 +273,7 @@ function build(cs) {
   }
   // firebox
   const fb = at(hx, (top + fy) / 2 + hw * 0.02, zw + 2);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(hw * 0.8 * fb.s * 1.05, (fy - top) * fb.s * 1.05), M.std({ map: tex.brick(), roughness: 0.95, emissive: '#ff5010', emissiveIntensity: 0, emissiveMap: tex.brick() }));
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(hw * 0.8 * fb.s * 1.05, (fy - top) * fb.s * 1.05), M.std({ map: sootBrick(), roughness: 0.95, emissive: '#ff5010', emissiveIntensity: 0, emissiveMap: sootBrick() }));
   back.position.copy(fb.p); scene.add(back); st.back = back;
   for (const s of [-1, 1]) { const side = new THREE.Mesh(new THREE.PlaneGeometry(-zw + hw * 0.05, (fy - top) * 1.02), M.std({ color: '#1a0e08', roughness: 1 })); const q = at(hx + s * hw * 0.385, (top + fy) / 2, (zw + hw * 0.03) / 2); side.position.copy(q.p); side.position.x = hx + s * hw * 0.385; side.rotation.y = -s * Math.PI / 2; scene.add(side); }
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(hw * 0.8, -zw + hw * 0.05), M.std({ color: '#0e0704' })); ceil.rotation.x = Math.PI / 2; ceil.position.set(hx, -top - hw * 0.02, (zw + hw * 0.03) / 2); scene.add(ceil);
@@ -393,6 +394,7 @@ function build(cs) {
   st.jug = jug(); st.jug.visible = false; scene.add(st.jug);
   st.stream = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 10), M.phys({ color: '#b88a50', roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.9 })); st.stream.visible = false; scene.add(st.stream);
   cozy(st, { W, H, hw, hx, fy, at, night, wq, ww, wh, P });
+  dressHearth(st, { W, H, hw, hx, fy, top, zw, fz, at, night });
   scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((mt) => { if (mt.envMapIntensity !== undefined) mt.envMapIntensity = mt.metalness > 0.5 ? 0.55 : 0.25; }); });
   // lens: the pan and the flames sit in the sharp band; the beam above and the floor below soften
   const vy = cs.vy;
@@ -432,6 +434,7 @@ function tick(dt, time) {
   // fire
   st.fireL.intensity = (2.4 + h * 5) * fl;
   tickCozy(st, dt, time, h, fl);
+  tickHearth(st, dt, time, cs);
   Dish3D.look({ bloom: 0.45 + h * 0.55 });
   st.barkM.emissiveIntensity = (0.15 + h * 0.7) * fl;
   st.embers.material.emissiveIntensity = 0.8 + h * 2.2 * fl;
