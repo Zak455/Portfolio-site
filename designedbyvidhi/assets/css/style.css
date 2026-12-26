@@ -360,6 +360,7 @@ section { padding: clamp(72px, 10vw, 140px) var(--gutter); }
 .pit { position: relative; max-width: var(--max); margin: 0 auto; height: clamp(380px, 46vw, 520px); border: 2.5px solid var(--ink); border-radius: var(--r-lg); background: var(--white) radial-gradient(circle at 1px 1px, rgba(31, 20, 32, .12) 1px, transparent 0) 0 0 / 22px 22px; overflow: hidden; box-shadow: 10px 12px 0 var(--ink); touch-action: pan-y; }
 .pit-items { display: flex; flex-wrap: wrap; gap: 12px; padding: 24px; align-content: flex-end; height: 100%; }
 .chip-x { padding: 12px 20px; border: 2.5px solid var(--ink); border-radius: 999px; font-weight: 800; font-size: clamp(.95rem, 1.7vw, 1.15rem); white-space: nowrap; user-select: none; box-shadow: 0 3px 0 var(--ink); }
+@media (max-width: 700px) { .pit { height: 510px; } }
 .pit.physics .chip-x { position: absolute; left: 0; top: 0; margin: 0; cursor: grab; will-change: transform; }
 .c-rose { background: var(--rose); color: var(--white); } .c-sun { background: var(--sun); } .c-plum { background: var(--plum); color: var(--white); } .c-leaf { background: var(--leaf); } .c-sky { background: var(--sky); } .c-pink { background: var(--pink); } .c-cream { background: var(--cream-2); } .c-ink { background: var(--ink); color: var(--cream); }
 
