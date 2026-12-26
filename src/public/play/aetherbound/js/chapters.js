@@ -125,12 +125,15 @@
       cur.statPts += 2;
       if (chId === '2p2') cur.flags.ch2Part2Intro = true;
     }
+    // Continue puts you back where you saved, not at the chapter start
+    const savedPos = opts.loaded && cur.pos && cur.zone === meta.zone ? cur.pos : null;
     cur.pos = null; cur.hp = L.maxHp(); cur.mp = L.maxMp();
     L.unlockChapter(chId);
 
     W.loadZone(meta.zone, { siege: chId === '5' });
     if (AB.R3 && AB.R3.ok) { AB.R3.rebuildZone(); AB.R3.reset(); }
-    G.player = new E.Player(W.HOME.x, W.HOME.y);
+    const okPos = savedPos && isFinite(savedPos.x) && isFinite(savedPos.y) && !(W.solidAt && W.solidAt(savedPos.x, savedPos.y, 8));
+    G.player = okPos ? new E.Player(savedPos.x, savedPos.y) : new E.Player(W.HOME.x, W.HOME.y);
     C.spawnActors();
     G.bolts = []; G.enemyBolts = []; G.rings = [];
     G.state = 'play'; G.alive = true;
@@ -279,7 +282,7 @@
     if (id === 'q4_nadia') return 'Speak with Nadia Okafor at the southwest camp.';
     if (id === 'q4_dir') return 'Resolve the Order confiscation Directive.';
     if (id === 'q4_lind') return 'Cross the canyon and defeat Tomas Lind at the Ash Refinery.';
-    if (id === 'q4_anchor') return 'Return to Sable Vorne to forge Mira\'s Cross-Reference Anchor.';
+    if (id === 'q4_anchor') return 'Return to Sable Vorne to make the anchor that keeps Mira\'s name from fading.';
     if (id === 'q5_siege') { const n = Math.min(6, f.siegeKills || 0); return n >= 6 ? 'Bridge held! Talk to Mira Break.' : `Vanguard defeated: ${n} / 6`; }
     if (id === 'q5_directive') return 'Go to the Stone Circle to answer the Final Pruning Directive.';
     if (id === 'q5_mara2') return 'Defeat Mara Solis, Near-Pillar, in the Stone Circle.';
@@ -451,11 +454,11 @@
     S().flags.dir3Offered = true;
     AU.sfx('glitch');
     U.showDialogue([
-      { who: 'LEDGER', text: '[DIRECTIVE] Ostrel Calibration. Neutralize 4 Wardens or submit to scan in 2:30.' },
-      { who: 'LEDGER', text: 'Compliance improves Pillar projection. Refusal is logged.' },
+      { who: 'LEDGER', text: '[DIRECTIVE] Ostrel test. Defeat 4 Order Wardens within 2:30, or let the Order scan you.' },
+      { who: 'LEDGER', text: 'Obey and you grow stronger. Refuse, and the Ledger writes that down too.' },
     ], () => U.showChoice('[LEDGER] Directive', 'Submit or refuse?', 'Complying earns stat power while tightening the Ledger\'s hold.', [
       { key: 'accept', type: 'Comply', name: 'Accept Calibration', desc: 'Hunt 4 Wardens on the Ledger\'s terms (+1 stat point, +1 Compliance).' },
-      { key: 'refuse', type: 'Refuse', name: 'Reject Calibration', desc: 'Refuse the Directive (+1 Refusal, keep your page unaligned).' },
+      { key: 'refuse', type: 'Refuse', name: 'Reject Calibration', desc: 'Refuse the Directive (+1 Refusal, your page stays your own).' },
     ], k => {
       if (k === 'accept') {
         S().compliance = (S().compliance || 0) + 1;
@@ -494,10 +497,10 @@
     S().flags.finalDirShown = true;
     AU.sfx('glitch');
     U.showDialogue([
-      { who: 'LEDGER', text: '[FINAL DIRECTIVE] Regional collapse imminent. Surrender Anomaly Mira Break for pruning and complete Pillar 2026-Delta-00.' },
+      { who: 'LEDGER', text: '[FINAL DIRECTIVE] This land is about to fall. Hand over Mira Break to be erased, and become Pillar 2026-Delta-00 yourself.' },
       { who: 'Kayden', thought: true, text: 'A clean trade. Thornwick spared. Mira erased. And me, a statue holding up the sky forever.' },
     ], () => U.showChoice('[LEDGER] Final Directive', 'Your last choice in Thornwick', 'Accepting seals the Finished Page ending. Refusing forces a battle with Mara Solis.', [
-      { key: 'accept', type: 'Comply', name: 'The Finished Page', desc: 'Submit to Pillar completion to seal Thornwick instantly.' },
+      { key: 'accept', type: 'Comply', name: 'The Finished Page', desc: 'Give in and become a Pillar. Thornwick is saved at once, but Mira is erased.' },
       { key: 'refuse', type: 'Refuse', name: 'Refuse and Break the Gate', desc: 'Fight Mara Solis, keep Mira, and tear open the Root Archive.' },
     ], k => {
       if (k === 'accept') {
@@ -521,9 +524,9 @@
     const canLivingInk = S().skills.science.lvl >= 4 || (S().flags.rootSeals || 0) >= 3;
     const opts = [];
     if (canLivingInk) {
-      opts.push({ key: 'living', type: 'Archive Literacy', name: 'Execute Living Ink (True Ending)', desc: 'Decentralize the Archive into living human memory, save Mira, end harvests, and become Unwritten.' });
+      opts.push({ key: 'living', type: 'Archive Literacy', name: 'Write with Living Ink (True Ending)', desc: 'Spread the Archive into living memory. Mira is saved, the harvests end, and you become Unwritten.' });
     }
-    opts.push({ key: 'shatter', type: 'Force', name: 'Shatter the Monolith', desc: 'Destroy the Root Monolith without rewriting the schema (triggers automated pruning).' });
+    opts.push({ key: 'shatter', type: 'Force', name: 'Shatter the Monolith', desc: 'Smash the Root Monolith without rewriting it. The Ledger then starts erasing people on its own.' });
     U.showChoice('THE ROOT MONOLITH', 'Rewrite or Shatter?', canLivingInk ? 'Your Science (Archive Literacy) unlocked Living Ink.' : 'You lack Archive Literacy to safely rewrite the schema.', opts, k => {
       if (k === 'living') {
         finishQuest('q6_monolith');
@@ -609,7 +612,7 @@
     } else if (cur === '4') {
       if (Q('q4_lind') === 'active' && !f.lindDead && !G.enemies.some(e => e.type === 'lind') && Math.hypot(p.x - W.CIRCLE.x, p.y - W.CIRCLE.y) < 340) {
         const ln = new E.Enemy('lind', W.CIRCLE.x - 30, W.CIRCLE.y + 20); ln.aware = true; G.enemies.push(ln);
-        AU.sfx('glitch'); U.banner('TOMAS LIND (2026-Δ-04)', 'Refinery Chief · dodge the ash bombs', 3200);
+        AU.sfx('glitch'); U.banner('TOMAS LIND (2026-Δ-04)', 'Refinery Chief · break his shield with [R], dodge the ash bombs', 3200);
       }
     } else if (cur === '5') {
       if (Q('q5_directive') === 'active' && !f.finalDirShown && Math.hypot(p.x - W.CIRCLE.x, p.y - W.CIRCLE.y) < 280) {

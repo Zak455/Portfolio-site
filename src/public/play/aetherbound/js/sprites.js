@@ -15,7 +15,7 @@
 
   function card(THREE, w, h, pw, ph) {
     const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
-    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingEnabled = false; // the outline pass reads pixels on every redraw
     const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.colorSpace = THREE.SRGBColorSpace;
     const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0);
     const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, metalness: 0 });

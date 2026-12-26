@@ -118,7 +118,7 @@ AB.QUESTS = [
   { id: 'q2_stag',  kind: 'Directive', title: 'The Hollow Stag',        text: 'Slay the Hollow Stag in the deep quarry before the breach collapses.', reward: "Garrick's Steel" },
   // Chapter 3 · Ostrel
   { id: 'q3_ostrel',kind: 'World',     title: 'Ostrel West Alley',      text: 'Find Sable Vorne in her West Alley bookshop.', reward: 'Archive briefing' },
-  { id: 'q3_dir',   kind: 'Directive', title: 'Submit to calibration',  text: 'Defeat 4 Order Wardens or complete calibration before time runs out.', reward: '+1 stat point' },
+  { id: 'q3_dir',   kind: 'Directive', title: 'Submit to calibration',  text: 'Defeat 4 Order Wardens before time runs out.', reward: '+1 stat point' },
   { id: 'q3_vault', kind: 'Earthborn', title: 'The Under-Vault Pillar', text: 'Cross the canal and inspect Frozen Pillar 2026-Delta-03.', reward: 'Reverse-Write [R]' },
   { id: 'q3_write', kind: 'Earthborn', title: 'Write in the margins',   text: 'Use Reverse-Write [R] to break 3 Order shields or Archive seals.', reward: 'Margin-Writer' },
   { id: 'q3_mara',  kind: 'World',     title: 'Break out of Ostrel',    text: 'Defeat Mara Solis (2026-Delta-01) blocking the east gate.', reward: 'Escape north' },
@@ -126,7 +126,7 @@ AB.QUESTS = [
   { id: 'q4_nadia', kind: 'Earthborn', title: 'The triage camp',        text: 'Speak with Nadia Okafor (2026-Delta-06) at the southwest camp.', reward: '2026 truth' },
   { id: 'q4_dir',   kind: 'Directive', title: 'Confiscate anomaly aid', text: 'Seize the refugee supplies for the Order, or refuse.', reward: '+2 stat points' },
   { id: 'q4_lind',  kind: 'World',     title: 'The Ash Refinery',       text: 'Cross the canyon and defeat Tomas Lind (2026-Delta-04).', reward: 'Refinery shut' },
-  { id: 'q4_anchor',kind: 'Earthborn', title: 'Anchor her name',        text: 'Return to Sable and Nadia to forge Mira\'s Cross-Reference Anchor.', reward: 'Ash-Walker' },
+  { id: 'q4_anchor',kind: 'Earthborn', title: 'Anchor her name',        text: 'Return to Sable and Nadia. Together you can make an anchor that stops Mira\'s name from fading.', reward: 'Ash-Walker' },
   // Chapter 5 · The Pruning
   { id: 'q5_siege', kind: 'World',     title: 'Hold Thornwick Bridge',  text: 'Defeat 6 vanguard foes pressing toward the village.', reward: 'Bridge held' },
   { id: 'q5_directive', kind: 'Directive', title: 'The Final Pruning',  text: 'Reach the Stone Circle and answer the Ledger\'s final Directive.', reward: '???' },

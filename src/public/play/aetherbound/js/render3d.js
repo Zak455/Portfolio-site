@@ -101,6 +101,7 @@
   function disposeGroup(root) {
     if (!root) return;
     root.traverse(o => {
+      if (o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } // sun and sky shadow maps (2048 and 1024 square) were kept after every chapter change
       if (o.geometry) o.geometry.dispose();
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       ms.forEach(m => { if (m) { if (m.map) m.map.dispose(); m.dispose(); } });
@@ -989,6 +990,7 @@
     sp.instanceMatrix.needsUpdate = true; if (sp.instanceColor) sp.instanceColor.needsUpdate = true;
   }
 
+  R._stage = () => S; // for the test tools: renderer stats
   R.frame = function (G, dt) {
     if (!R.ok || !S) return;
     const t = G.t || 0, Wd = AB.World, Ls = AB.Ledger.S;

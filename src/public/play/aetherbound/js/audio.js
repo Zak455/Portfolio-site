@@ -321,6 +321,8 @@
   // One looping track per level (audio/music-<name>.mp3), crossfaded when the level changes and
   // dipped while a voice line plays. A track that is missing simply stays silent.
   const MUSIC_LEVEL = 0.32;
+  // per-track trim so every chapter's music plays at the same loudness (measured: archive was about 6 dB quieter than the epilogue)
+  const MUSIC_GAIN = { archive: 1.36, ashroads: 0.94, epilogue: 0.7, greyhollow: 0.94, ostrel: 1.07, siege: 0.93, thornwick: 1 };
   const tracks = {};
   let musicName = null;
   function track(name) {
@@ -340,7 +342,7 @@
       M.vol += (target - M.vol) * Math.min(1, dt * (target ? 0.5 : 1.1));
       if (!target && M.vol < 0.003) { if (M.on) { try { M.el.pause(); } catch (e) {} M.on = false; } M.vol = 0; continue; }
       if (!M.on) { M.on = true; const p = M.el.play(); if (p && p.catch) p.catch(() => { M.on = false; }); }
-      M.el.volume = A.muted ? 0 : Math.min(1, M.vol) * MUSIC_LEVEL * (A.ducked ? 0.35 : 1) * (voiceOn ? 0.35 : 1);
+      M.el.volume = A.muted ? 0 : Math.min(1, Math.min(1, M.vol) * MUSIC_LEVEL * (MUSIC_GAIN[k] || 1) * (A.ducked ? 0.35 : 1) * (voiceOn ? 0.35 : 1));
     }
   }
   let levelMusic = null, musicHeld = false;
