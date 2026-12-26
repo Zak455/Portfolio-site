@@ -85,7 +85,7 @@ button { font: inherit; color: inherit; }
 .bit-star-3 { width: 10%; left: 9%; top: 24%; }
 .bit-rays { width: 13%; left: 26%; top: -5%; rotate: -24deg; }
 .bit-wave { width: 20%; right: -9%; top: 29%; rotate: 14deg; }
-.bit-pen { width: 26%; left: -8%; top: -6%; rotate: -8deg; }
+.bit-pen { width: 22%; left: 1%; top: -8%; rotate: -8deg; }
 .bit-tag { right: -7%; bottom: 25%; }
 .bit-tag > span { display: flex; align-items: flex-start; }
 .bit-tag svg { flex: none; width: clamp(24px, calc(var(--w) * .07), 36px); }
