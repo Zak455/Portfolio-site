@@ -238,12 +238,12 @@ export function ctaBand(site, { eyebrow, title, text, tone = 'light', inline = f
       <span class="cta-glow" aria-hidden="true"></span>
       <div class="cta-who">
         <img class="cta-avatar" src="/assets/img/about/portrait-photo-560.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
-        ${site.availability?.enabled ? `<span class="cta-status"><i aria-hidden="true"></i>${esc(site.availability.label)}</span>` : ''}
       </div>
       <div class="cta-copy">
         ${eyebrow ? `<p class="cta-eyebrow">${esc(eyebrow)}</p>` : ''}
         <p class="cta-title">${esc(title)}</p>
         ${text ? `<p class="cta-text">${esc(text)}</p>` : ''}
+        ${site.availability?.enabled ? `<p class="cta-status"><i aria-hidden="true"></i>${esc(site.availability.label)}</p>` : ''}
       </div>
       <div class="cta-actions">
         <a class="btn btn-primary" href="${mail}" data-magnetic>${c.email ? 'Email me about a role' : 'Message me about a role'} ${arrow}</a>

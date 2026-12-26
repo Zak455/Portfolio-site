@@ -317,7 +317,17 @@ details[open] > summary .acc-icon::after { transform: translate(-50%, -50%) rota
 
 /* ── Footer / contact ─────────────────────────────────────────────────────── */
 .foot { background: var(--bg-dark); color: #e9ebef; padding: var(--sec) 0 32px; }
-.foot-cta { max-width: 820px; padding-bottom: clamp(48px, 7vw, 88px); }
+.foot-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); align-items: center; gap: clamp(32px, 6vw, 88px); padding-bottom: clamp(48px, 7vw, 88px); }
+.foot-cta { max-width: 820px; }
+.foot-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: clamp(20px, 2.2vw, 28px); border-radius: var(--r-lg); border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); }
+.foot-avatar { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; }
+.foot-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; color: #fff; }
+.foot-role { font-size: .9rem; line-height: 1.4; color: #a7adba; }
+.foot-status, .foot-card .btn { grid-column: 1 / -1; }
+.foot-status { display: flex; align-items: baseline; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line-dark); font-size: .9rem; font-weight: 500; line-height: 1.45; color: #6ee7b7; }
+.foot-status i { flex: none; translate: 0 -1px; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
+@media (max-width: 899px) { .foot-top { grid-template-columns: minmax(0, 1fr); } .foot-card { max-width: 460px; } }
+@media (max-width: 420px) { .foot-cta .btn-row .btn { width: 100%; padding-inline: 16px; } }
 .foot-title { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 700; color: #fff; margin-bottom: 20px; }
 .foot-title .accent { color: var(--blue-bright); }
 .foot-lead { color: #a7adba; font-size: var(--fs-lead); margin-bottom: 32px; max-width: 34em; }
@@ -801,18 +811,21 @@ details[open] > summary .acc-icon::after { transform: translate(-50%, -50%) rota
 .badge-level { font-size: .78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--blue-tint); color: var(--blue); letter-spacing: 0; }
 
 /* ── Contact CTA band (between sections) ──────────────────────────────────── */
-.cta-band { padding: clamp(8px, 2vw, 24px) 0; background: var(--bg); }
-.cta-card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(18px, 3vw, 36px); padding: clamp(20px, 3vw, 32px) clamp(20px, 3.4vw, 40px); border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+/* A white neighbour already brings its own section padding; a tinted or dark one needs matching space here. */
+.cta-band { background: var(--bg); }
+.section--soft + .cta-band, .section--dark + .cta-band { padding-top: var(--sec); }
+.cta-band:has(+ .section--soft), .cta-band:has(+ .section--dark) { padding-bottom: var(--sec); }
+.cta-card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3vw, 36px); padding: clamp(20px, 3vw, 32px) clamp(20px, 3.4vw, 40px); border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .cta-band--tint .cta-card { background: linear-gradient(120deg, var(--blue-tint), #fff 60%); border-color: #d6e3fb; }
 .cta-card::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--cta-a, 0deg), transparent 0 70%, var(--blue-bright) 82%, transparent 94%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .4s; }
 .motion .cta-card::before { opacity: 1; animation: cta-spin 6s linear infinite; }
 @property --cta-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes cta-spin { to { --cta-a: 360deg; } }
 .cta-glow { position: absolute; z-index: -1; right: -10%; top: -60%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(79, 140, 255, .22), transparent 65%); pointer-events: none; }
-.cta-who { position: relative; display: grid; justify-items: center; gap: 8px; }
-.cta-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line); }
-.cta-status { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 600; color: #047857; white-space: nowrap; }
-.cta-status i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
+.cta-who { position: relative; }
+.cta-avatar { display: block; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line); }
+.cta-status { display: flex; align-items: baseline; gap: 9px; margin-top: 12px; font-size: .84rem; font-weight: 600; line-height: 1.4; color: #047857; }
+.cta-status i { flex: none; translate: 0 -1px; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
 .motion .cta-status i { animation: cta-live 2s ease-out infinite; }
 @keyframes cta-live { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .45); } 80%, 100% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } }
 .cta-eyebrow { font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
@@ -824,12 +837,12 @@ details[open] > summary .acc-icon::after { transform: translate(-50%, -50%) rota
 @media (max-width: 899px) {
   .cta-card { grid-template-columns: auto 1fr; }
   .cta-actions { grid-column: 1 / -1; justify-content: flex-start; }
-  .cta-who { justify-items: start; }
-  .cta-status { display: none; }
+  .cta-avatar { width: 72px; height: 72px; }
+  .cta-who { align-self: start; }
 }
 @media (max-width: 520px) {
   .cta-card { grid-template-columns: 1fr; }
-  .cta-avatar { width: 52px; height: 52px; }
+  .cta-avatar { width: 60px; height: 60px; }
   .cta-actions .btn { flex: 1; }
 }
 

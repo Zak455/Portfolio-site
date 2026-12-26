@@ -43,7 +43,8 @@ export function footer(site) {
   const ext = c.email ? '' : ' target="_blank" rel="noopener"';
   return `<footer class="foot" id="contact" data-section="contact" aria-labelledby="contact-title">
   <div class="wrap">
-    <div class="foot-cta" data-fade>
+    <div class="foot-top" data-fade>
+    <div class="foot-cta">
       <p class="eyebrow eyebrow--dark">Contact</p>
       <h2 class="foot-title" id="contact-title">Let’s make something <span class="accent">real.</span></h2>
       <p class="foot-lead">Have a product, a problem or a role in mind? Good work starts with a conversation.</p>
@@ -51,6 +52,16 @@ export function footer(site) {
         <a class="btn btn-primary btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Tell me about your role or project' : 'Message me on LinkedIn'} ${arrow}</a>
         ${c.email ? `<button class="btn btn-ghost-dark" type="button" data-copy="${esc(c.email)}"><span data-copy-label>Copy email</span></button>` : ''}
       </div>
+    </div>
+    <div class="foot-card">
+      <img class="foot-avatar" src="/assets/img/about/portrait-photo-560.webp" alt="" width="72" height="72" loading="lazy" decoding="async">
+      <div>
+        <p class="foot-name">${esc(site.name)}</p>
+        <p class="foot-role">${esc(site.title)}</p>
+      </div>
+      ${site.availability?.enabled ? `<p class="foot-status"><i aria-hidden="true"></i><span>${esc(site.availability.label)}</span></p>` : ''}
+      ${c.cv ? `<a class="btn btn-ghost-dark" href="${esc(c.cv)}">View CV</a>` : ''}
+    </div>
     </div>
     <div class="foot-grid">
       <div class="foot-col">

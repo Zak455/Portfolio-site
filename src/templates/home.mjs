@@ -308,7 +308,7 @@ export function homePage({ site, projects, additionalWork, about, experience, ed
     ctaBand(site, { eyebrow: 'Hiring?', title: 'Liked the work? Let’s talk about your product.', text: 'I design enterprise SaaS and mobile products end to end, and prototype directly in code. Happy to walk through any case study live.' }),
     storySection(story, site),
     servicesSection(services, capabilities, tools),
-    ctaBand(site, { eyebrow: 'For recruiters', title: 'Hiring a Product Designer or Design Engineer?', text: '3+ years shipping enterprise SaaS & mobile products (100K+ installs). Remote from Goa or open across India · 1-month notice.', tone: 'tint' }),
+    ctaBand(site, { eyebrow: 'For recruiters', title: 'Hiring a Product Designer or Design Engineer?', text: '3+ years shipping enterprise SaaS & mobile products (100K+ installs). Remote from Goa or open across India.', tone: 'tint' }),
     experienceSection(experience, learningColumn(education, publications, certifications)),
     faqSection(faq, site),
   ].join('\n');

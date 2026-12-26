@@ -29,6 +29,8 @@ export function motionPage({ site, motionIntro, motionGroups, creatives }) {
   const count = motionGroups.reduce((n, g) => n + g.items.length, 0);
   const chips = [...motionGroups.map((g) => [g.id, g.label]), ['creatives', 'Social creatives']]
     .map(([id, label]) => `<a class="mo-chip" href="#${id}">${esc(label)}</a>`).join('');
+  // Sits between sections, never last: the footer is already a contact block.
+  const band = ctaBand(site, { eyebrow: 'Motion + product', title: 'Need a designer who can also make it move?', text: 'I design the product, then animate it for launches, campaigns and onboarding. Happy to walk you through any of these files.', tone: 'tint' });
   return `<section class="mo-hero" aria-labelledby="mo-title">
   <div class="wrap">
     <p class="eyebrow">Motion design</p>
@@ -47,14 +49,13 @@ ${motionGroups.map((g, gi) => `<section class="section mo-group${gi % 2 ? ' sect
     <header class="mo-group-head" data-fade><h2 class="mo-h2" id="${g.id}-t">${esc(g.label)}</h2><p>${esc(g.intro)}</p></header>
     <div class="mo-grid">${g.items.map((m) => motionTile(m)).join('')}</div>
   </div>
-</section>`).join('\n')}
+</section>${gi === 1 ? `\n${band}` : ''}`).join('\n')}
 <section class="section mo-group" id="creatives" aria-labelledby="creatives-t">
   <div class="wrap">
     <header class="mo-group-head" data-fade><h2 class="mo-h2" id="creatives-t">Social creatives &amp; carousels</h2><p>LinkedIn carousels and single posts for Spintly and OptiSpaces.ai. Open one to swipe through every slide.</p></header>
     <div class="mo-cards">${creatives.map(creativeCard).join('')}</div>
   </div>
-</section>
-${ctaBand(site, { eyebrow: 'Motion + product', title: 'Need a designer who can also make it move?', text: 'I design the product, then animate it for launches, campaigns and onboarding. Happy to walk you through any of these files.', tone: 'tint' })}`;
+</section>`;
 }
 
 // Home teaser: four loops and a link to the full page.

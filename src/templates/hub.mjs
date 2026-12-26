@@ -21,11 +21,11 @@ export function workIndexPage({ site, projects }) {
   <header class="mo-group-head" data-fade><h2 class="mo-h2" id="pw-t">Product work</h2></header>
   <div class="more-grid">${product.map(moreCard).join('')}</div>
 </div></section>
+${ctaBand(site, { eyebrow: 'Hiring?', title: 'Want a walkthrough of any of these?', text: 'Happy to take you through the process, decisions and outcomes of any case study live.', tone: 'tint' })}
 <section class="section section--soft" id="games" aria-labelledby="gw-t"><div class="wrap">
   <header class="mo-group-head" data-fade><h2 class="mo-h2" id="gw-t">Games &amp; interactive prototypes</h2><p>Browser games I designed and engineered. Each one is fully playable.</p><p><a class="text-link" href="/play/">Play all games ${arrowRight}</a></p></header>
   <div class="lab-grid">${lab.map(moreCard).join('')}</div>
-</div></section>
-${ctaBand(site, { eyebrow: 'Hiring?', title: 'Want a walkthrough of any of these?', text: 'Happy to take you through the process, decisions and outcomes of any case study live.', tone: 'tint' })}`;
+</div></section>`;
 }
 
 export function playIndexPage({ site, projects }) {
@@ -33,6 +33,5 @@ export function playIndexPage({ site, projects }) {
   return `${hubHead({ eyebrow: 'Play', title: 'Playable browser games', lead: 'Games I designed and built to explore game UX, motion, sound and tactile feel directly in code. Each runs in the browser, no install needed.', crumb: '<a class="mo-chip" href="/work/">All case studies</a><a class="mo-chip" href="/motion/">Motion work</a>' })}
 <section class="section" aria-label="Games"><div class="wrap">
   <div class="lab-grid">${games.map(moreCard).join('')}</div>
-</div></section>
-${ctaBand(site, { eyebrow: 'Design engineering', title: 'Need a designer who ships in code?', text: 'I prototype interactions, motion and whole products directly in the browser.', tone: 'tint' })}`;
+</div></section>`;
 }
