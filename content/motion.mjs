@@ -9,7 +9,7 @@
 
 export const motionIntro = {
   title: 'Motion & campaign work',
-  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. Every piece was published on LinkedIn.',
+  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. Most of it was published on LinkedIn.',
   // Counted from Spintly's LinkedIn page, Mar 2023 (when I joined) to Dec 2026.
   // Videos and carousels are complete counts; LinkedIn only lists image posts back
   // to Sep 2024, so the image figure is a floor.
@@ -28,6 +28,8 @@ export const motionGroups = [
     intro: 'Explainers that show hardware and software working together, from first prototype to the finished platform.',
     items: [
       { id: 'facility-platform', title: 'One platform for the whole facility', client: 'OptiSpaces.ai', shape: 'wide', text: 'Character-led explainer walking through access, visitors, attendance and analytics across a building portfolio.' },
+      { id: 'kreo', title: 'KREO: one reader, more possibilities', client: 'Spintly', shape: 'wide', text: 'Product film for the KREO reader: access methods, keypad options, IP65 build, mesh networking and security, explained scene by scene.' },
+      { id: 'floor-access', title: 'Your face is your floor key', client: 'Spintly', shape: 'wide', text: 'Animated pitch for face-based lift access: the problem, how the VISIO reader works, and who can reach which floor.' },
       { id: 'why-spintly', title: 'Why Spintly', client: 'Spintly', shape: 'wide', text: 'Brand explainer contrasting wired access control with Spintly’s wireless, cloud-managed approach.' },
       { id: 'scypher', title: 'People forget cards. Not phones.', client: 'Spintly · Scypher', shape: 'wide', text: 'Credential management film: cards, QR, phone, NFC wallet and biometrics in one system.' },
       { id: 'mesh-io', title: 'Introducing Mesh IO', client: 'Spintly', shape: 'wide', text: 'Product launch film for the Mesh IO controller, with 3D renders and animated spec callouts.' },
