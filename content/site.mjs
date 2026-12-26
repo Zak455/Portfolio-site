@@ -16,7 +16,7 @@ export const site = {
   workMode: 'Remote (Goa, India) · Open to relocation across India',
   noticePeriod: '1 month',
   // Shown in the corner labels and footer caption.
-  place: { short: 'Goa, IN · Remote', city: 'Madgaon, Goa', coords: '15°16′N 73°57′E', timezone: 'UTC+5:30' },
+  place: { short: 'Goa, IN · Remote', city: 'Porvorim, Goa', coords: '15°32′N 73°50′E', timezone: 'UTC+5:30' },
   designingSince: 2020,
 
   // Availability badge in the hero and contact sections.
