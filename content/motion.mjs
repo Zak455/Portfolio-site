@@ -29,7 +29,6 @@ export const motionGroups = [
     items: [
       { id: 'facility-platform', title: 'One platform for the whole facility', client: 'OptiSpaces.ai', shape: 'wide', text: 'Character-led explainer walking through access, visitors, attendance and analytics across a building portfolio.' },
       { id: 'kreo', title: 'KREO: one reader, more possibilities', client: 'Spintly', shape: 'wide', text: 'Product film for the KREO reader: access methods, keypad options, IP65 build, mesh networking and security, explained scene by scene.' },
-      { id: 'floor-access', title: 'Your face is your floor key', client: 'Spintly', shape: 'wide', text: 'Animated pitch for face-based lift access: the problem, how the VISIO reader works, and who can reach which floor.' },
       { id: 'why-spintly', title: 'Why Spintly', client: 'Spintly', shape: 'wide', text: 'Brand explainer contrasting wired access control with Spintly’s wireless, cloud-managed approach.' },
       { id: 'scypher', title: 'People forget cards. Not phones.', client: 'Spintly · Scypher', shape: 'wide', text: 'Credential management film: cards, QR, phone, NFC wallet and biometrics in one system.' },
       { id: 'mesh-io', title: 'Introducing Mesh IO', client: 'Spintly', shape: 'wide', text: 'Product launch film for the Mesh IO controller, with 3D renders and animated spec callouts.' },
