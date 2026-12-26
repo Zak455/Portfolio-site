@@ -1,4 +1,4 @@
-// Hearthwild — stage 1: foraging, fishing and the quiet hunt.
+// Hearthwild: stage 1: foraging, fishing and the quiet hunt.
 'use strict';
 
 class ForageScene {
@@ -34,6 +34,8 @@ class ForageScene {
       for (let i = 0; i < f.n + 1; i++) { const [fx, fy] = place(0.12, 0.95, stream); this.items.push({ id: f.id, kind: 'plant', fx, fy, need: true, ph: R.r(0, 6) }); }
     }
     for (const b of this.r.bonus) { const [fx, fy] = place(0.2, 0.95, stream); this.items.push({ id: b, kind: 'plant', fx, fy, bonus: true, ph: R.r(0, 6) }); }
+    // a lookalike growing near the real thing: it does not glow, and a good forager leaves it
+    for (const d of (DECOYS[this.r.id] || [])) { const [fx, fy] = place(0.2, 0.9, stream); this.items.push({ id: d, kind: 'plant', fx, fy, decoy: true, ph: R.r(0, 6) }); }
   }
 
   enter() {
@@ -48,7 +50,7 @@ class ForageScene {
     this.camX = 0;
     this.d3 = !!(window.Forage3D && Forage3D.start(this));
     // the forager's briefing: where to start looking today
-    Notes.clear(); game.wildFinds = 0; game.huntQ = null;
+    Notes.clear(); game.wildFinds = 0; game.huntQ = null; game.lessons = 0;
     setTimeout(() => { if (G.scene === this) Notes.chef(BRIEF[this.r.id], 'Forager\'s brief'); }, 1400);
   }
   exit() { if (this.d3) Forage3D.stop(); UI.hint(''); UI.clearAction(); UI.overlay(''); }
@@ -118,9 +120,17 @@ class ForageScene {
       if (d < r && d < bd) { bd = d; best = it; }
     }
     if (!best) { Audio2.sfxRustle(); this.fx.burst(wx - this.camX, wy, 5, () => ({ x: x, y: y, vx: rand(-40, 40), vy: rand(-70, -20), g: 60, life: rand(0.6, 1), size: 2, color: this.P.grass })); return; }
+    if (best.decoy) { this.inspectDecoy(best); return; }
     if (best.kind === 'plant') this.gather(best);
     else if (best.kind === 'animal') this.startStalk(best);
     else if (best.kind === 'fish') this.startFish(best);
+  }
+
+  inspectDecoy(it) {
+    Audio2.sfxSoft();
+    if (!it.seen) { it.seen = true; game.lessons = (game.lessons || 0) + 1; }
+    Notes.decoy(it.id);
+    UI.toast('Not this one. Leave it where it grows.');
   }
 
   gather(it) {
@@ -415,7 +425,7 @@ class ForageScene {
         const k = (G.t % 2.6) / 2.6;
         c.strokeStyle = `rgba(255,255,255,${(1 - k) * 0.7})`; c.lineWidth = 1.4;
         c.beginPath(); c.ellipse(it.wx, it.wy, 8 + k * 30, 3 + k * 9, 0, 0, TAU); c.stroke();
-      } else if (it.kind === 'plant' && Math.random() < 0.02) this.fx.add({ kind: 'star', x: it.wx - this.camX + rand(-it.s, it.s) * 0.6, y: it.wy - it.s * rand(0.3, 1), life: 0.9, size: rand(2, 4), color: '#fffbe0', add: true, vy: -10 });
+      } else if (it.kind === 'plant' && !it.decoy && Math.random() < 0.02) this.fx.add({ kind: 'star', x: it.wx - this.camX + rand(-it.s, it.s) * 0.6, y: it.wy - it.s * rand(0.3, 1), life: 0.9, size: rand(2, 4), color: '#fffbe0', add: true, vy: -10 });
     }
     c.restore();
   }
@@ -461,6 +471,7 @@ class ForageScene {
 
   drawItem(c, it) {
     const P = this.P;
+    if (it.decoy) return; // lookalikes only exist in the 3D wood
     if (it.kind === 'plant') {
       const bob = Math.sin(G.t * 1.6 + it.ph) * 0.04;
       // glow halo
