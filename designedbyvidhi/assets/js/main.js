@@ -63,55 +63,111 @@
     new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { contact.classList.add('is-in'); o.disconnect(); } }, { threshold: .15 }).observe(contact);
   }
 
-  /* ── Skills: real physics (Matter.js), drag or tap them ── */
+  /* ── Skills: real physics (Matter.js), drag or tap them ──
+     They tumble inside the list, below the heading, and always settle the
+     right way up so every skill can be read. */
   var pit = $('.pit'), pitStarted = false;
   function startPit() {
     if (pitStarted || !window.Matter || !moving()) return;
     pitStarted = true;
-    var M = window.Matter, chips = $$('.chip', pit);
-    var W = pit.clientWidth, H = pit.clientHeight, t = 200;
-    var sizes = chips.map(function (c) { return { w: c.offsetWidth, h: c.offsetHeight }; });
-    pit.classList.add('physics');
-    var engine = M.Engine.create({ gravity: { y: 1.1 } }), still = { isStatic: true };
-    var floor = M.Bodies.rectangle(W / 2, H + t / 2, W * 3, t, still);
-    var right = M.Bodies.rectangle(W + t / 2, H / 2, t, H * 8, still);
-    M.Composite.add(engine.world, [floor, M.Bodies.rectangle(-t / 2, H / 2, t, H * 8, still), right]);
-    var bodies = chips.map(function (c, i) {
-      var s = sizes[i];
-      return M.Bodies.rectangle(30 + Math.random() * Math.max(10, W - 60 - s.w) + s.w / 2, -60 - i * 80, s.w, s.h, {
-        chamfer: { radius: s.h / 2 }, restitution: .5, friction: .3, angle: (Math.random() - .5) * .7
+    var M = window.Matter, stage = $('.pit-items', pit), chips = $$('.chip', pit), LEAN = .3, EDGE = 10;
+    var engine = M.Engine.create({ gravity: { y: 1.1 } }), W, H, items, quiet = 0, STEP = 1000 / 60;
+
+    // Mouse and finger. Swiping up or down still scrolls the page, even over a skill
+    var mouse = M.Mouse.create(stage), el = mouse.element;
+    ['mousewheel', 'DOMMouseScroll', 'wheel'].forEach(function (n) { el.removeEventListener(n, mouse.mousewheel); });
+    [['touchstart', 'mousedown'], ['touchmove', 'mousemove'], ['touchend', 'mouseup']].forEach(function (p) {
+      el.removeEventListener(p[0], mouse[p[1]]);
+      el.addEventListener(p[0], function (e) { mouse[p[1]]({ changedTouches: e.changedTouches, preventDefault: function () {} }); }, { passive: true });
+    });
+    var letGo = function () { mouse.button = -1; };
+    window.addEventListener('mouseup', letGo);
+    el.addEventListener('touchcancel', letGo);
+    var hand = M.MouseConstraint.create(engine, { mouse: mouse, constraint: { stiffness: .18, render: { visible: false } } });
+    // The pile calms down after a few seconds, then lies still. Touching a skill wakes them all
+    var wake = function () { quiet = 0; items.forEach(function (o) { M.Sleeping.set(o.body, false); }); };
+    M.Events.on(hand, 'mousedown', function () {
+      var hit = M.Query.point(items.map(function (o) { return o.body; }), mouse.position)[0];
+      if (!hit) return;
+      wake();
+      M.Body.setVelocity(hit, { x: (Math.random() - .5) * 8, y: -11 });
+    });
+
+    // Measure the list as laid out, keep that height, then drop everything in
+    function build() {
+      pit.classList.remove('physics');
+      pit.style.minHeight = '';
+      pit.style.minHeight = pit.offsetHeight + 'px';
+      var sizes = chips.map(function (c) { return { w: c.offsetWidth, h: c.offsetHeight }; });
+      pit.classList.add('physics');
+      W = stage.clientWidth; H = stage.clientHeight; quiet = 0;
+      var t = 400, far = 20000, still = { isStatic: true, friction: .3 };
+      M.Composite.clear(engine.world, false);
+      items = chips.map(function (c, i) {
+        var s = sizes[i], tilt = (Math.random() - .5) * .3;
+        return { el: c, w: s.w, h: s.h, tilt: tilt, inside: false, body: M.Bodies.rectangle(
+          s.w / 2 + EDGE + Math.random() * Math.max(1, W - s.w - EDGE * 2), -50 - i * 52, s.w, s.h,
+          { chamfer: { radius: s.h / 2 }, restitution: .35, friction: .35, frictionAir: .012, angle: tilt * 1.8 }
+        ) };
+      });
+      M.Composite.add(engine.world, [
+        M.Bodies.rectangle(W / 2, H + t / 2 - EDGE, far, t, still),
+        M.Bodies.rectangle(EDGE - t / 2, H / 2, t, far, still),
+        M.Bodies.rectangle(W + t / 2 - EDGE, H / 2, t, far, still)
+      ].concat(items.map(function (o) { return o.body; }), hand));
+    }
+
+    M.Events.on(engine, 'beforeUpdate', function () {
+      if (hand.body) wake();
+      quiet += STEP;
+      var calm = Math.max(0, Math.min(1, (quiet - 2600) / 1400));
+      var landed = calm === 1 && items.every(function (o) { return o.inside && o.body.speed < .3; });
+      items.forEach(function (o) {
+        if (o.body.isSleeping) return;
+        if (landed || quiet > 8000) { M.Sleeping.set(o.body, true); return; }
+        o.body.frictionAir = .012 + calm * .2;
+        // Lean back toward upright, and never tip further than LEAN
+        var b = o.body, spin = b.angularVelocity * (.9 - calm * .5) - (b.angle - o.tilt) * .03 * (1 - calm);
+        if (Math.abs(b.angle) > LEAN) { M.Body.setAngle(b, b.angle > 0 ? LEAN : -LEAN); spin = 0; }
+        M.Body.setAngularVelocity(b, spin);
       });
     });
-    M.Composite.add(engine.world, bodies);
-    var mouse = M.Mouse.create(pit);
-    // Let the page scroll with the wheel, and with a finger unless a chip is held
-    ['mousewheel', 'DOMMouseScroll', 'wheel'].forEach(function (n) { mouse.element.removeEventListener(n, mouse.mousewheel); });
-    var mc = M.MouseConstraint.create(engine, { mouse: mouse, constraint: { stiffness: .18, render: { visible: false } } });
-    M.Composite.add(engine.world, mc);
-    mouse.element.removeEventListener('touchmove', mouse.mousemove);
-    mouse.element.addEventListener('touchmove', function (e) { if (mc.body) { e.preventDefault(); mouse.mousemove(e); } }, { passive: false });
-    M.Events.on(mc, 'mousedown', function () {
-      var hit = M.Query.point(bodies, mouse.position)[0];
-      if (hit) M.Body.setVelocity(hit, { x: (Math.random() - .5) * 8, y: -13 });
+    M.Events.on(engine, 'afterUpdate', function () {
+      items.forEach(function (o) {
+        // Nothing gets thrown out: bring back whatever passed a wall or the heading
+        if (o.body.isSleeping) return;
+        var b = o.body, p = b.position, v = b.velocity, x = p.x, y = p.y;
+        if (y > o.h / 2) o.inside = true;
+        x = Math.max(o.w / 2, Math.min(W - o.w / 2, x));
+        y = Math.min(H - o.h / 2, o.inside ? Math.max(o.h / 2 + 2, y) : y);
+        if (x === p.x && y === p.y) return;
+        var back = { x: x === p.x ? v.x : -v.x * .4, y: y === p.y ? v.y : -v.y * .3 };
+        M.Body.setPosition(b, { x: x, y: y });
+        M.Body.setVelocity(b, back);
+      });
     });
-    // Turning a phone or resizing the window moves the walls with it
+
+    build();
+    // Turning a phone or resizing the window drops them in again at the new size
+    var redo;
     window.addEventListener('resize', function () {
-      var w = pit.clientWidth, h = pit.clientHeight;
-      if (w === W && h === H) return;
-      M.Body.setPosition(right, { x: w + t / 2, y: h / 2 });
-      M.Body.setPosition(floor, { x: w / 2, y: h + t / 2 });
-      bodies.forEach(function (b) { if (b.position.x > w - 40 || b.position.y > h) M.Body.setPosition(b, { x: Math.random() * (w - 160) + 80, y: 40 }); });
-      W = w; H = h;
+      if (pit.clientWidth === W) return;
+      clearTimeout(redo);
+      redo = setTimeout(build, 180);
     });
-    var last = performance.now();
+
+    var last = performance.now(), owed = 0, seen = true;
+    new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }).observe(pit);
     (function step(now) {
-      // Small fixed steps, so a slow phone sees the same speed as a fast one
-      var owed = Math.min(130, now - last); last = now;
-      if (moving()) for (; owed > 0; owed -= 16) M.Engine.update(engine, Math.min(16, owed));
-      bodies.forEach(function (b, i) {
-        var s = sizes[i];
-        chips[i].style.transform = 'translate(' + (b.position.x - s.w / 2) + 'px,' + (b.position.y - s.h / 2) + 'px) rotate(' + b.angle + 'rad)';
-      });
+      // Equal steps, so a slow phone sees the same speed as a fast one and the pile never shivers
+      owed = Math.min(400, owed + now - last); last = now;
+      if (seen && moving()) {
+        for (; owed >= STEP; owed -= STEP) M.Engine.update(engine, STEP);
+        items.forEach(function (o) {
+          var b = o.body;
+          o.el.style.transform = 'translate(' + (b.position.x - o.w / 2) + 'px,' + (b.position.y - o.h / 2) + 'px) rotate(' + b.angle + 'rad)';
+        });
+      }
       requestAnimationFrame(step);
     })(last);
   }
