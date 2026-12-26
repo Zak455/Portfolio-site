@@ -39,8 +39,8 @@ const TX = {
   porcini: () => canvasTex('porcinistem', 256, 256, (c, w, h) => { setSeed(72); c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); speckle(c, w, h, 160, ['#b8a080', '#d8c8a8', '#ffffff'], 0.6, 1.8); for (let i = 0; i < 40; i++) { c.strokeStyle = 'rgba(150,120,90,.25)'; c.beginPath(); const x = rnd() * w; c.moveTo(x, 0); c.lineTo(x + rr(-20, 20), h); c.stroke(); } }),
   pcap: () => canvasTex('porcinicap2', 256, 256, (c, w, h) => { setSeed(73); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#56402a'); g.addColorStop(0.55, '#7c5a3c'); g.addColorStop(0.85, '#a08058'); g.addColorStop(1, '#d4b88e'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) { const x = rnd() * w, y = rnd() * h * 0.7; const r = c.createRadialGradient(x, y, 0, x, y, rr(10, 30)); r.addColorStop(0, 'rgba(40,18,6,.3)'); r.addColorStop(1, 'rgba(40,18,6,0)'); c.fillStyle = r; c.fillRect(0, 0, w, h); } speckle(c, w, h, 60, ['#3a2010', '#c08a58'], 0.6, 1.6); }),
   silver: () => canvasTex('silverskin2', 512, 256, (c, w, h) => { setSeed(78); c.clearRect(0, 0, w, h); for (let i = 0; i < 70; i++) { c.strokeStyle = `rgba(235,238,250,${rr(0.04, 0.14)})`; c.lineWidth = rr(6, 22); c.beginPath(); const y = rnd() * h; c.moveTo(rr(-40, w * 0.4), y); c.bezierCurveTo(w * 0.3, y + rr(-30, 30), w * 0.6, y + rr(-30, 30), rr(w * 0.6, w + 40), y + rr(-20, 20)); c.stroke(); } }),
-  venison: () => canvasTex('venisonside4', 512, 512, (c, w, h) => {
-    setSeed(74); c.fillStyle = '#74222a'; c.fillRect(0, 0, w, h);
+  venison: () => canvasTex('venisonside5', 512, 512, (c, w, h) => {
+    setSeed(74); c.fillStyle = '#5c1a22'; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const n = fbm(x / 60, y / 22); c.fillStyle = `rgba(${n > 0.5 ? '150,40,44' : '50,6,10'},${Math.abs(n - 0.5) * 0.8})`; c.fillRect(x, y, 4, 4); }
     for (let i = 0; i < 220; i++) { c.strokeStyle = `rgba(${rnd() < 0.5 ? '30,0,4' : '170,60,60'},${rr(0.12, 0.3)})`; c.lineWidth = rr(0.6, 1.8); c.beginPath(); const y = rnd() * h; c.moveTo(0, y); for (let x = 0; x <= w; x += 40) c.lineTo(x, y + Math.sin(x * 0.02 + i) * 4); c.stroke(); }
     for (let i = 0; i < 24; i++) { c.strokeStyle = `rgba(225,225,240,${rr(0.04, 0.1)})`; c.lineWidth = rr(8, 20); c.beginPath(); const y = rnd() * h * 0.5; c.moveTo(rr(-40, w * 0.3), y); c.bezierCurveTo(w * 0.3, y + rr(-20, 20), w * 0.6, y + rr(-20, 20), rr(w * 0.7, w + 40), y + rr(-14, 14)); c.stroke(); }
@@ -319,7 +319,17 @@ function thymeM() {
 function venisonM() {
   const g = new THREE.Group();
   const rb = (w, h, d, r) => { const geo = new THREE.BoxGeometry(w, h, d, 8, 4, 8), p = geo.attributes.position, v = new THREE.Vector3(), cc = new THREE.Vector3(); const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); cc.set(clamp(v.x, -hx, hx), clamp(v.y, -hy, hy), clamp(v.z, -hz, hz)); v.sub(cc); if (v.lengthSq() > 0) v.normalize().multiplyScalar(r); p.setXYZ(i, cc.x + v.x, cc.y + v.y, cc.z + v.z); } geo.computeVertexNormals(); return geo; };
-  const meat = new THREE.Mesh(topUV(rb(1.72, 0.44, 0.84, 0.2), -0.86, 0.86, -0.42, 0.42), meatMat('#ffffff', { map: TX.venison(), roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.35, sheenColor: C('#ff9a90') })); meat.position.set(0, 0.22, 0); meat.userData.flesh = '#7a161c'; g.add(meat);
+  // a trimmed loin: rounder than a block, one end tapering, a seam where two muscles meet,
+  // and pearly silverskin left in patches on top for the knife to find
+  const prof = [[0, -0.87], [0.16, -0.85], [0.29, -0.76], [0.37, -0.55], [0.4, -0.2], [0.4, 0.2], [0.38, 0.48], [0.31, 0.7], [0.18, 0.84], [0, 0.88]];
+  const geo = lyingLathe(prof, 64, (a, ax) => {
+    const seam = -0.035 * Math.exp(-((a - 0.95) ** 2) / 0.015), n = fbm(ax * 3 + 4, a * 1.3 + 2);
+    const silver = clamp((Math.cos(a) - 0.35) * 2) * clamp((n - 0.5) * 5), c = C('#ffffff').lerp(C('#c8c0d8'), silver * 0.45).lerp(C('#a07070'), Math.max(0, -Math.cos(a)) * 0.3);
+    return { k: 1 + seam + (n - 0.5) * 0.07, c };
+  }, 0.55);
+  topUV(geo, -0.88, 0.88, -0.42, 0.42);
+  const meat = new THREE.Mesh(geo, meatMat('#ffffff', { map: TX.venison(), vertexColors: true, roughness: 0.46, clearcoat: 0.5, clearcoatRoughness: 0.3, sheenColor: C('#ffb0b0') })); meat.userData.flesh = '#6e161c'; g.add(meat);
+  const sk = new THREE.Mesh(geo, M.phys({ map: TX.silver(), transparent: true, opacity: 0.3, roughness: 0.25, clearcoat: 1, depthWrite: false, color: '#f0f0ff' })); sk.scale.setScalar(1.004); g.add(sk);
   return g;
 }
 const BUILD = { chanterelle: chanterelleM, porcini: porciniM, garlic: garlicM, sorrel: sorrelM, carrot: carrotM, trout: troutM, rabbitDressed: rabbitM, pheasantPlucked: pheasantM, thyme: thymeM, venison: venisonM };
