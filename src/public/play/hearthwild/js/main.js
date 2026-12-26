@@ -323,11 +323,11 @@ class PlateScene {
     await Tw.wait(0.6);
     const note = this.r.notes[3 - stars];
     // the judges' table: knife work, fire and how much of the wild made it onto the plate
-    const wild = clamp(0.55 + (game.wildFinds || 0) * 0.2 + ((game.huntQ || 0.8) - 0.6) * 0.4, 0.3, 1);
-    const rows = [['Knife work', prepQ, 'clean cuts and careful prep'], ['Fire', cookQ, 'heat held in the band'], ['Wild spirit', wild, 'bonus finds and a kind harvest']];
+    const wild = clamp(0.5 + (game.wildFinds || 0) * 0.18 + (game.lessons || 0) * 0.15 + ((game.huntQ || 0.8) - 0.6) * 0.4, 0.3, 1);
+    const rows = [['Knife work', prepQ, 'clean cuts and careful prep'], ['Fire', cookQ, 'heat held in the band'], ['Wild spirit', wild, 'bonus finds, lookalikes spotted, a kind harvest']];
     const word = (v) => (v >= 0.85 ? 'Superb' : v >= 0.7 ? 'Lovely' : v >= 0.55 ? 'Good' : 'Rustic');
     const low = rows.slice().sort((a, b) => a[1] - b[1])[0];
-    const tipFor = { 'Knife work': 'Next time, follow the guides slowly. Even pieces cook evenly.', 'Fire': 'Next time, watch the heat gauge and ease off the bellows before the band.', 'Wild spirit': 'Next time, look for the little extras the wood offers. The judges love a surprise.' };
+    const tipFor = { 'Knife work': 'Next time, follow the guides slowly. Even pieces cook evenly.', 'Fire': 'Next time, watch the heat gauge and ease off the bellows before the band.', 'Wild spirit': 'Next time, look for the little extras the wood offers, and check the plants that do not glow: one is always a lookalike.' };
     const score = rows.map(([k, v, why], i) => `<div class="jrow" style="animation-delay:${0.9 + i * 0.25}s"><span>${k}<small>${why}</small></span><i><b style="width:${Math.round(v * 100)}%"></b></i><em>${word(v)}</em></div>`).join('');
     UI.overlay(`<div class="card plated">
       <p class="eyebrow">Plated</p><h2>${this.r.name}</h2>

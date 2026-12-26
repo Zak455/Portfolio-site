@@ -2,6 +2,7 @@
 // forage.js, this module renders the woods and writes each item's on-screen position back, so taps,
 // halos, the stalk zoom and the fishing line all line up with the 3D world.
 import { roundedBox } from './cook3d.js';
+import { canopyGeo as canopyAO, trunkGeo, fernGeo, bushGeo, fallenLog, stump, stoneGeo, litterLeafGeo, reedGeo, bulrush, lilyPad, mistTex, wildPlant } from './wildwood.js';
 import { THREE, Dish3D, M, blob, leaf, instanced, sprig, berryCluster, chanterelle, elderflower, hazelnut, shadowed, canvasTex, rr, rnd, setSeed, fbm, screenCam } from './dish3d.js';
 
 const TAU = Math.PI * 2;
@@ -52,13 +53,13 @@ const barkTex = (birch) => canvasTex(birch ? 'birchbark' : 'treebark', 64, 256, 
   else for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(${rnd() < 0.5 ? '20,10,4' : '120,90,60'},.4)`; c.fillRect(rr(0, w), 0, rr(1, 4), h); }
 });
 function forest(st, type, list, color) {
-  const canopy = canopyGeo(type), trunkG = new THREE.CylinderGeometry(type === 'birch' ? 0.016 : 0.028, type === 'birch' ? 0.022 : 0.04, 1, 7); trunkG.translate(0, 0.5, 0);
-  const cm = mat('#ffffff', { flatShading: type === 'pine', roughness: 0.9 }), tm = mat('#ffffff', { map: barkTex(type === 'birch'), roughness: 0.95 });
+  const canopy = canopyAO(type), trunkG = trunkGeo(type);
+  const cm = mat('#ffffff', { flatShading: type === 'pine', roughness: 0.9, vertexColors: true }), tm = mat('#ffffff', { map: barkTex(type === 'birch'), roughness: 0.95, vertexColors: true });
   const ci = new THREE.InstancedMesh(canopy, cm, list.length), ti = new THREE.InstancedMesh(trunkG, tm, list.length), o = new THREE.Object3D();
   list.forEach((t, i) => {
     o.position.set(t.x, t.y, t.z); o.rotation.set(0, t.r, rr(-0.03, 0.03)); o.scale.set(t.h * t.w, t.h, t.h * t.w); o.updateMatrix(); ci.setMatrixAt(i, o.matrix);
     o.scale.set(t.h, t.h * (type === 'pine' ? 0.4 : 0.72), t.h); o.updateMatrix(); ti.setMatrixAt(i, o.matrix);
-    ci.setColorAt(i, mixC(color, i % 3 ? '#000000' : '#fff6d0', rr(0.0, 0.18)).offsetHSL(rr(-0.02, 0.02), rr(-0.05, 0.05), 0));
+    ci.setColorAt(i, mixC(color, i % 3 ? '#000000' : '#fff6d0', rr(0.0, 0.18)).offsetHSL(rr(-0.025, 0.025), rr(-0.05, 0.05), 0).multiplyScalar(1.35));
     ti.setColorAt(i, C(type === 'birch' ? '#ffffff' : '#bfa890'));
   });
   ci.castShadow = ti.castShadow = true; ci.receiveShadow = true;
@@ -70,6 +71,7 @@ function upLeaf(len, wid, color, tilt, yaw, arrow) { const l = leaf(len, wid, co
 function upSprig(len, ll, color, needles, tilt, yaw) { const s = sprig(len, ll, color, needles); s.rotation.x = tilt; const g = new THREE.Group(); g.add(s); g.rotation.y = yaw; return g; }
 function shrub(r, color) { const m = new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(1, 2), 0.22, 3, r * 9).scale(r, r * 0.78, r * 0.8), mat(color, { flatShading: true })); m.position.y = r * 0.62; return m; }
 function plant3d(id) {
+  const wild = wildPlant(id); if (wild) return shadowed(wild);
   setSeed(id.length * 17 + 3);
   const g = new THREE.Group();
   const litter = () => { for (let i = 0; i < 5; i++) { const l = leaf(0.16, 0.07, ['#8a5a2a', '#a8743a', '#6a4a2a'][i % 3]); l.position.set(rr(-0.35, 0.35), 0.01, rr(-0.25, 0.25)); l.rotation.y = rnd() * TAU; g.add(l); } };
@@ -161,7 +163,11 @@ function rabbit() {
   const ears = new THREE.Group(); ears.position.set(0.02, 0.08, 0);
   for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.26, 4, 10), f); e.scale.z = 0.5; e.position.set(0, 0.15, s * 0.05); e.rotation.x = s * -0.15; ears.add(e); const e2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.2, 3, 8), M.phys({ color: '#e8b0a8', roughness: 0.6 })); e2.position.set(0.02, 0.15, s * 0.05); e2.rotation.x = s * -0.15; ears.add(e2); }
   for (const s of [-1, 1]) { const ey = eye(0.026); ey.position.set(0.15, 0.03, s * 0.085); head.add(ey); }
-  head.add(hd, nose, ears); body.add(b, hn, belly, tail, head);
+  const wm = new THREE.MeshBasicMaterial({ color: '#f4ece0', transparent: true, opacity: 0.7 });
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.14, 3), wm); w.rotation.set(s * (1.2 + i * 0.15), 0, 1.2 + i * 0.12); w.position.set(0.2, -0.02, s * 0.06); head.add(w); }
+  const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), lt); cheek.position.set(0.17, -0.05, 0); cheek.scale.set(1, 0.7, 1.3); head.add(cheek);
+  const back = new THREE.Mesh(blob(0.3, 0.12, 0.16, 0.05, 2, 9), fur('#7a5a42')); back.position.set(-0.08, 0.4, 0); back.rotation.z = -0.15;
+  head.add(hd, nose, ears); body.add(b, hn, belly, tail, head, back);
   g.userData = { body, head, ears, kind: 'rabbit', h: 0.62 };
   return shadowed(g);
 }
@@ -214,7 +220,11 @@ function deer() {
     const a2 = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.009, 0.1, 5), am); a2.position.set(0.05, 0.12, 0); a2.rotation.z = -1;
     ant.add(a1, a2); head.add(ant);
   }
-  head.add(neck, hd, nose); body.add(b, chest, rump, belly, tail, head);
+  const throat = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), lt); throat.scale.set(0.7, 1.1, 0.9); throat.position.set(0.2, 0.28, 0); head.add(throat);
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), lt); muzzle.position.set(0.33, 0.32, 0); muzzle.scale.set(1, 0.7, 0.9); head.add(muzzle);
+  const patch = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), lt); patch.position.set(-0.4, 0.74, 0); patch.scale.set(0.5, 1, 0.9);
+  const back = new THREE.Mesh(blob(0.4, 0.08, 0.14, 0.03, 2, 8), fur('#7a5028')); back.position.set(0, 0.86, 0);
+  head.add(neck, hd, nose); body.add(b, chest, rump, belly, tail, head, patch, back);
   g.userData = { body, head, legs, kind: 'deer', h: 1.1 };
   return shadowed(g);
 }
@@ -444,6 +454,75 @@ function build(fs) {
     forest(st, B.trees === 'birch' ? 'birch' : type, list, type === 'pine' ? mixC(tcol, '#173a26', 0.6) : B.trees === 'birch' ? mixC(tcol, '#b8c870', 0.3) : tcol);
   }
 
+  st.time = { value: 0 };
+  const sway = (m) => { m.onBeforeCompile = (sh) => { sh.uniforms.uT = st.time; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph = instanceMatrix[3].x * 0.004 + instanceMatrix[3].z * 0.002;\ntransformed.x += sin(uT * 1.6 + ph) * position.y * position.y * 0.22 + sin(uT * 3.1 + ph * 3.0) * position.y * 0.04;\n#endif'); }; return m; };
+  // ── the wood floor: a hedge of bushes where the trees begin, ferns, logs, stumps, stones, litter ──
+  setSeed(B.seed + 7);
+  const blocks = itemXZ.concat(fs.avoid3 || []);
+  // keep anything that could hide a find out of the way; behind a find is fine, it frames it
+  const clear = (x, z, pad = 0) => { const k = kOf(z); if (B.stream && Math.abs(z - st.streamZ0) < D0 * 0.3) return false; return !blocks.some((p) => z > p.z - D0 * 0.12 && Math.abs((p.x - x) * Math.min(k, p.k)) < Math.max(W * 0.05, 46) + pad); };
+  const pine = B.trees === 'pine' || B.trees === 'mixed';
+  {
+    const bm = mat('#ffffff', { vertexColors: true, roughness: 0.9 }), bg = bushGeo(B.seed), list = [];
+    const birchy = B.trees === 'birch';
+    for (let i = 0, n = Math.round(worldW / (birchy ? 150 : 55)); i < n; i++) { const z = -D0 * rr(1.9, 3.4), [a, b] = xr(z); list.push([rr(a, b), z]); }
+    const bi = instanced(bg, bm, list.length, (o, i) => { const [x, z] = list[i], k = kOf(z), s = H * (birchy ? rr(0.06, 0.12) : rr(0.1, 0.2)) / k * (W < H ? 0.8 : 1); o.position.set(x, -FY, z); o.scale.set(s * rr(1, 1.6), s, s); o.rotation.y = rnd() * TAU; });
+    const bc = mixC(P.tree, P.grass, 0.4).multiplyScalar(1.25); for (let i = 0; i < list.length; i++) bi.setColorAt(i, bc.clone().offsetHSL(rr(-0.03, 0.03), 0, rr(-0.06, 0.04)));
+    scene.add(bi);
+  }
+  {
+    const fg = fernGeo(7, B.seed), fmat = sway(mat('#ffffff', { vertexColors: true, side: THREE.DoubleSide, roughness: 0.75 })), list = [];
+    for (let tries = 0, n = Math.round(worldW / (pine ? 26 : 34)); list.length < n && tries < n * 4; tries++) {
+      const z = -D0 * (0.02 + Math.pow(rnd(), 1.15) * 2.3), [a, b] = xr(z, 1.05), x = rr(a, b);
+      if (clear(x, z, 30)) list.push([x, z]);
+    }
+    const fi = instanced(fg, fmat, list.length, (o, i) => { const [x, z] = list[i], k = kOf(z), s = rr(34, 70) * kk / k * (z > -D0 * 0.1 ? 1.5 : 1); o.position.set(x, -FY, z); o.scale.setScalar(s); o.rotation.y = rnd() * TAU; });
+    for (let i = 0; i < list.length; i++) fi.setColorAt(i, mixC('#ffffff', P.grass, rr(0.1, 0.35)).multiplyScalar(1.15)); fi.castShadow = false; scene.add(fi);
+  }
+  // fallen logs and old stumps, each with its fungus and moss
+  const props = [];
+  for (let tries = 0, n = Math.max(1, Math.round(worldW / 1400)); props.filter((q) => q.log).length < n && tries < 80; tries++) {
+    const z = -D0 * rr(0.35, 1.7), [a, b] = xr(z, 0.9), x = rr(a, b), k = kOf(z);
+    if (!clear(x, z, W * 0.12) || props.some((q) => Math.abs(q.x - x) * k < W * 0.3)) continue;
+    const len = clamp(W * 0.17, 110, 240) * kk / k, lg = fallenLog(1, 0.11); lg.scale.setScalar(len); lg.position.set(x, -FY, z); lg.rotation.y = (rnd() < 0.5 ? 1 : -1) * rr(0.35, 0.8); scene.add(lg); props.push({ x, log: 1 });
+  }
+  for (let tries = 0, n = Math.max(1, Math.round(worldW / 1300)); props.filter((q) => q.stump).length < n && tries < 80; tries++) {
+    const z = -D0 * rr(0.5, 1.9), [a, b] = xr(z, 0.9), x = rr(a, b), k = kOf(z);
+    if (!clear(x, z, W * 0.06) || props.some((q) => Math.abs(q.x - x) * k < W * 0.2)) continue;
+    const sp = stump(0.12); sp.scale.setScalar(clamp(W * 0.13, 80, 170) * kk / k * 3.2); sp.position.set(x, -FY, z); sp.rotation.y = rnd() * TAU; scene.add(sp); props.push({ x, stump: 1 });
+  }
+  {
+    const sg = stoneGeo(B.seed + 3), list = [];
+    for (let tries = 0; list.length < Math.round(worldW / 110) && tries < 600; tries++) { const z = -D0 * (0.03 + Math.pow(rnd(), 1.3) * 2.2), [a, b] = xr(z, 1.05), x = rr(a, b); if (clear(x, z, 10)) list.push([x, z]); }
+    scene.add(instanced(sg, mat('#ffffff', { vertexColors: true, roughness: 0.9 }), list.length, (o, i) => { const [x, z] = list[i], k = kOf(z), s = rr(5, 22) * kk / k * (rnd() < 0.15 ? 2.2 : 1); o.position.set(x, -FY + s * 0.1, z); o.scale.set(s * rr(1, 1.5), s, s); o.rotation.y = rnd() * TAU; }));
+  }
+  {
+    const lc = r.time === 'golden' ? ['#c8742a', '#a8482a', '#d8a040', '#8a5a2a'] : ['#8a5a2a', '#a8743a', '#6a4a2a', '#9a8a40'], n = Math.round(worldW / 2.6);
+    const li = instanced(litterLeafGeo(), mat('#ffffff', { roughness: 0.9, side: THREE.DoubleSide }), n, (o) => { const z = -D0 * (0.02 + Math.pow(rnd(), 1.2) * 2.6), k = kOf(z), [a, b] = xr(z, 1.05), s = rr(5, 10) * kk / k; o.position.set(rr(a, b), -FY + 0.6, z); o.scale.setScalar(s); o.rotation.set(rr(-0.2, 0.2), rnd() * TAU, rr(-0.2, 0.2)); });
+    for (let i = 0; i < n; i++) li.setColorAt(i, mixC(lc[i % lc.length], P.grassDark, rr(0, 0.4))); li.castShadow = false; scene.add(li);
+    const mg = lumpy(new THREE.SphereGeometry(1, 12, 6, 0, TAU, 0, Math.PI / 2), 0.35, 2.2, 5); mg.scale(1, 0.14, 1); mg.computeVertexNormals();
+    const mi = instanced(mg, mat('#ffffff', { roughness: 1 }), Math.round(worldW / 70), (o) => { const z = -D0 * (0.04 + Math.pow(rnd(), 1.2) * 2.2), k = kOf(z), [a, b] = xr(z, 1.05), s = rr(10, 30) * kk / k; o.position.set(rr(a, b), -FY, z); o.scale.set(s * rr(1, 1.8), s, s); });
+    for (let i = 0; i < mi.count; i++) mi.setColorAt(i, mixC('#4e7a2c', P.grassDark, rr(0.3, 0.7))); mi.castShadow = false; scene.add(mi);
+  }
+  // a far treeline in the haze, so the wood fades into distance instead of ending in a hard line
+  {
+    const z = -D0 * 7.5, [x0, x1] = xr(z, 1.3), k = kOf(z), sh = new THREE.Shape(); sh.moveTo(x0, -FY - 10);
+    let x = x0; while (x < x1) { const w = rr(30, 70) / k, h = (pine ? rr(55, 95) : rr(35, 70)) * kk / k; if (pine) { sh.lineTo(x + w * 0.5, -gy + h * 0.25 + 10 / k); sh.lineTo(x + w * 0.5 + 1, -gy + h); sh.lineTo(x + w, -gy + h * 0.3); } else sh.quadraticCurveTo(x + w * 0.5, -gy + h * 1.5, x + w, -gy + h * rr(0.4, 0.8)); x += w; }
+    sh.lineTo(x1, -FY - 10);
+    const tl = new THREE.Mesh(new THREE.ShapeGeometry(sh, 3), new THREE.MeshBasicMaterial({ color: mixC(P.tree, P.fog, 0.55), fog: false })); tl.position.z = z; scene.add(tl);
+  }
+  // soft mist lying in the hollows between the near wood and the far one
+  st.mists = [];
+  {
+    const mt = mistTex(), thick = r.time === 'dawn' ? 0.7 : night ? 0.42 : r.time === 'golden' ? 0.38 : r.time === 'noon' ? 0.16 : 0.22;
+    [[1.7, 0.6], [2.9, 0.8], [4.6, 1], [6.6, 1]].forEach(([d, a], i) => {
+      const z = -D0 * d, k = kOf(z), [x0, x1] = xr(z, 1.25), t = mt.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.x = (x1 - x0) / (W * 1.4) * k;
+      const hgt = H * (0.2 + i * 0.03) / k;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, hgt), new THREE.MeshBasicMaterial({ map: t, color: mixC(P.fog, '#ffffff', 0.3), transparent: true, opacity: thick * a, depthWrite: false, fog: false }));
+      m.position.set((x0 + x1) / 2, -FY + hgt * 0.32, z); m.renderOrder = 3; scene.add(m); st.mists.push({ t, sp: (i % 2 ? 1 : -1) * rr(0.002, 0.005) });
+    });
+  }
+
   // stream
   if (B.stream) {
     const zs = zOf(0.5); st.streamZ0 = zs;
@@ -455,6 +534,21 @@ function build(fs) {
     const wt = waterTex(P, key); st.water = wt;
     const water = new THREE.Mesh(ribbon(half, -FY + 1.2), M.phys({ map: wt, emissiveMap: wt, emissive: C('#ffffff'), emissiveIntensity: night ? 0.25 : 0.45, roughness: 0.08, clearcoat: 1, metalness: 0.1 }));
     water.receiveShadow = true; scene.add(water);
+    // reeds and bulrushes on the banks, lily pads in the slow water, glints where the light catches
+    const rg = reedGeo(), rm = sway(mat('#ffffff', { vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 }));
+    scene.add(instanced(rg, rm, Math.round((x1 - x0) / 34), (o) => { const x = rr(x0, x1), side = rnd() < 0.62 ? -1 : 1, z = zAt(x) + side * half * rr(1.05, 1.4), k = kOf(z), s = rr(40, 80) * kk / k; o.position.set(x, -FY, z); o.scale.set(s, s * rr(0.8, 1.3), s); o.rotation.y = rnd() * TAU; }));
+    for (let i = 0, n = Math.round((x1 - x0) / 260); i < n; i++) { const x = rr(x0, x1), z = zAt(x) - half * rr(1.05, 1.3), k = kOf(z), b = bulrush(); b.scale.setScalar(rr(70, 100) * kk / k); b.position.set(x, -FY, z); b.rotation.z = rr(-0.15, 0.15); scene.add(b); }
+    for (let i = 0, n = Math.round((x1 - x0) / 300); i < n; i++) { const x = rr(x0, x1), z = zAt(x) + half * rr(-0.8, 0.8), k = kOf(z), lp = lilyPad(1, i % 4 === 0); lp.scale.setScalar(rr(10, 16) * kk / k); lp.position.set(x, -FY + 1.4, z); lp.rotation.y = rnd() * TAU; scene.add(lp); }
+    if (!night) {
+      st.glints = [];
+      for (let g = 0; g < 2; g++) {
+        const n = Math.round((x1 - x0) / 40), gp = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { const x = rr(x0, x1), z = zAt(x) + half * rr(-0.9, 0.9); gp.set([x, -FY + 2, z], i * 3); }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: softDot(), color: C('#fffbe8'), size: 7 * kk, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        pts.frustumCulled = false; scene.add(pts); st.glints.push(pts);
+      }
+    }
     scene.add(instanced(new THREE.IcosahedronGeometry(1, 1), mat('#9a9184', { flatShading: true }), 220, (o) => { const x = rr(x0, x1), side = rnd() < 0.5 ? -1 : 1, z = zAt(x) + side * half * rr(1.0, 1.25), k = kOf(z); o.position.set(x, -FY + 1, z); o.scale.set(rr(3, 7) / k, rr(1.5, 3) / k, rr(2.5, 5) / k); o.rotation.y = rnd() * 6; }));
   }
 
@@ -468,11 +562,9 @@ function build(fs) {
   }
 
   // grass and flowers, swaying
-  st.time = { value: 0 };
   const blade = new THREE.PlaneGeometry(0.12, 1, 1, 3); blade.translate(0, 0.5, 0);
   { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y * 0.9)); p.setZ(i, y * y * 0.25); } blade.computeVertexNormals(); }
   const gm = mat('#ffffff', { side: THREE.DoubleSide, roughness: 0.8 });
-  const sway = (m) => { m.onBeforeCompile = (sh) => { sh.uniforms.uT = st.time; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph = instanceMatrix[3].x * 0.004 + instanceMatrix[3].z * 0.002;\ntransformed.x += sin(uT * 1.6 + ph) * position.y * position.y * 0.22 + sin(uT * 3.1 + ph * 3.0) * position.y * 0.04;\n#endif'); }; return m; };
   sway(gm);
   const nb = Math.round(4200 * Math.min(1.6, worldW / 2600));
   const grass = instanced(blade, gm, nb, (o) => {
@@ -490,6 +582,18 @@ function build(fs) {
     const s = rr(1.8, 3.4) * kk / k; o.position.set(rr(a, b), -FY + rr(8, 20) * kk / k, z); o.scale.setScalar(s);
   });
   for (let i = 0; i < nf; i++) flowers.setColorAt(i, night ? mixC(fl[i % fl.length], '#40406a', 0.5) : C(fl[i % fl.length])); flowers.castShadow = false; scene.add(flowers);
+
+  // dew on the grass in the early light
+  if (r.time === 'dawn' || r.time === 'morning') {
+    st.dew = [];
+    for (let g = 0; g < 2; g++) {
+      const n = Math.round(worldW / 9), dp = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const z = -D0 * (0.02 + Math.pow(rnd(), 1.6) * 1.4), k = kOf(z), [a, b] = xr(z, 1.05); dp.set([rr(a, b), -FY + rr(4, 16) * kk / k, z], i * 3); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: softDot(), color: C('#f4fbff'), size: 4 * kk, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      pts.frustumCulled = false; scene.add(pts); st.dew.push(pts);
+    }
+  }
 
   // things to find
   const halo = glowTex();
@@ -551,6 +655,9 @@ function tick(dt, t) {
   const tgt = st.sun.target.position; tgt.set(camX + W / 2, -H, -D0 * 1.6);
   st.sun.position.copy(tgt).addScaledVector(st.sunDir, D0 * 4);
   if (st.water) st.water.offset.x = -t * 0.04;
+  for (const m of st.mists || []) m.t.offset.x = t * m.sp;
+  (st.glints || []).forEach((p, i) => (p.material.opacity = 0.15 + 0.65 * Math.max(0, Math.sin(t * 2.6 + i * Math.PI))));
+  (st.dew || []).forEach((p, i) => (p.material.opacity = 0.2 + 0.5 * Math.max(0, Math.sin(t * 1.7 + i * Math.PI))));
   tickLife(st, dt, t);
   if (st.cottage) {
     const cc = st.cottage, v = cc.chim.clone(); cc.c.localToWorld(v); const k = st.kOf(v.z);
@@ -587,7 +694,7 @@ function tick(dt, t) {
       o.scale.setScalar(s); o.userData.pl.rotation.z = Math.sin(t * 1.6 + it.ph) * 0.05; o.userData.pl.rotation.x = Math.sin(t * 1.1 + it.ph * 2) * 0.03;
       const sx = W / 2 + (X - camX - W / 2) * k; it.wx = sx + camX; it.wy = gy + (H - gy) * k;
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + it.ph);
-      e.hs.visible = !it.taken; e.hs.position.set(X, -H + s * 0.5, e.z - s * 0.6); e.hs.scale.setScalar(s * (2.6 + pulse * 0.5)); e.hs.material.opacity = 0.2 + pulse * 0.14;
+      e.hs.visible = !it.taken && !it.decoy; e.hs.position.set(X, -H + s * 0.5, e.z - s * 0.6); e.hs.scale.setScalar(s * (2.6 + pulse * 0.5)); e.hs.material.opacity = 0.2 + pulse * 0.14;
     }
   }
 }

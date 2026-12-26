@@ -136,6 +136,16 @@ const WILD = {
   },
 };
 
+// Lookalikes planted near the real thing. They never glow; tapping one teaches instead of gathering.
+const DECOYS = { toast: ['jackolantern'], trout: ['clover'], stew: ['hemlock'], pheasant: ['yew'], pies: ['flyagaric'] };
+const DECOY = {
+  jackolantern: { name: 'Jack-o\'-lantern', latin: 'Omphalotus olearius', twin: 'chanterelle', tell: 'It grows in tight clusters on wood or buried roots, and has sharp, true gills. Chanterelles grow singly from the soil with blunt ridges.', level: 'Poisonous', harm: 'A day of stomach cramps and sickness.' },
+  clover: { name: 'White clover', latin: 'Trifolium repens', twin: 'sorrel', tell: 'Rounded leaflets, often with a pale chevron, and a round white pompom flower. Wood sorrel has heart-shaped leaflets and tastes of lemon.', level: 'Harmless', harm: 'Safe, but it tastes of grass, not lemon. Wrong for the butter.' },
+  hemlock: { name: 'Poison hemlock', latin: 'Conium maculatum', twin: 'carrot', tell: 'A tall, smooth stem blotched with purple, a musty smell, and no single dark floret in the flower. Wild carrot has a hairy stem.', level: 'Deadly', harm: 'Even a little can kill. Do not touch it with bare hands.' },
+  yew: { name: 'Yew', latin: 'Taxus baccata', twin: 'juniper', tell: 'Soft, flat, glossy needles in two rows and fleshy red berries. Juniper needles are sharp, in threes, and its berries are dusty blue-black.', level: 'Deadly', harm: 'Almost every part can kill, the seeds most of all.' },
+  flyagaric: { name: 'Fly agaric', latin: 'Amanita muscaria', twin: 'porcini', tell: 'A scarlet cap with white flecks and white gills underneath. Porcini have a brown cap and a sponge of pores, never gills.', level: 'Poisonous', harm: 'Its Amanita relatives are the deadliest mushrooms of all.' },
+};
+
 // Where the forager would start looking, per day's outing: the host's briefing.
 const BRIEF = {
   toast: 'Mushrooms follow the trees. Look in the moss right where the birch roots run, and listen for the stream: the garlic loves the damp.',
@@ -211,6 +221,16 @@ const Notes = {
       <p class="fn-warn"><em>Mistaken for</em>${w.lookalike}</p>
       <p><em>Take it kindly</em>${w.kind}</p>
       ${extra ? `<p class="fn-extra">${extra}</p>` : ''}`, 9);
+  },
+  // a lookalike, found and left alone
+  decoy(id) {
+    const d = DECOY[id]; if (!d) return;
+    Save.data.lessons = Save.data.lessons || {}; Save.data.lessons[id] = 1; Save.store();
+    this.card(`<p class="fn-eye" style="color:#b0451e">Lookalike · leave it</p>
+      <div class="fn-head"><img alt="" src="${iconURL(BASKET_ICON[d.twin] || d.twin)}" style="filter:grayscale(1) sepia(.6) hue-rotate(-30deg) saturate(2.4)"><div><b>${d.name}</b><i>${d.latin}</i></div></div>
+      <p class="fn-warn"><em>${d.level}</em>${d.harm}</p>
+      <p><em>How to tell it from ${NAMES[d.twin].toLowerCase()}</em>${d.tell}</p>
+      <p class="fn-extra">The forager's rule: if you are not completely sure, leave it. The judges noticed.</p>`, 10, 'warn');
   },
   // a short chef's note (prep and cook "whys")
   chef(text, label = 'Chef\'s note') {
