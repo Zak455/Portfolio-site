@@ -74,19 +74,19 @@ button { font: inherit; color: inherit; }
 .hero-btn { position: relative; z-index: 3; }
 /* Vidhi as a die-cut sticker: a spinning shape behind, designer bits around.
    Every bit is placed in % of the photo, so the group scales as one. */
-.hero-art { --w: min(80vw, 400px); position: relative; z-index: 2; width: var(--w); aspect-ratio: 696 / 710; }
+.hero-art { --w: min(74vw, 380px); position: relative; z-index: 2; width: var(--w); aspect-ratio: 762 / 1020; }
 .hero-photo { position: relative; width: 100%; height: 100%; filter: drop-shadow(10px 8px 0 #8E0C41); user-select: none; -webkit-user-drag: none; }
-.art-back { position: absolute; left: 1%; top: -4%; width: 92%; aspect-ratio: 1; }
+.art-back { position: absolute; left: -5%; top: -6%; width: 112%; aspect-ratio: 1; }
 .art-shape { display: block; width: 100%; height: 100%; fill: #FF6FA5; }
 .art-bits { position: absolute; inset: 0; pointer-events: none; }
 .bit { position: absolute; overflow: visible; }
-.bit-star-1 { width: 17%; right: 2%; top: 6%; }
-.bit-star-2 { width: 8%; right: 3%; top: 26%; }
-.bit-star-3 { width: 9%; left: 8%; top: 39%; }
-.bit-rays { width: 12%; left: 29%; top: -6%; rotate: -10deg; }
-.bit-wave { width: 19%; right: 1%; top: 41%; rotate: 14deg; }
-.bit-pen { width: 23%; left: 0; top: -13%; rotate: -8deg; }
-.bit-tag { right: 1%; bottom: 15%; }
+.bit-star-1 { width: 18%; right: -4%; top: -2%; }
+.bit-star-2 { width: 9%; right: -8%; top: 15%; }
+.bit-star-3 { width: 10%; left: 9%; top: 24%; }
+.bit-rays { width: 13%; left: 26%; top: -5%; rotate: -24deg; }
+.bit-wave { width: 20%; right: -9%; top: 29%; rotate: 14deg; }
+.bit-pen { width: 26%; left: -8%; top: -6%; rotate: -8deg; }
+.bit-tag { right: -7%; bottom: 25%; }
 .bit-tag > span { display: flex; align-items: flex-start; }
 .bit-tag svg { flex: none; width: clamp(24px, calc(var(--w) * .07), 36px); }
 .bit-tag b { margin: clamp(15px, calc(var(--w) * .045), 24px) 0 0 -5px; padding: .3em .7em .35em; border-radius: 4px 14px 14px 14px; background: var(--sky); color: var(--ink); font: 800 clamp(1rem, calc(var(--w) * .04), 1.3rem)/1.1 var(--body); }
@@ -108,10 +108,11 @@ button { font: inherit; color: inherit; }
   .hero { min-height: min(100svh, 900px); }
   .hero .giant { font-size: min(14.4vw, 194px, 25svh); }
   .hero-in { padding-bottom: 48px; align-content: center; }
-  .hero-art { --w: min(39vw, 540px, 74svh); position: absolute; right: calc(var(--gutter) - 40px); bottom: -8px; }
+  .hero-art { --w: min(34.5vw, 490px, 62svh); position: absolute; right: var(--gutter); bottom: -8px; }
 }
 @media (max-width: 899px) {
   .hero-art { justify-self: center; margin: 52px 0 -6px; }
+  .hero .hero-rest { margin-top: max(1.05em, 6.2vw); }
   .hero-in { padding-bottom: 0; }
 }
 

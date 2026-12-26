@@ -28,7 +28,7 @@ node serve.mjs   # http://localhost:4180
 | I want to… | Do this |
 | --- | --- |
 | Choose which work shows first | Swap `<button class="poster">` entries between the three `.wall-block` groups (Ads, Event promotions, Social posts and offers) and `.wall-rest` in `index.html`. If shapes differ, update that block’s `--two` / `--three` column widths, which come from the posters’ width ÷ height |
-| Change the link preview picture | Replace `assets/img/share-card-3.jpg` (1200 × 630, under 300 KB) and give it a new file name, because WhatsApp remembers old previews |
+| Change the link preview picture | Replace `assets/img/share-card-4.jpg` (1200 × 630, under 300 KB) and give it a new file name, because WhatsApp remembers old previews |
 | Change skills in the throwable pit | Edit the `<li class="chip …">` list in the `#skills` section |
 | Update the CV | Edit `cv/index.html` and `cv/ats/index.html`, then regenerate both PDFs (below) |
 | Change the short answers | Edit the `#about` section |
