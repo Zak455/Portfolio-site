@@ -26,11 +26,12 @@ node serve.mjs   # http://localhost:4180
 
 | I want to… | Do this |
 | --- | --- |
-| Add real work images | Replace the illustrated `.project-cover` blocks in `index.html` with `<img>` tags (keep the `project-cover` class for the frame and shadow) |
+| Choose which posters show first | Add or remove `data-top` on the `.wall-item` entries in `index.html` (nine fit the grid best); the rest sit behind "Show all" |
+| Change the link preview picture | Replace `assets/img/share-card.jpg` (1200 × 630, under 300 KB) and give it a new file name, because WhatsApp remembers old previews |
 | Change skills in the throwable pit | Edit the `<li class="chip-x …">` list in the `#pit` section |
 | Update the CV | Edit `cv/index.html` and `cv/ats/index.html`, then regenerate both PDFs (below) |
 | Change the FAQ | Edit the `<details class="faq-item">` list in the `#faq` section |
-| Change the WhatsApp number or first message | Edit both `wa.me` links in `index.html` (footer list and `.wa-fab` button) |
+| Change the WhatsApp number or first message | Edit the three `wa.me` links and the `tel:` link in `index.html` (contact section, footer list and `.wa-fab` button) |
 | Turn motion off by default | Visitors can switch it off in the footer; it is already off for anyone with reduced motion set |
 
 ## Regenerate the CV PDFs

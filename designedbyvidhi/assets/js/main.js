@@ -306,6 +306,12 @@
     });
   }
 
+  // The contact section has its own WhatsApp button, so the floating one steps aside there
+  var fab = $('.wa-fab'), contactActions = $('.contact-actions');
+  if (fab && contactActions && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { fab.classList.toggle('is-tucked', e.isIntersecting); }); }).observe(contactActions.parentNode);
+  }
+
   /* ── Motion toggle ──────────────────────────────────────────── */
   var mt = $('.motion-toggle');
   function syncToggle() { if (!mt) return; var on = root.classList.contains('motion'); mt.setAttribute('aria-pressed', String(on)); mt.querySelector('b').textContent = on ? 'On' : 'Off'; }
@@ -334,24 +340,34 @@
       title: cap.querySelector('b').textContent, sub: cap.lastChild.textContent, li: li };
   });
 
+  // The wall opens with the best nine (data-top); this button, or any filter, shows the rest
+  var more = document.querySelector('.wall-more'), expanded = false;
+  function pop(list) { list.forEach(function (li, k) { li.classList.remove('pop'); li.style.setProperty('--k', Math.min(k, 12)); void li.offsetWidth; li.classList.add('pop'); }); }
+  if (more) more.addEventListener('click', function () {
+    var rest = items.filter(function (li) { return !li.hasAttribute('data-top'); });
+    expanded = true; wall.classList.remove('is-short'); pop(rest);
+    rest[0].querySelector('button').focus({ preventScroll: true });
+  });
+
   // Filters
   var filters = Array.prototype.slice.call(document.querySelectorAll('.wf'));
   filters.forEach(function (f) {
     f.addEventListener('click', function () {
-      var cat = f.dataset.filter, k = 0;
+      var cat = f.dataset.filter, shown = [];
+      wall.classList.toggle('is-short', cat === 'all' && !expanded);
       filters.forEach(function (o) { var on = o === f; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', String(on)); });
       items.forEach(function (li) {
         var show = cat === 'all' || (' ' + li.dataset.cat + ' ').indexOf(' ' + cat + ' ') > -1;
         li.classList.toggle('is-hidden', !show);
-        li.classList.remove('pop');
-        if (show) { li.style.setProperty('--k', k++); void li.offsetWidth; li.classList.add('pop'); }
+        if (show) shown.push(li);
       });
+      pop(shown);
     });
   });
 
   // Lightbox
   var img = box.querySelector('.lb-img'), cap = box.querySelector('.lb-cap'), cur = 0;
-  function visible() { return posters.filter(function (p) { return !p.li.classList.contains('is-hidden'); }); }
+  function visible() { return posters.filter(function (p) { return p.li.offsetWidth > 0; }); }
   function show(p) {
     img.src = p.src; img.alt = p.alt;
     cap.innerHTML = '';
