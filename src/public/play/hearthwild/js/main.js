@@ -1,4 +1,4 @@
-// Hearthwild — UI, title, journal, plating, finale, and the game flow.
+// Hearthwild: UI, title, journal, plating, finale, and the game flow.
 'use strict';
 
 const $ = (s) => document.querySelector(s);
@@ -231,6 +231,7 @@ class JournalScene {
         <div><h3>Prepare</h3><ol>${r.prep.map((p) => `<li>${p.title}</li>`).join('')}</ol></div>
         <div><h3>Cook</h3><ol>${r.cook.filter((s) => s.type !== 'add').map((s) => `<li>${s.title}</li>`).join('')}</ol></div>
       </div>
+      <div class="plated"><img alt="" src="${dishThumb(r, false)}"><div><h3>At the table</h3><p>${PLATED[r.id] || ''}</p><h3>Forager's brief</h3><p>${BRIEF[r.id] || ''}</p></div></div>
       <button class="btn primary" id="go">${Save.data.done[r.id] ? 'Cook it again' : 'Head out foraging'}</button>`;
     $('#go').onclick = () => { Audio2.sfxUI(); game.start(r); };
   }
@@ -289,6 +290,14 @@ function drawDish(c, r, x, y, R, opt = {}) {
   });
   c.restore();
 }
+// How each dish goes to the table: what a judge looks for on the plate.
+const PLATED = {
+  toast: 'Toast cut thick and fried in the butter, the chanterelles piled high so their gills show, wild garlic and elderflower scattered over, a pinch of flaky salt last.',
+  trout: 'One crisp-skinned fillet, turned flesh side up so the pale lines of the flakes show, on a pool of brown butter with sorrel, capers, toasted hazelnuts and a wedge of lemon.',
+  stew: 'A deep bowl, the rabbit and carrots breaking the surface, golden fat on top and a sprig of thyme laid across the middle.',
+  pheasant: 'Breast rested, then half sliced to show the blush inside, set on a swoosh of blackberry sauce with crushed juniper and pepper.',
+  pies: 'Three crimped pies on the oak board, still steaming, with sliced porcini, a sprig of rosemary and a pot of blackberry jam to dip.',
+};
 const thumbCache = {};
 function dishThumb(r, locked) {
   const key = r.id + locked;
