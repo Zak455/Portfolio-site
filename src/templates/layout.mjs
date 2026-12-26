@@ -42,9 +42,9 @@ export function footer(site) {
   <div class="wrap">
     <div class="foot-top" data-fade>
     <div class="foot-cta">
-      <h2 class="foot-title" id="contact-title">Hiring a product designer?</h2>
+      <h2 class="foot-title" id="contact-title">Hiring a product <span class="accent">designer?</span></h2>
       <div class="btn-row">
-        <a class="btn btn-on-color btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Email me about a role' : 'Message me on LinkedIn'} ${arrow}</a>
+        <a class="btn btn-primary btn-lg" href="${mailOr(site, c.linkedin)}"${ext} data-magnetic>${c.email ? 'Email me about a role' : 'Message me on LinkedIn'} ${arrow}</a>
         ${c.email ? `<button class="btn btn-ghost-dark" type="button" data-copy="${esc(c.email)}"><span data-copy-label>Copy email</span></button>` : ''}
       </div>
     </div>
@@ -114,7 +114,7 @@ export function layout({ site, title, description, path = '/', body, home = true
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
-<meta name="theme-color" content="#1d48e0">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">

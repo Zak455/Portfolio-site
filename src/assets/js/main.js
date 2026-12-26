@@ -20,7 +20,7 @@
     d.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setMenu(false); btn.focus(); }
     });
-    window.matchMedia('(min-width: 860px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+    window.matchMedia('(min-width: 560px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
   }
 
   /* ── Nav border on scroll + active section ─────────────────────────────── */
