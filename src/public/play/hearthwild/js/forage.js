@@ -47,6 +47,9 @@ class ForageScene {
     // gentle intro pan
     this.camX = 0;
     this.d3 = !!(window.Forage3D && Forage3D.start(this));
+    // the forager's briefing: where to start looking today
+    Notes.clear(); game.wildFinds = 0; game.huntQ = null;
+    setTimeout(() => { if (G.scene === this) Notes.chef(BRIEF[this.r.id], 'Forager\'s brief'); }, 1400);
   }
   exit() { if (this.d3) Forage3D.stop(); UI.hint(''); UI.clearAction(); UI.overlay(''); }
 
@@ -127,7 +130,8 @@ class ForageScene {
     for (let i = 0; i < 14; i++) this.fx.add({ kind: 'star', x: sx, y: sy, vx: rand(-90, 90), vy: rand(-140, -20), g: 120, life: rand(0.6, 1.1), size: rand(3, 6), color: pick(['#fff6c8', '#ffe08a', '#ffffff']), rot: rand(0, 3), vr: rand(-4, 4), add: true });
     for (let i = 0; i < 6; i++) this.fx.add({ x: sx, y: sy + it.s * 0.4, vx: rand(-60, 60), vy: rand(-80, -30), g: 200, life: 0.8, size: rand(1.5, 3), color: this.P.grassDark });
     this.flyToBasket(it.id, sx, sy, it.s, () => {
-      if (it.bonus) { Save.data.finds[it.id] = 1; Save.store(); UI.toast('A little extra: ' + NAMES[it.id] + ' for the larder'); return; }
+      Notes.field(it.id, it.bonus ? 'A little extra for the larder, and a bonus for the judges.' : '');
+      if (it.bonus) { Save.data.finds[it.id] = 1; Save.store(); game.wildFinds = (game.wildFinds || 0) + 1; UI.toast('A little extra: ' + NAMES[it.id] + ' for the larder'); return; }
       this.got[it.id] = (this.got[it.id] || 0) + 1;
       this.renderBasket();
       this.checkDone();
@@ -243,6 +247,7 @@ class ForageScene {
       Tw.to(this, { flash: 1 }, 0.6, easeOut).then(async () => {
         a.taken = true; a.gone = true;
         UI.toast('With thanks to the ' + (a.id === 'deer' ? 'pines' : a.id === 'pheasant' ? 'hedgerow' : 'meadow') + '.');
+        game.huntQ = q; Notes.field(a.id);
         Audio2.chime(0, -5);
         await Tw.wait(0.5);
         Tw.to(this, { flash: 0 }, 1.4, easeInOut);
@@ -314,6 +319,7 @@ class ForageScene {
       Tw.to(this, { zoom: 1 }, 1.2, easeInOut).then(() => { this.mode = 'explore'; this.focus = null; if (!this.finished) UI.hint('Drag to look around. Tap anything that glows.'); });
     });
     UI.toast('A speckled brook trout. Beautiful.');
+    Notes.field('trout');
   }
   ripple(x, y, delay = 0, a = 1) {
     this.ripples = this.ripples || [];
