@@ -93,6 +93,7 @@ class PrepScene {
   next() {
     if (this.task) {
       this.scores.push(this.task.q);
+      Notes.chef(whyPrep(this.task.def), 'Chef\'s note · ' + this.task.def.title);
       const out = this.task.out || this.task.def.ing;
       this.bowls.push({ ing: out, opt: this.task.outOpt || {}, t: 0 });
     }

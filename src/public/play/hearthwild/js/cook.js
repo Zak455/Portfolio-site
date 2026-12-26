@@ -135,6 +135,7 @@ class CookScene {
     this.step = Object.assign({ q: 1, p: 0, t: 0 }, { def });
     UI.top(this.r.name, `Cook · ${this.i + 1} of ${this.r.cook.length}`);
     UI.caption(def.title);
+    if (def.type !== 'add' || def.ing === 'butter') Notes.chef(whyCook(this.r, this.i), 'Chef\'s note · ' + def.title);
     UI.hint(def.hint || (def.type === 'add' ? 'Drag it into the ' + this.vName() + ', or tap it.' : ''));
     UI.clearAction(); UI.meter(null);
     if (def.type === 'add') this.step.tray = { x: this.trayX(), y: this.trayY(), drag: false, s: Math.min(46, this.hw * 0.08) };

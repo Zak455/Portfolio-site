@@ -197,6 +197,13 @@ class JournalScene {
       li.onclick = () => { if (!open) { UI.toast('Cook the earlier dishes first. The day goes in order.'); return; } Audio2.sfxPage(); this.sel = i; this.render(); if (G.W < 760) $('#jdetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       list.appendChild(li);
     });
+    // the forager's field guide: everything found so far, with its notes
+    const G0 = Save.data.guide || {}, found = Object.keys(WILD).filter((k) => G0[k]).length;
+    const gb = document.createElement('button');
+    gb.className = 'jitem guide' + (this.sel === 'guide' ? ' sel' : '');
+    gb.innerHTML = `<span class="gico">❦</span><div><small>Field guide</small><b>What grows here</b><span class="stars">${found} of ${Object.keys(WILD).length} found</span></div>`;
+    gb.onclick = () => { Audio2.sfxPage(); this.sel = 'guide'; this.render(); if (G.W < 760) $('#jdetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    list.appendChild(gb);
     const allDone = RECIPES.every((r) => Save.data.done[r.id]);
     if (allDone) {
       const f = document.createElement('button');
@@ -204,6 +211,14 @@ class JournalScene {
       f.innerHTML = `<div><small>Night</small><b>Supper under the stars</b><span class="stars">The whole day on one table</span></div>`;
       f.onclick = () => { Audio2.sfxUI(); go(new FeastScene()); };
       list.appendChild(f);
+    }
+    if (this.sel === 'guide') {
+      $('#jdetail').innerHTML = `<p class="eyebrow">The forager's notebook</p><h2>Field guide</h2>
+        <p class="blurb">Everything you have found in the wild, how to know it and how to take it kindly. The golden rule of every forager: if you are not completely sure, leave it where it grows.</p>
+        <div class="fguide">${Object.keys(WILD).map((k) => { const w = WILD[k], n = G0[k]; return n
+          ? `<div class="gentry"><span class="gcount">found ${n}×</span><div class="fn-head"><img alt="" src="${iconURL(BASKET_ICON[k] || k)}"><div><b>${NAMES[k]}</b><i>${w.latin}</i></div></div><p><em>Season</em>${w.season}</p><p><em>Know it</em>${w.look}</p><p><em>Where</em>${w.where}</p><p class="fn-warn"><em>Mistaken for</em>${w.lookalike}</p><p><em>Take it kindly</em>${w.kind}</p><p><em>In the kitchen</em>${w.kitchen}</p></div>`
+          : `<div class="gentry unfound"><div class="fn-head"><img class="dim" alt="" src="${iconURL(BASKET_ICON[k] || k)}"><div><b>Not yet found</b><i>${w.season}</i></div></div><p>${w.where}</p></div>`; }).join('')}</div>`;
+      return;
     }
     const r = RECIPES[this.sel];
     const fl = r.forage.map((f) => `<li><img alt="" src="${iconURL(BASKET_ICON[f.id] || f.id)}">${NAMES[f.id]}${f.n > 1 ? ' × ' + f.n : ''}${f.hunt ? ' <em>hunt</em>' : f.fish ? ' <em>fish</em>' : ''}</li>`).join('');
@@ -307,10 +322,18 @@ class PlateScene {
     }
     await Tw.wait(0.6);
     const note = this.r.notes[3 - stars];
+    // the judges' table: knife work, fire and how much of the wild made it onto the plate
+    const wild = clamp(0.55 + (game.wildFinds || 0) * 0.2 + ((game.huntQ || 0.8) - 0.6) * 0.4, 0.3, 1);
+    const rows = [['Knife work', prepQ, 'clean cuts and careful prep'], ['Fire', cookQ, 'heat held in the band'], ['Wild spirit', wild, 'bonus finds and a kind harvest']];
+    const word = (v) => (v >= 0.85 ? 'Superb' : v >= 0.7 ? 'Lovely' : v >= 0.55 ? 'Good' : 'Rustic');
+    const low = rows.slice().sort((a, b) => a[1] - b[1])[0];
+    const tipFor = { 'Knife work': 'Next time, follow the guides slowly. Even pieces cook evenly.', 'Fire': 'Next time, watch the heat gauge and ease off the bellows before the band.', 'Wild spirit': 'Next time, look for the little extras the wood offers. The judges love a surprise.' };
+    const score = rows.map(([k, v, why], i) => `<div class="jrow" style="animation-delay:${0.9 + i * 0.25}s"><span>${k}<small>${why}</small></span><i><b style="width:${Math.round(v * 100)}%"></b></i><em>${word(v)}</em></div>`).join('');
     UI.overlay(`<div class="card plated">
       <p class="eyebrow">Plated</p><h2>${this.r.name}</h2>
       <div class="bigstars">${[0, 1, 2].map((i) => `<span class="${i < stars ? 'lit' : ''}" style="animation-delay:${0.2 + i * 0.35}s">★</span>`).join('')}</div>
       <p class="note">${note}</p>
+      <div class="judges">${score}${low[1] < 0.85 ? `<p class="jtip">${tipFor[low[0]]}</p>` : ''}</div>
       <button class="btn primary" id="tojournal">Into the journal</button></div>`);
     [0, 1, 2].forEach((i) => { if (i < stars) setTimeout(() => { Audio2.sfxStar(i); for (let k = 0; k < 18; k++) this.fx.add({ kind: 'star', x: G.W / 2 + (i - 1) * 46, y: G.H * 0.24, vx: rand(-120, 120), vy: rand(-140, 40), g: 120, life: rand(0.8, 1.4), size: rand(3, 6), color: '#ffe9a0', add: true, rot: 0, vr: 3 }); }, 200 + i * 350 + 300); });
     $('#tojournal').onclick = () => {
@@ -433,6 +456,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const snd = $('#sound');
   const setSnd = () => { snd.classList.toggle('off', !Audio2.on); snd.setAttribute('aria-label', Audio2.on ? 'Mute sound' : 'Turn sound on'); };
   setSnd();
+  const nb = $('#notesbtn');
+  const setNb = () => { const on = Save.data.notes !== false; nb.classList.toggle('off', !on); nb.setAttribute('aria-label', on ? 'Hide field notes' : 'Show field notes'); };
+  setNb();
+  nb.onclick = () => { Save.data.notes = Save.data.notes === false; Save.store(); setNb(); if (Save.data.notes === false) Notes.clear(); else UI.toast('Field notes on'); };
   snd.onclick = () => { Audio2.unlock(); Audio2.setOn(!Audio2.on); Save.data.sound = Audio2.on; Save.store(); setSnd(); };
   $('#begin').onclick = () => { Audio2.unlock(); Audio2.sfxUI(); go(new JournalScene()); };
   $('#home').onclick = () => { Audio2.sfxUI(); Tw.clear(); go(new JournalScene()); };
@@ -443,7 +470,7 @@ window.addEventListener('DOMContentLoaded', () => {
   else if (sc === 'prep') { const ps = new PrepScene(r); ps.i = Math.max(-1, (+(q.get('t') || 0)) - 1); go(ps, { instant: true }); }
   else if (sc === 'cook') go(new CookScene(r), { instant: true });
   else if (sc === 'plate') { game.brown = 0.7; go(new PlateScene(r), { instant: true }); }
-  else if (sc === 'journal') go(new JournalScene(ri), { instant: true });
+  else if (sc === 'journal') go(new JournalScene(q.get('r') === 'guide' ? 'guide' : ri), { instant: true });
   else if (sc === 'feast') go(new FeastScene(), { instant: true });
   else go(new TitleScene(), { instant: true });
 });
