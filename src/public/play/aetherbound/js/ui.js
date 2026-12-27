@@ -39,6 +39,7 @@
     const stage = (S.flags && S.flags.epilogue) ? 'epilogue' : S.chapter >= 5 ? '3' : S.chapter >= 3 ? '2' : S.chapter >= 2 ? '1' : '0';
     if (document.body.dataset.ageStage !== stage) document.body.dataset.ageStage = stage;
     e.badge.hidden = !pend;
+    document.body.classList.toggle('has-badge', !!pend); // the badge opens the Ledger too, so the touch LEDGER button steps aside
     if (pend) e.badge.textContent = `+${S.statPts} stat point${S.statPts > 1 ? 's' : ''} · open LEDGER`;
     // Hotbar state.
     const slots = e.slots;
@@ -98,6 +99,7 @@
 
   U.dialogueActive = () => !!dlg;
   U.showDialogue = function (lines, done) {
+    if (!lines || !lines.length) { if (done) done(); return; } // nothing to say: never open an empty box
     dlg = { lines, i: 0, done, typed: 0 };
     document.body.classList.add('dlg');
     U.show(U.el.dialogue, true);

@@ -107,7 +107,7 @@
   const greys = new Map();
   function grey(t) {
     if (greys.has(t)) return greys.get(t);
-    const THREE = window.THREE, out = t.clone(); out.image = null;
+    const THREE = window.THREE, out = t.clone(); out.source = new THREE.TextureSource(null); out.version = 0; // own image: clone() shares t's source, so clearing it here blanked the coloured original too
     const make = () => {
       const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
       const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
@@ -295,7 +295,10 @@
       h.club = B.hand_l && wpos(B.hand_l).x < 0 ? 'l' : 'r';
       // optional second skin: another base colour texture from the same kit
       if (opt.skin) {
-        const t = new THREE.TextureLoader().load(opt.skin); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
+        // one texture per skin file, shared by every creature that wears it (was a new upload per spawn)
+        const SK = M3._skins || (M3._skins = {});
+        let t = SK[opt.skin];
+        if (!t) { t = SK[opt.skin] = new THREE.TextureLoader().load(opt.skin); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; }
         h.mats.forEach(m => { if (m.map) { m.map = t; m.needsUpdate = true; } });
       }
       h.s = s; h.built = true;

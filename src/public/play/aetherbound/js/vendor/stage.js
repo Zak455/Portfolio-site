@@ -229,6 +229,10 @@
     const pm = new THREE.PMREMGenerator(S.renderer);
     const rt = pm.fromScene(es, o.blur == null ? 0.02 : o.blur, 0.1, 200);
     pm.dispose();
+    // a rebuilt world calls this again: free the previous environment map and the throwaway sky scene
+    if (S._envRT && S._envRT !== rt) S._envRT.dispose();
+    S._envRT = rt;
+    es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     S.scene.environment = rt.texture;
     S.scene.environmentIntensity = o.intensity == null ? 1 : o.intensity;
     if (o.background) { S.scene.background = rt.texture; S.scene.backgroundBlurriness = o.backgroundBlur == null ? 0.5 : o.backgroundBlur; S.scene.backgroundIntensity = o.backgroundIntensity == null ? 1 : o.backgroundIntensity; }

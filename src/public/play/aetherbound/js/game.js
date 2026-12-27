@@ -179,7 +179,7 @@
     const q = new URLSearchParams(location.search);
     if (q.get('scene') === 'play') {
       const ch = q.get('ch');
-      if (ch && AB.Chapters) setTimeout(() => { AU.init(); AB.Chapters.setupChapter(ch, { fromJump: true }); }, 50);
+      if (ch && ch !== '1' && AB.Chapters) setTimeout(() => { AU.init(); AB.Chapters.setupChapter(ch, { fromJump: true }); }, 50);
       else setTimeout(() => startPlay(true, q), 50);
     }
     if (q.get('scene') === 'intro') setTimeout(() => newGame(), 50);
@@ -513,6 +513,15 @@
     if (n) return n;
     if (Q('q_slime') === 'active') return { x: 54 * T, y: 22 * T };
     if (Q('q_fever') === 'active' && !L.S.flags.wellSeen) return W.well;
+    // drills and errands used to leave the quest arrow blank: point at the dummy, then the nearest herb or dead tree
+    if (Q('q_sword') === 'active' && !ready('q_sword') && W.dummy) return W.dummy;
+    if (Q('q_hesk') === 'active' && !ready('q_hesk')) {
+      const c = L.S.counts, f = L.S.flags, p = G.player;
+      const list = c.herbs - (f.herbBase || 0) < 6 ? W.herbs : (L.S.flags.hatchet ? W.deadTrees : []);
+      let best = null, bd = 1e9;
+      for (const o of list) { if (!o.alive) continue; const d = p ? Math.hypot(o.x - p.x, o.y - p.y) : 0; if (d < bd) { bd = d; best = o; } }
+      if (best) return best;
+    }
     return null;
   };
 
@@ -542,7 +551,7 @@
         N('Green water has always been green water, Kayden. My mother drank it. Her mother drank it.'),
         K('And how many of their children lived? Boil it first. The heat kills what is in it. Tiny things, too small to see.'),
         N('...Sometimes you look at me like an old man, Kayden. Fine. I will try it with the miller\'s family. If the fever breaks, all of Thornwick boils.'),
-        { who: 'LEDGER', text: '[EARTHBORN] Knowledge applied. Science +. Local mortality draft altered. Recalculating.' },
+        { who: 'LEDGER', text: '[EARTHBORN] Earth knowledge used. Science +. Fewer people in this village will die now. Recalculating.' },
       ], () => { finishQuest('q_fever'); L.unlockSkill('science'); L.skillXP('science', 60, { key: 'boil' }); f.wellClean = true; L.grantTitle('physician'); });
       return say([N(pick(['Mind the slimes by the river. They sting worse than nettles.', 'Mira follows you like a shadow. Give her something worth copying.', 'Rest when you are hurt. A healer who will not rest is just a patient waiting to happen.']))]);
     }
@@ -780,7 +789,7 @@
     U.showDialogue([
       { who: 'Mira Break', text: 'Kay... you came. The big one, it was going to... and you... the water...' },
       { who: 'Kayden', text: 'I have you. Hold on to me. We are going home.' },
-      { who: 'LEDGER', text: '[ENTRY] Subject protected kin at risk to self. Unexpected. Kin entry drifted from baseline. Revising projections.' },
+      { who: 'LEDGER', text: '[ENTRY] Subject risked his own life to save his sister. Unexpected. Revising projections.' },
       { who: 'Sable Vorne', text: 'Six years old, and an Alpha dead at your feet. The Ledger will be watching you very closely now.' },
       { who: 'Sable Vorne', text: 'I am leaving Thornwick, child. When you are older, come and find me. I have questions. So will you.' },
     ], () => {

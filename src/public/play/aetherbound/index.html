@@ -151,6 +151,7 @@ body.touch #touch{display:block}
 .tb.u{right:24px;bottom:124px;border-color:var(--gold)}
 .tb.d{right:176px;bottom:84px}
 .tb.l{left:10px;top:104px;width:64px;height:40px;border-radius:2px}
+body.has-badge .tb.l{display:none}
 body.touch #hotbar,body.touch .keyhint{display:none}
 body.touch #prompt{bottom:180px}
 body.touch #dialogue{bottom:16px}
@@ -357,6 +358,11 @@ body.touch #btnPause kbd{display:none}
 #pause h2{margin:0;font-family:var(--display);font-weight:var(--dweight);font-size:44px;line-height:1;color:var(--ink)}
 #pause .menu{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:10px;margin-top:6px}
 #pause .keys{font-size:12px;line-height:2.1;margin-top:4px}
+/* short screens (phones held sideways): the pause card scrolls and tightens instead of being cut off */
+#pause .pcard{max-height:100%;overflow-y:auto}
+@media (max-height:480px){#pause .pcard{padding:14px 20px 12px;gap:6px}#pause h2{font-size:30px}#pause .tag::before{display:none!important}#pause .menu{gap:6px}#pause .keys{display:none}}
+/* phones held sideways: the quest box goes to the free strip at the top middle, clear of the joystick */
+@media (max-height:480px) and (orientation:landscape){body.touch #quest{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:34vw}body.touch #quest .qx{display:none}}
 @media (max-width:760px){#btnPause{left:auto;transform:none;right:calc(max(10px,env(safe-area-inset-right)) + 36px);top:calc(max(10px,env(safe-area-inset-top)) + 114px);width:42px;height:42px}#log,body.touch #log{top:176px}}
 body.paused #hotbar,body.paused #prompt,body.paused .hud-bl,body.paused #touch,body.paused #btnPause{opacity:0;pointer-events:none}
 

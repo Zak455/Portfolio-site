@@ -50,6 +50,8 @@
   border-left:1px solid rgba(99,220,255,.5)!important;box-shadow:0 0 14px rgba(99,220,255,.16);font-family:Almendra, Georgia, serif}
 #quest::before,#quest::after{content:"";position:absolute;width:9px;height:9px;border:2px solid ${CY};filter:drop-shadow(0 0 3px ${CY})}
 #quest::before{left:-1px;top:-1px;border-right:0;border-bottom:0}#quest::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+/* on phones the tracker leaves the minimap column (index.html places it); keep that, it used to sit on top of the map */
+@media (max-width:760px){#quest{position:fixed}}
 #quest .qk{color:${CY}!important;letter-spacing:.28em!important;text-shadow:0 0 6px rgba(99,220,255,.6)}
 #quest .qk::before{content:"◇ "}
 #quest .qt{font-family:Almendra, Georgia, serif;color:#eaf8ff}
