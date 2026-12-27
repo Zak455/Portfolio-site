@@ -551,7 +551,7 @@ const SLIDES = [
     theme: 'dark',
     notes: [
       'THIS IS YOUR WILDCARD DIFFERENTIATOR (especially for Atlassian, Microsoft, Postman, PostHog, Adobe, Rippling, and Design Engineer loops!).',
-      'Show that beyond Figma and After Effects, you code directly: you engineered your own zero-dependency Node static portfolio + 3 playable browser prototypes (Aetherbound, Hollowmere, Hearthwild) using React, Three.js, Canvas, Web Audio, and AI workflows.',
+      'Show that beyond Figma and After Effects, you code directly: you engineered your own zero-dependency Node static portfolio + 4 playable browser prototypes (Aetherbound, Hollowmere, Hearthwild, Dread Fathom) using React, Three.js, Canvas, Web Audio, and AI workflows.',
       'Connect it back to product teams: "Building real interactive state machines in code makes my handoffs tighter, my prototypes faster, and my collaboration with engineers effortless."',
     ],
     html: () => `
