@@ -63,15 +63,23 @@
     new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { contact.classList.add('is-in'); o.disconnect(); } }, { threshold: .15 }).observe(contact);
   }
 
-  /* ── Skills: real physics (Matter.js), drag or tap them ──
-     They tumble inside the list, below the heading, and always settle the
-     right way up so every skill can be read. */
+  /* ── Skills: real physics (Matter.js), drag, throw or tap them ──
+     They drop in the right way up. Once someone plays with them they spin
+     freely, anywhere up to the top of the section. A skill that comes to rest
+     upside down turns its word round, so it can still be read. */
   var pit = $('.pit'), pitStarted = false;
   function startPit() {
     if (pitStarted || !window.Matter || !moving()) return;
     pitStarted = true;
-    var M = window.Matter, stage = $('.pit-items', pit), chips = $$('.chip', pit), LEAN = .3, EDGE = 10;
-    var engine = M.Engine.create({ gravity: { y: 1.1 } }), W, H, items, quiet = 0, STEP = 1000 / 60;
+    var M = window.Matter, stage = $('.pit-items', pit), chips = $$('.chip', pit), LEAN = .3, EDGE = 10, CHIP = 1, CEILING = 2;
+    var engine = M.Engine.create({ gravity: { y: 1.1 } }), W, H, top, items, played = false, quiet = 0, STEP = 1000 / 60;
+    chips.forEach(function (c) {
+      var word = document.createElement('span');
+      word.className = 'chip-word';
+      word.textContent = c.textContent;
+      c.textContent = '';
+      c.appendChild(word);
+    });
 
     // Mouse and finger. Swiping up or down still scrolls the page, even over a skill
     var mouse = M.Mouse.create(stage), el = mouse.element;
@@ -83,14 +91,16 @@
     var letGo = function () { mouse.button = -1; };
     window.addEventListener('mouseup', letGo);
     el.addEventListener('touchcancel', letGo);
-    var hand = M.MouseConstraint.create(engine, { mouse: mouse, constraint: { stiffness: .18, render: { visible: false } } });
+    var hand = M.MouseConstraint.create(engine, { mouse: mouse, constraint: { stiffness: .18, angularStiffness: .2, render: { visible: false } } });
     // The pile calms down after a few seconds, then lies still. Touching a skill wakes them all
     var wake = function () { quiet = 0; items.forEach(function (o) { M.Sleeping.set(o.body, false); }); };
     M.Events.on(hand, 'mousedown', function () {
       var hit = M.Query.point(items.map(function (o) { return o.body; }), mouse.position)[0];
       if (!hit) return;
+      played = true;
       wake();
-      M.Body.setVelocity(hit, { x: (Math.random() - .5) * 8, y: -11 });
+      M.Body.setVelocity(hit, { x: (Math.random() - .5) * 8, y: -13 });
+      M.Body.setAngularVelocity(hit, (Math.random() < .5 ? -1 : 1) * (.06 + Math.random() * .1));
     });
 
     // Aim for the lowest part of the pile, so it stays level and inside the box
@@ -113,19 +123,22 @@
       pit.style.minHeight = pit.offsetHeight + 'px';
       var sizes = chips.map(function (c) { return { w: c.offsetWidth, h: c.offsetHeight }; });
       pit.classList.add('physics');
-      W = stage.clientWidth; H = stage.clientHeight; quiet = 0;
+      W = stage.clientWidth; H = stage.clientHeight; quiet = 0; played = false;
+      top = $('.pit-note', pit).getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
       var t = 400, far = 20000, still = { isStatic: true, friction: .3 }, pile = [];
       while (pile.length < 40) pile.push(0);
       M.Composite.clear(engine.world, false);
       items = chips.map(function (c, i) {
         var s = sizes[i], tilt = (Math.random() - .5) * .3;
+        c.classList.remove('is-turned');
         return { el: c, w: s.w, h: s.h, tilt: tilt, inside: false, body: M.Bodies.rectangle(
           aim(s, pile), -50 - i * 52, s.w, s.h,
-          { chamfer: { radius: s.h / 2 }, restitution: .35, friction: .35, frictionAir: .012, angle: tilt * 1.8 }
+          { chamfer: { radius: s.h / 2 }, restitution: .35, friction: .35, frictionAir: .012, angle: tilt * 1.8, collisionFilter: { category: CHIP, mask: CHIP } }
         ) };
       });
       M.Composite.add(engine.world, [
         M.Bodies.rectangle(W / 2, H + t / 2 - EDGE, far, t, still),
+        M.Bodies.rectangle(W / 2, 2 - t / 2, far, t, { isStatic: true, friction: .3, collisionFilter: { category: CEILING } }),
         M.Bodies.rectangle(EDGE - t / 2, H / 2, t, far, still),
         M.Bodies.rectangle(W + t / 2 - EDGE, H / 2, t, far, still)
       ].concat(items.map(function (o) { return o.body; }), hand));
@@ -134,26 +147,40 @@
     M.Events.on(engine, 'beforeUpdate', function () {
       if (hand.body) wake();
       quiet += STEP;
-      var calm = Math.max(0, Math.min(1, (quiet - 2600) / 1400));
+      var calm = Math.max(0, Math.min(1, (quiet - (played ? 4200 : 2600)) / 1400));
       var landed = calm === 1 && items.every(function (o) { return o.inside && o.body.speed < .3; });
       items.forEach(function (o) {
         if (o.body.isSleeping) return;
         if (landed || quiet > 8000) { M.Sleeping.set(o.body, true); return; }
         o.body.frictionAir = .012 + calm * .2;
-        // Lean back toward upright, and never tip further than LEAN
-        var b = o.body, spin = b.angularVelocity * (.9 - calm * .5) - (b.angle - o.tilt) * .03 * (1 - calm);
+        var b = o.body;
+        if (played) {
+          // Slippery, and happier lying flat than standing up, so the pile spreads out below the heading
+          b.friction = .04;
+          // A stack too tall to clear the heading slides off toward the middle
+          if (b !== hand.body && b.speed < 2 && b.position.y - o.h / 2 < top) M.Body.applyForce(b, b.position, { x: b.mass * (b.position.x < W / 2 ? .0008 : -.0008), y: 0 });
+          M.Body.setAngularVelocity(b, (b.angularVelocity - (b === hand.body ? 0 : Math.sin(b.angle * 2) * .004)) * (1 - calm * .5));
+          return;
+        }
+        // On the way in, lean back toward upright and never tip further than LEAN
+        var spin = b.angularVelocity * (.9 - calm * .5) - (b.angle - o.tilt) * .03 * (1 - calm);
         if (Math.abs(b.angle) > LEAN) { M.Body.setAngle(b, b.angle > 0 ? LEAN : -LEAN); spin = 0; }
         M.Body.setAngularVelocity(b, spin);
       });
     });
     M.Events.on(engine, 'afterUpdate', function () {
       items.forEach(function (o) {
-        // Nothing gets thrown out: bring back whatever passed a wall or the heading
         if (o.body.isSleeping) return;
-        var b = o.body, p = b.position, v = b.velocity, x = p.x, y = p.y;
-        if (y > o.h / 2) o.inside = true;
-        x = Math.max(o.w / 2, Math.min(W - o.w / 2, x));
-        y = Math.min(H - o.h / 2, o.inside ? Math.max(o.h / 2 + 2, y) : y);
+        var b = o.body, p = b.position, v = b.velocity, x = p.x, y = p.y, c = Math.cos(b.angle), s = Math.sin(b.angle);
+        // How far the pill reaches sideways and up at this angle
+        var rx = (o.w - o.h) / 2 * Math.abs(c) + o.h / 2, ry = (o.w - o.h) / 2 * Math.abs(s) + o.h / 2;
+        // The top of the section becomes a ceiling once a skill has dropped in past it
+        if (!o.inside && y - ry > 4) { o.inside = true; b.collisionFilter.mask = CHIP | CEILING; }
+        // Slowing down upside down: turn the word round. The pill itself doesn't move
+        if (b.speed < 1.2 && Math.abs(b.angularVelocity) < .03 && Math.abs(c) > .12) o.el.classList.toggle('is-turned', c < 0);
+        // Nothing gets thrown out: bring back whatever got past a wall
+        x = Math.max(rx, Math.min(W - rx, x));
+        y = Math.min(H - ry, o.inside ? Math.max(ry, y) : y);
         if (x === p.x && y === p.y) return;
         var back = { x: x === p.x ? v.x : -v.x * .4, y: y === p.y ? v.y : -v.y * .3 };
         M.Body.setPosition(b, { x: x, y: y });
