@@ -2,10 +2,11 @@
 // whatever is swimming below, then the scene itself, the glow and the finish.
 import * as T from '../vendor/three.module.min.js';
 import * as S from './shaders.js';
-import { buildSolids, buildBuoy, BEACONS } from './course.js';
+import { Ocean } from './ocean.js';
+import { buildSolids, buildBuoy, BEACONS, SHORE, ROCKS } from './course.js';
 
 export const SPAN = 112;
-const HF = T.HalfFloatType, DEF = { SPAN: SPAN.toFixed(1) };
+const HF = T.HalfFloatType, WAVES = matchMedia('(pointer: coarse)').matches ? 128 : 256, DEF = { SPAN: SPAN.toFixed(1), NN: WAVES.toFixed(1), HALF: (0.5 / WAVES).toFixed(7) };
 const rt = (w, h, o = {}) => new T.WebGLRenderTarget(w, h, { type: HF, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, ...o });
 const depthTex = (w, h) => { const d = new T.DepthTexture(w, h, T.UnsignedIntType); d.minFilter = d.magFilter = T.NearestFilter; return d; };
 const arr = (n) => new Float32Array(n);
@@ -21,10 +22,10 @@ async function model(name) {
 export class View {
   constructor(canvas) {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }); r.autoClear = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.toneMapping = T.NoToneMapping; r.setPixelRatio(1); r.shadowMap.enabled = false;
-    this.cam = new T.PerspectiveCamera(66, 1, 0.09, 1500); this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad); this.qc = new T.OrthographicCamera(); this.scale = 1; this.msaa = 4;
+    this.cam = new T.PerspectiveCamera(66, 1, 0.09, 1500); this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad); this.qc = new T.OrthographicCamera(); this.scale = 1; this.msaa = 4; this.inv = { value: new T.Matrix4() };
     const u = (v) => ({ value: v });
     this.u = { uSea: u([0, 1]), uT: u(0), uNight: u(0), uFear: u(0), uFog: u(0.004), uShOn: u(1), uMir: u(1), uLampK: u(0), uLureK: u(0), uHouseK: u(0), uCam: u(arr(3)), uSun: u(arr(3)), uSunC: u(arr(3)), uLampP: u(arr(3)), uLampD: u([0, 0, 1]), uLure: u([0, -99, 0]), uHouseP: u(arr(3)), uHouseD: u([0, 0, 1]), uShM: u(new T.Matrix4()), uDisc: u(1), uClip: u(0), uTm: u(0), uFwd: u([0, 0, 1]), uRun: u(0), uRain: u(0), uUnder: u(0), uClear: u(0),
-      tNoise: u(null), tFoam: u(null), tRipple: u(null), tStone: u(null), tScale: u(null), tHide: u(null), tSkyA: u(null), tSkyB: u(null), tShadow: u(null), tTrail: u(null), uTrailAt: u([0, 0]), tRefl: u(null), tSub: u(null), tSubD: u(null), uRes: u([1, 1]), uNF: u([0.09, 1500]) };
+      tNoise: u(null), tFoam: u(null), tLime: u(null), tD0: u(null), tD1: u(null), tD2: u(null), tN0: u(null), tN1: u(null), tN2: u(null), tShore: u(null), uRk: u(arr(16).fill(1e5)), tStone: u(null), tScale: u(null), tHide: u(null), tSkyA: u(null), tSkyB: u(null), tShadow: u(null), tTrail: u(null), uTrailAt: u([0, 0]), tRefl: u(null), tSub: u(null), tSubD: u(null), uRes: u([1, 1]), uNF: u([0.09, 1500]) };
   }
   mat(src, own = {}, o = {}) { return new T.ShaderMaterial({ vertexShader: src.vs, fragmentShader: src.fs, uniforms: { ...this.u, ...own }, defines: DEF, side: T.DoubleSide, ...o }); }
   pass(fs, uniforms = {}) { return new T.ShaderMaterial({ vertexShader: S.QUAD_VS, fragmentShader: fs, uniforms, defines: DEF, depthTest: false, depthWrite: false }); }
@@ -33,21 +34,21 @@ export class View {
     const files = ['leviathan', 'maw', 'arm', 'ski']; let done = 0; const geo = await Promise.all(files.map((f) => model(f).then((g) => { tick(++done / 6); return g; })));
     const r = this.r, aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
     for (const [k, [n, fs, fl]] of Object.entries(S.BAKE)) { const t = rt(n, n, { type: fl ? HF : T.UnsignedByteType, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: aniso }), m = this.pass(fs, { uPx: { value: [1 / n, 1 / n] } }); this.blit(m, t); m.dispose(); this.u['t' + k[0].toUpperCase() + k.slice(1)].value = t.texture; }
-    for (const [k, n] of [['tSkyA', 0], ['tSkyB', 1]]) { const t = rt(1024, 512, { wrapS: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), m = this.pass(S.SKY_BAKE, { uPx: { value: [1 / 1024, 1 / 512] }, uNightSky: { value: n }, uSunD: { value: n ? MOON : SUN } }); this.blit(m, t); m.dispose(); this.u[k].value = t.texture; }
-    tick(5 / 6); this.world(geo); this.trail = [0, 1].map(() => { const t = rt(512, 512); r.setRenderTarget(t); r.clear(); return t; }); this.tAt = [0, 0];
+    for (const [k, n] of [['tSkyA', 0], ['tSkyB', 1]]) { const t = rt(2048, 1024, { wrapS: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), m = this.pass(S.SKY_BAKE, { uPx: { value: [1 / 2048, 1 / 1024] }, uNightSky: { value: n }, uSunD: { value: n ? MOON : SUN } }); this.blit(m, t); m.dispose(); this.u[k].value = t.texture; }
+    this.ocean = new Ocean(r, WAVES); { const t = new T.DataTexture(SHORE, SHORE.length, 1, T.RedFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; this.u.tShore.value = t; } tick(5 / 6); this.world(geo); this.trail = [0, 1].map(() => { const t = rt(512, 512); r.setRenderTarget(t); r.clear(); return t; }); this.tAt = [0, 0];
     this.trailM = this.pass(S.TRAIL, { tPrev: { value: null }, tNoise: this.u.tNoise, uAt: { value: arr(4) }, uSki: { value: arr(4) }, uSkiV: { value: arr(4) }, uDt: { value: 0.016 }, uT: this.u.uT, uMo: { value: arr(24) } });
     this.sh = rt(2048, 2048, { type: T.UnsignedByteType, depthBuffer: true, depthTexture: depthTex(2048, 2048) }); this.u.tShadow.value = this.sh.depthTexture; this.shCam = new T.OrthographicCamera(-62, 62, 62, -62, 1, 420); this.resize(); tick(1);
   }
   world(geo) {
     const glow = { value: 1 }, solid = this.solidM = this.mat(S.SOLID, { uGlow: glow }); this.lit = glow; const depth = this.depthM = new T.ShaderMaterial({ vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: S.DEPTH_FS, side: T.DoubleSide });
-    const geom = (b) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(b.p), 3)); const n = Int8Array.from(b.n, (x) => Math.round(x * 127)); g.setAttribute('normal', new T.BufferAttribute(n, 3, true)); g.setAttribute('mat', new T.BufferAttribute(new Uint8Array(b.m), 1)); g.computeBoundingSphere(); return g; };
+    const geom = (b) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(b.p), 3)); const n = Int8Array.from(b.n, (x) => Math.round(x * 127)); g.setAttribute('normal', new T.BufferAttribute(n, 3, true)); g.setAttribute('mat', new T.BufferAttribute(new Uint8Array(b.m), 1)); g.setAttribute('ao', new T.BufferAttribute(b.a ? new Uint8Array(b.a) : new Uint8Array(b.m.length).fill(255), 1, true)); if (b.i) g.setIndex(new T.BufferAttribute(new Uint32Array(b.i), 1)); g.computeBoundingSphere(); return g; };
     this.main = new T.Scene(); this.solids = buildSolids().map((b) => { const m = new T.Mesh(geom(b), solid); m.frustumCulled = false; m.userData = { m: solid, d: depth, c: m.geometry.boundingSphere.center, r: m.geometry.boundingSphere.radius }; this.main.add(m); return m; });
     this.houseM = this.mat(S.SOLID, { uGlow: { value: 0 } }); const h = this.solids.at(-1); h.material = h.userData.m = this.houseM;
     const bg = geom(buildBuoy()); this.buoys = BEACONS.map((b) => { const mt = this.mat(S.SOLID, { uGlow: { value: 0 } }), m = new T.Mesh(bg, mt); m.frustumCulled = false; m.position.set(b.x, 0, b.z); m.userData = { m: mt, d: depth, c: m.position, r: 4 }; this.main.add(m); return m; });
     this.geo = geo; this.beasts = Array.from({ length: 6 }, () => { const own = { uF: { value: arr(4) }, uU: { value: arr(4) }, uK: { value: arr(4) }, uS: { value: arr(256) }, uScale: { value: 1 } }, m = this.mat(S.BEAST, { ...own, uSub: { value: 0 } }), s = this.mat(S.BEAST, { ...own, uSub: { value: 1 } }), d = this.mat({ vs: S.BEAST.depthVs, fs: S.DEPTH_FS }, own), x = new T.Mesh(geo[0], m); x.frustumCulled = false; x.visible = false; x.userData = { m, d, s, own, beast: 1 }; this.main.add(x); return x; });
     // sky, water, spray, rain
-    const full = new T.PlaneGeometry(2, 2); this.inv = { value: new T.Matrix4() }; this.sky = new T.Mesh(full, this.mat(S.SKY, { uInv: this.inv }, { depthWrite: false })); this.sky.frustumCulled = false; this.sky.renderOrder = 5;
-    const rings = 262, spokes = 232, p = arr((rings + 1) * (spokes + 1) * 3), ix = new Uint32Array(rings * spokes * 6); let o = 0; for (let i = 0; i <= rings; i++) for (let j = 0; j <= spokes; j++) { p[o++] = i ? 0.35 * Math.pow(1500 / 0.35, (i - 1) / (rings - 1)) : 0; p[o++] = (j / spokes) * Math.PI * 2; p[o++] = 0; } o = 0; for (let i = 0; i < rings; i++) for (let j = 0; j < spokes; j++) { const a = i * (spokes + 1) + j, b = a + spokes + 1; ix.set([a, b, a + 1, a + 1, b, b + 1], o); o += 6; }
+    const full = new T.PlaneGeometry(2, 2); this.sky = new T.Mesh(full, this.mat(S.SKY, { uInv: this.inv }, { depthWrite: false })); this.sky.frustumCulled = false; this.sky.renderOrder = 5;
+    const rings = 330, spokes = 288, p = arr((rings + 1) * (spokes + 1) * 3), ix = new Uint32Array(rings * spokes * 6); let o = 0; for (let i = 0; i <= rings; i++) for (let j = 0; j <= spokes; j++) { p[o++] = i ? 0.35 * Math.pow(1500 / 0.35, (i - 1) / (rings - 1)) : 0; p[o++] = (j / spokes) * Math.PI * 2; p[o++] = 0; } o = 0; for (let i = 0; i < rings; i++) for (let j = 0; j < spokes; j++) { const a = i * (spokes + 1) + j, b = a + spokes + 1; ix.set([a, b, a + 1, a + 1, b, b + 1], o); o += 6; }
     const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.BufferAttribute(p, 3)); wg.setIndex(new T.BufferAttribute(ix, 1)); this.water = new T.Mesh(wg, this.mat(S.WATER)); this.water.frustumCulled = false; this.water.renderOrder = 10;
     const inst = (n) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', full.getAttribute('position')); g.setIndex(full.index); g.instanceCount = n; return g; }, soft = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
     const sg = inst(0); this.ip = new T.InstancedBufferAttribute(arr(2400 * 4), 4).setUsage(T.DynamicDrawUsage); this.iv = new T.InstancedBufferAttribute(arr(2400 * 4), 4).setUsage(T.DynamicDrawUsage); sg.setAttribute('ip', this.ip); sg.setAttribute('iv', this.iv); this.spray = new T.Mesh(sg, this.mat(S.SPRAY, {}, soft)); this.spray.frustumCulled = false; this.spray.renderOrder = 20;
@@ -62,13 +63,14 @@ export class View {
     this.hdr = rt(W, H, { samples: this.msaa, depthBuffer: true, depthTexture: depthTex(W, H) }); const a = Math.ceil(W / 2), b = Math.ceil(H / 2); this.refl = rt(a, b, { depthBuffer: true, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); this.sub = rt(a, b, { depthBuffer: true, depthTexture: depthTex(a, b) });
     this.chain = []; this.ups = []; let x = W, y = H; for (let i = 0; i < 6; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); this.chain.push(rt(x, y)); if (i < 5) this.ups.push(rt(x, y)); } this.u.tRefl.value = this.refl.texture; this.u.tSub.value = this.sub.texture; this.u.tSubD.value = this.sub.depthTexture; this.u.uRes.value = [W, H]; this.cam.aspect = W / H;
     this.down ??= this.pass(S.DOWN, { a0: { value: null }, uPx: { value: [0, 0] } }); this.up ??= this.pass(S.UP, { a0: { value: null }, a1: { value: null }, uPx: { value: [0, 0] } });
-    this.fin ??= this.pass(S.FINAL, { a0: { value: null }, a1: { value: null }, tD: { value: null }, tNoise: this.u.tNoise, tFoam: this.u.tFoam, uRes: this.u.uRes, uNF: this.u.uNF, uT: this.u.uT, uUnder: this.u.uUnder, uNight: this.u.uNight, uFear: this.u.uFear, uSheet: { value: 0 }, uExpo: { value: 1 }, uDrops: { value: 0 }, uFade: { value: 0 }, uCine: { value: 0 }, uFw: { value: arr(3) }, uUpv: { value: arr(3) }, uTan: { value: 1 } });
+    this.fin ??= this.pass(S.FINAL, { a0: { value: null }, a1: { value: null }, tD: { value: null }, tNoise: this.u.tNoise, tFoam: this.u.tFoam, uRes: this.u.uRes, uNF: this.u.uNF, uT: this.u.uT, uUnder: this.u.uUnder, uNight: this.u.uNight, uFear: this.u.uFear, uSheet: { value: 0 }, uExpo: { value: 1 }, uDrops: { value: 0 }, uFade: { value: 0 }, uCine: { value: 0 }, uFw: { value: arr(3) }, uUpv: { value: arr(3) }, uTan: { value: 1 }, uVP: { value: new T.Matrix4() }, uIV: this.inv, uVel: { value: arr(3) } });
   }
   swap(k) { for (const m of this.main.children) if (m.userData.m) { m.material = m.userData[k]; } }
   // f: everything the game knows this frame
   draw(f) {
     const { r, u, cam } = this, c = f.cam; u.uT.value = u.uTm.value = f.t; u.uCam.value = c.p; for (const k in f.u) u[k].value = f.u[k];
     cam.fov = c.fov; cam.position.set(...c.p); cam.up.set(...c.U); cam.lookAt(c.p[0] + c.F[0], c.p[1] + c.F[1], c.p[2] + c.F[2]); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.inv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse);
+    this.ocean.update(f.t, f.u.uSea[1], f.dt, u); { const k = ROCKS.map((q) => [Math.hypot(q.x - c.p[0] - c.F[0] * 30, q.z - c.p[2] - c.F[2] * 30), q]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < 4; i++) u.uRk.value.set([k[i][1].x, k[i][1].z, k[i][1].r * 1.02, 0], i * 4); }
     // the wake
     const tm = this.trailM.uniforms, cell = SPAN / 512, ax = Math.round((f.ski.p[0] + f.ski.F[0] * 24) / cell) * cell, az = Math.round((f.ski.p[2] + f.ski.F[2] * 24) / cell) * cell;
     if (f.dt > 0) { if (Math.hypot(ax - this.tAt[0], az - this.tAt[1]) > SPAN) for (const t of this.trail) { r.setRenderTarget(t); r.setClearColor(0, 0); r.clear(); } tm.uAt.value.set([ax, az, this.tAt[0], this.tAt[1]]); tm.uSki.value.set([f.ski.p[0], f.ski.p[2], 0, 0]); const h = Math.hypot(f.ski.F[0], f.ski.F[2]) || 1; tm.uSkiV.value.set([f.ski.F[0] / h, f.ski.F[2] / h, f.ski.speed, f.ski.wet]); tm.uDt.value = Math.min(f.dt, 0.033); tm.uMo.value.set(f.mo); tm.tPrev.value = this.trail[0].texture; this.blit(this.trailM, this.trail[1]); this.trail.reverse(); this.tAt = [ax, az]; }
@@ -84,12 +86,12 @@ export class View {
     const dry = u.uUnder.value < 0.5; r.setClearColor(0, 0); if (dry) { this.swap('m'); u.uMir.value = -1; u.uClip.value = 1; r.setRenderTarget(this.refl); r.clear(); r.render(this.main, cam); u.uMir.value = 1; u.uClip.value = 0; } r.setRenderTarget(this.sub); r.clear(); if (dry && f.n) { this.swap('s'); const v = this.solids.concat(this.buoys).filter((m) => m.visible); for (const m of v) m.visible = false; r.render(this.main, cam); for (const m of v) m.visible = true; }
     // the scene
     this.swap('m'); u.uShOn.value = f.shadows ? 1 : 0; for (const x of this.fx) x.visible = true; this.rain.visible = u.uRain.value > 0.01 && dry; r.setRenderTarget(this.hdr); r.clear(); r.render(this.main, cam);
-    if (f.showSki) { r.clearDepth(); this.body.value.set(...f.ski.m); this.skiU.uSteer.value = f.ski.steer; this.skiU.uArm.value = f.ski.arm; this.skiU.uWetK.value = f.ski.wetK; this.screenK.value = f.ski.screen; r.render(this.skiS, cam); }
+    const gl = r.getContext(); if (f.showSki) { gl.depthRange(0, 0.0015); this.body.value.set(...f.ski.m); this.skiU.uSteer.value = f.ski.steer; this.skiU.uArm.value = f.ski.arm; this.skiU.uWetK.value = f.ski.wetK; this.screenK.value = f.ski.screen; r.render(this.skiS, cam); gl.depthRange(0, 1); }
     // glow, then finish
     let src = this.hdr; for (const t of this.chain) { this.down.uniforms.a0.value = src.texture; this.down.uniforms.uPx.value = [0.5 / t.width, 0.5 / t.height]; this.blit(this.down, t); src = t; } for (let i = 4; i >= 0; i--) { this.up.uniforms.a0.value = src.texture; this.up.uniforms.a1.value = this.chain[i].texture; this.up.uniforms.uPx.value = [1 / src.width, 1 / src.height]; this.blit(this.up, this.ups[i]); src = this.ups[i]; }
-    const q = this.fin.uniforms; q.a0.value = this.hdr.texture; q.a1.value = src.texture; q.tD.value = this.hdr.depthTexture; q.uFw.value = c.F; q.uUpv.value = c.U; q.uTan.value = Math.tan((c.fov * Math.PI) / 360); for (const k in f.fin) q[k].value = f.fin[k]; this.blit(this.fin, null);
+    const q = this.fin.uniforms; q.a0.value = this.hdr.texture; q.a1.value = src.texture; q.tD.value = this.hdr.depthTexture; q.uFw.value = c.F; q.uUpv.value = c.U; q.uTan.value = Math.tan((c.fov * Math.PI) / 360); q.uVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); q.uVel.value = f.vel; for (const k in f.fin) q[k].value = f.fin[k]; this.blit(this.fin, null);
   }
 }
 const unit = (a, e) => [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
-export const SUN = unit(0.34, 0.085), MOON = unit(0.42, 0.40);
+export const SUN = unit(0.66, 0.135), MOON = unit(0.42, 0.40);
 const SCR_Z = '(.070-.0315)';
