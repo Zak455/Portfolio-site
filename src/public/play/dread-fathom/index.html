@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .t-touch,.touch .t-keys{display:none}.touch .t-touch{display:inline}
 .stats{display:flex;flex-wrap:wrap;gap:20px 46px;margin:26px 0 30px}
 .stats div{display:flex;flex-direction:column-reverse}.stats dt{font-size:14px;color:#b9c9c4}.stats dd{margin:0;font-weight:800;font-stretch:112%;font-size:clamp(26px,3vw,42px);line-height:1.1;font-variant-numeric:tabular-nums}
-#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 14px rgba(0,0,0,.65)}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 3px rgba(0,0,0,.45),0 1px 16px rgba(0,0,0,.75)}#hud:before{content:'';position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#0008,#0000)}
 .riding #hud{opacity:1}
 .tl,.tr{position:absolute;top:max(18px,env(safe-area-inset-top))}.tl{left:var(--pad)}.tr{right:var(--pad);text-align:right}
 .big{font-weight:800;font-stretch:115%;font-size:clamp(24px,2.7vw,40px);line-height:1;font-variant-numeric:tabular-nums}.big small{font-size:.5em;font-weight:600;margin-left:.2em}

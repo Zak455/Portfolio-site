@@ -900,7 +900,7 @@ export const projects = [
     play: '/play/dread-fathom/',
     glance: [{ n: '3', l: 'sea monsters, sculpted in code' }, { n: '7', l: 'beacons on the way to the lighthouse' }, { n: '0', l: 'recorded sounds: all made live' }],
     // Cover built from a real in-game frame (Dec 2026).
-    shot: { base: '/assets/img/work/dread-fathom-key-art', alt: 'Dread Fathom cover: seen from the rescue ski, a sea serpent leaps from the water at dusk with its jaws open', caption: 'Dread Fathom: cover, Dec 2026' },
+    shot: { base: '/assets/img/work/dread-fathom-key-art', alt: 'Dread Fathom cover: seen from the rescue ski, a sea serpent leaps from the water in low sun beside limestone cliffs, with its jaws open', caption: 'Dread Fathom: cover, Dec 2026' },
     number: '10',
     name: 'Dread Fathom',
     category: 'Personal Project / Game Design',
@@ -920,7 +920,7 @@ export const projects = [
     sections: {
       introduction: {
         body: [
-          'Dread Fathom is a short ride about thalassophobia, the fear of deep water. You sit on a small yellow rescue ski, the lighthouse has gone dark, and there are 2,560 metres of open sea between you and it.',
+          'Dread Fathom is a short ride about thalassophobia, the fear of deep water. You sit on a small rescue ski, the lighthouse has gone dark, and there are 2,560 metres of open sea between you and it.',
           'It plays in the browser on this site, on desktop and phone, with no install. One run takes about a minute and a half, if you make it.',
         ],
       },
@@ -941,15 +941,15 @@ export const projects = [
       role: { useContribution: true },
       final: {
         body: [
-          'The ride moves through five places while the light goes: tall sea stacks at sunset, a drowned village with only its roofs and church tower above water, a graveyard of ships in the rain, the fog of the deep, and the lighthouse. Seven beacons mark the way. Each one you light raises your score multiplier. Miss one and it drops back to one.',
+          'The ride moves through five places while the light goes: limestone cliffs and sea stacks in low golden sun, a drowned village with only its roofs and church tower above water, a graveyard of ships in the rain, the fog of the deep, and the lighthouse. Seven beacons mark the way. Each one you light raises your score multiplier. Miss one and it drops back to one.',
           'Three things live down there. The serpent leaps in an arc and lands where you were going to be. The maw waits under a small, friendly light. The arms rise at the side, lean back, and come down across your path. You have three lives, and each time you fall in you see what is in the water with you.',
           'The screen on the ski is a sonar. It shows rocks, beacons and echoes, so you often see that something is close before you can see the thing itself. When it goes quiet, the engine drops, the numbers fade, and you can hear your own heart.',
-          'Everything in the picture is made in code: the waves, the coast, the ski, the gloves, the monsters and their skin. All the sound is made live too, from the engine to the calls far below.',
+          'The sea is a real wave simulation: tens of thousands of waves added together every frame, from long swell to small ripples, and the ski and the monsters ride the same water you see. Everything else in the picture is made in code too: the coast, the ski, the gloves, the monsters and their skin. All the sound is made live too, from the engine to the calls far below.',
         ],
         media: [
-          { src: '/assets/img/work/dread-fathom/key-art.webp', alt: 'Dread Fathom cover: a sea serpent leaps from the water at dusk, seen from the rescue ski', caption: 'Cover, built from a real in-game frame', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/key-art.webp', alt: 'Dread Fathom cover: a sea serpent leaps from the water in low sun beside limestone cliffs, seen from the rescue ski', caption: 'Cover, built from a real in-game frame', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/dread-fathom/pace.webp', alt: 'Dread Fathom: a huge dark tail and back break the water beside the ski at sunset', caption: 'A glimpse: it swims beside you, then it is gone', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/village.webp', alt: 'Dread Fathom: the drowned village at dusk, with rooftops, street lamps and a church tower above the water', caption: 'The drowned village, as the light goes', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/village.webp', alt: 'Dread Fathom: the drowned village under tall cliffs, with rooftops, street lamps and a church tower above the water', caption: 'The drowned village, before the light goes', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/dread-fathom/maw.webp', alt: 'Dread Fathom: the maw rises over the ski at night, its long teeth lit by the headlamp', caption: 'The maw, lit by your own headlamp', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/dread-fathom/arms.webp', alt: 'Dread Fathom: a giant arm rises out of the sea in the rain, between two sea stacks', caption: 'The arms, out in the deep', width: 1440, height: 900, wide: true },
           { src: '/assets/img/work/dread-fathom/below.webp', alt: 'Dread Fathom: under water, a very large animal swims past below the surface', caption: 'Fall in, and you see what was under you', width: 1440, height: 900, wide: true },

@@ -11,10 +11,27 @@ HOUSES[7].lit = true; HOUSES[HOUSES.length - 4].lit = true;
 export const CHURCH = { x: lineX(1100) + 19, z: 1100, w: 3.1 };
 export const LAMPS = []; for (let z = 792; z < 1330; z += 34) for (const s of [-1, 1]) if (R() > 0.2) LAMPS.push({ x: lineX(z) + s * 8.6, z: z + s * 6, lean: pick(-0.2, 0.2), h: pick(1.6, 3.4) });
 export const SHIPS = [{ z: 1445, o: 25, yaw: 0.5, roll: 0.35, pitch: 0.16, len: 58, y: 1.5 }, { z: 1545, o: -27, yaw: -0.25, roll: -0.5, pitch: -0.05, len: 70, y: 0.5 }, { z: 1665, o: 24, yaw: 2.9, roll: 0.22, pitch: 0.30, len: 52, y: 1.0 }, { z: 1790, o: -24, yaw: 0.35, roll: 0.75, pitch: 0.04, len: 64, y: 1.2 }, { z: 1880, o: 29, yaw: -0.5, roll: -0.28, pitch: -0.24, len: 60, y: 0.6 }].map((s) => ({ ...s, x: lineX(s.z) + s.o }));
+// ---- the coast: one long wall of limestone on the right hand side, as far as the village
+const crag = (a) => { const q = 1 - Math.abs(a); return q * q; };
+// stone breaks along flat faces: every patch gets its own depth and its own tilt
+const chip = (u, v, s) => { const i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, x = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const m = i + p, n = j + q, h = (k) => { let t = Math.imul((m * 374761393 + n * 668265263 + k * 1274126177 + s * 69069) | 0, 1103515245); t ^= t >>> 15; t = Math.imul(t, 2246822519); return ((t ^ (t >>> 13)) >>> 0) / 4294967296; }, dx = u - m - h(1), dy = v - n - h(2), d = dx * dx + dy * dy; if (d < a) { b = a; a = d; x = h(3) * 1.4 - 0.7 + dx * (h(4) * 2 - 1) * 1.5 + dy * (h(5) * 1.6 - 1.1) * 1.5; } else if (d < b) b = d; } return x - 0.35 * smooth(0.12, 0, Math.sqrt(b) - Math.sqrt(a)); };
+const COAST0 = -100, COAST1 = 1470, tail = (z) => smooth(COAST1, COAST1 - 90, z);
+const back = (z) => lineX(z) - (35 + 34 * smooth(740, 850, z) + 11 * vnoise(z / 95, 3.1, 0.5) + 6 * vnoise(z / 37, 9.2, 0.5)) - 60 * (1 - tail(z)) ** 2;
+const crown = (z) => (40 + 15 * vnoise(z / 120, 1.7, 4) + 6 * vnoise(z / 33, 5.5, 4)) * (0.12 + 0.88 * tail(z));
+// how far the rock stands out toward the water at a height: buttresses, split blocks, ledges, hollows, and the notch the sea cuts
+function face(z, y) {
+  const w = z + 5 * vnoise(z / 23, y / 31, 7), bed = (y + 1.6 * vnoise(z / 26, 2, 9) + 0.05 * z) / 3.3, b = Math.floor(bed), f = bed - b, h = (n) => vnoise(n * 7.31 + 0.37, z / 38, 5.2);
+  let d = 6.0 * (crag(vnoise(w / 21, y / 70, 1)) - 0.45) + 3.4 * vnoise(w / 10.5, y / 14, 3) + 2.1 * (crag(vnoise(w / 5.4, y / 11, 11)) - 0.5) + 1.7 * chip(w / 8.5, y / 9.5, 1) + 0.75 * chip(w / 3.6 + 0.3 * vnoise(z / 3, y / 3, 6), y / 3.9, 2) + 0.24 * chip(w / 1.7, y / 1.9, 3) + 0.22 * vnoise(w / 1.45, y / 1.5, 31);
+  d += 0.75 * mix(h(b), h(b + 1), smooth(0.72, 1, f)) + 0.38 * smooth(0.9, 0.55, f) * smooth(0, 0.2, f); // beds of harder and softer stone
+  d -= 2.4 * smooth(0.22, 0.62, vnoise(w / 6.2, y / 4.6, 41)) + 0.8 * smooth(0.25, 0.6, vnoise(w / 2.6, y / 2.2, 51)); // hollows
+  d -= 2.4 * Math.exp(-(((y - 0.9) / 1.1) ** 2)) - 0.9 * smooth(1, -1.5, y) + 0.5 * Math.max(0, -1.5 - y); return d - 0.20 * y;
+}
+export const SHORE = new Float32Array(1600).fill(-1e5); for (let i = 0; COAST0 + i < COAST1; i++) { const z = COAST0 + i; SHORE[i] = back(z) + Math.max(face(z, 0.2), face(z, 2.4) - 0.6); }
+const coast = (x, z) => { let m = -1e5; const i = Math.round(z) - COAST0; for (let k = Math.max(0, i - 4); k <= Math.min(1599, i + 4); k++) m = Math.max(m, SHORE[k]); return x - m; };
 const boxD = (b, x, z, hw, hl) => { const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), dx = x - b.x, dz = z - b.z, u = Math.abs(dx * c - dz * s) - hw, v = Math.abs(dx * s + dz * c) - hl; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(0, Math.max(u, v)); };
 export const wall = {
   // metres to the nearest solid thing (lamp posts are left out: see post())
-  dist(x, z) { let d = 99; for (const r of ROCKS) if (Math.abs(r.z - z) < 60) d = Math.min(d, Math.hypot(x - r.x, z - r.z) - r.r * 1.08); for (const h of HOUSES) if (Math.abs(h.z - z) < 50) d = Math.min(d, boxD(h, x, z, h.w, h.l)); for (const s of SHIPS) if (Math.abs(s.z - z) < 90) d = Math.min(d, boxD(s, x, z, 5.2, s.len * 0.47)); d = Math.min(d, boxD(CHURCH, x, z, 3.3, 3.3), Math.hypot(x - HOUSE.x, z - HOUSE.z) - 23); return d; },
+  dist(x, z) { let d = Math.min(99, coast(x, z)); for (const r of ROCKS) if (Math.abs(r.z - z) < 60) d = Math.min(d, Math.hypot(x - r.x, z - r.z) - r.r * 1.08); for (const h of HOUSES) if (Math.abs(h.z - z) < 50) d = Math.min(d, boxD(h, x, z, h.w, h.l)); for (const s of SHIPS) if (Math.abs(s.z - z) < 90) d = Math.min(d, boxD(s, x, z, 5.2, s.len * 0.47)); d = Math.min(d, boxD(CHURCH, x, z, 3.3, 3.3), Math.hypot(x - HOUSE.x, z - HOUSE.z) - 23); return d; },
   grad(x, z) { const e = 0.25, a = this.dist(x + e, z) - this.dist(x - e, z), b = this.dist(x, z + e) - this.dist(x, z - e), l = Math.hypot(a, b) || 1; return [a / l, b / l]; },
   post(x, z) { for (const p of LAMPS) if (Math.abs(p.z - z) < 2 && Math.hypot(p.x - x, p.z - z) < 0.75) return p; for (const p of BEACONS) if (Math.hypot(p.x - x, p.z - z) < 1.5) return p; return null; },
 };
@@ -30,15 +47,29 @@ class Build {
   pole(a, b, r, m, k = 8, T = (q) => q, r2 = r) { const d = V.norm(V.sub(b, a)), s = V.norm(V.cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), t = V.cross(d, s); this.grid((u, v) => { const an = v * 2 * Math.PI, rr = mix(r, r2, u); return V.add(V.add(a, V.mul(V.sub(b, a), u)), V.add(V.mul(s, Math.cos(an) * rr), V.mul(t, Math.sin(an) * rr))); }, 1, k, m, T); }
 }
 const place = (x, y, z, yaw, roll = 0, pitch = 0) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pitch), sp = Math.sin(pitch); return ([a, b, c]) => { let u = a * cr - b * sr, v = a * sr + b * cr, w = c; [v, w] = [v * cp - w * sp, v * sp + w * cp]; return [x + u * cy + w * sy, y + v, z - u * sy + w * cy]; }; };
-const crag = (a) => { const q = 1 - Math.abs(a); return q * q; };
-function rock(b, r) { // a leaning stack: layered beds, split faces, undercut by the sea
-  const s = r.seed, N = 84, M = 46, lean = [vnoise(s, 1, 1) * 0.16, vnoise(s, 5, 1) * 0.16];
-  b.grid((u, v) => {
-    const an = u * 2 * Math.PI, over = v > 0.86, t = over ? 1 : v / 0.86, k = over ? 1 - (v - 0.86) / 0.14 : 1, y = mix(-5, r.h, t), cx = Math.cos(an), cz = Math.sin(an);
-    let q = r.r * (1.10 - 0.50 * Math.pow(Math.max(t, 0), 1.6)) * (1 - 0.13 * Math.exp(-(((y - 1.3) / 1.0) ** 2))); q *= 1 + 0.30 * vnoise(cx * 1.4 + s, y * 0.07, cz * 1.4) + 0.20 * (crag(vnoise(cx * 2.6 + s, y * 0.10 + 4, cz * 2.6)) - 0.5) + 0.10 * vnoise(cx * 6, y * 0.45 + s, cz * 6);
-    const bed = y * 0.62 + 0.8 * vnoise(cx * 1.5, s, cz * 1.5), step = bed - Math.floor(bed); q += 0.42 * vnoise(Math.floor(bed) * 3.7, s, 2) * smooth(0, 0.12, step) * smooth(1, 0.88, step) + 0.20 * vnoise(cx * 14, y * 1.3, cz * 14 + s); q *= k;
-    return [r.x + cx * q + lean[0] * Math.max(y, 0), y + (over ? 0.35 * r.r * (1 - k * k) * (0.6 + 0.5 * vnoise(cx * 3 * k + s, 2, cz * 3 * k)) : 0) + 0.8 * vnoise(cx * 2 + s, 8, cz * 2) * t, r.z + cz * q + lean[1] * Math.max(y, 0)];
-  }, N, M, 0);
+// a smooth sheet that shares its corners, and darkens where the surface folds in on itself
+function sheet(b, f, nu, nv, mat, shade) {
+  const w = nv + 1, P = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) P.push(f(i, j)); const at = (i, j) => P[clamp(i, 0, nu) * w + clamp(j, 0, nv)], base = b.p.length / 3; b.a ??= []; b.i ??= [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const p = at(i, j), n = V.cross(V.sub(at(i, j + 1), at(i, j - 1)), V.sub(at(i + 1, j), at(i - 1, j))); b.p.push(p[0], p[1], p[2]); b.n.push(...V.norm(V.len(n) < 1e-9 ? [0, 1, 0] : n)); b.m.push(mat); b.a.push(Math.round(255 * clamp(shade(i, j), 0.12, 1))); }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = base + i * w + j, c = a + w; b.i.push(a, a + 1, c + 1, a, c + 1, c); }
+}
+const hollow = (d, nu, nv, wrap) => { const w = nv + 1, g = (i, j) => d[(wrap ? (i + nu) % nu : clamp(i, 0, nu)) * w + clamp(j, 0, nv)]; return (i, j) => { let a = 0; for (const [r, k] of [[2, 0.20], [5, 0.13], [10, 0.06]]) { let s = 0; for (let q = 0; q < 8; q++) s += g(i + Math.round(r * Math.cos(q * 0.785)), j + Math.round(r * Math.sin(q * 0.785))); a += k * Math.max(0, s / 8 - g(i, j)); } return 1 / (1 + 1.5 * a); }; };
+function cliff(b, z0) { // one length of the coast, with the ground behind its edge
+  const dz = 0.8, nu = 80, up = 66, top = 9, nv = up + top, d = new Float32Array((nu + 1) * (nv + 1)); const spot = (i, j) => { const z = z0 + i * dz, H = crown(z), t = Math.min(j, up) / up, y = mix(-9, H, t); const e = face(z, y) - 2.2 * smooth(H - 3.5, H, y) ** 2; return [z, y, e, H]; };
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) d[i * (nv + 1) + j] = spot(i, j)[2]; const sh = hollow(d, nu, nv);
+  sheet(b, (i, j) => { const [z, y, e] = spot(i, j), k = Math.max(0, j - up); return [back(z) + e - k * k * 0.35, y + (k ? 1.6 * smooth(0, 5, k) + 0.9 * vnoise(z / 5, k, 8) : 0), z + 0.5 * vnoise(z / 2, y / 2, 61)]; }, nu, nv, 0, (i, j) => j > up ? 1 : sh(i, j));
+  const r = rng(Math.round(z0) + 500); for (let n = 0; n < 34; n++) { const z = z0 + r() * nu * dz, H = crown(z), over = r() < 0.7, y = over ? H + 0.4 : mix(12, H, r()); if (tail(z) < 0.9 || !over && face(z, y) < face(z, y + 1.4) + 0.35) continue; shrub(b, [back(z) + face(z, y) - (over ? 2.4 + 5 * r() : 0.4), y + (over ? 0.8 : 0.2), z], over ? 0.8 + 1.5 * r() : 0.4 + 0.5 * r(), r); }
+}
+function shrub(b, c, s, r) { // a low bush: leaves scattered over a few rounded clumps
+  for (let n = Math.round(60 + 60 * s); n > 0; n--) { const k = n % 4, o = [(k - 1.5) * 0.5 * s, 0.25 * s * (k % 2), Math.sin(k * 2.3) * 0.6 * s], a = r() * 6.283, h = r() * 1.4 - 0.4, q = Math.sqrt(1 - Math.min(1, h * h)), dir = [Math.cos(a) * q, h, Math.sin(a) * q], R = s * (0.55 + 0.45 * r()), p = V.add(V.add(c, o), V.mul(dir, R)), t = V.norm([r() - 0.5, r() - 0.5, r() - 0.5]), u = V.norm(V.cross(dir, t)), v = V.cross(dir, u), l = 0.14 + 0.16 * r(), at = b.p.length / 3; b.p.push(...V.add(p, V.mul(u, l)), ...V.add(p, V.add(V.mul(u, -0.5 * l), V.mul(v, 0.8 * l))), ...V.add(p, V.add(V.mul(u, -0.5 * l), V.add(V.mul(v, -0.8 * l), V.mul(dir, 0.6 * l))))); const N = V.norm(V.add(dir, [0, 0.4, 0])); for (let i = 0; i < 3; i++) { b.n.push(...N); b.m.push(10); b.a.push(Math.round(255 * clamp(0.35 + 0.65 * (R / s - 0.55) / 0.45 * (0.6 + 0.4 * h), 0.2, 1))); } b.i.push(at, at + 1, at + 2); }
+}
+function rock(b, r) { // a sea stack, cut from the same beds as the coast
+  const s = r.seed * 13.7, N = 132, up = 62, top = 10, M = up + top, lean = [vnoise(s, 1, 1) * 0.12, vnoise(s, 5, 1) * 0.12], d = new Float32Array((N + 1) * (M + 1));
+  const spot = (i, j) => { const an = (i % N) / N * 6.283185, t = Math.min(j, up) / up, y = mix(-11, r.h, t), cx = Math.cos(an), cz = Math.sin(an), S = (k, m, o) => vnoise(cx * r.r / k + s, y / m, cz * r.r / k + o); let q = r.r * (1.02 - 0.30 * t * t + 0.10 * Math.sin(y * 0.21 + s)) + r.r * (0.30 * vnoise(cx * 1.2 + s, y / 24, cz * 1.2) + 0.24 * (crag(vnoise(cx * 2.1 + s, y / 30, cz * 2.1 + 4)) - 0.5));
+    const bed = (y + 1.2 * vnoise(cx, s, cz)) / 2.9, b0 = Math.floor(bed), f = bed - b0, h = (n) => vnoise(n * 5.77 + s, cx * 0.7, cz * 0.7); q += 0.65 * mix(h(b0), h(b0 + 1), smooth(0.72, 1, f)) + 0.6 * S(3.6, 4.2, 11) + r.r * 0.16 * chip(i / N * 9, y / (r.r * 0.8), 7 + s) + 0.55 * chip(i / N * Math.round(r.r * 1.9), y / 3.4, 8 + s) + 0.2 * chip(i / N * Math.round(r.r * 4), y / 1.7, 9 + s) + 0.2 * S(1.0, 1.0, 31) - 1.7 * smooth(0.22, 0.6, S(4.1, 3.3, 41)); q -= Math.min(1.7, r.r * 0.26) * Math.exp(-(((y - 0.9) / 1.1) ** 2)) + 1.1 * smooth(r.h - 2.5, r.h, y) ** 2; return [cx, cz, y, Math.max(q, 0.6)]; };
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) d[i * (M + 1) + j] = spot(i, j)[3]; const sh = hollow(d, N, M, true);
+  sheet(b, (i, j) => { const [cx, cz, y, q] = spot(i, j), k = Math.max(0, j - up) / top, R = q * (1 - k); return [r.x + cx * R + lean[0] * Math.max(y, 0), y + (k ? 0.9 * smooth(0, 0.5, k) + 0.9 * vnoise(cx * R / 2 + s, 3, cz * R / 2) : 0), r.z + cz * R + lean[1] * Math.max(y, 0)]; }, N, M, 0, (i, j) => j > up ? 1 : sh(i, j));
+  const g = rng(Math.round(s * 10)); for (let n = Math.round(r.r * 1.6); n > 0 && r.h > 10; n--) { const a = g() * 6.283, k = Math.sqrt(g()) * r.r * 0.5; shrub(b, [r.x + Math.cos(a) * k + lean[0] * r.h, r.h + 1.0, r.z + Math.sin(a) * k + lean[1] * r.h], 0.5 + 0.9 * g(), g); }
 }
 function house(b, h) { // only the top of it is still above the water
   const T = place(h.x, h.top - 3.1, h.z, h.yaw, h.lean, h.lean * 0.7), w = h.w, l = h.l, sag = (u) => -0.35 * Math.sin(Math.PI * u) * (0.5 + 0.5 * vnoise(h.z, 1, 1)); b.box([0, -3, 0], [w, 3, l], 2, T);
@@ -59,6 +90,6 @@ function lighthouse(b) {
 }
 export const HOUSE_LAMP = [HOUSE.x, 36.8, HOUSE.z];
 export function buildSolids() { // one mesh per thing, so what is out of sight costs nothing
-  const out = [], one = (f, a) => { const b = new Build(); f(b, a); out.push(b); }; ROCKS.forEach((r) => one(rock, r)); for (let i = 0; i < HOUSES.length; i += 3) { const b = new Build(); HOUSES.slice(i, i + 3).forEach((h) => house(b, h)); out.push(b); } one(church); for (let i = 0; i < LAMPS.length; i += 6) { const b = new Build(); LAMPS.slice(i, i + 6).forEach((p) => lampPost(b, p)); out.push(b); } SHIPS.forEach((s) => one(ship, s)); one(lighthouse); return out;
+  const out = [], one = (f, a) => { const b = new Build(); f(b, a); out.push(b); }; for (let z = COAST0; z < COAST1; z += 64) one(cliff, z); ROCKS.forEach((r) => one(rock, r)); for (let i = 0; i < HOUSES.length; i += 3) { const b = new Build(); HOUSES.slice(i, i + 3).forEach((h) => house(b, h)); out.push(b); } one(church); for (let i = 0; i < LAMPS.length; i += 6) { const b = new Build(); LAMPS.slice(i, i + 6).forEach((p) => lampPost(b, p)); out.push(b); } SHIPS.forEach((s) => one(ship, s)); one(lighthouse); return out;
 }
 export function buildBuoy() { const b = new Build(); b.grid((u, v) => { const a = v * 6.28318, P = [[0, -0.7], [0.75, -0.65], [0.98, -0.1], [1.0, 0.28], [0.72, 0.52], [0.0, 0.56]], k = u * 5, i = Math.min(4, k | 0), r = mix(P[i][0], P[i + 1][0], k - i), y = mix(P[i][1], P[i + 1][1], k - i); return [Math.cos(a) * r, y, Math.sin(a) * r]; }, 15, 24, 9); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785, c = Math.cos(a), s = Math.sin(a), d = Math.cos(a + 1.5708), e = Math.sin(a + 1.5708); b.pole([c * 0.68, 0.5, s * 0.68], [c * 0.26, 2.35, s * 0.26], 0.035, 3, 6); b.pole([c * 0.50, 1.3, s * 0.50], [d * 0.50, 1.3, e * 0.50], 0.025, 3, 5); b.pole([c * 0.67, 0.55, s * 0.67], [d * 0.50, 1.3, e * 0.50], 0.018, 3, 5); } b.pole([0, 2.33, 0], [0, 2.42, 0], 0.32, 3, 14); b.pole([0, 2.42, 0], [0, 2.80, 0], 0.17, 8, 14, undefined, 0.15); b.pole([0, 2.80, 0], [0, 2.95, 0], 0.22, 3, 14, undefined, 0.03); return b; }
