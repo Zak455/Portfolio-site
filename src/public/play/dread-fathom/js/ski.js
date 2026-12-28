@@ -6,6 +6,7 @@ const G = 9.81, SUB = 3, ease = (k, dt) => 1 - Math.exp(-k * dt);
 // across, along, height above the keel, how much it carries, how steeply the hull rises there
 const HULL = [[0, 1.62, 0.34, 0.5, 0.32], [0.30, 1.15, 0.21, 0.7, 0.24], [-0.30, 1.15, 0.21, 0.7, 0.24], [0, 0.75, 0.05, 0.9, 0.09], [0.48, 0.35, 0.17, 1, 0.03], [-0.48, 0.35, 0.17, 1, 0.03], [0, -0.15, 0, 1.1, 0], [0.50, -0.65, 0.15, 1.15, 0], [-0.50, -0.65, 0.15, 1.15, 0], [0.50, -1.4, 0.13, 1.1, 0], [-0.50, -1.4, 0.13, 1.1, 0], [0, -1.3, 0, 1.1, 0]];
 const RIM = [[0, 1.72, 0.66], [0.42, 1.25, 0.60], [-0.42, 1.25, 0.60], [0.58, 0.5, 0.52], [-0.58, 0.5, 0.52], [0.58, -0.5, 0.46], [-0.58, -0.5, 0.46], [0.54, -1.45, 0.44], [-0.54, -1.45, 0.44]]; // the edge of the deck
+const SOON = 0.055; // seconds: the edge at the bow looks this far ahead
 const MID = -0.24, FLOAT = 6.3, PLANE = 0.17, BLOW = 0.05, CHOP = 0.55; // where it balances, how hard the water pushes back, and how much of the short chop a hull this long feels
 export const EYE = [0, 1.47, -0.56]; // the rider's eyes when nothing is happening
 export class Ski {
@@ -42,7 +43,7 @@ export class Ski {
     this.gap = wall.dist(p[0], p[2]); this.impact = 0; if (this.gap < 0.75) { const g = wall.grad(p[0], p[2]), n = v[0] * g[0] + v[2] * g[1]; p[0] += g[0] * (0.75 - this.gap); p[2] += g[1] * (0.75 - this.gap); if (n < 0) { this.impact = -n; v[0] -= g[0] * n * 1.35; v[2] -= g[1] * n * 1.35; const t = Math.atan2(v[0], v[2]), d = Math.atan2(Math.sin(t - this.yaw), Math.cos(t - this.yaw)); this.yaw += d * 0.35; } }
     const q = wall.post(p[0], p[2]); if (q && q !== this.hitPost) { this.hitPost = q; this.impact = Math.max(this.impact, 4); v[0] *= 0.55; v[2] *= 0.55; this.w[1] += p[0] > q.x ? 0.9 : -0.9; } if (!q) this.hitPost = null; this.axes();
     // the deck never goes under: if a wave would come over an edge, it lifts the ski instead
-    let low = -99; for (const [x, y, z] of RIM) { const q = this.at(x, z, y); low = Math.max(low, sea.height(q[0], q[2]) + 0.02 - (q[1] - p[1])); } if (p[1] < low) { p[1] += (low - p[1]) * ease(14, dt); v[1] += Math.max(0, 0.8 - v[1]) * ease(14, dt); }
+    let low = -99; for (const [x, y, z] of RIM) { const q = this.at(x, z, y), e = z > 0.4 ? SOON : 0; low = Math.max(low, sea.height(q[0] + v[0] * e, q[2] + v[2] * e) + 0.03 - (q[1] + v[1] * e - p[1])); } if (p[1] < low) { p[1] += (low - p[1]) * ease(20, dt); v[1] += Math.max(0, 1.1 - v[1]) * ease(16, dt); this.w[0] += 1.6 * Math.min(low - p[1], 0.3) * dt * 60 * 0.05; }
     this.rider(dt);
   }
   // the rider is not bolted on: knees and elbows soak up what the hull does, so the head comes after
