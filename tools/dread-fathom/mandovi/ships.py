@@ -334,7 +334,7 @@ def canoe(seed=35):
 def beacon(seed=36):
     """One of the seven: a steel float, a small lattice tower, a lamp in a cage."""
     b = Build(seed, 0.8)
-    b.lathe([(0.55, -1.6), (0.6, -1.3), (1.05, -0.55), (1.22, -0.35), (1.22, 0.34), (1.12, 0.46), (0.3, 0.56)], 0, 0, 24, PAINT, RED, cell=0.5)
+    b.lathe([(0.55, -1.6), (0.6, -1.3), (1.05, -0.55), (1.22, -0.35), (1.22, 0.34), (1.12, 0.46), (0.02, 0.56)], 0, 0, 24, PAINT, RED, cell=0.5)
     b.lathe([(1.25, 0.02), (1.30, 0.06), (1.30, 0.20), (1.25, 0.24)], 0, 0, 24, PLAIN, BLACK)
     for k in range(4):
         a = k * pi / 2 + pi / 4

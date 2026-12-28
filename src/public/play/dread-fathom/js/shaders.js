@@ -49,6 +49,9 @@ vec3 hazeC(vec3 d){return skyL(normalize(vec3(d.x,.03+max(d.y,0.)*.6,d.z)),5.5);
 // the ski's headlamp, the maw's lure and the lighthouse all light the air and whatever they touch
 vec3 lampL(vec3 p,out vec3 L){vec3 d=uLampP-p;float r=length(d);L=d/max(r,.01);float c=dot(-L,uLampD);return vec3(1.,.90,.72)*uLampK*(smoothstep(.86,.985,c)*1.+smoothstep(.60,.95,c)*.18)*26./(3.+r*r*.075)*exp(-r*uFog*1.5);}
 vec3 lureL(vec3 p,out vec3 L){vec3 d=uLure-p;float r=length(d);L=d/max(r,.01);return vec3(.10,.95,.80)*uLureK*7./(1.+r*r*.55);}
+// the four nearest street lamps
+uniform vec4 uLp[4];uniform vec3 uLc[4];
+vec3 townLight(vec3 p,vec3 n,vec3 n0,vec3 V,vec3 alb,float ro,float fr){vec3 c=vec3(0.);for(int i=0;i<4;i++){if(uLp[i].w<=0.)continue;vec3 d=uLp[i].xyz-p;float q=dot(d,d);if(q>900.)continue;vec3 L=d/sqrt(q);float nl=max(dot(n,L),0.)*smoothstep(-.1,.15,dot(n0,L)),a=max(ro*ro*ro*ro,.0006),h=max(dot(n,normalize(L+V)),0.),k=h*h*(a-1.)+1.;c+=uLc[i]*uLp[i].w/(1.2+q)*(1.-smoothstep(400.,900.,q))*nl*(alb*.3183+min(a/(3.1416*k*k),30.)*.25*fr);}return c;}
 float beam(vec3 p){vec3 d=p-uHouseP;float t=max(dot(d,uHouseD),0.);float w=1.5+t*.030;float q=length(d-uHouseD*t);return uHouseK*exp(-q*q/(w*w))*step(.01,t);}
 // light near the river: how the open sky, and what stands around, dims toward the water
 vec3 haze(vec3 c,vec3 p){vec3 v=p-uCam;float r=length(v);float k=1.-exp(-pow(r*uFog,1.25));vec3 h=hazeC(v/max(r,.01))*.92;h+=vec3(1.,.88,.68)*beam(p)*.35;return mix(c,h,k);}
@@ -67,41 +70,60 @@ export const SKY = { vs: `varying vec3 vD;uniform mat4 uInv;void main(){vec4 a=u
    gl_FragColor=safe(c,1.);}` };
 
 // ---------------------------------------------------------------- everything built: houses, bridges, ships, the lighthouse
-// Materials live in two stacks of pictures, colour in one, bumps and height in the other.
+// Materials live in two stacks of pictures: colour and hollows in one, slopes in the other.
 const KIT = `precision highp sampler2DArray;uniform sampler2DArray tKitC,tKitN;
 const float SIZE[12]=float[12](4.,2.4,2.,6.,6.,3.,2.,4.,3.,4.,1.,1.);
 // stands a bumpy surface up on the real one, using how the picture lies on it
 vec3 lift(vec3 n,vec3 p,vec2 uv,vec2 b){vec3 q0=dFdx(p),q1=dFdy(p);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 q1p=cross(q1,n),q0p=cross(n,q0),T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return normalize(T*(b.x*k)+B*(b.y*k)+n);}
 `;
-export const SOLID = { vs: `attribute vec3 nor;attribute vec2 tuv;attribute vec4 mk;varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;uniform float uMir;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*nor;vU=tuv;vM=mk.x;vK=mk;gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*uMir,w.z,1.);}`,
-  fs: `${FRAG}${KIT}varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;uniform float uClip,uGlow,uDry;uniform vec4 uTown;
-  vec3 paint(float k){int i=int(k+.5);return i==0?vec3(1.):i==1?vec3(.95,.70,.34):i==2?vec3(.36,.52,.72):i==3?vec3(.74,.27,.18):i==4?vec3(.55,.68,.50):i==5?vec3(.86,.55,.48):i==6?vec3(.16,.22,.30):i==7?vec3(.10,.10,.105):i==8?vec3(.80,.36,.05):vec3(.93,.90,.80);}
-  void main(){if(uClip>.5&&vP.y<-.35)discard;int m=int(vM+.5);vec3 n0=normalize(vN),V=normalize(uCam-vP);if(dot(n0,V)<0.)n0=-n0;float r=length(uCam-vP),ao=vK.y/255.,ro=.8,spec=.04,cav=1.;vec3 alb=vec3(.1),em=vec3(0.),n=n0,tint=paint(vK.z);float ph=vK.w;
-   float big=texture2D(tNoise,vP.xz*.031+vP.y*.043).x,run=texture2D(tNoise,vec2((vP.x*n0.z-vP.z*n0.x)*.21+vP.x*.03,vP.y*.022)).x,run2=texture2D(tNoise,vec2((vP.x*n0.z-vP.z*n0.x)*.9,vP.y*.06+.3)).y;
-   if(m<10){float L=float(m);vec2 u=vU/SIZE[m];vec4 c=texture(tKitC,vec3(u,L)),b=texture(tKitN,vec3(u,L));alb=c.rgb*c.rgb;float h=b.z;vec2 g=b.xy*2.-1.;n=lift(n0,vP,vU,g*(m==0?.55:m==4||m==5?.6:1.));cav=.45+.55*smoothstep(.05,.6,h);
-     if(m==0||m==5)alb*=tint;
+const LAMPS = `uniform vec4 uTown;
+// is this lamp burning? The dark comes up the river one lamp at a time
+float burning(float z,float ph){float d=uTown.y-z+(ph-.5)*26.,n=texture2D(tNoise,vec2(uT*2.7+ph*9.,ph*7.3)).w,f=mix(uTown.z*step(.90,ph),.75,smoothstep(26.,2.,d));return uTown.x*step(0.,d)*(1.-.85*step(n,f*.6))*(.94+.06*sin(uT*41.+ph*90.));}
+`;
+export const SOLID = { vs: `attribute vec3 nor;attribute vec2 tuv;attribute vec4 mk;varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;flat varying vec3 vO;uniform float uMir;
+  // the last row of the matrix carries what is special about this one: its paint, which lamps fail first, its own light
+  void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;vP=w;vN=mat3(modelMatrix)*nor;vU=tuv/512.;vM=mk.x;vK=mk;vO=vec3(modelMatrix[0][3],modelMatrix[1][3],modelMatrix[2][3]);gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*uMir,w.z,1.);}`,
+  depthVs: `void main(){gl_Position=projectionMatrix*viewMatrix*vec4((modelMatrix*vec4(position,1.)).xyz,1.);}`,
+  fs: `${FRAG}${KIT}${LAMPS}varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;flat varying vec3 vO;uniform float uClip,uRain,uSub;
+  vec3 paint(float k){int i=int(k<.5?vO.x+.5:k+.5);return i==1?vec3(.93,.66,.30):i==2?vec3(.33,.50,.72):i==3?vec3(.72,.25,.17):i==4?vec3(.50,.66,.47):i==5?vec3(.86,.53,.46):i==6?vec3(.13,.19,.28):i==7?vec3(.085,.085,.09):i==8?vec3(.80,.33,.04):i==9?vec3(.93,.87,.72):vec3(1.);}
+  void main(){if(uClip>.5&&vP.y<-.35)discard;int m=int(vM+.5);vec3 n0=normalize(vN),V=normalize(uCam-vP);if(dot(n0,V)<0.)n0=-n0;float r=length(uCam-vP),ao=vK.y/255.,ro=.8,spec=.04,cav=1.;vec3 alb=vec3(.1),em=vec3(0.),n=n0,tint=paint(vK.z);float ph=fract(vK.w/255.+vO.y);vec2 al=vec2(vP.x*n0.z-vP.z*n0.x,vP.y);
+   float big=texture2D(tNoise,vP.xz*.031+vP.y*.043).x,run=texture2D(tNoise,vec2(al.x*.21+vP.x*.03,al.y*.022)).x,run2=texture2D(tNoise,vec2(al.x*.9,al.y*.06+.3)).y;
+   if(m<10){float L=float(m);vec2 u=vU/SIZE[m];vec4 c=texture(tKitC,vec3(u,L));vec2 g=texture(tKitN,vec3(u,L)).xy*2.-1.;
+     // a second look at the same surface, turned and moved, wherever the first would start to repeat
+     if(m!=2&&m!=6&&m!=1){vec2 u2=vec2(-u.y,u.x)*.83+.37;if(m==4||m==5||m==3)u2=vec2(1.-u.x,u.y)+vec2(.5,.25);float k=smoothstep(.46,.56,texture2D(tNoise,al*.021+vO.y*3.+vP.x*.007).y);if(k>0.){vec4 c2=texture(tKitC,vec3(u2,L));vec2 g2=texture(tKitN,vec3(u2,L)).xy*2.-1.;g2=m==4||m==5||m==3?vec2(-g2.x,g2.y):vec2(g2.y,-g2.x);c=mix(c,c2,k);g=mix(g,g2,k);}}
+     alb=c.rgb*c.rgb;float h=c.a;n=lift(n0,vP,vU,g*(m==0?.8:m==4||m==5?.7:1.));cav=.45+.55*smoothstep(.05,.6,h);
+     float bare=smoothstep(.10,.25,c.r-c.b);if(m==0||m==5)alb*=mix(tint,vec3(1.),bare);
      if(m==0){ // limewash after thirty monsoons: black where the rain runs, laterite where it has let go
-       float wet=smoothstep(.50,.72,run*.62+run2*.38)*(.35+.65*smoothstep(-.2,.7,big));alb=mix(alb,alb*vec3(.16,.165,.145),wet*.82);ro=.88;}
-     else if(m==2){alb=mix(alb,vec3(.030,.034,.020),smoothstep(.46,.70,big*.6+h*.25+run2*.2)*.75);ro=.7;}
+       float wet=smoothstep(.50,.72,run*.62+run2*.38)*(.35+.65*smoothstep(-.2,.7,big));alb=mix(alb,alb*vec3(.20,.205,.18),wet*.72);ro=.88;}
+     else if(m==1){alb=mix(alb,alb*.28,smoothstep(.50,.74,run*.6+run2*.4)*.8);ro=.86;}
+     else if(m==2){alb=mix(alb,vec3(.030,.034,.020),smoothstep(.46,.70,big*.6+h*.25+run2*.2)*.6);ro=.7;}
      else if(m==3){alb=mix(alb,alb*.30,smoothstep(.48,.72,run*.7+run2*.3)*.85);ro=.85;}
-     else if(m==4){ro=.72;spec=.05;}else if(m==5){ro=.42;alb=mix(alb,vec3(.13,.050,.020),smoothstep(.56,.72,run*.6+run2*.25+(1.-h)*.2)*.8);}
-     else if(m==6)ro=.8;else if(m==7){ro=.5;}
-   }else if(m==10){float gl=1.-dot(n0,V);alb=vec3(.012,.014,.015);ro=.10;spec=.05;n=normalize(n0+(texture2D(tNoise,vU*.6).xyz-.5)*.05);cav=1.;}
+     else if(m==4){ro=.72;spec=.05;}else if(m==5){ro=mix(.42,.8,bare);alb=mix(alb,vec3(.13,.050,.020),smoothstep(.56,.72,run*.6+run2*.25+(1.-h)*.2)*.6);}
+     else if(m==6)ro=.8;else if(m==7)ro=.5;else if(m==8){alb*=.55;ro=.7;}
+   }else if(m==10){alb=vec3(.012,.014,.015);ro=.10;spec=.05;n=normalize(n0+(texture2D(tNoise,vU*.6).xyz-.5)*.05);}
    else if(m==11){alb=tint*.5;ro=.55;}
-   else if(m>=12){ // lamps: 12 window, 13 street lamp, 14 neon, 15 the lighthouse and the beacons
-     float on=m==15?uGlow:uTown.x*step(uTown.y,ph)*(1.-uTown.z*step(texture2D(tNoise,vec2(uT*3.1,ph*.013)).w,.45)),fl=.92+.08*sin(uT*37.+ph);vec3 k=m==12?vec3(1.,.52,.18)*(.6+.8*texture2D(tNoise,vU*.31+ph*.017).x):m==13?vec3(1.,.60,.26)*7.:m==14?(ph>170.?vec3(1.,.05,.22):ph>85.?vec3(.08,.45,1.):vec3(1.,.42,.04))*3.2:vec3(4.2,2.5,.95);em=k*on*fl;if(m==12&&on<.02){alb=vec3(.012,.014,.015);ro=.12;}else alb=vec3(.05);if(m==15)em+=vec3(.02,.014,.010);}
+   else{ // lamps: 12 window, 13 street lamp, 14 neon, 15 the beacons and the lighthouse
+     float on=m==15?vO.z:m==12?burning(vP.z,ph)*step(ph,.62):burning(vP.z,ph);vec3 k=m==12?vec3(1.,.50,.17)*(.35+.9*texture2D(tNoise,vU*.31+ph).x)*(.6+.8*fract(ph*17.)):m==13?vec3(1.,.60,.26)*9.:m==14?(ph>.67?vec3(1.,.05,.22):ph>.33?vec3(.08,.45,1.):vec3(1.,.42,.04))*3.2:vec3(5.2,2.9,.95);em=k*on;alb=vec3(.012,.014,.015);if(m==12)ro=.12;else if(m!=15)alb=vec3(.05);}
    // the tide leaves everything black and slick near the water, with a pale line of barnacles above
-   float tide=vP.y+(texture2D(tNoise,vP.xz*.11+vP.y*.09).x-.5)*1.5,wetK=max(smoothstep(1.6,.25,tide),uDry<.5?0.:.55*max(n0.y,0.));if(m<10){alb=mix(alb,vec3(.022,.024,.013)*(.6+.8*cav),smoothstep(1.25,.15,tide)*.88);alb=mix(alb,vec3(.30,.28,.23),smoothstep(1.0,1.5,tide)*smoothstep(2.5,1.6,tide)*.20*cav);}alb*=1.-.42*wetK;ro=mix(ro,.20,wetK*.8);
+   float tide=vP.y+(texture2D(tNoise,vP.xz*.11+vP.y*.09).x-.5)*1.5,wetK=max(smoothstep(1.6,.25,tide),.62*uRain*smoothstep(-.1,.5,n0.y));if(m<10){alb=mix(alb,vec3(.022,.024,.013)*(.6+.8*cav),smoothstep(1.25,.15,tide)*.88);alb=mix(alb,vec3(.30,.28,.23),smoothstep(1.0,1.5,tide)*smoothstep(2.5,1.6,tide)*.20*cav);}
+   if(uSub>.5){gl_FragColor=vec4(alb*(.5+.5*max(n.y,0.))*(.5+.5*ao),0.);return;} // seen through the water only its colour counts
+   alb*=1.-.42*wetK;ro=mix(ro,.20,wetK*.8);
    vec3 L=uSun,H=normalize(V+L);float nl=max(dot(n,L),0.)*smoothstep(-.1,.1,dot(n0,L)),nv=max(dot(n,V),.04),sh=shadowAt(vP+n0*.14),fr=spec+(1.-spec)*pow(1.-nv,5.)*(1.-.8*ro);vec3 low=uSunC*.05*max(0.,.4-n.y*.6)*max(L.y+.2,0.);
-   vec3 c=alb*(uSunC*nl*sh*.3183*mix(cav,1.,.4)+(ambient(n)*1.15+low)*ao*cav)+uSunC*nl*sh*ggx(ro,max(dot(n,H),0.),nl,nv,12.)*fr;vec3 Rv=reflect(-V,n);vec4 er=vec4(skyL(normalize(vec3(Rv.x,max(Rv.y,.02),Rv.z)),3.+4.5*ro),1.);c+=er.rgb*fr*ao*mix(m>=10?1.:.35,1.,wetK);
-   c+=alb*uTown.w*vec3(1.,.55,.22)*uTown.x*ao*cav*(.35+.65*clamp(n.y*.6+.5,0.,1.))*exp(-abs(vP.y-9.)*.06);
+   vec3 c=alb*(uSunC*nl*sh*.3183*mix(cav,1.,.4)+(ambient(n)*1.15+low)*ao*cav)+uSunC*nl*sh*ggx(ro,max(dot(n,H),0.),nl,nv,12.)*fr;vec3 Rv=reflect(-V,n);vec3 er=skyL(normalize(vec3(Rv.x,max(Rv.y,.02),Rv.z)),3.+4.5*ro);c+=er*fr*ao*mix(m>=10?1.:.35,1.,wetK);
+   c+=townLight(vP,n,n0,V,alb,ro,fr)*mix(ao,1.,.35);
    vec3 K,q=lampL(vP,K);float kl=max(dot(n,K),0.);c+=q*kl*(alb*.3183+ggx(ro,max(dot(n,normalize(V+K)),0.),kl,nv,10.)*fr);q=lureL(vP,K);c+=alb*q*max(dot(n,K),0.)*.4;
-   c+=alb*vec3(1.,.88,.68)*beam(vP)*1.6;gl_FragColor=safe(haze(c,vP)+em*exp(-r*uFog*.55)*(m==13||m==15?1.+r*.02:1.),1.);}` };
+   c+=alb*vec3(1.,.88,.68)*beam(vP)*1.6;gl_FragColor=safe(haze(c,vP)+em*exp(-r*uFog*.55),1.);}` };
+// a lamp far away is smaller than one dot of the picture, yet you still see it. Here it is, with the glow of the wet air around it
+export const GLOW = { vs: `${COMMON}${LAMPS}attribute vec4 ip,iq;uniform float uPix;varying vec2 vU;varying vec3 vC;varying float vR;void main(){vU=position.xy;vec3 p=vec3(ip.x,ip.y*uMir,ip.z),d=p-uCam;float r=length(d),on=burning(ip.z,ip.w),px=r*uPix,s=max(iq.w*(1.+uFog*160.)*4.,px*2.2);vR=iq.w/s;vC=iq.rgb*on*exp(-r*uFog*.8)*min(1.,pow(iq.w*4./s,2.)*1.0+.0);vec3 V=d/r,x=normalize(vec3(V.z,0.,-V.x)),y=cross(V,x);gl_Position=projectionMatrix*viewMatrix*vec4(p-V*min(.6,r*.5)+(x*position.x+y*position.y)*s,1.);if(on<=.001||r>1200.)gl_Position=vec4(2.,2.,2.,1.);}`,
+  fs: `precision highp float;varying vec2 vU;varying vec3 vC;varying float vR;void main(){float r=length(vU);if(r>1.)discard;float g=pow(1.-r,3.)*.16+exp(-r*r*26.)*.9;gl_FragColor=vec4(min(vC*g,vec3(40.)),0.);}` };
+// wires: thinner than a dot of the picture almost everywhere, so they fade instead of breaking up
+export const CABLE = { vs: `${COMMON}attribute vec3 dir;attribute vec2 k;uniform float uPix;varying float vA;varying vec3 vP;void main(){vec3 p=position,V=uCam-p;float r=length(V),h=max(k.y,r*uPix*.62);vA=clamp(k.y/h,0.,1.);p+=normalize(cross(dir,V/r))*k.x*h;vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,p.y*uMir,p.z,1.);}`,
+  fs: `${FRAG}varying float vA;varying vec3 vP;void main(){vec3 c=haze(ambient(vec3(0.,1.,0.))*.03,vP);float a=vA*.9;gl_FragColor=vec4(c*a,a);}` };
 
 // ---------------------------------------------------------------- the land along the river
 export const LAND = { vs: `varying vec3 vP,vN;uniform float uMir;void main(){vP=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position.x,position.y*uMir,position.z,1.);}`,
-  fs: `${FRAG}${KIT}varying vec3 vP,vN;uniform float uClip;void main(){if(uClip>.5&&vP.y<-.35)discard;vec3 n0=normalize(vN),V=normalize(uCam-vP);float r=length(uCam-vP);vec2 u=vP.xz;vec4 a=texture(tKitC,vec3(u/4.,7.)),b=texture(tKitN,vec3(u/4.,7.)),c1=texture(tKitC,vec3(u/4.7+.3,9.)),d=texture(tKitN,vec3(u/4.7+.3,9.));float g=smoothstep(.35,.95,vP.y+(texture2D(tNoise,u*.05).x-.5)*1.4+(d.z-.5)*.5);vec3 alb=mix(a.rgb*a.rgb,c1.rgb*c1.rgb,g);vec2 bn=mix(b.xy,d.xy,g)*2.-1.;vec3 n=normalize(n0+vec3(bn.x,0.,bn.y)*.9);float wet=smoothstep(.9,.05,vP.y),ro=mix(.85,.20,wet),nv=max(dot(n,V),.04),cav=.5+.5*mix(b.z,d.z,g);alb*=1.-.35*wet;
-   vec3 L=uSun,H=normalize(V+L);float nl=max(dot(n,L),0.),sh=shadowAt(vP+vec3(0.,.15,0.)),fr=.04+.96*pow(1.-nv,5.)*(1.-.8*ro);vec3 c=alb*(uSunC*nl*sh*.3183+ambient(n)*cav*mix(1.,.45,g))+uSunC*nl*sh*ggx(ro,max(dot(n,H),0.),nl,nv,8.)*fr;vec3 Rv=reflect(-V,n);c+=skyL(normalize(vec3(Rv.x,max(Rv.y,.02),Rv.z)),3.+4.*ro)*fr*wet*cav;vec3 K,q=lampL(vP,K);c+=q*alb*max(dot(n,K),0.)*.3183;c+=alb*vec3(1.,.88,.68)*beam(vP)*1.6;gl_FragColor=safe(haze(c,vP),1.);}` };
+  fs: `${FRAG}${KIT}varying vec3 vP,vN;uniform float uClip;void main(){if(uClip>.5&&vP.y<-.35)discard;vec3 n0=normalize(vN),V=normalize(uCam-vP);float r=length(uCam-vP);vec2 u=vP.xz;vec4 a=texture(tKitC,vec3(u/4.,7.)),c1=texture(tKitC,vec3(u/4.7+.3,9.));vec2 b=texture(tKitN,vec3(u/4.,7.)).xy,d=texture(tKitN,vec3(u/4.7+.3,9.)).xy;float g=smoothstep(.35,.95,vP.y+(texture2D(tNoise,u*.05).x-.5)*1.4+(c1.a-.5)*.5);vec3 alb=mix(a.rgb*a.rgb,c1.rgb*c1.rgb,g);vec2 bn=mix(b,d,g)*2.-1.;vec3 n=normalize(n0+vec3(bn.x,0.,bn.y)*.9);float wet=smoothstep(.9,.05,vP.y),ro=mix(.85,.20,wet),nv=max(dot(n,V),.04),cav=.5+.5*mix(a.a,c1.a,g);alb*=1.-.35*wet;
+   vec3 L=uSun,H=normalize(V+L);float nl=max(dot(n,L),0.),sh=shadowAt(vP+vec3(0.,.15,0.)),fr=.04+.96*pow(1.-nv,5.)*(1.-.8*ro);vec3 c=alb*(uSunC*nl*sh*.3183+ambient(n)*cav*mix(1.,.45,g))+uSunC*nl*sh*ggx(ro,max(dot(n,H),0.),nl,nv,8.)*fr;vec3 Rv=reflect(-V,n);c+=skyL(normalize(vec3(Rv.x,max(Rv.y,.02),Rv.z)),3.+4.*ro)*fr*wet*cav;c+=townLight(vP,n,n0,V,alb,ro,fr);vec3 K,q=lampL(vP,K);c+=q*alb*max(dot(n,K),0.)*.3183;c+=alb*vec3(1.,.88,.68)*beam(vP)*1.6;gl_FragColor=safe(haze(c,vP),1.);}` };
 
 // ---------------------------------------------------------------- trees: cards that remember how light falls on them from every side the sun can stand
 export const CARD = { vs: `${COMMON}attribute vec4 ip,iq;uniform vec4 uCell[12];uniform float uFace;varying vec2 vU;varying vec3 vP,vA,vB,vC;
@@ -112,7 +134,7 @@ export const CARD = { vs: `${COMMON}attribute vec4 ip,iq;uniform vec4 uCell[12];
   fs: `${FRAG}uniform sampler2D tTreeC,tTreeA,tTreeB,tTreeS;uniform float uClip,uHard;varying vec2 vU;varying vec3 vP,vA,vB,vC;void main(){vec4 a=texture2D(tTreeC,vU);float lod=clamp(log2(max(length(dFdx(vU)),length(dFdy(vU)))*2048.),0.,5.),cut=.44-.055*lod,w=max(fwidth(a.a),.001),al=uHard>.5?step(cut,a.a):clamp((a.a-cut)/w+.5,0.,1.);if(al<.02||uClip>.5&&vP.y<-.35)discard;
    vec3 l0=texture2D(tTreeA,vU).rgb,l1=texture2D(tTreeB,vU).rgb,sk=texture2D(tTreeS,vU).rgb;l0*=l0*2.;l1*=l1*2.;sk*=sk*1.25;float back=dot(vA,vec3(1.)),sun=dot(l0,vA)+dot(l1,vB),deep=mix(1.,smoothstep(-.1,.9,vC.y),vC.z);vec3 V=normalize(uCam-vP);
    vec3 alb=a.rgb*a.rgb*mix(vec3(.80,.86,.78),vec3(1.22,1.12,.95),vC.x);float sh=shadowAt(vP+uSun*4.);vec3 up=skyL(vec3(0.,1.,0.),7.6),side=skyL(normalize(vec3(V.x,.35,V.z)),7.6);
-   vec3 c=alb*((up*.65+side*.55)*sk.r*deep*1.25+uSunC*.3183*sun*sh*mix(vec3(1.),vec3(1.30,1.18,.55),back)*mix(1.,deep,.7));vec3 K,q=lampL(vP,K);c+=alb*q*.3183*l1.z*1.1;q=lureL(vP,K);c+=alb*q*l1.z*.3;c+=alb*vec3(1.,.88,.68)*beam(vP)*1.2*l1.z;gl_FragColor=safe(haze(c,vP),al);}` };
+   vec3 c=alb*((up*.65+side*.55)*sk.r*deep*1.25+uSunC*.3183*sun*sh*mix(vec3(1.),vec3(1.30,1.18,.55),back)*mix(1.,deep,.7));vec3 K,q=lampL(vP,K);c+=alb*q*.3183*l1.z*1.1;q=lureL(vP,K);c+=alb*q*l1.z*.3;c+=townLight(vP,V,V,V,alb,1.,0.)*l1.z*1.2;c+=alb*vec3(1.,.88,.68)*beam(vP)*1.2*l1.z;gl_FragColor=safe(haze(c,vP),al);}` };
 export const CARD_DEPTH = `precision highp float;uniform sampler2D tTreeC;varying vec2 vU;void main(){if(texture2D(tTreeC,vU).a<.45)discard;gl_FragColor=vec4(1.);}`;
 
 // ---------------------------------------------------------------- monsters: a straight mesh bent along 32 moving points

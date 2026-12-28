@@ -13,18 +13,26 @@ export const south = (z) => lineX(z) + along(z, SOUTH) + wiggle(z, 1.5) * (1 - s
 export const north = (z) => lineX(z) - along(z, NORTH) - wiggle(z, 8.5);
 export const SHORE = new Float32Array(3200 * 2); for (let i = 0; i < 3200; i++) { SHORE[i * 2] = south(i - 200); SHORE[i * 2 + 1] = north(i - 200); }
 const bank = (x, z) => { const i = clamp(Math.round(z) + 200, 0, 3199) * 2; return Math.min(SHORE[i] - x, x - SHORE[i + 1]); };
+// places cut level for something to stand on: side, z, how far in, how high, half as long and half as deep as the flat part
+const FLAT = [[1, 468, 90, 9.5, 9, 10], [1, 700, 45, 3.4, 12, 19], [-1, 2104, 48, 17, 11, 18], [-1, 2140, 33, 14.5, 9, 8]], QUAY = [1046, 1436], FORT = [2262, 2716];
+const between = ([a, b], z, k) => smooth(a - k, a, z) * (1 - smooth(b, b + k, z));
 // how high the land stands, some way in from the water
-export function ground(z, side, d) { const mud = d < 0 ? 0.11 * d : 0.16 * Math.min(d, 7) + 0.012 * Math.max(0, d - 7), hill = side < 0 ? smooth(1960, 2120, z) * (15 * smooth(5, 16, d) + 26 * smooth(18, 120, d)) + smooth(1040, 1200, z) * (1 - smooth(1500, 1700, z)) * 13 * smooth(20, 90, d) : 4 * smooth(30, 160, d) * (1 - smooth(1900, 2200, z)); return -0.25 + mud + hill * (0.85 + 0.3 * vnoise(z / 60, d / 40, side)) + 0.25 * vnoise(z / 7, d / 5, side * 3) * smooth(-2, 4, d); }
+export function ground(z, side, d) {
+  const mud = d < 0 ? 0.11 * d : 0.16 * Math.min(d, 7) + 0.012 * Math.max(0, d - 7), hill = side < 0 ? smooth(1960, 2120, z) * (15 * smooth(5, 16, d) + 26 * smooth(18, 120, d)) + smooth(1040, 1200, z) * (1 - smooth(1500, 1700, z)) * 13 * smooth(20, 90, d) : 4 * smooth(30, 160, d) * (1 - smooth(1900, 2200, z));
+  let y = -0.25 + mud + hill * (0.85 + 0.3 * vnoise(z / 60, d / 40, side)) + 0.25 * vnoise(z / 7, d / 5, side * 3) * smooth(-2, 4, d);
+  if (side > 0) y = mix(y, d < 0.3 ? -2.6 : d < 14 ? 0.55 : Math.min(y, 1.02), between(QUAY, z, 0.5)); else y = mix(y, d < 1.2 ? -2.6 : 6.6 + 0.4 * smooth(3, 14, d) + 1.1 * smooth(14, 18, d) + 30 * smooth(17, 120, d) * (0.85 + 0.3 * vnoise(z / 60, d / 40, 5)), between(FORT, z, 0.5));
+  for (const [s, z0, d0, h, a, b] of FLAT) if (s === side) y = mix(y, h, 1 - smooth(1, 1.9, Math.max(Math.abs(z - z0) / a, Math.abs(d - d0) / b))); return y;
+}
 // ---- what stands in the water
 export const ISLETS = [[128, -21, 4.5], [186, 24, 6.5], [292, -25, 6], [338, 16, 3.4], [396, -15, 3.4], [446, 24, 6.5], [482, -28, 5], [2395, 27, 5], [2470, -26, 6]].map(([z, o, r], i) => ({ x: lineX(z) + o, z, r, rock: z > 2000, seed: i * 7.3 }));
-export const STAKES = []; for (const [z, o, n, a] of [[95, 24, 12, 0.35], [250, -26, 14, -0.3], [365, 27, 11, 0.5], [560, -30, 15, -0.2], [2020, 34, 9, 0.3]]) for (let i = 0; i < n; i++) STAKES.push({ x: lineX(z) + o + Math.sin(a) * i * 2.1 + pick(-0.15, 0.15), z: z + Math.cos(a) * i * 2.1, h: pick(0.9, 2.1), lean: pick(-0.16, 0.16) });
+export const STAKES = []; for (const [row, [z, o, n, a]] of [[95, 24, 12, 0.35], [250, -26, 14, -0.3], [365, 27, 11, 0.5], [560, -30, 15, -0.2], [2020, 34, 9, 0.3]].entries()) for (let i = 0; i < n; i++) STAKES.push({ row, x: lineX(z) + o + Math.sin(a) * i * 2.1 + pick(-0.15, 0.15), z: z + Math.cos(a) * i * 2.1, h: pick(0.9, 2.1), lean: pick(-0.16, 0.16) });
 const boxD = (b, x, z) => { const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), dx = x - b.x, dz = z - b.z, u = Math.abs(dx * c - dz * s) - b.w, v = Math.abs(dx * s + dz * c) - b.l; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(0, Math.max(u, v)); };
 export const BOXES = [], POSTS = [], PLACES = [];
 export const wall = {
   // metres to the nearest solid thing (thin posts are left out: see post())
   dist(x, z) { let d = Math.min(99, bank(x, z) + 1.5); for (const r of ISLETS) if (Math.abs(r.z - z) < 60) d = Math.min(d, Math.hypot(x - r.x, z - r.z) - r.r); for (const b of BOXES) if (Math.abs(b.z - z) < 60 + b.l) d = Math.min(d, boxD(b, x, z)); return d; },
   grad(x, z) { const e = 0.25, a = this.dist(x + e, z) - this.dist(x - e, z), b = this.dist(x, z + e) - this.dist(x, z - e), l = Math.hypot(a, b) || 1; return [a / l, b / l]; },
-  post(x, z) { for (const p of POSTS) if (Math.abs(p.z - z) < 2 && Math.hypot(p.x - x, p.z - z) < 0.75) return p; for (const p of BEACONS) if (Math.hypot(p.x - x, p.z - z) < 1.5) return p; return null; },
+  post(x, z) { for (const p of POSTS) if (Math.abs(p.z - z) < 3 && Math.hypot(p.x - x, p.z - z) < (p.r ?? 0.3) + 0.45) return p; for (const p of BEACONS) if (Math.hypot(p.x - x, p.z - z) < 1.5) return p; return null; },
 };
 // ---- trees. Each: x, y, z, size, which card, a tint, mirrored or not, how deep in the wood it stands
 // cards: 0 to 3 mangroves on stilts, 4 and 5 broad trees, 6 low growth at the water's edge, 7 drowned snag, 8 to 11 coconut palms
@@ -46,6 +54,6 @@ export const TREES = [];
   for (const [z, o] of [[58, 30], [410, 34], [470, -40], [600, -44], [1010, -52], [1985, -60], [2050, 60]]) put(lineX(z) + o, -0.5, z, 0.9 + 0.3 * r(), 7, 0);
 }
 // ---- the land itself, as strips along each bank
-const CUTS = [-16, -9, -5, -2.5, -0.8, 0.8, 2.5, 5, 8, 12, 17, 24, 34, 50, 75, 120, 200, 330];
+const CUTS = [-16, -9, -5, -2.5, -0.8, 0.2, 0.9, 2.5, 5, 8, 12, 15, 19, 24, 30, 38, 48, 60, 75, 95, 120, 160, 220, 330];
 export function strip(side, z0, z1) { const p = [], n = [], u = [], ix = [], w = CUTS.length, dz = 4, N = Math.round((z1 - z0) / dz), at = (z, d) => [(side > 0 ? south(z) : north(z)) + side * d, d < -10 ? -2.6 : ground(z, side, d), z]; for (let i = 0; i <= N; i++) for (const d of CUTS) { const z = z0 + i * dz, q = at(z, d), a = V.sub(at(z + 1, d), at(z - 1, d)), b = V.sub(at(z, d + 1), at(z, d - 1)), m = V.norm(V.cross(a, b)); p.push(...q); n.push(...(m[1] < 0 ? V.mul(m, -1) : m)); u.push(q[0], q[2]); } for (let i = 0; i < N; i++) for (let j = 0; j < w - 1; j++) { const a = i * w + j, c = a + w; ix.push(a, a + 1, c + 1, a, c + 1, c); } return { p, n, u, ix }; }
-export const HOUSE_LAMP = [HOUSE.x, 33.5, HOUSE.z];
+export const HOUSE_LAMP = [HOUSE.x, 32.36, HOUSE.z];

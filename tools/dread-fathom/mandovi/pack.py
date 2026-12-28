@@ -13,7 +13,7 @@ import numpy as np
 
 from pack3d import write
 
-REACH = {"span": 7, "setu": 12, "church": 6, "tower": 6, "barge": 5, "casino": 4, "bastion": 8, "beacon": 0.8, "canoe": 0.8, "lamp": 0.6, "ferry": 2.5, "trawler": 1.5}
+REACH = {"span": 7, "setu": 12, "church": 6, "tower": 6, "barge": 5, "casino": 4, "bastion": 8, "beacon": 0.8, "canoe": 0.8, "lamp": 0.6, "ferry": 2.5, "trawler": 1.5, "rock1": 1.5, "rock2": 1.2, "rock3": 1}
 
 
 def daylight(d, reach):
@@ -56,6 +56,34 @@ def daylight(d, reach):
     return c.reshape(-1, 4)[:, 0]
 
 
+def lamps(d):
+    """Every separate light: where it is, how many square metres of it shine, what it is and when it fails."""
+    v, f, mk = d["v"], d["f"], d["mk"]
+    f = f[(mk[f[:, 0], 0] >= 13)]
+    if not len(f):
+        return []
+    _, same = np.unique(np.round(v * 200).astype(int), axis=0, return_inverse=True)
+    same, top = same.ravel(), {}
+
+    def root(a):
+        while top.setdefault(a, a) != a:
+            top[a] = a = top[top[a]]
+        return a
+
+    for a, b, c in same[f]:
+        top[root(b)] = root(a)
+        top[root(c)] = root(a)
+    group = {}
+    for t in f:
+        q = v[t]
+        group.setdefault((root(same[t[0]]), int(mk[t[0], 0]), int(mk[t[0], 2])), []).append((np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0])) / 2, q.mean(0)))
+    out = []
+    for (_, mat, ph), x in group.items():
+        area = sum(a for a, _ in x)
+        out.append([*(np.round(sum(a * c for a, c in x) / area, 2).tolist()), round(float(area), 2), mat, ph])
+    return out
+
+
 def main(out, assets, *only):
     os.makedirs(out + "/ao", exist_ok=True)
     meshes, total = {}, 0
@@ -68,14 +96,19 @@ def main(out, assets, *only):
             np.save(at, daylight(d, REACH.get(k, 3.5)))
         ao, v = np.load(at), d["v"]
         lo, hi = v.min(0), v.max(0)
-        c = (lo + hi) / 2 if k[:4] in ("quay", "fort") else np.zeros(3)  # the walls are built where they stand
+        c = (lo + hi) / 2 if k[:4] in ("quay", "fort", "stak") else np.zeros(3)  # the walls are built where they stand
         r = float(np.abs(v - c).max()) * 1.0001
         mk = np.stack([d["mk"][:, 0], np.round(np.clip(ao, 0, 1) * 255), d["mk"][:, 1], d["mk"][:, 2]], 1)
+        # thin things last (bars, slats, the ends of tiles): from far away they are left out
+        f, e = d["f"], lambda i, j: np.linalg.norm(v[d["f"][:, i]] - v[d["f"][:, j]], axis=1)
+        area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
+        thin = (area / np.maximum(np.maximum(np.maximum(e(0, 1), e(1, 2)), e(2, 0)), 1e-6) < 0.13) & (d["mk"][f[:, 0], 0] < 12)
+        f = np.vstack([f[~thin], f[thin]])
         assert np.abs(d["uv"]).max() < 63.9, (k, np.abs(d["uv"]).max())
-        meshes[k] = {"f": d["f"], "position": (np.round((v - c) / r * 32767), "i16", True), "nor": (np.round(d["n"] * 127), "i8", True), "tuv": (np.round(d["uv"] * 512), "i16", False), "mk": (mk, "u8", False),
-                     "extra": {"scale": r, "at": np.round(c, 3).tolist(), "lo": np.round(lo, 2).tolist(), "hi": np.round(hi, 2).tolist()}}
+        meshes[k] = {"f": f, "position": (np.round((v - c) / r * 32767), "i16", True), "nor": (np.round(d["n"] * 127), "i8", True), "tuv": (np.round(d["uv"] * 512), "i16", False), "mk": (mk, "u8", False),
+                     "extra": {"scale": r, "big": int((~thin).sum() * 3), "at": np.round(c, 3).tolist(), "lo": np.round(lo, 2).tolist(), "hi": np.round(hi, 2).tolist(), "lamps": lamps(d)}}
         total += len(v)
-        print(f"{k:11s} {len(v):6d} points  daylight {ao.mean():.2f}")
+        print(f"{k:11s} {len(v):6d} points  {(~thin).mean():.0%} of the triangles are big  daylight {ao.mean():.2f}")
     raw, z = write(assets + "/town.mesh", meshes)
     print("town.mesh", total, "points", raw // 1024, "KB, zipped", z // 1024, "KB")
 

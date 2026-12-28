@@ -198,11 +198,54 @@ def lighthouse(seed=44):
     return b.done()
 
 
+def rock(seed, a, b_, c, top):
+    """Black laterite worn by the sea. a, b_, c: half sizes; top: how far it stands out of the water."""
+    b = Build(seed)
+    r = b.r
+    w = [(unit(r.standard_normal(3)) * k, r.uniform(0, 7), h) for k, h in [(1.5, 0.10)] * 5 + [(3.6, 0.060)] * 7 + [(8.5, 0.020)] * 9 + [(19, 0.007)] * 10]
+    g, t = np.linspace(0, 2 * pi, 65), np.linspace(0.0, 1.0, 30) ** 0.9 * 2.35
+    d = np.stack([np.sin(t)[:, None] * np.sin(g)[None], np.cos(t)[:, None] * np.ones(65)[None], np.sin(t)[:, None] * np.cos(g)[None]], -1)
+    h = 1 + sum((1 - 2 * np.abs(np.sin(d @ k + q)) if m < 0.08 else np.sin(d @ k + q)) * m for k, q, m in w)
+    P = d * h[..., None] * (a, b_, c)
+    P[..., 1] += top - P[0, 0, 1]
+    P[..., 1] = np.where(P[..., 1] < 0, P[..., 1] * 1.8, P[..., 1])  # it goes down steeply
+    P[:, -1] = P[:, 0]
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1).mean(1))]
+    n = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
+    n[0], n[:, 0] = UP, unit(n[:, 0] + n[:, -1])
+    n[:, -1] = n[:, 0]
+    b.grid(P, ROCK, 0, n=n, flip=(n * d).sum(-1).mean() < 0, uv=np.stack(np.broadcast_arrays(g[None] * (a + c) / 2, s[:, None]), -1))
+    return b.done()
+
+
+def stakes(shore, row):
+    """A line of fishing stakes: crooked trunks driven into the mud, two ropes, and what is left of a net."""
+    b = Build(80 + row)
+    q = [k for k in shore["stakes"] if k[4] == row]
+    tie = []
+    for x, z, h, lean, _ in q:
+        k = np.linspace(-4.5, h, 7)
+        bend = b.r.normal(0, 0.05, 2)
+        p = np.stack([x + lean * k * 0.6 + bend[0] * k * k * 0.12, k, z + bend[1] * k * 1.2], -1)
+        b.tube(p, np.linspace(0.085, 0.05, 7) * b.r.uniform(0.8, 1.25), 7, PLANK, 0, caps=True)
+        tie.append([np.array([np.interp(y, k, p[:, i]) for i in range(3)]) for y in (0.55, 0.05)])
+    for p, n in zip(tie[:-1], tie[1:]):
+        for a, c, sag in ((p[0], n[0], 0.16), (p[1], n[1], 0.30)):
+            t = np.linspace(0, 1, 7)[:, None]
+            b.tube(a * (1 - t) + c * t - UP * sag * 4 * t * (1 - t), 0.016, 4, PLAIN, BLACK)
+        for t in np.arange(0.12, 0.95, 0.16):  # floats and rags of net
+            o = p[0] * (1 - t) + n[0] * t - UP * (0.16 * 4 * t * (1 - t) + 0.02)
+            if b.r.random() < 0.55:
+                b.tube([o, o + (b.r.normal(0, 0.05), -b.r.uniform(0.25, 0.7), b.r.normal(0, 0.05))], [0.014, 0.004], 4, PLAIN, BLACK)
+    return b.done()
+
+
 def parts(out):
     shore = json.load(open(out + "/shore.json"))
     P = {f"quay{i}": (lambda a=a: quay(shore, a, a + 65, 41 + i)) for i, a in enumerate(range(1046, 1430, 65))}
-    P |= {f"fort{i}": (lambda a=a, i=i: rampart(shore, a, a + 62, 50 + i, i % 2 == 0)) for i, a in enumerate(range(2262, 2690, 62))}
-    return P | {"bastion": bastion, "lighthouse": lighthouse}
+    P |= {f"fort{i}": (lambda a=a, i=i: rampart(shore, a, a + 62, 50 + i, i % 2 == 0)) for i, a in enumerate(range(2270, 2700, 62))}
+    P |= {f"stakes{i}": (lambda i=i: stakes(shore, i)) for i in range(5)}
+    return P | {"bastion": bastion, "lighthouse": lighthouse, "rock1": lambda: rock(61, 5.2, 3.4, 4.2, 2.1), "rock2": lambda: rock(62, 3.4, 2.6, 6.0, 1.3), "rock3": lambda: rock(63, 2.6, 2.4, 2.4, 0.9)}
 
 
 if __name__ == "__main__":
