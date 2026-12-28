@@ -256,9 +256,9 @@ export const WATER = {
    // water that has just been under the hull is pulled into long streaks, which is what speed looks like from the saddle
    vec2 al2=normalize(uHF.xz);float along=dot(q,al2),side2=dot(q-uHP.xz,vec2(al2.y,-al2.x)),str=texture2D(tNoise,vec2(side2*.83+.03*sin(along*1.3),along*.031)).x*.62+texture2D(tNoise,vec2(side2*2.6,along*.09)).y*.38;str=smoothstep(.34,.66,str);
    float skirt=step(vE.x,3.)*step(-.3,vE.x)*(smoothstep(.22+1.35*aft,.10+.45*aft,hd+(f1.z-.5)*.9*aft)*smoothstep(1.35,.55,vE.y)*go*(.30+1.05*str)+smoothstep(.10,0.,hd)*.34*uHP.w);
-   float ch=max(T.z*1.12,(n0.w*.75+n1.w*1.05)*smoothstep(.28,.58,f1.z*.5+gust*.35)*(.45+.60*uRain)),cw=max(shore,max(skirt,lap*(.52+.16*surge)))+T.z*.35,cv=clamp(max(cw,ch),0.,1.25),fo=clamp(smoothstep(1.-cw,1.42-cw,pat*.88+.03),0.,1.)*step(.02,cw);fo*=.55+.45*smoothstep(.15,.6,f3.y*.6+f2.x*.6);
+   float ch=T.z*1.12,caps=min(n0.w*.75+n1.w*1.05,.92)*smoothstep(.28,.58,f1.z*.5+gust*.35)*(.45+.55*uRain)*(1.-uEye.w*smoothstep(13.,6.,distance(q,uEye.xy))),cw=max(shore,max(skirt,lap*(.52+.16*surge)))+T.z*.35,cv=clamp(max(cw,max(ch,caps*.8)),0.,1.25),fo=clamp(smoothstep(1.-cw,1.42-cw,pat*.88+.03),0.,1.)*step(.02,cw);fo*=.55+.45*smoothstep(.15,.6,f3.y*.6+f2.x*.6);
    // where something heavy broke the surface: boiling white in the middle, torn to lace at the edge
-   float lace=smoothstep(.35,.65,f1.x*.30+f2.x*.42+f3.x*.28),d2=smoothstep(.38,.62,f2.x),d3=smoothstep(.40,.60,f3.x);fo=max(fo,smoothstep(1.-ch,1.30-ch,lace)*step(.04,ch)*(.72+.28*d3));
+   float lace=smoothstep(.35,.65,f1.x*.30+f2.x*.42+f3.x*.28),d2=smoothstep(.38,.62,f2.x),d3=smoothstep(.40,.60,f3.x);fo=max(fo,max(smoothstep(1.-ch,1.30-ch,lace)*step(.04,ch)*(.72+.28*d3),smoothstep(1.-caps,1.62-caps,lace*.8+d3*.2)*step(.04,caps)*(.35+.50*d3)));
    vec3 fN=normalize(N+vec3(f2.z-.5,.3,f3.x-.5)*.7),fc=mix(vec3(.74,.78,.77),vec3(.78,.72,.61),uSilt)*(.30+.48*d3+.36*d2)*(hazeC(-V)*.42*pow(1.-abs(V.y),2.)*(1.-.6*beside)+uSunC*.3183*clamp(dot(fN,L)*.75+.28,0.,1.)*sh+ambient(fN)*1.05*(1.-.5*beside)+lp*.2*clamp(dot(fN,K)*.7+.3,0.,1.));c=mix(c,fc,fo*.93);c+=mix(vec3(.02,.12,.11),vec3(.09,.075,.035),uSilt)*irr*.12*smoothstep(.05,.7,cv)*(1.-fo);
    c+=vec3(1.,.88,.68)*beam(vP)*(.02+.25*fo+.10*F);gl_FragColor=safe(haze(c,vP),mix(1.,.12,keep));}` };
 
