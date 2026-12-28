@@ -11,8 +11,9 @@ const STEP = `${TWO}uniform sampler2D a0,a1;uniform int uS;uniform bool uDown;ve
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);int c=p.x/NN,x=p.x-c*NN,j=uDown?p.y:x,b=(j/(2*uS))*uS+j%uS;float a=6.28318530718*float(j%(2*uS))/float(2*uS);vec2 w=vec2(cos(a),sin(a));ivec2 q=uDown?ivec2(p.x,b):ivec2(c*NN+b,p.y),r=uDown?ivec2(p.x,b+NN/2):ivec2(c*NN+b+NN/2,p.y);
  o0=texelFetch(a0,q,0)+tw(texelFetch(a0,r,0),w);o1=texelFetch(a1,q,0)+tw(texelFetch(a1,r,0),w);}`;
 // out: how far the water moves; its slope, how rough that slope is, and the foam left by folding crests
-const SPLIT = `${TWO}uniform sampler2D a0,a1,tOld;uniform int uC;uniform float uPull,uDt,uAmp;void main(){ivec2 p=ivec2(gl_FragCoord.xy),q=p+ivec2(uC*NN,0);vec4 a=texelFetch(a0,q,0),b=texelFetch(a1,q,0);float L=uPull*uAmp,jx=1.+L*b.y,jz=1.+L*b.z,j=jx*jz-L*L*b.w*b.w;vec2 s=vec2(a.w/max(jx,.35),b.x/max(jz,.35));
- float old=texelFetch(tOld,p,0).w;o0=vec4(a.y*uPull,a.x,a.z*uPull,j);o1=vec4(s,dot(s,s),clamp(max(old*exp(-uDt*(.35+.5*(1.-old))),smoothstep(.62,.10,j)),0.,1.));}`;
+// (TIP: how far a crest of each tile must fold before it breaks white, and where it is all white)
+const SPLIT = `${TWO}const vec2 TIP[3]=vec2[3](vec2(.86,.74),vec2(.72,.52),vec2(.62,.10));uniform sampler2D a0,a1,tOld;uniform int uC;uniform float uPull,uDt,uAmp;void main(){ivec2 p=ivec2(gl_FragCoord.xy),q=p+ivec2(uC*NN,0);vec4 a=texelFetch(a0,q,0),b=texelFetch(a1,q,0);float L=uPull*uAmp,jx=1.+L*b.y,jz=1.+L*b.z,j=jx*jz-L*L*b.w*b.w;vec2 s=vec2(a.w/max(jx,.35),b.x/max(jz,.35));
+ float old=texelFetch(tOld,p,0).w;o0=vec4(a.y*uPull,a.x,a.z*uPull,j);o1=vec4(s,dot(s,s),clamp(max(old*exp(-uDt*(.35+.5*(1.-old))),smoothstep(TIP[uC].x,TIP[uC].y,j)),0.,1.));}`;
 export class Ocean {
   constructor(r, n = 256) {
     this.r = r; this.n = n; const FT = T.FloatType, near = { type: r.extensions.has('EXT_color_buffer_float') ? FT : T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false }, d = { NN: n }, v = (value) => ({ value });
