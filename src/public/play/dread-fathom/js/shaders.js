@@ -47,9 +47,9 @@ float nearShadow(vec3 p){vec4 q=uShN*vec4(p,1.);vec3 s=q.xyz*.5+.5;if(uShOn<.5||
 vec3 ambient(vec3 n){vec3 up=skyL(normalize(vec3(n.x,max(n.y,0.)+.3,n.z)),7.6);return mix(up*.14+skyL(vec3(n.x,.05,n.z+.001),7.6)*.10,up,clamp(n.y*.5+.6,0.,1.));}
 vec3 hazeC(vec3 d){vec3 h=vec3(d.x,.03+max(d.y,0.)*.6,d.z),s=vec3(d.z,0.,-d.x)*.17;return skyL(normalize(h),6.2)*.44+(skyL(normalize(h+s),6.2)+skyL(normalize(h-s),6.2))*.28;}
 // the ski's headlamp, the maw's lure and the lighthouse all light the air and whatever they touch
+vec3 lampL(vec3 p,out vec3 L){vec3 d=uLampP-p;float r=length(d);L=d/max(r,.01);float c=dot(-L,uLampD);return vec3(1.,.90,.72)*uLampK*(smoothstep(.86,.985,c)*1.+smoothstep(.60,.95,c)*.18)*26./(3.+r*r*.075)*exp(-r*uFog*1.5);}
 // the same lamp after the water has scattered it: no edge left, only a glow
 vec3 lampS(vec3 p){vec3 d=uLampP-p;float r=length(d),c=dot(-d/max(r,.01),uLampD);return vec3(1.,.90,.72)*uLampK*exp((c-1.)*11.)*26./(3.+r*r*.075)*exp(-r*uFog*1.5);}
-vec3 lampL(vec3 p,out vec3 L){vec3 d=uLampP-p;float r=length(d);L=d/max(r,.01);float c=dot(-L,uLampD);return vec3(1.,.90,.72)*uLampK*(smoothstep(.86,.985,c)*1.+smoothstep(.60,.95,c)*.18)*26./(3.+r*r*.075)*exp(-r*uFog*1.5);}
 vec3 lureL(vec3 p,out vec3 L){vec3 d=uLure-p;float r=length(d);L=d/max(r,.01);return vec3(.10,.95,.80)*uLureK*7./(1.+r*r*.55);}
 // the four nearest street lamps
 uniform vec4 uLp[4];uniform vec3 uLc[4];
@@ -207,7 +207,8 @@ export const WATER = {
    // the hull parts the water: near it the surface can never stand higher than the edge of the deck
    if(r<8.&&uHP.w>0.){vec3 h=byHull(vP.xz);float lid=h.z-.11-.95*clamp(-h.x,0.,.26)+.70*max(h.x,0.),x=vP.y-lid,k=.07;vE=vec3(h.xy,0.);if(x>-k){float y=x<k?vP.y-(x+k)*(x+k)/(4.*k):lid;vE.z=vP.y-y;vP.y=y;}}
    gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-  fs: `${FRAG}${OCEAN_GLSL}uniform sampler2D tTrail,tRefl,tSub,tSubD,tShore;uniform vec4 uHP;uniform vec3 uHF;uniform vec2 uTrailAt,uRes,uNF;uniform float uClear,uRain,uUnder,uRun,uSilt;uniform vec4 uBig,uBigA,uEye,uEyeA;varying vec3 vP,vE;varying vec2 vQ;varying float vH;
+  fs: `${FRAG}${OCEAN_GLSL}uniform sampler2D tTrail,tRefl,tSub,tSubD,tShore; // 16 pictures with these, the most every graphics card allows
+uniform vec4 uHP;uniform vec3 uHF;uniform vec2 uTrailAt,uRes,uNF;uniform float uClear,uRain,uUnder,uRun,uSilt;uniform vec4 uBig,uBigA,uEye,uEyeA;varying vec3 vP,vE;varying vec2 vQ;varying float vH;
   float lin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}
   vec2 drops(vec2 p){vec2 o=vec2(0.);for(int i=0;i<3;i++){vec2 q=p*(2.3+float(i)*1.9)+float(i)*17.3,c=floor(q);vec4 n=texture2D(tNoise,(c+.5)/512.);float a=fract(uT*1.7+n.w*7.+n.x*3.);vec2 d=fract(q)-.5-(vec2(n.w,fract(n.w*37.))-.5)*.5;float l=length(d),w=l-a*.42;o+=d/max(l,.02)*cos(w*46.)*smoothstep(.085,0.,abs(w))*(1.-a)*step(n.w,uRain);}return o;}
   // how wide the great body is, from its nose (0) to its tail (1), and how it bends as it swims
