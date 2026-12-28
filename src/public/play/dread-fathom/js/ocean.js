@@ -26,10 +26,10 @@ export class Ocean {
   update(t, amp, dt, u) {
     let [a, b] = this.ab; this.evolve.uniforms.uT.value = t; this.go(this.evolve, a); const s = this.step.uniforms;
     for (const down of [false, true]) for (let k = 1; k < this.n; k *= 2) { s.a0.value = a.texture[0]; s.a1.value = a.texture[1]; s.uS.value = k; s.uDown.value = down; this.go(this.step, b); [a, b] = [b, a]; }
-    const q = this.split.uniforms, was = this.flip; this.flip ^= 1; q.a0.value = a.texture[0]; q.a1.value = a.texture[1]; q.uDt.value = dt; q.uAmp.value = amp;
-    for (let c = 0; c < 3; c++) { q.uC.value = c; q.uPull.value = PULLS[c]; q.tOld.value = this.out[c][was].texture[1]; const o = this.out[c][this.flip]; this.go(this.split, o); u['tD' + c].value = o.texture[0]; u['tN' + c].value = o.texture[1]; }
+    const q = this.split.uniforms, was = this.flip; this.flip ^= 1; q.a0.value = a.texture[0]; q.a1.value = a.texture[1]; q.uDt.value = dt;
+    for (let c = 0; c < 3; c++) { q.uC.value = c; q.uAmp.value = amp[c]; q.uPull.value = PULLS[c]; q.tOld.value = this.out[c][was].texture[1]; const o = this.out[c][this.flip]; this.go(this.split, o); u['tD' + c].value = o.texture[0]; u['tN' + c].value = o.texture[1]; }
   }
 }
 export const OCEAN_GLSL = `uniform sampler2D tD0,tD1,tD2,tN0,tN1,tN2;const vec3 TL=vec3(${TILES.map((l) => f(l)).join(',')});
-vec3 swell(vec2 p,float cell){vec3 d=textureLod(tD0,p/TL.x+HALF,max(log2(cell/TL.x*NN),0.)).xyz;d+=textureLod(tD1,p/TL.y+HALF,max(log2(cell/TL.y*NN),0.)).xyz;if(cell<.3)d+=textureLod(tD2,p/TL.z+HALF,max(log2(cell/TL.z*NN),0.)).xyz;return d*uSea.y;}
+vec3 swell(vec2 p,float cell){vec3 d=uSea.y*textureLod(tD0,p/TL.x+HALF,max(log2(cell/TL.x*NN),0.)).xyz;d+=uSea.z*textureLod(tD1,p/TL.y+HALF,max(log2(cell/TL.y*NN),0.)).xyz;if(cell<.3)d+=uSea.w*textureLod(tD2,p/TL.z+HALF,max(log2(cell/TL.z*NN),0.)).xyz;return d;}
 `;

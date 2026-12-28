@@ -1,5 +1,6 @@
-// The sea: a wind spectrum turned into a moving surface with inverse Fourier transforms.
-// Three tiles of different size carry the long swell, the chop and the ripples. The first two are also
+// The water: a wind spectrum turned into a moving surface with inverse Fourier transforms.
+// Three tiles of different size carry the long swell, the chop and the ripples, each with its own strength,
+// so a sheltered river and the open sea come from the same waves. The first two tiles are also
 // worked out here on the processor, so the ski and the monsters ride the same water you see.
 import { rng } from './core.js';
 const G = 9.81, TAU = Math.PI * 2;
@@ -47,16 +48,16 @@ class Tile {
     for (const [i, a, b, c, d, u, v, w] of this.modes) { const p = w * t, C = Math.cos(p), S = Math.sin(p), re = a * C + b * S + c * C - d * S, im = b * C - a * S - c * S - d * C; h[i] = re * (1 - u); x[i] = im * (1 - u); z[i] = -im * v; q[i] = re * v; }
     for (const j of this.rows) { line(tab, h, x, j * n, 1); line(tab, z, q, j * n, 1); } for (let i = 0; i < n; i++) { line(tab, h, x, i, n); line(tab, z, q, i, n); }
   }
-  // adds height and sideways pull at one spot to o
-  read(px, pz, o) {
-    const { n, h, x, z } = this, m = n - 1, a = px * this.k, b = pz * this.k, i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, i0 = i & m, i1 = (i + 1) & m, j0 = (j & m) * n, j1 = ((j + 1) & m) * n, A = j0 + i0, B = j0 + i1, C = j1 + i0, D = j1 + i1, w0 = (1 - f) * (1 - g), w1 = f * (1 - g), w2 = (1 - f) * g, w3 = f * g, s = this.pull;
-    o[0] += h[A] * w0 + h[B] * w1 + h[C] * w2 + h[D] * w3; o[1] += s * (x[A] * w0 + x[B] * w1 + x[C] * w2 + x[D] * w3); o[2] += s * (z[A] * w0 + z[B] * w1 + z[C] * w2 + z[D] * w3);
+  // adds height and sideways pull at one spot to o, k times as strong
+  read(px, pz, o, k) {
+    const { n, h, x, z } = this, m = n - 1, a = px * this.k, b = pz * this.k, i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, i0 = i & m, i1 = (i + 1) & m, j0 = (j & m) * n, j1 = ((j + 1) & m) * n, A = j0 + i0, B = j0 + i1, C = j1 + i0, D = j1 + i1, w0 = (1 - f) * (1 - g), w1 = f * (1 - g), w2 = (1 - f) * g, w3 = f * g, s = this.pull * k;
+    o[0] += k * (h[A] * w0 + h[B] * w1 + h[C] * w2 + h[D] * w3); o[1] += s * (x[A] * w0 + x[B] * w1 + x[C] * w2 + x[D] * w3); o[2] += s * (z[A] * w0 + z[B] * w1 + z[C] * w2 + z[D] * w3);
   }
 }
 export class Sea {
-  constructor() { this.t = 0; this.amp = 1; this.at = NaN; this.tiles = [new Tile(0, 128), new Tile(1, 64)]; this.o = [0, 0, 0]; }
-  height(px, pz) { // undo the sideways pull of the crests, then read the height
+  constructor() { this.t = 0; this.amp = [1, 1, 1]; this.at = NaN; this.tiles = [new Tile(0, 128), new Tile(1, 64)]; this.o = [0, 0, 0]; }
+  height(px, pz, k = 1) { // k: how much of the chop to count. Undo the sideways pull of the crests, then read the height
     if (this.at !== this.t) { this.at = this.t; for (const c of this.tiles) c.fresh(this.t); }
-    const o = this.o; let u = px, v = pz; for (let n = 0; ; n++) { o[0] = o[1] = o[2] = 0; for (const c of this.tiles) c.read(u, v, o); if (n === 3) return o[0] * this.amp; u = px - o[1] * this.amp; v = pz - o[2] * this.amp; }
+    const o = this.o, [A, B] = this.tiles, a = this.amp[0], b = this.amp[1] * k; let u = px, v = pz; for (let n = 0; ; n++) { o[0] = o[1] = o[2] = 0; A.read(u, v, o, a); B.read(u, v, o, b); if (n === 3) return o[0]; u = px - o[1]; v = pz - o[2]; }
   }
 }
