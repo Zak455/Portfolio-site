@@ -18,6 +18,9 @@ export const BAKE = {
   foam: [1024, `${HEAD}${NOISE}float film(vec2 u,int p,int s){vec3 c=cells(u,p,s);return 1.-smoothstep(0.,.36,c.y-c.x);}
    void main(){vec2 w=vU+vec2(fb(vU,5,11,4),fb(vU,5,21,4))*.09;float l=film(w,8,1)*.5+film(w,21,2)*.4+film(w,55,3)*.3,b=fb(vU,3,33,5)*.9+.5;gl_FragColor=vec4(clamp(l*.65+b*.4,0.,1.),clamp(1.-cells(vU,120,9).x*1.15,0.,1.),b,film(w,34,5));}`],
   stone: [1024, `${HEAD}${NOISE}vec2 rk(vec2 u){vec2 w=u+vec2(fb(u,4,61,4),fb(u,4,71,4))*.05;vec3 a=cells(w,7,31),b=cells(w,19,32),c=cells(w,52,33);float f=fb(w,5,41,7),crack=smoothstep(.06,0.,a.y-a.x)*.22+smoothstep(.07,0.,b.y-b.x)*.10;return vec2(clamp(.5+f*.55+(a.z-.5)*.22+(b.z-.5)*.13+(c.z-.5)*.06-crack,0.,1.),fb(u,9,51,5)*.8+.5);}void main(){${normalOf('rk', '.045')}}`],
+  // drops of water: which way each one bulges, how high it stands, and how wet it must be before it shows
+  drop: [512, `${HEAD}${NOISE}vec4 dr(vec2 u,int p,int s,float big){vec2 x=u*float(p);ivec2 i=ivec2(floor(x));vec2 f=fract(x);vec4 o=vec4(0.,0.,0.,1.);for(int y=-1;y<2;y++)for(int k=-1;k<2;k++){vec3 r=rnd(ivec3(wrapI(i+ivec2(k,y),p),s));vec2 v=f-vec2(k,y)-r.xy;float d=length(v),q=big*mix(.30,1.,r.z*r.z);if(d<q){float h=sqrt(1.-d*d/(q*q));if(h>o.z)o=vec4(v/q*(1.-.35*h),h,fract(r.z*91.7+r.x));}}return o;}
+   void main(){vec2 w=vU+vec2(tn(vU,40,211),tn(vU,40,221))*.0035;vec4 a=dr(w,9,201,.40),b=dr(w,23,202,.36),c=dr(w,52,203,.34),d=a.z>0.?a:b.z>0.?b:c;gl_FragColor=vec4(d.xy*.5+.5,d.z,d.w);}`],
   // reptile hide: uneven many-sided scales, some broken into beads
   scale: [1024, `${HEAD}${NOISE}vec2 sc(vec2 u){vec2 w=u+vec2(fb(u,5,151,4),fb(u,5,161,4))*.03;vec3 c=cells(w,22,61),k=cells(w,66,62);float e=c.y-c.x,q=k.y-k.x,small=smoothstep(.52,.60,c.z+.35*fb(u,4,171,3)),big=pow(smoothstep(0.,.42,e),.55)*(.80+.25*c.z)-.10*c.x,bead=pow(smoothstep(0.,.5,q),.6)*(.52+.2*k.z);return vec2(clamp(mix(big,bead*smoothstep(0.,.22,e+.1),small)*.78+fb(w,48,181,3)*.10+.05,0.,1.),c.z);}void main(){${normalOf('sc', '.030')}}`],
   // wet bare skin: folds inside folds, pores
@@ -70,7 +73,7 @@ const float SIZE[12]=float[12](4.,2.4,2.,6.,6.,3.,2.,4.,3.,4.,1.,1.);
 // stands a bumpy surface up on the real one, using how the picture lies on it
 vec3 lift(vec3 n,vec3 p,vec2 uv,vec2 b){vec3 q0=dFdx(p),q1=dFdy(p);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 q1p=cross(q1,n),q0p=cross(n,q0),T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return normalize(T*(b.x*k)+B*(b.y*k)+n);}
 `;
-export const SOLID = { vs: `attribute vec3 nor;attribute vec2 uv2;attribute vec4 mk;varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;uniform float uMir;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*nor;vU=uv2;vM=mk.x;vK=mk;gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*uMir,w.z,1.);}`,
+export const SOLID = { vs: `attribute vec3 nor;attribute vec2 tuv;attribute vec4 mk;varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;uniform float uMir;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*nor;vU=tuv;vM=mk.x;vK=mk;gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*uMir,w.z,1.);}`,
   fs: `${FRAG}${KIT}varying vec3 vP,vN;varying vec2 vU;varying vec4 vK;flat varying float vM;uniform float uClip,uGlow,uDry;uniform vec4 uTown;
   vec3 paint(float k){int i=int(k+.5);return i==0?vec3(1.):i==1?vec3(.95,.70,.34):i==2?vec3(.36,.52,.72):i==3?vec3(.74,.27,.18):i==4?vec3(.55,.68,.50):i==5?vec3(.86,.55,.48):i==6?vec3(.16,.22,.30):i==7?vec3(.10,.10,.105):i==8?vec3(.80,.36,.05):vec3(.93,.90,.80);}
   void main(){if(uClip>.5&&vP.y<-.35)discard;int m=int(vM+.5);vec3 n0=normalize(vN),V=normalize(uCam-vP);if(dot(n0,V)<0.)n0=-n0;float r=length(uCam-vP),ao=vK.y/255.,ro=.8,spec=.04,cav=1.;vec3 alb=vec3(.1),em=vec3(0.),n=n0,tint=paint(vK.z);float ph=vK.w;
@@ -221,20 +224,47 @@ export const SPRAY = { // camera-facing flecks and puffs
 export const RAIN = { vs: `${COMMON}attribute vec4 ip;uniform vec3 uFwd;uniform float uRun,uRain;varying vec2 vU;varying float vA;varying vec3 vC;void main(){vU=position.xy;vec3 B=vec3(20.,13.,20.),vr=vec3(-3.,-12.-3.*ip.w,-2.),c=uCam+uFwd*8.,p0=ip.xyz*B+vr*uT,p=c+(fract((p0-c)/B)-.5)*B,rel=(vr-uFwd*uRun)*.028,V=normalize(p-uCam);float d=distance(p,uCam);vec3 bx=normalize(cross(rel,V));vec3 K,q=lampL(p,K);vC=hazeC(V)*1.4+q*.25;vA=step(ip.w,uRain)*step(0.,p.y)*.30*smoothstep(1.3,3.5,d)*smoothstep(13.,8.,d);vec3 w=p+rel*position.y*.5+bx*position.x*(.003+d*.0011);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fs: `precision highp float;varying vec2 vU;varying float vA;varying vec3 vC;void main(){float a=vA*(1.-vU.x*vU.x)*(1.-vU.y*vU.y);gl_FragColor=vec4(vC*a,a);}` };
 
-export const SKI = { vs: `attribute vec4 pos4;attribute vec4 nor4;attribute vec4 mask;uniform float uScale,uSteer,uArm,uOff;uniform mat4 uBody;varying vec3 vP,vN,vL;varying vec2 vM;flat varying float vMt;
-  vec3 turn(vec3 p,vec3 o){vec3 ax=normalize(vec3(0.,.9,-.43)),q=p-o;float a=uSteer*.40,c=cos(a),s=sin(a);return o+q*c+cross(ax,q)*s+ax*dot(ax,q)*(1.-c);}
-  void main(){vec3 p=pos4.xyz*uScale,n=nor4.xyz;vL=p;float m=floor(mask.x*255.+.5);vM=vec2(m,mask.y);vMt=m;bool bar=p.y>.73&&p.z<.30&&abs(p.x)>.02&&m!=0.;float k=0.;if(bar||m>=4.){k=m>=4.?smoothstep(-.30,-.03,p.z):step(p.z,.29);if(abs(p.x)<.16&&p.z<.2&&m==1.)k=0.;}
-   p=mix(p,turn(p,vec3(0.,.79,.245)),k);n=normalize(mix(n,turn(n,vec3(0.)),k));if(m>=4.){p.y+=uArm*(1.-k);if(uOff>.5)p=vec3(0.,.2,0.);}vec4 w=uBody*vec4(p,1.);vP=w.xyz;vN=mat3(uBody)*n;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fs: `${FRAG}uniform float uWetK,uUse;varying vec3 vP,vN,vL;varying vec2 vM;flat varying float vMt;void main(){int m=int(vMt+.5);float ao=vM.y,ro=.5,f0=.04,coat=0.;vec3 V=normalize(uCam-vP),L=uSun,n=normalize(vN),l=vL,alb,em=vec3(0.);vec4 g=texture2D(tNoise,l.xz*2.6+l.y),f=texture2D(tNoise,l.xz*9.+l.y*7.),st=texture2D(tStone,vec2(l.x+l.y,l.z)*5.);vec3 b=vec3(f.x-.5,f.y-.5,g.y-.5);
-   if(m==0){float ax=abs(l.x);alb=vec3(.115,.122,.130);f0=.14;float str=smoothstep(.004,-.004,abs(ax-.088)-.020);alb=mix(alb,vec3(.62,.27,.012),str);f0=mix(f0,.04,str);float gro=smoothstep(.004,.0,abs(ax-.205-.03*sin(l.z*3.)));alb*=1.-.8*gro;alb*=.94+.12*g.x;float du=smoothstep(.45,.75,g.y)*.12;ro=.50+du;coat=.45-.45*gro;b*=.012;}
-   else if(m==1){alb=vec3(.020,.021,.022)*(.8+.4*st.z);ro=.68;b=vec3(st.xy-.5,0.)*.34;}else if(m==2){alb=vec3(.10,.10,.105);ro=.42+.1*g.x;f0=.42;b=vec3(f.x-.5,0.,0.)*.10;}
-   else if(m==3){alb=vec3(.3);em=vec3(6.,5.,3.6)*uLampK;ro=.05;}
-   else if(m==4){float w=sin(l.x*2300.)*sin(l.z*2300.)*smoothstep(1.2,.4,length(uCam-vP));alb=vec3(.030,.034,.037)*(.65+.7*st.z+.25*w);ro=.80;b=vec3(st.xy-.5,0.)*.75;}
-   else if(m==5){alb=vec3(.028,.036,.042)*(.8+.4*g.x);ro=.50;b=vec3(st.xy-.5,0.)*.22;}else if(m==6){alb=vec3(.030,.030,.031);ro=.58;b=vec3(st.xy-.5,0.)*.3;}else{alb=vec3(.40,.085,.020)*(.8+.3*f.x);ro=.6;b*=.2;}
-   float bead=smoothstep(.20,.07,texture2D(tNoise,l.xz*3.3+l.y*2.).z)*step(.50,g.x)*clamp(uWetK-.15,0.,1.)*(m==0||m==1?1.:.35);n=normalize(n+b);ro=mix(ro*.85,.10,bead);n=normalize(n+bead*vec3(dFdx(g.z),0.,dFdy(g.z))*2.);
-   float nv=max(dot(n,V),.03),nl=max(dot(n,L),0.),sh=shadowAt(uCam+vec3(0.,.5,0.)),Fr=f0+(1.-f0)*pow(1.-nv,5.)*(1.-.6*ro);vec3 H=normalize(L+V),R=reflect(-V,n),env=mix(skyL(vec3(0.,1.,0.),7.6)*vec3(.16,.20,.15),skyL(normalize(vec3(R.x,max(R.y,.004),R.z)),ro*8.),smoothstep(-.12,.05,R.y));
-   vec3 c=alb*(1.-f0)*(uSunC*nl*sh*.3183*smoothstep(.1,.5,ao)+ambient(n)*ao*2.1)+uSunC*nl*sh*ggx(ro,max(dot(n,H),0.),nl,nv,40.)*Fr*ao+env*Fr*ao;if(coat>0.)c+=skyL(normalize(vec3(R.x,max(R.y,.004),R.z)),1.5)*(.04+.9*pow(1.-nv,5.))*ao*.7*coat*smoothstep(-.1,.05,R.y);
-   c+=alb*vec3(.10,.42,.36)*uUse*ao*.55*smoothstep(-.1,.5,dot(n,normalize(vec3(0.,.4,0.)-0.*l+uLampD*.6)))*smoothstep(.5,.0,abs(l.x));vec3 K,q=lureL(vP,K);c+=alb*q*max(dot(n,K),0.)*.5+vec3(1.,.88,.68)*alb*beam(vP);gl_FragColor=safe(c+em,0.);}` };
+// The ski and its rider. Every part is lit the same way: sun and lightning with fine shadows, the sky all round, its
+// reflection in lacquer and wet rubber, the glow of the sonar, and the drops of water that sit on everything.
+const GEAR = `${FRAG}uniform sampler2D tDrop;uniform mat4 uBody;uniform float uWetK,uUse;uniform vec3 uScrAt;varying vec3 vP,vL;varying float vA;
+  vec3 back(vec3 v){return transpose(mat3(uBody))*v;}
+  // drops come and go: each has its own moment, and more of them stay when it rains
+  vec4 beads(vec2 u,float k){vec4 a=texture2D(tDrop,u),b=texture2D(tDrop,u.yx*1.31+.37);float x=step(fract(a.w*3.7+uT*.031),k)*a.z,y=step(fract(b.w*5.3+uT*.023),k)*b.z;return x>y?vec4(a.xy*2.-1.,x,1.):vec4((b.yx*2.-1.),y,step(.001,y));}
+  vec3 mirror(vec3 R,float l){vec3 w=skyL(vec3(0.,1.,0.),7.6)*vec3(.15,.17,.12);return mix(w,skyL(normalize(vec3(R.x,max(R.y,.004),R.z)),l),smoothstep(-.10,.06,R.y));}
+  vec3 gear(vec3 n,vec3 V,vec3 alb,float ro,float f0,float coat,float ao,vec3 nc,vec4 w){vec3 L=uSun;float sh=nearShadow(vP+n*.0045),nl=max(dot(n,L),0.),nv=max(dot(n,V),.04),so=clamp(pow(nv+ao,exp2(-9.*ro-1.))-1.+ao,0.,1.);
+   vec3 H=normalize(L+V),F=vec3(f0+(max(1.-ro,f0)-f0)*pow(1.-nv,5.)),R=reflect(-V,n),day=ambient(n)*ao;
+   vec3 c=alb*(1.-f0)*(uSunC*nl*sh*.3183+day*1.7)+uSunC*nl*sh*ggx(ro,max(dot(n,H),0.),nl,nv,40.)*F+mirror(R,ro*7.5)*F*so;
+   if(coat>0.){float a=max(dot(nc,V),.04),fc=(.04+.96*pow(1.-a,5.))*coat,l=max(dot(nc,L),0.);c=c*(1.-fc)+mirror(reflect(-V,nc),.7)*fc*so+uSunC*l*sh*ggx(.16,max(dot(nc,H),0.),l,a,60.)*fc;}
+   // water on top: a drop mirrors the sky above and gathers light at its lower edge
+   if(w.z>.01){vec3 q=normalize(mix(n,nc,coat)+(vec3(w.x,0.,w.y)*mat3(1.)*.9));float a=max(dot(q,V),.05),l=max(dot(q,L),0.),k=smoothstep(0.,.35,w.z);vec3 d=c*.80+mirror(reflect(-V,q),1.2)*(.02+.9*pow(1.-a,5.))*so+uSunC*sh*ggx(.14,max(dot(q,H),0.),l,a,90.)*.035+day*.05*smoothstep(.2,-.6,dot(normalize(w.xy+1e-4),normalize(vec2(L.x,L.z))))*(1.-w.z);c=mix(c,d,k);}
+   // the sonar lights the hands, the bars and the inside of its own shade
+   vec3 ln=back(n),d=uScrAt-vL;float r2=dot(d,d)+.006;d/=sqrt(r2);float g=max(dot(ln,d)*.85+.15,0.)*max(dot(-d,vec3(0.,.55,-.835)),0.);c+=(alb*.9+.035)*vec3(.16,.86,.76)*uUse*g*.021/r2*(.35+.65*ao);
+   vec3 K,q=lureL(vP,K);c+=(alb+.02)*q*max(dot(n,K),0.)*.6*ao+vec3(1.,.88,.68)*alb*beam(vP);return c;}`;
+const REACH = '2.2';
+export const DECK = { vs: `attribute vec3 pos;attribute float ao;uniform mat4 uBody;varying vec3 vP,vL;varying float vA;void main(){vL=pos*${REACH};vA=ao;vec4 w=uBody*vec4(vL,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fs: `${GEAR}uniform sampler2D tSkiC,tSkiN,tSkiM;uniform float uRun;void main(){vec2 u=(vL.xz+vec2(.64,.25))/vec2(1.28,2.05);vec3 a=texture2D(tSkiC,u).rgb,t=texture2D(tSkiN,u).rgb,m=texture2D(tSkiM,u).rgb,V=normalize(uCam-vP);vec2 s=t.xy*2.-1.;vec3 l=vec3(s.x,sqrt(max(1.-dot(s,s),.0009)),s.y),n=normalize(mat3(uBody)*l);float id=floor(m.g*8.+.5),paint=1.-step(.5,id),ao=vA*t.b,wet=uWetK;
+   vec4 g=texture2D(tNoise,vL.xz*3.1),f=texture2D(tNoise,vL.xz*vec2(17.,21.));
+   // a thin film runs back over the hood in streaks
+   float x1=texture2D(tNoise,vec2(vL.x*5.5,vL.z*.55+uT*.55)).y,x2=texture2D(tNoise,vec2(vL.x*5.5+.012,vL.z*.55+uT*.55)).y,film=smoothstep(.46,.66,x1)*wet*paint*smoothstep(4.,20.,uRun);
+   vec3 nc=normalize(n+mat3(uBody)*vec3((x1-x2)*1.6*film+(f.x-.5)*.010,0.,(f.y-.5)*.010));vec4 w=beads(vL.xz*vec2(5.2,5.2),wet*mix(.42,.72,paint)*(1.-.6*film));w.xyz*=smoothstep(.15,.5,l.y);w=vec4((mat3(uBody)*vec3(w.x,0.,w.y)).xz,w.zw);
+   vec3 alb=a*a*(1.-.25*m.b);float ro=clamp(m.r+(g.x-.5)*.12-.16*wet*(1.-paint),.12,1.);alb*=mix(1.,.72,wet*(1.-paint));
+   gl_FragColor=safe(gear(n,V,alb,ro,.04,paint*(1.-.35*m.b),ao,nc,w),0.);}` };
+export const BARS = { vs: `attribute vec3 pos,nor;attribute float ao;attribute vec2 kind,tuv;uniform mat4 uBody;uniform float uSteer;uniform vec3 uHinge,uAxis,uPiv[2],uPin[2];uniform vec2 uPull;varying vec3 vP,vL,vN;varying float vA;varying vec2 vU;flat varying int vK;
+  vec3 spin(vec3 q,vec3 a,float t){float c=cos(t),s=sin(t);return q*c+cross(a,q)*s+a*dot(a,q)*(1.-c);}
+  void main(){vec3 p=pos*${REACH},n=nor;int g=int(kind.y+.5);if(g>1){int i=g-2;float t=(i==0?1.:-1.)*uPull[1-i]*.20;p=uPiv[i]+spin(p-uPiv[i],uPin[i],t);n=spin(n,uPin[i],t);}if(g>0){p=uHinge+spin(p-uHinge,uAxis,uSteer);n=spin(n,uAxis,uSteer);}vL=p;vA=ao;vU=tuv;vK=int(kind.x+.5);vec4 w=uBody*vec4(p,1.);vP=w.xyz;vN=mat3(uBody)*n;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fs: `${GEAR}uniform sampler2D tSonar,tLabel;varying vec3 vN;varying vec2 vU;flat varying int vK;void main(){vec3 V=normalize(uCam-vP),n=normalize(vN);if(dot(n,V)<0.)n=normalize(n-V*dot(n,V)*1.02);vec3 l=vL,b=abs(back(n)),alb=vec3(.017,.018,.019);float ro=.5,f0=.04,coat=0.;
+   vec2 u=b.x>b.y&&b.x>b.z?l.zy:b.y>b.z?l.xz:l.xy;vec4 g=texture2D(tNoise,u*4.3),f=texture2D(tNoise,u*23.);vec3 st=texture2D(tStone,u*9.).xyz;vec3 e=vec3(st.xy-.5,0.);if(dot(b,vec3(0.,1.,0.))>.6)e=e.xzy;
+   if(vK==0){ro=.50+.10*(g.x-.5);n=normalize(n+e*.16);alb*=.85+.3*st.z;}else if(vK==1){alb=vec3(.0125,.0125,.013)*(.8+.4*st.z);ro=.70;n=normalize(n+e*.22);}else if(vK==2){alb=vec3(.05);f0=.52;ro=.30+.16*(g.y-.3)+.10*f.x*f.x;}else if(vK==3){alb=vec3(.007);ro=.13+.10*g.x;}
+   else if(vK==4){alb=vec3(.52,.030,.018);ro=.42;}else if(vK==5||vK==9){if(vK==9&&texture2D(tLabel,vU).a<.5)discard;alb=vec3(.55,.55,.52);ro=.45;}else if(vK==6){alb=vec3(.019,.020,.022)*(.8+.4*st.z);ro=.58;n=normalize(n+e*.34);}else if(vK==8){alb=vec3(.25);ro=.06;}
+   vec4 w=beads(u*6.5+float(vK)*.31,uWetK*(vK==7?.40:.55));w.xyz*=.9;w.xy*=.8;alb*=mix(1.,.75,uWetK*step(ro,.99)*(f0>.3?0.:1.));ro=mix(ro,ro*.72,uWetK);
+   if(vK==7){vec3 k=texture2D(tSonar,vU+w.xy*w.z*.03).rgb;vec3 c=gear(n,V,vec3(.004,.008,.008),.08,.04,0.,vA,n,w)*.8;gl_FragColor=safe(c+k*k*uUse*1.25,0.);return;}
+   vec3 c=gear(n,V,alb,clamp(ro,.05,1.),f0,coat,vA,n,w);if(vK==8)c+=vec3(9.,7.6,5.4)*uLampK;gl_FragColor=safe(c,0.);}` };
+export const ARM = { vs: `attribute vec3 pos,nor,pull;attribute float ao,way;attribute vec2 tuv;uniform mat4 uBody;uniform vec4 uBone[24];uniform vec2 uPull;uniform float uDeep;varying vec3 vP,vL,vR0,vR1,vR2;varying float vA,vW;varying vec2 vU;
+  void main(){int s=gl_InstanceID;float m=s==0?1.:-1.;vec3 p=pos*${REACH}+pull*uDeep*uPull[s];p.x*=m;float w=way*3.;int i=int(min(floor(w),2.)),b=(s*4+i)*3;float f=w-float(i);vec4 A=mix(uBone[b],uBone[b+3],f),B=mix(uBone[b+1],uBone[b+4],f),C=mix(uBone[b+2],uBone[b+5],f),h=vec4(p,1.);
+   p=vec3(dot(A,h),dot(B,h),dot(C,h));vL=p;vA=ao;vU=tuv;vW=w;mat3 R=mat3(uBody)*transpose(mat3(A.xyz,B.xyz,C.xyz));vR0=R[0]*m;vR1=R[1];vR2=R[2];vec4 q=uBody*vec4(p,1.);vP=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
+  fs: `${GEAR}uniform sampler2D tArmC,tArmN,tArmM;varying vec3 vR0,vR1,vR2;varying float vW;varying vec2 vU;void main(){vec3 a=texture2D(tArmC,vU).rgb,t=texture2D(tArmN,vU).rgb*2.-1.,m=texture2D(tArmM,vU).rgb,V=normalize(uCam-vP),n=normalize(vR0*t.x+vR1*t.y+vR2*t.z);if(dot(n,V)<0.)n=normalize(n-V*dot(n,V)*1.02);float cloth=step(.5,vU.x)*step(.25,vU.y);
+   vec2 u=vU*vec2(4.2,2.8)*vec2(1.,1.12);vec4 g=texture2D(tNoise,u*.8),w=beads(u*mix(1.5,1.,cloth),uWetK*mix(.34,.55,cloth));w.xy*=.7;w.z*=.9;vec3 q=vR0*w.x+vR2*w.y;w.xy=q.xz;float soak=uWetK*mix(1.,.55,cloth);
+   vec3 alb=a*a*mix(1.,.68,soak);float ro=clamp(m.r-.17*soak+(g.x-.5)*.10,.14,1.),ao=min(vA*1.15,1.)*(1.-.72*m.g);gl_FragColor=safe(gear(n,V,alb,ro,.04,0.,ao,n,w),0.);}` };
 
 // ---------------------------------------------------------------- picture finishing
 export const DOWN = `precision highp float;varying vec2 vU;uniform sampler2D a0;uniform vec2 uPx;void main(){vec4 c=texture2D(a0,vU)*4.;for(int i=0;i<4;i++)c+=texture2D(a0,vU+uPx*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.));gl_FragColor=clamp(c/8.,vec4(0.),vec4(30.));}`;
