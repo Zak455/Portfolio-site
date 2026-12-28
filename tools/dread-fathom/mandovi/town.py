@@ -94,28 +94,38 @@ def wrecked(seed=3):
     """What the river has already taken: no roof but the rafters, a corner fallen in, nothing behind the windows."""
     b = Build(seed)
     w, d, h, r = 11.0, 8.5, 7.4, b.r
-    H = {}
-    for ax, L, o in (("f", w, (-w / 2, 0, 0)), ("l", d, (w / 2, 0, 0)), ("r", d, (-w / 2, 0, -d)), ("b", w, (w / 2, 0, -d))):
-        H[ax] = [(s, y, 1.25, 1.9 if y < 3 else 2.3) for y in (0.9, 4.4) for s in np.linspace(1.9, L - 1.9, 3 if L > 9 else 2)]
-    k = r.random(8) * 6
+    k = r.random(12) * 6.28
+    tooth = lambda u, y, m: 0.16 * np.sin(u * 2.9 + k[m] + 0.7 * np.sin(y * 2.3)) + 0.11 * np.sin(u * 7.3 + k[m + 1] + y) + 0.06 * np.sin(u * 17 + k[m + 2] - 3 * y)
 
-    def here(x, y, z):
-        T = 0.42
-        inside = (np.abs(x) < w / 2) & (z < 0) & (z > -d)
-        shell = inside & ~((np.abs(x) < w / 2 - T) & (z < -T) & (z > -d + T))
-        for (ax, u) in (("f", x + w / 2), ("b", w / 2 - x), ("l", -z), ("r", z + d)):
-            face = {"f": z > -T, "b": z < -d + T, "l": x > w / 2 - T, "r": x < -w / 2 + T}[ax]
-            for s, y0, ww, hh in H[ax]:
-                shell &= ~(face & (np.abs(u - s) < ww / 2) & (y > y0) & (y < y0 + hh))
-        edge = h - 0.6 + 0.35 * np.sin(x * 1.7 + k[0]) + 0.3 * np.sin(z * 2.1 + k[1]) - 5.2 * np.clip((x - 1.0) / 4.5, 0, 1) ** 1.4 * np.clip((z + 5) / 5, 0, 1) - 2.2 * np.clip((-z - 4) / 5, 0, 1) * np.clip((-x) / 5, 0, 1)
-        return shell & (y < edge + 0.25 * np.sin(x * 5 + z * 7))
+    def wall(o, n, L, top, m):
+        gaps = [(s, y, 1.25, 1.9 if y < 3 else 2.3) for y in (0.9, 4.4) for s in np.linspace(1.9, L - 1.9, 3 if L > 9 else 2)]
 
-    b.masonry(here, (-w / 2, -0.4, -d), (w / 2, h + 0.4, 0), 0.42, PLASTER, MAIN, 0.045, seed)
+        def left(s, y):
+            f = top(s) + tooth(s, y, m) - y
+            for i, (s0, y0, ww, hh) in enumerate(gaps):
+                worn = 0.022 * np.sin(s * 8 + k[i]) + 0.030 * np.sin(y * 6.3 + k[i + 1]) + 0.02 * np.sin(y * 15 + k[i + 2])
+                f = np.minimum(f, np.maximum(np.abs(s - s0) - ww / 2, np.abs(y - y0 - hh / 2) - hh / 2) + worn)
+            return f
+
+        b.ruin(o, n, L, h + 0.8, left)
+
+    step = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    wall((-w / 2, 0, 0), (0, 0, 1), w, lambda s: h - 0.5 - 5.6 * step((s - 5.8) / 4.6), 0)  # front: its right end has gone into the river
+    wall((w / 2, 0, 0), (1, 0, 0), d, lambda s: 1.5 + 5.2 * step((s - 0.6) / 5.4), 3)
+    wall((-w / 2, 0, -d), (-1, 0, 0), d, lambda s: h - 0.4 - 2.4 * step((2.6 - s) / 3), 5)
+    wall((w / 2, 0, -d), (0, 0, -1), w, lambda s: h - 0.4 - 2.6 * step((s - 7) / 3.6), 7)
+    for i in range(46):  # what fell lies at the foot of the wall
+        a, q = r.random(), r.random()
+        x, z, e = w / 2 - 3.6 * a + 1.7 * q, 1.7 * q - 0.6 - 3.2 * a * r.random(), 0.16 + 0.30 * r.random()
+        with b.at(x, -0.2 + 1.5 * r.random() * (1 - q) + e / 2, z, r.random() * 6, r.normal(0, 0.5), r.normal(0, 0.5)):
+            b.box(-e, e, -e * 0.6, e * 0.6, -e * 0.8, e * 0.8, STONE)
     for i, z in enumerate(np.linspace(-0.6, -d + 0.6, 8)):  # rafters
         e = 0.35 + 0.65 * r.random() if i < 4 else 1
         b.bar((-w / 2 - 0.5, h - 0.75, z), (0, h + 2.0 + 0.1 * r.normal(), z), 0.10, 0.16, PLANK, 0, cell=2)
         b.bar((w / 2 + 0.5 - 5.5 * (1 - e), h - 0.75 + 2.75 * (1 - e) * 1.0, z), (0, h + 2.0, z), 0.10, 0.16, PLANK, 0, cell=2)
     b.bar((0, h + 2.02, 0), (0, h + 2.02, -d), 0.12, 0.2, PLANK, 0, cell=2)
+    for z in (-0.2, -d + 0.2):  # a post at each end keeps the ridge up
+        b.bar((0, 3.4, z), (0, h + 2.0, z), 0.16, 0.16, PLANK, 0, cell=2)
     for j, u in enumerate((0.2, 0.45, 0.7, 0.92)):
         b.bar((-(w / 2 + 0.5) * (1 - u), h - 0.72 + 2.75 * u, 0), (-(w / 2 + 0.5) * (1 - u), h - 0.72 + 2.75 * u, -d), 0.07, 0.07, PLANK, 0, cell=2)
     # a last patch of tiles that has not slid off yet

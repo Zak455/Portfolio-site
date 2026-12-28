@@ -352,6 +352,62 @@ class Build:
                 assert span < 63, span
                 self.add(p, f, np.repeat(n, 4, 0), uv, mat, paint)
 
+    def ruin(self, o, n, w, h, left, t=0.44, mat=PLASTER, paint=MAIN, cell=0.27, core=STONE):
+        """One wall of a ruin, cut out of a sheet: left(s, y) is above zero where it still stands. The torn edge shows the stone inside.
+
+        o: foot of the wall at s = 0, n: the way it faces. Returns nothing; the wall is t thick."""
+        o, n = np.asarray(o, float), unit(n)
+        ax = np.cross(UP, n)
+        S, Y = np.meshgrid(np.linspace(0, w, int(np.ceil(w / cell)) + 1), np.linspace(-0.4, h, int(np.ceil((h + 0.4) / cell)) + 1))
+        f = left(S, Y)
+        e = 1e-3
+        side = lambda s, y: np.array([left(s + e, y) - left(s - e, y), left(s, y + e) - left(s, y - e)]) / (2 * e)
+        keep = {}
+        V, N, U, F, E, EN, EF = [], [], [], [], [], [], []
+
+        def spot(s, y):
+            k = (round(s, 4), round(y, 4))
+            if k not in keep:
+                keep[k] = len(V)
+                V.append((s, y))
+            return keep[k]
+
+        for j in range(S.shape[0] - 1):
+            for i in range(S.shape[1] - 1):
+                q = [(j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)]
+                a = [f[c] for c in q]
+                if max(a) <= 0:
+                    continue
+                ring, cut = [], []
+                for k in range(4):
+                    c, d = q[k], q[(k + 1) % 4]
+                    if a[k] > 0:
+                        ring.append(spot(S[c], Y[c]))
+                    if (a[k] > 0) != (a[(k + 1) % 4] > 0):
+                        u = a[k] / (a[k] - a[(k + 1) % 4])
+                        m = spot(S[c] + (S[d] - S[c]) * u, Y[c] + (Y[d] - Y[c]) * u)
+                        ring.append(m)
+                        cut.append((m, a[k] > 0))
+                F += [(ring[0], ring[k], ring[k + 1]) for k in range(1, len(ring) - 1)]
+                for k, (m, out) in enumerate(cut):
+                    if out:
+                        E.append((m, cut[(k + 1) % len(cut)][0]))
+        V = np.array(V)
+        F = np.array(F)
+        bump = 0.035 * (np.sin(V[:, 0] * 1.3 + V[:, 1] * 0.7) + np.sin(V[:, 0] * 0.6 - V[:, 1] * 1.9 + 2))
+        bump *= np.clip(np.minimum(V[:, 0], w - V[:, 0]) / 0.7, 0, 1)  # corners still meet
+        P = o + V[:, :1] * ax + V[:, 1:] * UP
+        self.add(P + bump[:, None] * n, F, np.broadcast_to(n, P.shape), V, mat, paint)
+        self.add(P - (t - bump[:, None] * 0.5) * n, F, np.broadcast_to(-n, P.shape), V * [-1, 1], mat, paint)
+        for a, b in E:  # through the wall
+            m = (V[a] + V[b]) / 2
+            g = side(*m)
+            g = -(g[0] * ax + g[1] * UP)
+            p = np.array([P[a] + bump[a] * n, P[b] + bump[b] * n, P[b] - (t - bump[b] * 0.5) * n, P[a] - (t - bump[a] * 0.5) * n])
+            l = np.linalg.norm(V[a] - V[b])
+            u = V[a].sum()
+            self.add(p, [(0, 1, 2), (0, 2, 3)], np.broadcast_to(unit(g), (4, 3)), [(u, 0), (u + l, 0), (u + l, t), (u, t)], core, 0)
+
     def settle(self, amount=0.02, scale=3.0, seed=5):
         """Old houses are never straight: everything leans and sags a little."""
         r = np.random.default_rng(seed)
