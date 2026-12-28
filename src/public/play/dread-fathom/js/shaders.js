@@ -45,8 +45,10 @@ float shadowAt(vec3 p){if(uShOn<.5)return 1.;vec4 q=uShM*vec4(p,1.);vec3 s=q.xyz
 // a second, very fine shadow around the ski: hands on bars, bars on the hood
 float nearShadow(vec3 p){vec4 q=uShN*vec4(p,1.);vec3 s=q.xyz*.5+.5;if(uShOn<.5||any(lessThan(s,vec3(.004)))||any(greaterThan(s,vec3(.996))))return 1.;float r=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)r+=step(s.z-.0022,texture2D(tNear,s.xy+vec2(x,y)*(1.3/1024.)).r);return r/9.;}
 vec3 ambient(vec3 n){vec3 up=skyL(normalize(vec3(n.x,max(n.y,0.)+.3,n.z)),7.6);return mix(up*.14+skyL(vec3(n.x,.05,n.z+.001),7.6)*.10,up,clamp(n.y*.5+.6,0.,1.));}
-vec3 hazeC(vec3 d){return skyL(normalize(vec3(d.x,.03+max(d.y,0.)*.6,d.z)),5.5);}
+vec3 hazeC(vec3 d){vec3 h=vec3(d.x,.03+max(d.y,0.)*.6,d.z),s=vec3(d.z,0.,-d.x)*.17;return skyL(normalize(h),6.2)*.44+(skyL(normalize(h+s),6.2)+skyL(normalize(h-s),6.2))*.28;}
 // the ski's headlamp, the maw's lure and the lighthouse all light the air and whatever they touch
+// the same lamp after the water has scattered it: no edge left, only a glow
+vec3 lampS(vec3 p){vec3 d=uLampP-p;float r=length(d),c=dot(-d/max(r,.01),uLampD);return vec3(1.,.90,.72)*uLampK*exp((c-1.)*11.)*26./(3.+r*r*.075)*exp(-r*uFog*1.5);}
 vec3 lampL(vec3 p,out vec3 L){vec3 d=uLampP-p;float r=length(d);L=d/max(r,.01);float c=dot(-L,uLampD);return vec3(1.,.90,.72)*uLampK*(smoothstep(.86,.985,c)*1.+smoothstep(.60,.95,c)*.18)*26./(3.+r*r*.075)*exp(-r*uFog*1.5);}
 vec3 lureL(vec3 p,out vec3 L){vec3 d=uLure-p;float r=length(d);L=d/max(r,.01);return vec3(.10,.95,.80)*uLureK*7./(1.+r*r*.55);}
 // the four nearest street lamps
@@ -232,7 +234,7 @@ export const WATER = {
    vec3 sc=mix(vec3(.0034,.0090,.0082),mix(vec3(.052,.041,.0195),vec3(.100,.077,.036),clamp(pt*1.5-.25,0.,1.)),uSilt);sc=mix(sc,vec3(.135,.104,.050),exp(-land*.16)*.7);sc*=mix(1.,.6,uFear);sc=mix(sc,vec3(.0026,.0068,.0056),near*.9);
    float thick=clamp(vH*.85+.55,0.,1.7),facing=max(dot(-V.xz,normalize(L.xz+1e-4)),0.);vec3 irr=uSunC*(.30+.9*max(L.y,0.))*sh+up*2.6*(1.-.6*beside);vec3 body=sc*irr*(.55+.45*thick);
    body+=mix(vec3(.010,.050,.045),vec3(.075,.056,.018),uSilt)*uSunC*sh*pow(thick,1.6)*(.06+.40*facing*facing*facing)*pow(clamp(.5-.5*dot(L,N)+.12,0.,1.),1.6)*pow(clamp(1.-abs(V.y)*.7,0.,1.),1.5);body*=1.-F;
-   vec3 K,lp=lampL(vP,K);body+=(sc+vec3(.004,.006,.005))*lp*(.05+.7*max(K.y,0.));
+   vec3 K,lp=lampL(vP,K);{float cl=texture2D(tNoise,q*.043+t*.004).x*.6+texture2D(tNoise,q*.17-t*.006).y*.4;body+=(sc+vec3(.004,.006,.005))*lampS(vP)*(.05+.62*max(K.y,0.))*mix(.45,1.45,smoothstep(.25,.75,cl))*(.65+.35*thick);}
    if(uLureK>.01){vec3 rr=refract(-V,normalize(vec3(N.x*.4,1.,N.z*.4)),.75);float dp=max(vP.y-uLure.y,.1);vec2 g=vP.xz+rr.xz/max(-rr.y,.3)*dp-uLure.xz;float g2=dot(g,g);body+=vec3(.03,.55,.48)*uLureK*(exp(-dp*.22)*2.2/(1.+g2*1.1)+exp(-dp*.13)*.28/(1.+g2*.055));}
    if(uBig.w>.001){vec3 rr=refract(-V,normalize(vec3(N.x*.45,1.,N.z*.45)),.75);vec2 g=vP.xz+rr.xz/max(-rr.y,.3)*uBigA.y;float d=great(g)+(texture2D(tNoise,g*.05).x-.5)*1.6;body*=1.-.93*uBig.w*smoothstep(1.7,-1.5,d);}
    // an eye, wide as a car, a few metres down: folds of skin, a dull bronze iris with a pupil that lies flat, and the lamp caught in it
