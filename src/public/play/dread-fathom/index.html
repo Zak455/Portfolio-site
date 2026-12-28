@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dread Fathom</title>
-<meta name="description" content="A first person sea horror ride. Take a rescue ski through a drowned coast, light seven beacons and reach the lighthouse. Something is under you.">
+<meta name="description" content="A first person horror ride down the flooded Mandovi river in Goa. Take a rescue ski out at sunset, light seven beacons and reach the lighthouse. Something is under you.">
 <meta name="theme-color" content="#030a0c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tools{position:fixed;right:var(--pad);bottom:max(14px,env(safe-area-inset-bottom));display:none;gap:18px;font-size:14px;text-shadow:0 1px 10px #000}.riding .tools{display:flex}.tools button{padding:12px 4px;opacity:.75}.tools button:hover{opacity:1}
 #loading{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--deep);padding:24px;text-align:center}
 #bar{width:min(280px,60vw);height:2px;background:rgba(223,232,226,.18)}#bar i{display:block;height:100%;width:0;background:var(--lamp);transition:width .3s}
+@media (orientation:portrait){#title{background:linear-gradient(0deg,rgba(2,8,10,.95) 16%,rgba(2,8,10,.66) 38%,rgba(2,8,10,.04) 60%,rgba(2,8,10,.42))}#title h1{margin-bottom:auto;padding-top:max(14px,env(safe-area-inset-top));font-size:min(16.5vw,118px)}#end,#pause{background:linear-gradient(0deg,rgba(2,8,10,.96) 34%,rgba(2,8,10,.72) 58%,rgba(2,8,10,.10) 82%)}}
 @media (max-height:480px){.scr{padding-bottom:18px}h1{font-size:clamp(40px,17vh,90px)}.lead{margin:8px 0 12px}.stats{margin:12px 0}.how{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#toast.on{animation-name:show}@keyframes show{0%,100%{opacity:0}12%,80%{opacity:1}}}
 </style>
@@ -64,14 +65,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 <div class="tools"><button id="mute" type="button">Sound on</button><button id="stop" type="button">Pause</button></div>
 <main id="title" class="scr" hidden>
   <h1><span>Dread</span><span>Fathom</span></h1>
-  <p class="lead">The lighthouse went dark. Ride out through the drowned village, light the seven beacons, and do not look down for too long. Something is under you.</p>
+  <p class="lead">The lighthouse at Aguada went dark. Ride down the flooded Mandovi, light the seven beacons, and do not look down for too long. Something is under you.</p>
   <div class="row"><button class="go" id="go" type="button">Ride out</button><p class="how"><span class="t-keys"><kbd>Left</kbd> and <kbd>Right</kbd> to steer, <kbd>Up</kbd> for speed, <kbd>Down</kbd> to slow. <kbd>M</kbd> sound, <kbd>P</kbd> pause.</span><span class="t-touch">Hold and drag to steer. Drag up for speed, down to slow.</span> Best with headphones. <b id="title-best"></b></p></div>
 </main>
 <section id="pause" class="scr" hidden><h2>Holding still is worse</h2><p class="lead">The ride is paused.</p><div class="row"><button class="go" id="resume" type="button">Keep riding</button><button class="alt" id="restart" type="button">Start again</button></div></section>
 <section id="end" class="scr" hidden><h2 id="end-h"></h2><p class="lead" id="end-p" style="margin-bottom:0"></p>
   <dl class="stats"><div><dt id="end-n">Best</dt><dd id="end-s"></dd></div><div><dt>Distance</dt><dd id="end-d"></dd></div><div><dt>Beacons lit</dt><dd id="end-b"></dd></div><div><dt>Top multiplier</dt><dd id="end-m"></dd></div></dl>
   <div class="row"><button class="go" id="again" type="button">Ride again</button><a class="alt" href="/work/dread-fathom/" style="color:inherit">Read how it was made</a></div></section>
-<div id="loading"><p id="load">Filling the sea</p><div id="bar"><i></i></div></div>
+<div id="loading"><p id="load">Filling the river</p><div id="bar"><i></i></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -44,7 +44,13 @@ export class View {
     for (const k of 'cabs') { const t = this.u['tTree' + k.toUpperCase()].value = new T.Texture(got['trees-' + k]); t.anisotropy = k === 'c' ? aniso : 2; t.needsUpdate = true; r.initTexture(t); }
     this.ocean = new Ocean(r, WAVES); { const h = Uint16Array.from(SHORE, (x) => T.DataUtils.toHalfFloat(clampF(x))), t = new T.DataTexture(h, SHORE.length / 2, 1, T.RGFormat, HF); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; this.u.tShore.value = t; } tick(++done / total); this.world(got, aniso); this.trail = [0, 1].map(() => { const t = rt(512, 512); r.setRenderTarget(t); r.clear(); return t; }); this.tAt = [0, 0];
     this.trailM = this.pass(S.TRAIL, { tPrev: { value: null }, tNoise: this.u.tNoise, uAt: { value: arr(4) }, uSki: { value: arr(4) }, uSkiV: { value: arr(4) }, uDt: { value: 0.016 }, uT: this.u.uT, uMo: { value: arr(24) } });
-    const shade = (n) => rt(n, n, { type: T.UnsignedByteType, depthBuffer: true, depthTexture: depthTex(n, n) }); this.sh = shade(2048); this.u.tShadow.value = this.sh.depthTexture; this.shCam = new T.OrthographicCamera(-62, 62, 62, -62, 1, 460); this.near = shade(1024); this.u.tNear.value = this.near.depthTexture; this.nrCam = new T.OrthographicCamera(-1.4, 1.4, 1.4, -1.4, 1, 13); this.resize(); tick(1);
+    const shade = (n) => rt(n, n, { type: T.UnsignedByteType, depthBuffer: true, depthTexture: depthTex(n, n) }); this.sh = shade(2048); this.u.tShadow.value = this.sh.depthTexture; this.shCam = new T.OrthographicCamera(-62, 62, 62, -62, 1, 460); this.near = shade(1024); this.u.tNear.value = this.near.depthTexture; this.nrCam = new T.OrthographicCamera(-1.4, 1.4, 1.4, -1.4, 1, 13); this.resize(); this.warm(); tick(1);
+  }
+  // one frame with everything in it, behind the loading screen, so no shader or shape is made ready in the middle of the ride
+  warm() {
+    const { r } = this, all = [...this.things, ...this.beasts, ...this.own, ...this.fx, this.glow, this.wires], was = all.map((x) => [x.visible, x.material, x.geometry]); this.beasts.forEach((x, i) => { x.geometry = this.geo[i % 3]; });
+    for (const [how, to] of [['d', this.sh], ['s', this.sub], ['m', this.hdr]]) { for (const x of all) { const q = x.userData, m = how === 'm' ? q.m ?? x.material : q[how]; x.visible = !!m; if (m) x.material = m; if (q.full) q.count = q.full; } r.setRenderTarget(to); r.clear(); r.render(this.main, this.cam); }
+    all.forEach((x, i) => { [x.visible, x.material, x.geometry] = was[i]; }); r.setRenderTarget(null);
   }
   // one thing in the world: a shape, how it is drawn, how it throws a shadow, and a ball around it
   add(g, m, d, c, r, o = {}) { const x = new T.Mesh(g, m); x.frustumCulled = false; x.userData = { m, d, c, r, ...o }; this.main.add(x); this.things.push(x); return x; }
