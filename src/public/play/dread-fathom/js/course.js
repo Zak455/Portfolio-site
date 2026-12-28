@@ -1,95 +1,59 @@
-// The run: open water, a drowned village, a graveyard of ships, the deep, then the lighthouse.
+// The run: down the Mandovi on a monsoon evening, from the mangroves of Chorao past flooded Ribandar, under the
+// bridges at Panjim, through the laid up ore barges and out over the bar to the lighthouse at Aguada.
+// z runs downriver, toward the sea. +x is the south bank (left on the screen), -x the north bank.
 import { V, clamp, mix, smooth, rng, vnoise } from './core.js';
-export const END = 2560, HOUSE = { x: -34, z: 2700 };
+export const END = 2560, HOUSE = { x: -46, z: 2712 };
 export const lineX = (z) => 15 * Math.sin(z / 175) * smooth(0, 150, z) + 7 * Math.sin(z / 71 + 1) * smooth(60, 220, z) * (1 - 0.6 * smooth(760, 820, z) * (1 - smooth(1300, 1380, z)));
 export const BEACONS = [[240, 7], [530, -8], [850, 3], [1175, -4], [1560, 9], [1930, -9], [2310, 5]].map(([z, o]) => ({ x: lineX(z) + o, z }));
-const R = rng(41), pick = (a, b) => a + (b - a) * R();
+const R = rng(41), pick = (a, b) => a + (b - a) * R(), along = (z, pts) => { let i = 0; while (i < pts.length - 2 && z > pts[i + 1][0]) i++; return mix(pts[i][1], pts[i + 1][1], smooth(pts[i][0], pts[i + 1][0], z)); };
+// ---- the two banks: how far they stand from the line you ride
+const SOUTH = [[-200, 40], [120, 52], [430, 46], [560, 40], [700, 38], [1010, 40], [1080, 70], [1400, 78], [1520, 104], [1900, 128], [2100, 210], [2400, 420], [2800, 900]], NORTH = [[-200, 38], [150, 44], [360, 58], [540, 50], [760, 64], [1040, 72], [1150, 84], [1420, 88], [1560, 96], [1880, 104], [2080, 78], [2300, 62], [2560, 66], [2700, 60], [2760, 90], [2820, 300], [2900, 900]];
+const wiggle = (z, s) => 4.5 * vnoise(z / 41, s, 2.2) + 1.8 * vnoise(z / 13, s, 7.7);
+export const south = (z) => lineX(z) + along(z, SOUTH) + wiggle(z, 1.5) * (1 - smooth(1040, 1090, z) * (1 - smooth(1400, 1460, z)));
+export const north = (z) => lineX(z) - along(z, NORTH) - wiggle(z, 8.5);
+export const SHORE = new Float32Array(3200 * 2); for (let i = 0; i < 3200; i++) { SHORE[i * 2] = south(i - 200); SHORE[i * 2 + 1] = north(i - 200); }
+const bank = (x, z) => { const i = clamp(Math.round(z) + 200, 0, 3199) * 2; return Math.min(SHORE[i] - x, x - SHORE[i + 1]); };
+// places cut level for something to stand on: side, z, how far in, how high, half as long and half as deep as the flat part
+const FLAT = [[1, 468, 90, 9.5, 9, 10], [1, 700, 45, 3.4, 12, 19], [-1, 2104, 48, 17, 11, 18], [-1, 2140, 33, 14.5, 9, 8]], QUAY = [1046, 1436], FORT = [2262, 2716];
+const between = ([a, b], z, k) => smooth(a - k, a, z) * (1 - smooth(b, b + k, z));
+// how high the land stands, some way in from the water
+export function ground(z, side, d) {
+  const mud = d < 0 ? 0.11 * d : 0.16 * Math.min(d, 7) + 0.012 * Math.max(0, d - 7), hill = side < 0 ? smooth(1960, 2120, z) * (15 * smooth(5, 16, d) + 26 * smooth(18, 120, d)) + smooth(1040, 1200, z) * (1 - smooth(1500, 1700, z)) * 13 * smooth(20, 90, d) : 4 * smooth(30, 160, d) * (1 - smooth(1900, 2200, z));
+  let y = -0.25 + mud + hill * (0.85 + 0.3 * vnoise(z / 60, d / 40, side)) + 0.25 * vnoise(z / 7, d / 5, side * 3) * smooth(-2, 4, d);
+  if (side > 0) y = mix(y, d < 0.3 ? -2.6 : d < 14 ? 0.55 : Math.min(y, 1.02), between(QUAY, z, 0.5)); else y = mix(y, d < 1.2 ? -2.6 : 6.6 + 0.4 * smooth(3, 14, d) + 1.1 * smooth(14, 18, d) + 30 * smooth(17, 120, d) * (0.85 + 0.3 * vnoise(z / 60, d / 40, 5)), between(FORT, z, 0.5));
+  for (const [s, z0, d0, h, a, b] of FLAT) if (s === side) y = mix(y, h, 1 - smooth(1, 1.9, Math.max(Math.abs(z - z0) / a, Math.abs(d - d0) / b))); return y;
+}
 // ---- what stands in the water
-export const ROCKS = [[130, -19, 5, 15], [185, 23, 7, 24], [292, -24, 8, 30], [340, 14, 3.4, 9], [395, -13, 3.6, 11], [440, 25, 9, 34], [478, -30, 7, 21], [575, 15, 4, 13], [612, -17, 5.5, 26], [668, 21, 6.5, 19], [705, -26, 8, 28], [742, 15, 3.2, 7], [1372, -21, 6, 14], [1985, 24, 8, 32], [2045, -18, 5, 17], [2110, 30, 10, 38], [2170, -31, 9, 27], [2400, 23, 5, 12], [2470, -27, 7, 22], [2520, 26, 8, 30]].map(([z, o, r, h], i) => ({ x: lineX(z) + o, z, r, h, seed: i * 7.3 }));
-export const HOUSES = []; for (let z = 800; z < 1330; z += 27) for (const s of [-1, 1]) { if (R() < 0.16 || (s > 0 && z > 1070 && z < 1130)) continue; const zz = z + pick(-5, 5); HOUSES.push({ x: lineX(zz) + s * pick(15.5, 21), z: zz, w: pick(3.4, 4.6), l: pick(5, 7.5), yaw: pick(-0.22, 0.22) + (R() < 0.3 ? Math.PI / 2 : 0), top: pick(2.4, 5.6), lean: pick(-0.07, 0.07), lit: false }); }
-HOUSES[7].lit = true; HOUSES[HOUSES.length - 4].lit = true;
-export const CHURCH = { x: lineX(1100) + 19, z: 1100, w: 3.1 };
-export const LAMPS = []; for (let z = 792; z < 1330; z += 34) for (const s of [-1, 1]) if (R() > 0.2) LAMPS.push({ x: lineX(z) + s * 8.6, z: z + s * 6, lean: pick(-0.2, 0.2), h: pick(1.6, 3.4) });
-export const SHIPS = [{ z: 1445, o: 25, yaw: 0.5, roll: 0.35, pitch: 0.16, len: 58, y: 1.5 }, { z: 1545, o: -27, yaw: -0.25, roll: -0.5, pitch: -0.05, len: 70, y: 0.5 }, { z: 1665, o: 24, yaw: 2.9, roll: 0.22, pitch: 0.30, len: 52, y: 1.0 }, { z: 1790, o: -24, yaw: 0.35, roll: 0.75, pitch: 0.04, len: 64, y: 1.2 }, { z: 1880, o: 29, yaw: -0.5, roll: -0.28, pitch: -0.24, len: 60, y: 0.6 }].map((s) => ({ ...s, x: lineX(s.z) + s.o }));
-// ---- the coast: one long wall of limestone on the right hand side, as far as the village
-const crag = (a) => { const q = 1 - Math.abs(a); return q * q; };
-// stone breaks along flat faces: every patch gets its own depth and its own tilt
-const chip = (u, v, s) => { const i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, x = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const m = i + p, n = j + q, h = (k) => { let t = Math.imul((m * 374761393 + n * 668265263 + k * 1274126177 + s * 69069) | 0, 1103515245); t ^= t >>> 15; t = Math.imul(t, 2246822519); return ((t ^ (t >>> 13)) >>> 0) / 4294967296; }, dx = u - m - h(1), dy = v - n - h(2), d = dx * dx + dy * dy; if (d < a) { b = a; a = d; x = h(3) * 1.4 - 0.7 + dx * (h(4) * 2 - 1) * 1.5 + dy * (h(5) * 1.6 - 1.1) * 1.5; } else if (d < b) b = d; } return x - 0.35 * smooth(0.12, 0, Math.sqrt(b) - Math.sqrt(a)); };
-const COAST0 = -100, COAST1 = 1470, tail = (z) => smooth(COAST1, COAST1 - 90, z);
-const back = (z) => lineX(z) - (35 + 34 * smooth(740, 850, z) + 11 * vnoise(z / 95, 3.1, 0.5) + 6 * vnoise(z / 37, 9.2, 0.5)) - 60 * (1 - tail(z)) ** 2;
-const crown = (z) => (40 + 15 * vnoise(z / 120, 1.7, 4) + 6 * vnoise(z / 33, 5.5, 4)) * (0.12 + 0.88 * tail(z));
-// how far the rock stands out toward the water at a height: buttresses, split blocks, ledges, hollows, and the notch the sea cuts
-function face(z, y) {
-  const w = z + 5 * vnoise(z / 23, y / 31, 7), bed = (y + 1.6 * vnoise(z / 26, 2, 9) + 0.05 * z) / 3.3, b = Math.floor(bed), f = bed - b, h = (n) => vnoise(n * 7.31 + 0.37, z / 38, 5.2);
-  let d = 6.0 * (crag(vnoise(w / 21, y / 70, 1)) - 0.45) + 3.4 * vnoise(w / 10.5, y / 14, 3) + 2.1 * (crag(vnoise(w / 5.4, y / 11, 11)) - 0.5) + 1.7 * chip(w / 8.5, y / 9.5, 1) + 0.75 * chip(w / 3.6 + 0.3 * vnoise(z / 3, y / 3, 6), y / 3.9, 2) + 0.24 * chip(w / 1.7, y / 1.9, 3) + 0.22 * vnoise(w / 1.45, y / 1.5, 31);
-  d += 0.75 * mix(h(b), h(b + 1), smooth(0.72, 1, f)) + 0.38 * smooth(0.9, 0.55, f) * smooth(0, 0.2, f); // beds of harder and softer stone
-  d -= 2.4 * smooth(0.22, 0.62, vnoise(w / 6.2, y / 4.6, 41)) + 0.8 * smooth(0.25, 0.6, vnoise(w / 2.6, y / 2.2, 51)); // hollows
-  d -= 2.4 * Math.exp(-(((y - 0.9) / 1.1) ** 2)) - 0.9 * smooth(1, -1.5, y) + 0.5 * Math.max(0, -1.5 - y); return d - 0.20 * y;
-}
-export const SHORE = new Float32Array(1600).fill(-1e5); for (let i = 0; COAST0 + i < COAST1; i++) { const z = COAST0 + i; SHORE[i] = back(z) + Math.max(face(z, 0.2), face(z, 2.4) - 0.6); }
-const coast = (x, z) => { let m = -1e5; const i = Math.round(z) - COAST0; for (let k = Math.max(0, i - 4); k <= Math.min(1599, i + 4); k++) m = Math.max(m, SHORE[k]); return x - m; };
-const boxD = (b, x, z, hw, hl) => { const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), dx = x - b.x, dz = z - b.z, u = Math.abs(dx * c - dz * s) - hw, v = Math.abs(dx * s + dz * c) - hl; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(0, Math.max(u, v)); };
+export const ISLETS = [[128, -21, 4.5], [186, 24, 6.5], [292, -25, 6], [338, 16, 3.4], [396, -15, 3.4], [446, 24, 6.5], [482, -28, 5], [2395, 27, 5], [2470, -26, 6]].map(([z, o, r], i) => ({ x: lineX(z) + o, z, r, rock: z > 2000, seed: i * 7.3 }));
+export const STAKES = []; for (const [row, [z, o, n, a]] of [[95, 24, 12, 0.35], [250, -26, 14, -0.3], [365, 27, 11, 0.5], [560, -30, 15, -0.2], [2020, 34, 9, 0.3]].entries()) for (let i = 0; i < n; i++) STAKES.push({ row, x: lineX(z) + o + Math.sin(a) * i * 2.1 + pick(-0.15, 0.15), z: z + Math.cos(a) * i * 2.1, h: pick(0.9, 2.1), lean: pick(-0.16, 0.16) });
+const boxD = (b, x, z) => { const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), dx = x - b.x, dz = z - b.z, u = Math.abs(dx * c - dz * s) - b.w, v = Math.abs(dx * s + dz * c) - b.l; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(0, Math.max(u, v)); };
+export const BOXES = [], POSTS = [], PLACES = [];
 export const wall = {
-  // metres to the nearest solid thing (lamp posts are left out: see post())
-  dist(x, z) { let d = Math.min(99, coast(x, z)); for (const r of ROCKS) if (Math.abs(r.z - z) < 60) d = Math.min(d, Math.hypot(x - r.x, z - r.z) - r.r * 1.08); for (const h of HOUSES) if (Math.abs(h.z - z) < 50) d = Math.min(d, boxD(h, x, z, h.w, h.l)); for (const s of SHIPS) if (Math.abs(s.z - z) < 90) d = Math.min(d, boxD(s, x, z, 5.2, s.len * 0.47)); d = Math.min(d, boxD(CHURCH, x, z, 3.3, 3.3), Math.hypot(x - HOUSE.x, z - HOUSE.z) - 23); return d; },
+  // metres to the nearest solid thing (thin posts are left out: see post())
+  dist(x, z) { let d = Math.min(99, bank(x, z) + 1.5); for (const r of ISLETS) if (Math.abs(r.z - z) < 60) d = Math.min(d, Math.hypot(x - r.x, z - r.z) - r.r); for (const b of BOXES) if (Math.abs(b.z - z) < 60 + b.l) d = Math.min(d, boxD(b, x, z)); return d; },
   grad(x, z) { const e = 0.25, a = this.dist(x + e, z) - this.dist(x - e, z), b = this.dist(x, z + e) - this.dist(x, z - e), l = Math.hypot(a, b) || 1; return [a / l, b / l]; },
-  post(x, z) { for (const p of LAMPS) if (Math.abs(p.z - z) < 2 && Math.hypot(p.x - x, p.z - z) < 0.75) return p; for (const p of BEACONS) if (Math.hypot(p.x - x, p.z - z) < 1.5) return p; return null; },
+  post(x, z) { for (const p of POSTS) if (Math.abs(p.z - z) < 3 && Math.hypot(p.x - x, p.z - z) < (p.r ?? 0.3) + 0.45) return p; for (const p of BEACONS) if (Math.hypot(p.x - x, p.z - z) < 1.5) return p; return null; },
 };
-// ---- modelling. Vertex: position, normal, material.
-// 0 stone 1 slate 2 plaster 3 dark iron 4 rusted hull 5 lit window 6 white tower 7 red tower 8 lamp 9 buoy paint
-class Build {
-  constructor() { this.p = []; this.n = []; this.m = []; }
-  tri(a, b, c, m, na, nb, nc) { const f = V.norm(V.cross(V.sub(b, a), V.sub(c, a))); this.p.push(...a, ...b, ...c); this.n.push(...(na || f), ...(nb || f), ...(nc || f)); this.m.push(m, m, m); }
-  quad(a, b, c, d, m) { this.tri(a, b, c, m); this.tri(a, c, d, m); }
-  box(c, h, m, T = (q) => q) { const q = (x, y, z) => T([c[0] + x * h[0], c[1] + y * h[1], c[2] + z * h[2]]); this.quad(q(1, -1, -1), q(1, 1, -1), q(1, 1, 1), q(1, -1, 1), m); this.quad(q(-1, -1, 1), q(-1, 1, 1), q(-1, 1, -1), q(-1, -1, -1), m); this.quad(q(-1, 1, -1), q(-1, 1, 1), q(1, 1, 1), q(1, 1, -1), m); this.quad(q(-1, -1, 1), q(1, -1, 1), q(1, 1, 1), q(-1, 1, 1), m); this.quad(q(1, -1, -1), q(-1, -1, -1), q(-1, 1, -1), q(1, 1, -1), m); }
-  // smooth surface over a grid of points
-  grid(f, nu, nv, mat, T = (q) => q) { const P = [], N = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) P.push(T(f(i / nu, j / nv))); const at = (i, j) => P[clamp(i, 0, nu) * (nv + 1) + clamp(j, 0, nv)]; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const n = V.cross(V.sub(at(i, j + 1), at(i, j - 1)), V.sub(at(i + 1, j), at(i - 1, j))); N.push(V.norm(V.len(n) < 1e-9 ? [0, 1, 0] : n)); } const w = nv + 1; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * w + j, b = a + w, m = typeof mat === 'function' ? mat((i + 0.5) / nu, (j + 0.5) / nv) : mat; this.tri(P[a], P[a + 1], P[b + 1], m, N[a], N[a + 1], N[b + 1]); this.tri(P[a], P[b + 1], P[b], m, N[a], N[b + 1], N[b]); } }
-  pole(a, b, r, m, k = 8, T = (q) => q, r2 = r) { const d = V.norm(V.sub(b, a)), s = V.norm(V.cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), t = V.cross(d, s); this.grid((u, v) => { const an = v * 2 * Math.PI, rr = mix(r, r2, u); return V.add(V.add(a, V.mul(V.sub(b, a), u)), V.add(V.mul(s, Math.cos(an) * rr), V.mul(t, Math.sin(an) * rr))); }, 1, k, m, T); }
+// ---- trees. Each: x, y, z, size, which card, a tint, mirrored or not, how deep in the wood it stands
+// cards: 0 to 3 mangroves on stilts, 4 and 5 broad trees, 6 low growth at the water's edge, 7 drowned snag, 8 to 11 coconut palms
+export const TREES = [];
+{
+  const r = rng(77), put = (x, y, z, s, c, deep = 0) => TREES.push({ x, y, z, s, c, tint: r(), flip: r() < 0.5 ? 1 : 0, deep }), any = (...a) => a[Math.floor(r() * a.length)], one = (z, side, d, s, c, deep) => put((side > 0 ? south(z) : north(z)) + side * d, ground(z, side, d) - 0.12 * s, z, s, c, deep);
+  const wild = (z, side) => side > 0 ? 1 - smooth(545, 590, z) * (1 - smooth(1440, 1500, z)) : 1 - 0.55 * smooth(1060, 1120, z) * (1 - smooth(1400, 1500, z)); // how much of the bank is still mangrove
+  for (const side of [1, -1]) for (let z = -90; z < 2760; z += 5.2) {
+    const w = wild(z, side), open = side > 0 && z > 2080, far = Math.abs((side > 0 ? south(z) : north(z)) - lineX(z)) > 170; if (open || far) continue; const cliff = side < 0 && z > 2090, j = () => z + (r() - 0.5) * 5;
+    if (!cliff && r() < w * 0.85) one(j(), side, -0.6 + 1.6 * r(), 0.75 + 0.45 * r(), 6, 0);
+    if (!cliff && r() < w * 0.92) one(j(), side, 1.5 + 3 * r(), 0.72 + 0.4 * r(), any(0, 1, 2, 3), 0.1);
+    if (!cliff && r() < w * 0.8) one(j(), side, 7.5 + 4 * r(), 0.95 + 0.45 * r(), any(0, 1, 2, 3, 4), 0.45);
+    if (r() < 0.55 * w + 0.2) one(j(), side, 13 + 7 * r(), 0.85 + 0.5 * r(), any(4, 5, 4, 5, 8, 9, 10, 11), 0.6);
+    if (r() < 0.7) one(j(), side, 23 + 12 * r(), 1.0 + 0.5 * r(), any(4, 5, 5, 4, 10, 8), 0.8);
+    if (r() < (side < 0 && z > 540 ? 0.5 : 0.3)) one(j(), side, 40 + 50 * r(), 1.2 + 0.6 * r(), any(4, 5, 8, 10), 0.8);
+    if (!cliff && r() < 0.10) one(j(), side, 3 + 5 * r(), 0.85 + 0.35 * r(), any(8, 9, 10, 11), 0.05); // a palm leaning out over the water
+  }
+  for (const i of ISLETS) if (!i.rock) for (let n = Math.round(i.r * 1.1); n > 0; n--) { const a = r() * 6.283, q = Math.sqrt(r()) * i.r * 0.55; put(i.x + Math.cos(a) * q, -0.15, i.z + Math.sin(a) * q, 0.55 + 0.35 * r(), n === 1 && r() < 0.5 ? 7 : any(0, 1, 2, 3, 6), 0.1); }
+  for (const [z, o] of [[58, 30], [410, 34], [470, -40], [600, -44], [1010, -52], [1985, -60], [2050, 60]]) put(lineX(z) + o, -0.5, z, 0.9 + 0.3 * r(), 7, 0);
 }
-const place = (x, y, z, yaw, roll = 0, pitch = 0) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pitch), sp = Math.sin(pitch); return ([a, b, c]) => { let u = a * cr - b * sr, v = a * sr + b * cr, w = c; [v, w] = [v * cp - w * sp, v * sp + w * cp]; return [x + u * cy + w * sy, y + v, z - u * sy + w * cy]; }; };
-// a smooth sheet that shares its corners, and darkens where the surface folds in on itself
-function sheet(b, f, nu, nv, mat, shade) {
-  const w = nv + 1, P = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) P.push(f(i, j)); const at = (i, j) => P[clamp(i, 0, nu) * w + clamp(j, 0, nv)], base = b.p.length / 3; b.a ??= []; b.i ??= [];
-  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const p = at(i, j), n = V.cross(V.sub(at(i, j + 1), at(i, j - 1)), V.sub(at(i + 1, j), at(i - 1, j))); b.p.push(p[0], p[1], p[2]); b.n.push(...V.norm(V.len(n) < 1e-9 ? [0, 1, 0] : n)); b.m.push(mat); b.a.push(Math.round(255 * clamp(shade(i, j), 0.12, 1))); }
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = base + i * w + j, c = a + w; b.i.push(a, a + 1, c + 1, a, c + 1, c); }
-}
-const hollow = (d, nu, nv, wrap) => { const w = nv + 1, g = (i, j) => d[(wrap ? (i + nu) % nu : clamp(i, 0, nu)) * w + clamp(j, 0, nv)]; return (i, j) => { let a = 0; for (const [r, k] of [[2, 0.20], [5, 0.13], [10, 0.06]]) { let s = 0; for (let q = 0; q < 8; q++) s += g(i + Math.round(r * Math.cos(q * 0.785)), j + Math.round(r * Math.sin(q * 0.785))); a += k * Math.max(0, s / 8 - g(i, j)); } return 1 / (1 + 1.5 * a); }; };
-function cliff(b, z0) { // one length of the coast, with the ground behind its edge
-  const dz = 0.8, nu = 80, up = 66, top = 9, nv = up + top, d = new Float32Array((nu + 1) * (nv + 1)); const spot = (i, j) => { const z = z0 + i * dz, H = crown(z), t = Math.min(j, up) / up, y = mix(-9, H, t); const e = face(z, y) - 2.2 * smooth(H - 3.5, H, y) ** 2; return [z, y, e, H]; };
-  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) d[i * (nv + 1) + j] = spot(i, j)[2]; const sh = hollow(d, nu, nv);
-  sheet(b, (i, j) => { const [z, y, e] = spot(i, j), k = Math.max(0, j - up); return [back(z) + e - k * k * 0.35, y + (k ? 1.6 * smooth(0, 5, k) + 0.9 * vnoise(z / 5, k, 8) : 0), z + 0.5 * vnoise(z / 2, y / 2, 61)]; }, nu, nv, 0, (i, j) => j > up ? 1 : sh(i, j));
-  const r = rng(Math.round(z0) + 500); for (let n = 0; n < 34; n++) { const z = z0 + r() * nu * dz, H = crown(z), over = r() < 0.7, y = over ? H + 0.4 : mix(12, H, r()); if (tail(z) < 0.9 || !over && face(z, y) < face(z, y + 1.4) + 0.35) continue; shrub(b, [back(z) + face(z, y) - (over ? 2.4 + 5 * r() : 0.4), y + (over ? 0.8 : 0.2), z], over ? 0.8 + 1.5 * r() : 0.4 + 0.5 * r(), r); }
-}
-function shrub(b, c, s, r) { // a low bush: leaves scattered over a few rounded clumps
-  for (let n = Math.round(60 + 60 * s); n > 0; n--) { const k = n % 4, o = [(k - 1.5) * 0.5 * s, 0.25 * s * (k % 2), Math.sin(k * 2.3) * 0.6 * s], a = r() * 6.283, h = r() * 1.4 - 0.4, q = Math.sqrt(1 - Math.min(1, h * h)), dir = [Math.cos(a) * q, h, Math.sin(a) * q], R = s * (0.55 + 0.45 * r()), p = V.add(V.add(c, o), V.mul(dir, R)), t = V.norm([r() - 0.5, r() - 0.5, r() - 0.5]), u = V.norm(V.cross(dir, t)), v = V.cross(dir, u), l = 0.14 + 0.16 * r(), at = b.p.length / 3; b.p.push(...V.add(p, V.mul(u, l)), ...V.add(p, V.add(V.mul(u, -0.5 * l), V.mul(v, 0.8 * l))), ...V.add(p, V.add(V.mul(u, -0.5 * l), V.add(V.mul(v, -0.8 * l), V.mul(dir, 0.6 * l))))); const N = V.norm(V.add(dir, [0, 0.4, 0])); for (let i = 0; i < 3; i++) { b.n.push(...N); b.m.push(10); b.a.push(Math.round(255 * clamp(0.35 + 0.65 * (R / s - 0.55) / 0.45 * (0.6 + 0.4 * h), 0.2, 1))); } b.i.push(at, at + 1, at + 2); }
-}
-function rock(b, r) { // a sea stack, cut from the same beds as the coast
-  const s = r.seed * 13.7, N = 132, up = 62, top = 10, M = up + top, lean = [vnoise(s, 1, 1) * 0.12, vnoise(s, 5, 1) * 0.12], d = new Float32Array((N + 1) * (M + 1));
-  const spot = (i, j) => { const an = (i % N) / N * 6.283185, t = Math.min(j, up) / up, y = mix(-11, r.h, t), cx = Math.cos(an), cz = Math.sin(an), S = (k, m, o) => vnoise(cx * r.r / k + s, y / m, cz * r.r / k + o); let q = r.r * (1.02 - 0.30 * t * t + 0.10 * Math.sin(y * 0.21 + s)) + r.r * (0.30 * vnoise(cx * 1.2 + s, y / 24, cz * 1.2) + 0.24 * (crag(vnoise(cx * 2.1 + s, y / 30, cz * 2.1 + 4)) - 0.5));
-    const bed = (y + 1.2 * vnoise(cx, s, cz)) / 2.9, b0 = Math.floor(bed), f = bed - b0, h = (n) => vnoise(n * 5.77 + s, cx * 0.7, cz * 0.7); q += 0.65 * mix(h(b0), h(b0 + 1), smooth(0.72, 1, f)) + 0.6 * S(3.6, 4.2, 11) + r.r * 0.16 * chip(i / N * 9, y / (r.r * 0.8), 7 + s) + 0.55 * chip(i / N * Math.round(r.r * 1.9), y / 3.4, 8 + s) + 0.2 * chip(i / N * Math.round(r.r * 4), y / 1.7, 9 + s) + 0.2 * S(1.0, 1.0, 31) - 1.7 * smooth(0.22, 0.6, S(4.1, 3.3, 41)); q -= Math.min(1.7, r.r * 0.26) * Math.exp(-(((y - 0.9) / 1.1) ** 2)) + 1.1 * smooth(r.h - 2.5, r.h, y) ** 2; return [cx, cz, y, Math.max(q, 0.6)]; };
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) d[i * (M + 1) + j] = spot(i, j)[3]; const sh = hollow(d, N, M, true);
-  sheet(b, (i, j) => { const [cx, cz, y, q] = spot(i, j), k = Math.max(0, j - up) / top, R = q * (1 - k); return [r.x + cx * R + lean[0] * Math.max(y, 0), y + (k ? 0.9 * smooth(0, 0.5, k) + 0.9 * vnoise(cx * R / 2 + s, 3, cz * R / 2) : 0), r.z + cz * R + lean[1] * Math.max(y, 0)]; }, N, M, 0, (i, j) => j > up ? 1 : sh(i, j));
-  const g = rng(Math.round(s * 10)); for (let n = Math.round(r.r * 1.6); n > 0 && r.h > 10; n--) { const a = g() * 6.283, k = Math.sqrt(g()) * r.r * 0.5; shrub(b, [r.x + Math.cos(a) * k + lean[0] * r.h, r.h + 1.0, r.z + Math.sin(a) * k + lean[1] * r.h], 0.5 + 0.9 * g(), g); }
-}
-function house(b, h) { // only the top of it is still above the water
-  const T = place(h.x, h.top - 3.1, h.z, h.yaw, h.lean, h.lean * 0.7), w = h.w, l = h.l, sag = (u) => -0.35 * Math.sin(Math.PI * u) * (0.5 + 0.5 * vnoise(h.z, 1, 1)); b.box([0, -3, 0], [w, 3, l], 2, T);
-  for (const s of [-1, 1]) { b.grid((u, v) => { const x = s * (w + 0.45) * v, y = 3.1 - 3.35 * v + sag(u) * (1 - v) + 0.05 * vnoise(u * 9, v * 6, h.z); return s > 0 ? [x, y, mix(-l - 0.4, l + 0.4, u)] : [x, y, mix(l + 0.4, -l - 0.4, u)]; }, 14, 8, 1, T); b.tri(T([-w, 0, s * l]), T([w, 0, s * l]), T([0, 3.0, s * l]), 2); b.box([0, 0.95, s * (l + 0.02)], [0.42, 0.55, 0.05], h.lit ? 5 : 3, T); b.box([0, 0.95, s * (l + 0.06)], [0.035, 0.55, 0.05], 3, T); b.box([0, 0.95, s * (l + 0.06)], [0.42, 0.035, 0.05], 3, T); }
-  b.box([w * 0.35, 3.0, l * 0.45], [0.42, 1.25, 0.42], 0, T); if (h.lit) b.box([(w + 0.02) * (h.x > lineX(h.z) ? -1 : 1), -1.0, 0], [0.05, 0.6, 0.5], 5, T);
-}
-function church(b) { const c = CHURCH, w = c.w, T = place(c.x, 0, c.z, 0.12, 0.075, 0.03); b.box([0, 1.5, 0], [w, 7.5, w], 2, T); b.box([0, 9.1, 0], [w + 0.3, 0.22, w + 0.3], 0, T); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { b.box([x * (w + 0.02), 6.4, z * (w + 0.02)], x ? [0.06, 1.3, 0.75] : [0.75, 1.3, 0.06], 3, T); } const top = T([0.3, 20.5, 0]); for (let i = 0; i < 4; i++) { const a = [[1, 1], [1, -1], [-1, -1], [-1, 1]], p = a[i], q = a[(i + 1) % 4], k = w + 0.35; b.tri(T([p[0] * k, 9.3, p[1] * k]), T([q[0] * k, 9.3, q[1] * k]), top, 1); } b.pole(top, V.add(top, [0.15, 2.0, 0]), 0.06, 3); b.pole(V.add(top, [-0.5, 1.25, 0]), V.add(top, [0.65, 1.42, 0]), 0.05, 3); }
-function lampPost(b, p) { const T = place(p.x, 0, p.z, p.x * 7, p.lean, p.lean * 0.6); b.pole([0, -4, 0], [0, p.h, 0], 0.075, 3, 8, T, 0.05); b.pole([0, p.h - 0.35, 0], [0.45, p.h - 0.05, 0], 0.03, 3, 6, T); b.pole([0, p.h, 0], [0, p.h + 0.12, 0], 0.17, 3, 6, T, 0.21); b.pole([0, p.h + 0.12, 0], [0, p.h + 0.52, 0], 0.16, 3, 4, T, 0.24); b.pole([0, p.h + 0.52, 0], [0, p.h + 0.78, 0], 0.29, 3, 6, T, 0.02); }
-function ship(b, s) { // a trawler or coaster, rolled over and rusting
-  const T = place(s.x, s.y, s.z, s.yaw, s.roll, s.pitch), L = s.len / 2, B = 5.6;
-  const beam = (t) => B * Math.pow(Math.sin(Math.PI * clamp(0.5 + t * 0.5, 0, 1) * 0.5 + (t > 0 ? 0 : 0.0)), 0.9) * Math.sqrt(Math.max(0.001, 1 - Math.pow(Math.max(t, 0), 3.4))) * (t < -0.7 ? mix(1, 0.72, (-0.7 - t) / 0.3) : 1), sheer = (t) => 4.4 + 2.4 * Math.max(t, 0) ** 2 + 0.9 * Math.min(t, 0) ** 2, cross = (t, v) => { const a = v * Math.PI, w = beam(t); const c = Math.cos(a), si = Math.sin(a); return [w * Math.sign(c) * Math.pow(Math.abs(c), 0.45), mix(sheer(t), -4.2, Math.pow(si, 0.7)), t * L + 2.5 * Math.max(t, 0) ** 3 * (1 - si)]; };
-  b.grid((u, v) => { const t = u * 2 - 1, p = cross(t, v); return [p[0] + 0.07 * vnoise(p[2] * 0.5, p[1] * 0.6, s.z), p[1], p[2]]; }, 60, 30, 4, T); b.grid((u, v) => { const t = u * 2 - 1; return [mix(-1, 1, v) * beam(t) * 0.97, sheer(t) - 0.9, t * L]; }, 30, 2, 3, T);
-  b.box([0, 6.5, -L * 0.55], [3.4, 2.4, 4.2], 6, T); b.box([0, 10.1, -L * 0.50], [2.7, 1.3, 2.7], 6, T); for (let i = -1; i <= 1; i++) b.box([i * 1.6, 10.3, -L * 0.50 + 2.72], [0.6, 0.5, 0.05], 3, T); b.pole([0, 8.5, -L * 0.72], [0, 13, -L * 0.74], 1.0, 4, 14, T, 0.9); b.pole([0, 3.5, L * 0.30], [0, 15, L * 0.27], 0.22, 3, 8, T, 0.12); b.pole([0, 5.5, L * 0.30], [2.2, 11.5, L * 0.62], 0.13, 3, 8, T); for (const x of [-1.5, 1.5]) b.pole([x, 4, L * 0.3], [0, 13.5, L * 0.275], 0.03, 3, 4, T); for (let z = -0.2; z < 0.75; z += 0.105) for (const x of [-1, 1]) b.pole([x * beam(z) * 0.96, sheer(z) - 0.2, z * L], [x * beam(z) * 0.96, sheer(z) + 0.9, z * L], 0.035, 3, 4, T);
-}
-function lighthouse(b) {
-  const { x, z } = HOUSE; b.grid((u, v) => { const a = u * 6.28318, r = mix(25, 0, v), y = -4 + 11.5 * Math.pow(v, 0.55) * (1 + 0.16 * vnoise(Math.cos(a) * 2, v * 4, Math.sin(a) * 2)), q = r * (1 + 0.22 * vnoise(Math.cos(a) * 2.2 + 3, v * 2, Math.sin(a) * 2.2) + 0.07 * vnoise(Math.cos(a) * 9, v * 9, Math.sin(a) * 9)); return [x + Math.cos(a) * q, y + 0.7 * vnoise(Math.cos(a) * 5 * (1 - v), 3, Math.sin(a) * 5 * (1 - v)) * (1 - v), z + Math.sin(a) * q]; }, 110, 40, 0);
-  const y0 = 6.2, H = 29, rad = (t) => mix(3.5, 2.0, Math.pow(t, 0.8)); b.grid((u, v) => { const a = u * 6.28318; return [x + Math.cos(a) * rad(v), y0 + H * v, z + Math.sin(a) * rad(v)]; }, 40, 30, (u, v) => ((v * 5) | 0) % 2 ? 7 : 6); b.pole([x, y0 + H, z], [x, y0 + H + 0.4, z], 3.0, 3, 28); b.pole([x, y0 + H + 0.4, z], [x, y0 + H + 3.2, z], 1.5, 8, 16); b.pole([x, y0 + H + 3.2, z], [x, y0 + H + 4.9, z], 2.0, 7, 20, undefined, 0.1); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.28318, p = [x + Math.cos(a) * 2.85, y0 + H + 0.4, z + Math.sin(a) * 2.85]; b.pole(p, V.add(p, [0, 1.1, 0]), 0.04, 3, 4); if (i % 2) b.pole([x + Math.cos(a) * 1.52, y0 + H + 0.4, z + Math.sin(a) * 1.52], [x + Math.cos(a) * 1.52, y0 + H + 3.2, z + Math.sin(a) * 1.52], 0.05, 3, 4); }
-}
-export const HOUSE_LAMP = [HOUSE.x, 36.8, HOUSE.z];
-export function buildSolids() { // one mesh per thing, so what is out of sight costs nothing
-  const out = [], one = (f, a) => { const b = new Build(); f(b, a); out.push(b); }; for (let z = COAST0; z < COAST1; z += 64) one(cliff, z); ROCKS.forEach((r) => one(rock, r)); for (let i = 0; i < HOUSES.length; i += 3) { const b = new Build(); HOUSES.slice(i, i + 3).forEach((h) => house(b, h)); out.push(b); } one(church); for (let i = 0; i < LAMPS.length; i += 6) { const b = new Build(); LAMPS.slice(i, i + 6).forEach((p) => lampPost(b, p)); out.push(b); } SHIPS.forEach((s) => one(ship, s)); one(lighthouse); return out;
-}
-export function buildBuoy() { const b = new Build(); b.grid((u, v) => { const a = v * 6.28318, P = [[0, -0.7], [0.75, -0.65], [0.98, -0.1], [1.0, 0.28], [0.72, 0.52], [0.0, 0.56]], k = u * 5, i = Math.min(4, k | 0), r = mix(P[i][0], P[i + 1][0], k - i), y = mix(P[i][1], P[i + 1][1], k - i); return [Math.cos(a) * r, y, Math.sin(a) * r]; }, 15, 24, 9); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785, c = Math.cos(a), s = Math.sin(a), d = Math.cos(a + 1.5708), e = Math.sin(a + 1.5708); b.pole([c * 0.68, 0.5, s * 0.68], [c * 0.26, 2.35, s * 0.26], 0.035, 3, 6); b.pole([c * 0.50, 1.3, s * 0.50], [d * 0.50, 1.3, e * 0.50], 0.025, 3, 5); b.pole([c * 0.67, 0.55, s * 0.67], [d * 0.50, 1.3, e * 0.50], 0.018, 3, 5); } b.pole([0, 2.33, 0], [0, 2.42, 0], 0.32, 3, 14); b.pole([0, 2.42, 0], [0, 2.80, 0], 0.17, 8, 14, undefined, 0.15); b.pole([0, 2.80, 0], [0, 2.95, 0], 0.22, 3, 14, undefined, 0.03); return b; }
+// ---- the land itself, as strips along each bank
+const CUTS = [-16, -9, -5, -2.5, -0.8, 0.2, 0.9, 2.5, 5, 8, 12, 15, 19, 24, 30, 38, 48, 60, 75, 95, 120, 160, 220, 330];
+export function strip(side, z0, z1) { const p = [], n = [], u = [], ix = [], w = CUTS.length, dz = 4, N = Math.round((z1 - z0) / dz), at = (z, d) => [(side > 0 ? south(z) : north(z)) + side * d, d < -10 ? -2.6 : ground(z, side, d), z]; for (let i = 0; i <= N; i++) for (const d of CUTS) { const z = z0 + i * dz, q = at(z, d), a = V.sub(at(z + 1, d), at(z - 1, d)), b = V.sub(at(z, d + 1), at(z, d - 1)), m = V.norm(V.cross(a, b)); p.push(...q); n.push(...(m[1] < 0 ? V.mul(m, -1) : m)); u.push(q[0], q[2]); } for (let i = 0; i < N; i++) for (let j = 0; j < w - 1; j++) { const a = i * w + j, c = a + w; ix.push(a, a + 1, c + 1, a, c + 1, c); } return { p, n, u, ix }; }
+export const HOUSE_LAMP = [HOUSE.x, 32.36, HOUSE.z];

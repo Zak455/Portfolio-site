@@ -893,25 +893,26 @@ export const projects = [
   {
     slug: 'dread-fathom',
     // One line for the home page.
-    short: 'A sea horror ride with something under you.',
+    short: 'A horror ride down a flooded Mandovi, with something under you.',
     // Personal project: kept out of the CV's "product case studies" count.
     personal: true,
     company: 'Personal project',
     play: '/play/dread-fathom/',
     glance: [{ n: '3', l: 'sea monsters, sculpted in code' }, { n: '7', l: 'beacons on the way to the lighthouse' }, { n: '0', l: 'recorded sounds: all made live' }],
     // Cover built from a real in-game frame (Dec 2026).
-    shot: { base: '/assets/img/work/dread-fathom-key-art', alt: 'Dread Fathom cover: seen from the rescue ski, a sea serpent leaps from the water in low sun beside limestone cliffs, with its jaws open', caption: 'Dread Fathom: cover, Dec 2026' },
+    shot: { base: '/assets/img/work/dread-fathom-key-art', alt: 'Dread Fathom cover: seen from the rescue ski, a sea serpent rises with open jaws in front of a lit cable bridge at dusk, over the flooded Mandovi river', caption: 'Dread Fathom: cover, Dec 2026' },
     number: '10',
     name: 'Dread Fathom',
     category: 'Personal Project / Game Design',
     year: '2026',
     summary:
-      'A first person sea horror ride that runs in the browser. Take a rescue ski through a drowned coast as night falls, light seven beacons and reach the lighthouse. Most of the time nothing attacks. You only see that something is there.',
+      'A first person horror ride that runs in the browser. It is monsoon in Goa, the Mandovi river has flooded and the lighthouse at Aguada has gone dark. Take a rescue ski to the sea as night falls and light seven beacons on the way. Most of the time nothing attacks. You only see that something is there.',
     role: 'Concept, creative direction and game feel, built with AI assistance',
     links: [{ label: 'Play Dread Fathom', href: '/play/dread-fathom/' }],
     contribution: [
       'Game concept: fear of deep water, built from glimpses instead of constant attacks',
-      'Creative direction for the monsters, over several rounds toward realism',
+      'Creative direction for the monsters, the water and the ride, over several rounds toward realism',
+      'The setting: moved from an invented coast to the Mandovi river in Goa',
       'Pacing: how often you see something, how long it stays quiet, and when it strikes',
       'Built with AI assistance: the code, models and sound were made with Claude to this direction',
     ],
@@ -920,7 +921,7 @@ export const projects = [
     sections: {
       introduction: {
         body: [
-          'Dread Fathom is a short ride about thalassophobia, the fear of deep water. You sit on a small rescue ski, the lighthouse has gone dark, and there are 2,560 metres of open sea between you and it.',
+          'Dread Fathom is a short ride about thalassophobia, the fear of deep water. You sit on a small rescue ski on the Mandovi river in Goa. The monsoon has flooded both banks, the lighthouse at Aguada has gone dark, and you have to ride from the mangroves to the river mouth to light it again.',
           'It plays in the browser on this site, on desktop and phone, with no install. One run takes about a minute and a half, if you make it.',
         ],
       },
@@ -928,6 +929,7 @@ export const projects = [
         body: [
           'The first idea was simple: real sea monsters that jump out of the water and try to catch you. It was exciting, but it was not frightening. When something attacks every few seconds, you stop being afraid of the water and start playing a dodging game.',
           'So the brief changed. The monsters should mostly not attack. A back rolls over and is gone. A tail stands up far away. Something swims beside you for a few seconds, then sinks. The fear should come from what you cannot see.',
+          'The first version was set on an open coast that could be anywhere. The next brief was clear: more realism, better ski and hand movement, and the real Mandovi. Deep water is worse when it covers a street with the lamps still on.',
         ],
       },
       objectives: {
@@ -941,19 +943,24 @@ export const projects = [
       role: { useContribution: true },
       final: {
         body: [
-          'The ride moves through five places while the light goes: limestone cliffs and sea stacks in low golden sun, a drowned village with only its roofs and church tower above water, a graveyard of ships in the rain, the fog of the deep, and the lighthouse. Seven beacons mark the way. Each one you light raises your score multiplier. Miss one and it drops back to one.',
+          'The ride follows the river to the sea through five places while the light goes: mangroves in the gold of the evening, the flooded street of Ribandar with its old houses, white church and lit lamps, the bridges at Panjim with Atal Setu high above you, a fleet of laid up ore barges and a casino ship going under, and the storm at the river mouth below Aguada. It is a film version of the river, so places stand closer together than they do in Goa. Seven beacons mark the way. Each one you light raises your score multiplier. Miss one and it drops back to one.',
           'Three things live down there. The serpent leaps in an arc and lands where you were going to be. The maw waits under a small, friendly light. The arms rise at the side, lean back, and come down across your path. You have three lives, and each time you fall in you see what is in the water with you.',
-          'The screen on the ski is a sonar. It shows rocks, beacons and echoes, so you often see that something is close before you can see the thing itself. When it goes quiet, the engine drops, the numbers fade, and you can hear your own heart.',
-          'The sea is a real wave simulation: tens of thousands of waves added together every frame, from long swell to small ripples, and the ski and the monsters ride the same water you see. Everything else in the picture is made in code too: the coast, the ski, the gloves, the monsters and their skin. All the sound is made live too, from the engine to the calls far below.',
+          'Other things never touch you, and they are worse. An arm is wound round a bridge pier and slides back under when you come close. A shadow seventy metres long passes below the ski. An eye as wide as a car opens in the dark water. When lightning strikes, you see arms as tall as hills on the horizon.',
+          'The screen on the ski is a sonar. It shows the banks, the beacons and echoes, so you often see that something is close before you can see the thing itself. When it goes quiet, the engine drops, the numbers fade, and you can hear your own breath and your own heart.',
+          'The water is a real wave simulation: tens of thousands of waves added together every frame, from long swell to small ripples. Twelve points under the hull feel that same water, so the ski floats, planes, slams and lifts its bow like a light boat does. Your hands turn the bars, and your elbows and shoulders give with each wave.',
+          'The banks, the buildings, both bridges, the boats, the ski, the gloves and the monsters were modelled for this game with scripts, most of them in Blender. Two free sources helped: Poly Haven photos (CC0) for the wood, mud, rock and grass, and the MakeHuman body (CC0) as the start of the rider\'s arm. All the sound is made live in the browser, from the engine to the calls far below.',
         ],
         media: [
-          { src: '/assets/img/work/dread-fathom/key-art.webp', alt: 'Dread Fathom cover: a sea serpent leaps from the water in low sun beside limestone cliffs, seen from the rescue ski', caption: 'Cover, built from a real in-game frame', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/pace.webp', alt: 'Dread Fathom: a huge dark tail and back break the water beside the ski at sunset', caption: 'A glimpse: it swims beside you, then it is gone', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/village.webp', alt: 'Dread Fathom: the drowned village under tall cliffs, with rooftops, street lamps and a church tower above the water', caption: 'The drowned village, before the light goes', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/maw.webp', alt: 'Dread Fathom: the maw rises over the ski at night, its long teeth lit by the headlamp', caption: 'The maw, lit by your own headlamp', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/arms.webp', alt: 'Dread Fathom: a giant arm rises out of the sea in the rain, between two sea stacks', caption: 'The arms, out in the deep', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/below.webp', alt: 'Dread Fathom: under water, a very large animal swims past below the surface', caption: 'Fall in, and you see what was under you', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/dread-fathom/light.webp', alt: 'Dread Fathom: the end screen, with the lighthouse lit and its beam crossing the sea', caption: 'The lighthouse, lit again', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/key-art.webp', alt: 'Dread Fathom cover: a sea serpent rises with open jaws in front of the lit masts of a cable bridge at dusk, seen from the rescue ski', caption: 'Cover, built from a real in-game frame', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/ribandar.webp', alt: 'Dread Fathom: the flooded street of Ribandar in gold evening light, with old houses, a white church, palms and lamp posts standing in the water', caption: 'Ribandar, under water, with the lamps still on', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/pace.webp', alt: 'Dread Fathom: a huge dark tail and back break the water beside the ski in the evening light', caption: 'A glimpse: it swims beside you, then it is gone', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/serpent.webp', alt: 'Dread Fathom: the serpent bends over the river in front of the ski, dark against a gold sky', caption: 'The serpent picks its landing spot just before it strikes', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/pier.webp', alt: 'Dread Fathom: under the old Mandovi bridge at dusk, a giant arm is wound round one of the piers', caption: 'Something is holding on to the bridge', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/maw.webp', alt: 'Dread Fathom: the maw rises under the bridge with white water around it, its long teeth lit by the headlamp', caption: 'The maw, lit by your own headlamp', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/ship.webp', alt: 'Dread Fathom: a lit casino ship leans over at sunset while two giant arms hold its side', caption: 'The casino ship off Panjim, going under', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/bolt.webp', alt: 'Dread Fathom: lightning over the river mouth shows a group of giant arms on the horizon', caption: 'One second of lightning at the river mouth', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/below.webp', alt: 'Dread Fathom: under water, a very large animal swims past while two giant arms rise behind it', caption: 'Fall in, and you see what was under you', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/dread-fathom/light.webp', alt: 'Dread Fathom: the lighthouse at Aguada throws its beam across a stormy sea at night', caption: 'The lighthouse at Aguada, lit again', width: 1440, height: 900, wide: true },
         ],
       },
       decisions: {
@@ -961,6 +968,8 @@ export const projects = [
           'Glimpses before attacks: a ride is planned as one to three signs, a silence, then usually an attack. Sometimes the attack never comes, so the silence never feels safe',
           'The interface joins in: when something is near, the score fades out so there is nothing to look at but the water',
           'The water clears when something passes under you, so you see it when you most want not to',
+          'No monster ever shows where it ends: every arm runs down into the dark, above and below the surface',
+          'The rider always sits on top of the water. The bow looks a moment ahead and lifts before the wave comes',
           'Every attack can be dodged: the monster picks its landing spot just before it strikes, and that is the moment to turn',
           'The sonar gives you information, but not comfort',
           'Falling in costs a life and shows you the full animal once, slowly, without a jump scare',
