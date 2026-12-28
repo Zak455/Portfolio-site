@@ -117,7 +117,7 @@ export class Beasts {
     this.list.push({ kind: 2, how: 'hold', soft: 1, idle: 1, t: 0, seed: this.r() * 9, path, long, near, slip: 0, go: 0, P: [], U: [], glow: 0, jaw: 0, end: 1e9 });
   }
   cling(w, dt) {
-    const c = this.G.c, { L, n } = BEASTS[2], N = n - 1, ds = L / N, Q = w.path, t = w.t += dt, m = Q[Math.floor(Q.length * 0.7)][1], d = Math.hypot(m[0] - c.p[0], m[2] - c.p[2]); if (!w.go && d < w.near) { w.go = 1; this.quiet = 1; this.sigh(0.8); this.G.snd?.groan?.(0.8); }
+    const c = this.G.c, { L, n } = BEASTS[2], N = n - 1, ds = L / N, Q = w.path, t = w.t += dt, m = Q[Math.floor(Q.length * 0.7)][1], d = Math.hypot(m[0] - c.p[0], m[2] - c.p[2]); if (!w.go && d < w.near) { w.go = 1; this.quiet = 1; this.sigh(0.8); this.G.snd?.groan(0.8); }
     if (w.go) { w.v = Math.min(17, (w.v ?? 0) + dt * 9); w.slip += w.v * dt; } let j = 0; const P = [], U = [], sg = w.slip > 0 ? 0 : 1, dir = V.norm(V.sub(Q[0][1], Q[3][1]));
     for (let i = 0; i <= N; i++) {
       const x = w.long - (N - i) * ds - w.slip, s = i / N; if (x <= 0) { P.push(V.add(Q[0][1], V.mul(dir, -x))); U.push(Q[0][2]); continue; } while (j < Q.length - 2 && Q[j + 1][0] < x) j++;
@@ -129,7 +129,7 @@ export class Beasts {
   scene(z) {
     const G = this.G, at = [395, 985, 1205, 1440, 2030][this.seen]; if (at === undefined || z < at || this.grab || G.crash) return; const k = this.seen; if (z > at + 60) { this.seen++; return; } if (this.list.length > (k === 1 || k === 2 ? 3 : 0) || this.id) { if (k === 1 || k === 2) return; if (this.list.length || this.id) return; } this.seen++;
     if (k === 1) { // round a pier of the old bridge
-      const x = -22, y = 1084.1, way = [[[x + 9, -9, y - 6], [0.6, 0.6, -0.5]], [[x + 6.4, -4, y - 4.6], [0.6, 0.6, -0.5]], [[x + 4.4, -0.4, y - 3.4], [0.6, 0.7, -0.4]], [[x + 3.1, 2.1, y - 2.0], [0.8, 0.5, -0.4]]]; for (let i = 0; i < 26; i++) { const a = -0.25 + i * 0.62, q = 1.15 + mix(0.72, 0.12, i / 25), o = [Math.cos(a), 0, Math.sin(a)]; way.push([[x + o[0] * q, 3.0 + i * 0.235, y + o[2] * q], o]); } this.hold(way, 40);
+      const x = -22, y = 1084.1, way = [[[x + 11.5, -10, y - 8.4], [0.6, 0.6, -0.5]], [[x + 9.0, -4.6, y - 6.8], [0.5, 0.75, -0.4]], [[x + 7.0, -0.3, y - 5.3], [0.45, 0.8, -0.35]], [[x + 5.0, 2.7, y - 3.5], [0.35, 0.9, -0.25]], [[x + 3.0, 3.9, y - 1.6], [0.3, 0.95, 0]]]; for (let i = 0; i < 25; i++) { const a = 0.12 + i * 0.62, q = 1.12 + mix(0.70, 0.10, i / 24), o = [Math.cos(a), 0, Math.sin(a)]; way.push([[x + o[0] * q, 4.1 + i * 0.205, y + o[2] * q], o]); } this.hold(way, 40);
     } else if (k === 2) { // over the side of the casino ship, pulling her down
       const x0 = lineX(1322) + 37, z0 = 1322, a = 0.21, ship = (x, y, q) => [x0 + x * Math.cos(a) - y * Math.sin(a), -1.4 + x * Math.sin(a) + y * Math.cos(a), z0 + q], out = V.norm([-Math.cos(a), -Math.sin(a) + 0.55, 0]);
       for (const [q, s, h] of [[-20, 1, 0], [1, -1, 1.2]]) this.hold([[[x0 - 17, -13, z0 + q - s * 7], out], [[x0 - 13.5, -6, z0 + q - s * 5], out], [ship(-9.6, 0.5, q - s * 3), out], [ship(-7.9, 3.6, q), out], [ship(-7.4, 5.8 + h, q + s * 2.6), out], [ship(-7.1, 7.6 + h, q + s * 5.4), out], [ship(-6.9, 8.6 + h, q + s * 8.6), out], [ship(-6.6, 10.0 + h, q + s * 11.5), out], [ship(-5.6, 11.6 + h, q + s * 13.4), V.norm(V.add(out, [0, 0.5, 0]))], [ship(-4.0, 12.6 + h, q + s * 14.6), UPV]], 47);
@@ -138,8 +138,8 @@ export class Beasts {
   // something far larger than all of them goes by underneath. You only see that the water there is darker
   pass(dt) {
     const b = this.big, G = this.G, c = G.c; if (!b) return; b.t += dt; const f = flat(c.v), R = V.cross(UPV, f), t = b.t, T = b.eye ? 11 : 9.5; b.f = b.f ? flat(bez(b.f, f, 1 - Math.exp(-dt * 0.8))) : f; const ah = b.eye ? mix(-58, 50, smooth(0, 1, t / T)) + 0 * t : -56 + 11.5 * t, lat = b.s * (b.eye ? 3.5 : 6 - 1.1 * t);
-    b.p = [c.p[0] + b.f[0] * ah + R[0] * lat, 0, c.p[2] + b.f[2] * ah + R[2] * lat]; b.on = smooth(0, 1.4, t) * (1 - smooth(T - 1.6, T, t)); const over = Math.abs(ah) < 34 ? 1 - Math.abs(ah) / 34 : 0; b.over = over; this.quiet = Math.max(this.quiet, 0.9 * b.on); if (!b.felt && over > 0.1) { b.felt = 1; G.snd?.leviathan?.(b.eye ? 1 : 0.7); } if (!CALM) G.shake = Math.max(G.shake, 0.13 * over); if (c.wet > 0 && !G.auto) c.v[1] += 0.35 * over * Math.sin(t * 1.4) * dt;
-    if (b.eye) { const o = smooth(3.4, 4.3, t) * (1 - smooth(6.9, 7.3, t)) * (1 - 0.94 * Math.exp(-(((t - 5.5) / 0.09) ** 2))); b.open = o; const q = V.add(c.p, V.add(V.mul(b.f, mix(10.5, 8.4, smooth(3.4, 7, t))), V.mul(R, b.s * mix(3.4, 2.7, smooth(3.4, 7, t))))); b.at = b.at && t > 3.4 ? bez(b.at, q, 1 - Math.exp(-dt * 7)) : q; }
+    b.p = [c.p[0] + b.f[0] * ah + R[0] * lat, 0, c.p[2] + b.f[2] * ah + R[2] * lat]; b.on = smooth(0, 1.4, t) * (1 - smooth(T - 1.6, T, t)); const over = Math.abs(ah) < 34 ? 1 - Math.abs(ah) / 34 : 0; b.over = over; this.quiet = Math.max(this.quiet, 0.9 * b.on); if (!b.felt && over > 0.1) { b.felt = 1; G.snd?.leviathan(b.eye ? 1 : 0.7); } if (!CALM) G.shake = Math.max(G.shake, 0.13 * over); if (c.wet > 0 && !G.auto) c.v[1] += 0.35 * over * Math.sin(t * 1.4) * dt;
+    if (b.eye) { const o = smooth(3.4, 4.3, t) * (1 - smooth(6.9, 7.3, t)) * (1 - 0.94 * Math.exp(-(((t - 5.5) / 0.09) ** 2))); b.open = o; const q = V.add(c.p, V.add(V.mul(b.f, mix(10.5, 8.4, smooth(3.4, 7, t))), V.mul(R, b.s * mix(4.4, 3.5, smooth(3.4, 7, t))))); b.at = b.at && t > 3.4 ? bez(b.at, q, 1 - Math.exp(-dt * 7)) : q; }
     if (t > T) this.big = null;
   }
   // ---- glimpses. Nothing here attacks. Something is simply there, and then it is not.
