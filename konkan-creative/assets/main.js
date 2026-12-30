@@ -110,7 +110,7 @@
 
   // ── How it works: four films, one after the other ──────────────────────
   var how = $('[data-how]'), hv = $('[data-how-video]'), hb = $('[data-how-play]'), tabs = $$('[data-how-tab]'), hi = 0, hseen = false, hstop = false;
-  function hsrc() { var k = tabs[hi].getAttribute('data-how-tab'); if (hv.getAttribute('data-k') !== k || !hv.src) { hv.setAttribute('data-k', k); hv.poster = '/assets/img/how-' + k + '.webp'; hv.src = '/assets/video/how-' + k + '.mp4'; } }
+  function hsrc() { var k = tabs[hi].getAttribute('data-how-tab'); if (hv.getAttribute('data-k') !== k || !hv.src) { hv.setAttribute('data-k', k); hv.poster = '/assets/img/how-' + k + '.webp?v=2'; hv.src = '/assets/video/how-' + k + '.mp4?v=2'; } }
   function hplay() { hsrc(); var p = hv.play(); if (p) p.catch(function () {}); }
   function hset(i) {
     hi = (i + tabs.length) % tabs.length;

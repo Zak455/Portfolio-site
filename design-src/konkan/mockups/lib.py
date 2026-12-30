@@ -90,6 +90,60 @@ def lathe(pts,m,n=96,uvw=False,capb=False):
     return o
 def at(o,l=(0,0,0),r=(0,0,0)):
     o.location=l;o.rotation_euler=[math.radians(a) for a in r];return o
+# iPhone Pro shell, in cm. Corner curve, border and proportions measured from a front-on iPhone Pro image.
+PW,PH,PT=7.15,14.96,.825;PB=.239;SW_,SH_=PW-2*PB,PH-2*PB
+def iphone(screen):
+    r=.222*PW;ex=2.6;N=40;hw,hh=PW/2,PH/2;band=[hh-1.95,-(hh-1.95)];O=[];tag=[]
+    def corner(sx,sz,rev):
+        q=[]
+        for i in range(N+1):
+            a=i/N*math.pi/2;q.append((sx*(hw-r+r*math.cos(a)**(2/ex)),sz*(hh-r+r*math.sin(a)**(2/ex))))
+        return q[::-1] if rev else q
+    side=lambda x,zs:[(x,z) for z in zs]
+    O+=side(hw,[band[1]-.03,band[1]+.03,band[0]-.03,band[0]+.03])+corner(1,1,False)+corner(-1,1,True)+side(-hw,[band[0]+.03,band[0]-.03,band[1]+.03,band[1]-.03])+corner(-1,-1,False)+corner(1,-1,True)
+    P=[]
+    for q in O:
+        if not P or (Vector(q)-Vector(P[-1])).length>1e-4:P.append(q)
+    if (Vector(P[0])-Vector(P[-1])).length<1e-4:P.pop()
+    n=len(P);nor=[]
+    for i in range(n):
+        t=(Vector(P[(i+1)%n])-Vector(P[i-1])).normalized();nor.append(Vector((-t.y,t.x)))
+    # superellipse ends meet straight edges, so the averaged normals stay smooth
+    ring=lambda ins,y:[(P[i][0]+nor[i].x*ins,y,P[i][1]+nor[i].y*ins) for i in range(n)]
+    def skin(rings,m,cap=False,band_m=None):
+        v=[p for R in rings for p in R];f=[];mi=[]
+        for k in range(len(rings)-1):
+            for i in range(n):
+                j=(i+1)%n;f.append((k*n+i,k*n+j,(k+1)*n+j,(k+1)*n+i));z0,z1=P[i][1],P[j][1]
+                mi.append(1 if band_m and abs(P[i][0])>hw-1e-4 and abs(P[j][0])>hw-1e-4 and any(abs((z0+z1)/2-b)<.01 for b in band) else 0)
+        if cap:f.append(tuple(range((len(rings)-1)*n,len(rings)*n)));mi.append(0)
+        uv=[(x/SW_+.5,z/SH_+.5) for x,_,z in v];o=mesh('ph',v,f,m,uv,True)
+        if band_m:
+            o.data.materials.append(band_m)
+        for p,i in zip(o.data.polygons,mi):p.material_index=i
+        if cap:o.data.polygons[-1].use_smooth=False
+        import bmesh
+        b=bmesh.new();b.from_mesh(o.data);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(o.data);b.free();return o
+    ti=mat('#c9a48c',.24,metal=1);bd=mat('#8d7464',.5,metal=.3);bk=mat('#050506',.12,coat=.6);gap=mat('#0a0908',.6)
+    F=-PT/2;e=.085;c=8
+    front=[(e*(1-math.sin(a/c*math.pi/2)),F+e*(1-math.cos(a/c*math.pi/2))) for a in range(c+1)]
+    R=[ring(i,y) for i,y in [(e+.012,F+.03)]+front+[(i,-y) for i,y in front[::-1]]]
+    L=[skin(R,ti,False,bd),skin([ring(e+.004,F+.012),ring(e+.03,F+.012)],gap)]
+    L.append(skin([ring(e+.014,F+.02),ring(e+.014,F-.002),ring(e+.022,F-.014),ring(e+.04,F-.02)],bk,True))
+    L.append(skin([ring(e,PT/2),ring(e+.02,PT/2+.01)],mat('#b99a86',.45),True))
+    s=skin([ring(PB,F-.0212)],screen,True);s.name='phone-screen';L.append(s)
+    def pill(w,h,x,z,y,m):
+        q=[(x+(w-h)/2*(1 if math.cos(a)>=0 else -1)+h/2*math.cos(a),y,z+h/2*math.sin(a)) for a in [i/48*2*math.pi for i in range(48)]]
+        o=mesh('pill',q,[tuple(range(48))],m);L.append(o);return o
+    iz=hh-PB-.52
+    pill(1.98,.56,0,iz,F-.0224,mat('#000000',.25));pill(.3,.3,.7,iz,F-.0234,mat('#0c1230',.08,coat=1));pill(.13,.13,.7,iz,F-.0240,mat('#27418f',.05,coat=1))
+    btn=mat('#c9a48c',.2,metal=1);slot=mat('#5c483c',.5,metal=.6)
+    for sx,z,l,w,h in((1,1.95,1.78,.27,.045),(-1,4.55,.72,.27,.045),(-1,2.95,1.25,.27,.045),(-1,1.25,1.25,.27,.045)):
+        L.append(at(box(.02,w+.06,l+.06,slot,.01),(sx*hw,0,z)));L.append(at(box(.12,w,l,btn,.05,4),(sx*(hw+h-.06),0,z)))
+    L.append(at(box(.012,.31,2.06,slot,.004),(hw,0,-2.1)));L.append(at(box(.02,.25,2.0,mat('#b8937c',.12,metal=1,coat=1),.006),(hw,0,-2.1)))
+    root=bpy.data.objects.new('p',None);bpy.context.collection.objects.link(root)
+    for o in L:o.parent=root
+    return root
 def sun(d,e,ang=1.2,c='#fff0d8'):
     l=bpy.data.lights.new('s','SUN');l.energy=e;l.angle=math.radians(ang);l.color=hexc(c)[:3];o=bpy.data.objects.new('s',l);bpy.context.collection.objects.link(o)
     o.rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler();return o

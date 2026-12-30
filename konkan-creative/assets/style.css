@@ -273,6 +273,7 @@ h1 { font-weight: 850; font-stretch: 114%; letter-spacing: -.035em; line-height:
 .how-play:hover svg { fill: #17110d; }
 .how-play .i-pause, .is-playing .how-play .i-play { display: none; }
 .is-playing .how-play .i-pause { display: block; }
+@media (max-width: 599px) { .how-play { right: 0; top: 0; width: 44px; height: 44px; border: 6px solid transparent; background-clip: padding-box; } .how-play svg { width: 18px; height: 18px; } }
 .how-list { display: grid; gap: 14px; }
 .how-list button { position: relative; overflow: hidden; width: 100%; height: 100%; padding: 18px 24px; display: grid; align-content: center; gap: 4px; border: 0; border-radius: var(--r); background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: background-color .2s; }
 .how-list button:hover { background: var(--card-2); }

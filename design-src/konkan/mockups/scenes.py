@@ -178,7 +178,7 @@ def tile():
     cam((5,-32,-1),(-.3,0,1.5),42,0)
 def devices(tag,bg,floor,d,m,frames=0):
     md=mat(img=d,emit=1.0,r=.2);mm=mat(img=m,emit=1.0,r=.2);iz=lambda q:[x for x in q.node_tree.nodes if x.type=='TEX_IMAGE'][0].image.size
-    scroll(md,min(1,.625*iz(md)[0]/iz(md)[1]),frames);scroll(mm,min(1,14.5/6.7*iz(mm)[0]/iz(mm)[1]),frames,6 if frames else 0)
+    scroll(md,min(1,.625*iz(md)[0]/iz(md)[1]),frames);scroll(mm,min(1,SH_/SW_*iz(mm)[0]/iz(mm)[1]),frames,6 if frames else 0)
     world(bg,.35)
     c=mat(floor,.35);v=[];f=[];n=24
     prof=[(-60,0),(12,0)]+[(12+10*math.sin(a/n*math.pi/2),10-10*math.cos(a/n*math.pi/2)) for a in range(1,n+1)]+[(22,70)]
@@ -197,19 +197,14 @@ def devices(tag,bg,floor,d,m,frames=0):
     s=at(box(29.9,.06,19.3,dk,.02),(0,-.23,9.95));s.parent=hinge
     s=at(grid(28.8,18,1,1,md),(0,-.28,9.95),(90,0,0));s.parent=hinge
     root.location=(-3.6,1,0);root.rotation_euler=(0,0,math.radians(9))
-    # phone, leaning on a small block
-    pr=bpy.data.objects.new('p',None);bpy.context.collection.objects.link(pr)
-    p=at(box(7.3,.78,15.3,mat('#1a1b1e',.25,metal=1),.36,6),(0,0,7.65));p.parent=pr
-    def rr(w,h,r,mt,y):
-        pts=[];
-        for cx,cz,a0 in((w/2-r,h/2-r,0),(-w/2+r,h/2-r,90),(-w/2+r,-h/2+r,180),(w/2-r,-h/2+r,270)):
-            for i in range(13):a=math.radians(a0+i*7.5);pts.append((cx+r*math.cos(a),0,cz+r*math.sin(a)))
-        o=mesh('rr',pts,[tuple(range(len(pts)))],mt,[(x/w+.5,z/h+.5) for x,_,z in pts]);o.location=(0,y,7.65);o.parent=pr
-        return o
-    rr(7.1,15.1,1.1,dk,-.396);rr(6.7,14.5,.95,mm,-.402);rr(1.9,.55,.27,dk,-.408).location.z=14.3
-    pr.location=(15.4,-5.2,.05);pr.rotation_euler=(math.radians(-12),0,math.radians(-13))
+    pr=iphone(mm);pr.location=(17.1,-7.2,PH/2+.05);pr.rotation_euler=(math.radians(-4),0,math.radians(-26))
+    # soft boxes lit onto the phone alone, so they never touch the backdrop
+    only=bpy.data.collections.new('phone')
+    for o in pr.children:only.objects.link(o)
+    for q,e,sz,sy in(((32,9,7),1500,9,16),((8,-34,30),900,10,10),((-6,-16,9),260,5,16)):
+        l=area(q,(17.1,-7.2,7.5),e,sz,'#fff3e6');l.data.shape='RECTANGLE';l.data.size_y=sy;l.visible_diffuse=False;l.light_linking.receiver_collection=only
     area((-24,-20,34),(0,0,4),6000,16,'#fff1df');area((34,-6,20),(0,0,6),2600,10,'#ffffff')
-    c=cam((4.2,-62,19),(1.2,0,8.2),47,0)
+    c=cam((4.2,-62,19),(2.0,0,8.2),45.5,0)
     if frames:
         for i in range(0,5):
             a=i/4*2*math.pi;p=Vector((4.2+5*math.sin(a),-62+3*math.cos(a)-3,19+1.2*math.sin(a)));c.location=p;c.rotation_euler=(Vector((1.2,0,8.2))-p).to_track_quat('-Z','Y').to_euler();f=1+i/4*frames
