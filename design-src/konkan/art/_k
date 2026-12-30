@@ -1,0 +1,1 @@
+:root{--m:#ffc21f;--ink:#26150b;--crust:#b5621b;--pink:#ffb0bf}body{font-family:"Hanken Grotesk";color:var(--ink)}.bg{font-family:"Bagel Fat One";font-weight:400}

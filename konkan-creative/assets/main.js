@@ -66,6 +66,83 @@
     $$('.hero-art, .panel-art, .cta').forEach(function (a) { ao.observe(a); });
   } else fades.forEach(function (f) { f.classList.add('is-in'); });
 
+  // ── Slideshows ─────────────────────────────────────────────────────────
+  // The row scrolls by itself; this adds arrows, dots and a slow auto-advance
+  // that stops for good once someone uses the slideshow.
+  var shows = $$('[data-slider]').map(function (s) {
+    var row = $('.slides', s), items = $$('.slide', row), dots = $('[data-dots]', s), now = -1, timer = 0, o = { seen: false, used: false };
+    function left(i) { return items[i].offsetLeft - items[0].offsetLeft; }
+    function mark() {
+      var best = 0, d0 = Infinity;
+      items.forEach(function (it, i) { var x = Math.abs(left(i) - row.scrollLeft); if (x < d0) { d0 = x; best = i; } });
+      if (best === now) return;
+      now = best;
+      items.forEach(function (it, i) { it.classList.toggle('is-on', i === now); });
+      $$('button', dots).forEach(function (b, i) { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }
+    function go(i) {
+      i = (i + items.length) % items.length;
+      row.scrollTo({ left: left(i), behavior: motionOn() ? 'smooth' : 'auto' });
+    }
+    o.play = function () {
+      clearInterval(timer); timer = 0;
+      if (o.seen && !o.used && motionOn()) timer = setInterval(function () { if (!d.hidden && !s.matches(':hover, :focus-within')) go(now + 1); }, 6500);
+    };
+    function use(i) { o.used = true; o.play(); if (i !== undefined) go(i); }
+    items.forEach(function (it, i) {
+      var b = d.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', 'Slide ' + (i + 1) + ' of ' + items.length);
+      b.addEventListener('click', function () { use(i); });
+      dots.appendChild(b);
+    });
+    $('.sl-nav', s).hidden = false;
+    $('[data-prev]', s).addEventListener('click', function () { use(now - 1); });
+    $('[data-next]', s).addEventListener('click', function () { use(now + 1); });
+    row.addEventListener('pointerdown', function () { use(); });
+    row.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) use(); }, { passive: true });
+    row.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); use(now + (e.key === 'ArrowRight' ? 1 : -1)); } });
+    row.addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
+    window.addEventListener('resize', function () { row.scrollLeft = left(now); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { o.seen = es[es.length - 1].isIntersecting; o.play(); }, { threshold: 0.5 }).observe(row);
+    mark();
+    return o;
+  });
+
+  // ── How it works: four films, one after the other ──────────────────────
+  var how = $('[data-how]'), hv = $('[data-how-video]'), hb = $('[data-how-play]'), tabs = $$('[data-how-tab]'), hi = 0, hseen = false, hstop = false;
+  function hsrc() { var k = tabs[hi].getAttribute('data-how-tab'); if (hv.getAttribute('data-k') !== k || !hv.src) { hv.setAttribute('data-k', k); hv.poster = '/assets/img/how-' + k + '.webp'; hv.src = '/assets/video/how-' + k + '.mp4'; } }
+  function hplay() { hsrc(); var p = hv.play(); if (p) p.catch(function () {}); }
+  function hset(i) {
+    hi = (i + tabs.length) % tabs.length;
+    tabs.forEach(function (t, n) { t.setAttribute('aria-pressed', String(n === hi)); $('i', t).style.transform = ''; });
+    hv.setAttribute('aria-label', $('b', tabs[hi]).textContent + ', silent film with captions');
+  }
+  function hauto() { if (hseen && !hstop && motionOn()) hplay(); else if (!hseen || !motionOn()) hv.pause(); }
+  tabs.forEach(function (t, n) { t.addEventListener('click', function () { hstop = false; hset(n); hv.removeAttribute('data-k'); hplay(); }); });
+  hb.addEventListener('click', function () { if (hv.paused) { hstop = false; hplay(); } else { hstop = true; hv.pause(); } });
+  ['play', 'pause'].forEach(function (n) { hv.addEventListener(n, function () { how.classList.toggle('is-playing', !hv.paused); hb.setAttribute('aria-label', hv.paused ? 'Play the film' : 'Pause the film'); }); });
+  hv.addEventListener('timeupdate', function () { if (hv.duration) $('i', tabs[hi]).style.transform = 'scaleX(' + hv.currentTime / hv.duration + ')'; });
+  hv.addEventListener('ended', function () { hset(hi + 1); if (motionOn() && hseen) hplay(); else hsrc(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { hseen = es[es.length - 1].isIntersecting; hauto(); }, { threshold: 0.4 }).observe($('.how-stage', how));
+
+  // ── Film player: opens the full film with sound ────────────────────────
+  var pl = $('#player'), pv = $('[data-player-v]');
+  if (pl && pl.showModal) {
+    $$('[data-film]').forEach(function (a) {
+      a.setAttribute('aria-haspopup', 'dialog');
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        $('[data-player-t]').textContent = $('h3', a).textContent;
+        pv.poster = $('video', a).getAttribute('poster'); pv.src = a.href;
+        pl.showModal(); var p = pv.play(); if (p) p.catch(function () {});
+      });
+    });
+    pl.addEventListener('close', function () { pv.pause(); pv.removeAttribute('src'); pv.load(); });
+    pl.addEventListener('click', function (e) { if (e.target === pl) pl.close(); });
+    $('[data-player-close]').addEventListener('click', function () { pl.close(); });
+  }
+
   // ── Scroll: statement lights up, wall rows drift ───────────────────────
   var scrub = $('[data-scrub]'), wall = $('[data-wall]'), words = [], ticking = false;
   scrub.innerHTML = scrub.textContent.trim().split(/\s+/).map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
@@ -94,6 +171,7 @@
     root.classList.toggle('motion', on && !reduced.matches);
     fades.forEach(function (f) { f.classList.add('is-in'); });
     films.forEach(function (v) { film(v, v._seen); });
+    shows.forEach(function (s) { s.play(); }); hauto();
     sync(); frame();
   });
 

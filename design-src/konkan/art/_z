@@ -1,0 +1,1 @@
+:root{--leaf:#1d4a39;--w:#f4faf5;--pink:#f7c6cf;--sky:#c5e3e4;--tile:#c9512f}body{font-family:Figtree;color:var(--leaf)}.ys{font-family:"Young Serif";font-weight:400}

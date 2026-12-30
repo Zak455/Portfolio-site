@@ -1,0 +1,35 @@
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Hind:wght@400;500;600;700&family=Bagel+Fat+One&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Young+Serif&family=Figtree:wght@400;500;600;700&display=block"><style>*{box-sizing:border-box;margin:0}body{overflow-x:hidden}svg{display:block}img{display:block}a{color:inherit;text-decoration:none}</style><script src=sym.js></script><style>@font-face{font-family:Arc;src:url(archivo-var.woff2);font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:Int;src:url(inter-var.woff2);font-weight:100 900}body{width:1280px;height:800px;overflow:hidden;background:#0d0a08;color:#faf3e8;font-family:Int;position:relative}.st{position:absolute;inset:0;overflow:hidden}.cap{position:absolute;left:64px;bottom:50px;z-index:50;font:800 50px/1.06 Arc;font-stretch:108%;letter-spacing:-1px;max-width:1100px}.cap i{font-style:normal;color:#f2b431;margin-right:18px}.ttl{position:absolute;inset:0;z-index:60;display:grid;place-content:center;text-align:center;font:850 104px/.96 Arc;font-stretch:114%;letter-spacing:-4px;background:#0d0a08}.ttl b{font-weight:inherit;background:linear-gradient(100deg,#ffd571,#f5a02f 48%,#e4603c);-webkit-background-clip:text;color:transparent;padding:0 .06em .08em}.fin{position:absolute;inset:0;width:1280px;height:800px;object-fit:cover}.shade{position:absolute;inset:auto 0 0 0;height:270px;background:linear-gradient(transparent,#0d0a08e8);z-index:40} :root{--sea:#0d4a4d;--foam:#dff0e6;--red:#e0452b;--sun:#f7b733;--ink:#0a2a2c}.sk{font-family:Shrikhand;font-weight:400} .pg{position:absolute;left:390px;top:36px;width:500px;height:690px}
+.old{background:#fff;color:#222;font:500 19px/1.35 "Courier New",monospace;padding:26px 30px;transform-origin:50% 60%;box-shadow:0 30px 80px #000}
+.new{background:var(--foam);box-shadow:0 30px 80px #000;overflow:hidden}.new h2{font:400 40px/1.1 Shrikhand;color:var(--red);position:absolute;left:34px;top:30px;white-space:nowrap}.new h4{position:absolute;left:34px;font:400 27px/1 Shrikhand;color:var(--sea);margin:0}
+.r{position:absolute;left:34px;width:432px;display:flex;justify-content:space-between;font:600 21px/1 Hind;color:var(--ink)}.r em{font-style:normal;font-weight:700}
+.bar{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--sea)}.gl{position:absolute;top:36px;height:690px;left:856px;width:2px;background:#e4603c}</style><script src=film.js></script>
+<div class=ttl id=t><b>How a menu<br>gets made</b></div>
+<div class=st id=s1><div class="pg old" id=old>MENU<br><br>kingfish fry .. 420/-<br>Solkadi 80<br>PRAWN CURRY (with rice)380<br>bebinca........180<br>fish thali 260<br>Kokum soda ....90<br>pomfret recheado 560/-<br>crab xacuti -- 520<br>SQUID 340<br>serradura 160<br>Filter coffee 60<br><br>** ask for todays special **<br>** no outside food **</div>
+<div class="pg new" id=new><h2 id=h>What came in today</h2><h4 class=hh style="top:112px">Fried in rava</h4><h4 class=hh style="top:282px">Curry and rice</h4><h4 class=hh style="top:452px">To drink, to finish</h4>
+<div class=r style='top:152px'><b>Kingfish</b><em>420</em></div>
+<div class=r style='top:188px'><b>Pomfret</b><em>560</em></div>
+<div class=r style='top:224px'><b>Squid</b><em>340</em></div>
+<div class=r style='top:322px'><b>Fish thali</b><em>260</em></div>
+<div class=r style='top:358px'><b>Prawn curry</b><em>380</em></div>
+<div class=r style='top:394px'><b>Crab xacuti</b><em>520</em></div>
+<div class=r style='top:492px'><b>Solkadhi</b><em>80</em></div>
+<div class=r style='top:528px'><b>Kokum soda</b><em>90</em></div>
+<div class=r style='top:564px'><b>Bebinca</b><em>180</em></div>
+<div class=bar id=bar></div><svg id=fs width=150 height=104 style="position:absolute;left:196px;top:136px"><use href="#fish"/></svg><svg id=pr width=110 height=96 style="position:absolute;left:216px;top:306px"><use href="#prawn"/></svg></div><div class=gl id=gl></div></div>
+<div class=st id=s2><img class=fin id=im src="../bl/out/menus.png"></div><div class=shade></div>
+<div class=cap id=c1><i>1</i>Send me a photo of the old one.</div><div class=cap id=c2><i>2</i>I sort the dishes and line up the prices.</div><div class=cap id=c3><i>3</i>Then the colours, the lettering, the fish.</div><div class=cap id=c4><i>4</i>Printed, and on the table.</div>
+<script>
+A('#t',[{transform:'none'},{transform:'translateY(-100%)'}],1.3,.7,'cubic-bezier(.7,0,.2,1)');
+A('#old',[{opacity:0,transform:'translateY(500px) rotate(14deg)'},{opacity:1,transform:'rotate(-4deg)'}],1.6,.9);cap(1,1.9,4);
+A('#old',[{opacity:1,transform:'rotate(-4deg)'},{opacity:1,transform:'translateX(-310px) rotate(-7deg) scale(.82)'}],4,.8,'cubic-bezier(.6,0,.2,1)');
+A('#new',[{opacity:0,transform:'translateX(120px)',background:'#1e1713'},{opacity:1,transform:'translateX(190px)',background:'#1e1713'}],4.1,.8);
+A('.hh',[{opacity:0,color:'#8d7b6a'},{opacity:1,color:'#8d7b6a'}],4.7,.4,'ease',.2);
+A('.r',[{opacity:0,transform:'translate(-480px,60px) rotate(-6deg)',color:'#faf3e8'},{opacity:1,transform:'none',color:'#faf3e8'}],4.8,.8,'cubic-bezier(.2,.8,.2,1)',.13);
+A('#gl',[{opacity:0,transform:'translateX(190px) scaleY(0)'},{opacity:1,transform:'translateX(190px) scaleY(1)'}],6.2,.5);A('#gl',[{opacity:1},{opacity:0}],7.2,.3);cap(2,4.4,7.4);
+A('#old',[{opacity:1,transform:'translateX(-310px) rotate(-7deg) scale(.82)'},{opacity:0,transform:'translateX(-760px) rotate(-16deg) scale(.82)'}],7.4,.6,'ease-in');
+A('#new',[{opacity:1,transform:'translateX(190px)',background:'#1e1713'},{opacity:1,transform:'none',background:'#dff0e6'}],7.5,.8,'cubic-bezier(.6,0,.2,1)');
+A('.r',[{color:'#faf3e8'},{color:'#0a2a2c'}],7.6,.5,'ease',.03);A('.hh',[{color:'#8d7b6a'},{color:'#0d4a4d'}],7.8,.5);
+A('#h',[{opacity:0,transform:'translateY(-40px)'},{opacity:1,transform:'none'}],8.1,.6);A('#bar',[{transform:'translateY(64px)'},{transform:'none'}],8.2,.5);
+A('#fs',[{opacity:0,transform:'translateX(200px) rotate(12deg)'},{opacity:1,transform:'rotate(-8deg)'}],8.5,.8);A('#pr',[{opacity:0,transform:'translateY(60px) scale(.4)'},{opacity:1,transform:'none'}],8.8,.7);cap(3,7.8,10.6);
+A('#s2',fade,10.6,.6,'ease');A('#im',[{transform:'scale(1.12)'},{transform:'scale(1)'}],10.6,3.4,'cubic-bezier(.2,.6,.3,1)');cap(4,11);
+</script>

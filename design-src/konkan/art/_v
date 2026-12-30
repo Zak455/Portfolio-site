@@ -1,0 +1,1 @@
+:root{--sea:#0d4a4d;--foam:#dff0e6;--red:#e0452b;--sun:#f7b733;--ink:#0a2a2c}body{font-family:Hind;color:var(--ink)}.sk{font-family:Shrikhand;font-weight:400}
