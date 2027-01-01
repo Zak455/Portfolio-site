@@ -361,7 +361,7 @@
   var root = document.documentElement;
   var visible = new Set(), hovered = null;
   // The Motion page shows many loops at once, so only some of them play at a time. The one under the pointer always does.
-  var cap = window.matchMedia('(max-width: 700px)').matches ? 6 : 16;
+  var cap = window.matchMedia('(max-width: 700px)').matches ? 6 : 12;
   function applyAll() {
     var n = 0, now = new Set();
     loops.forEach(function (v) { if (visible.has(v) && (v === hovered || n < cap)) { now.add(v); if (v !== hovered) n++; } });
@@ -453,12 +453,12 @@
   function layout() {
     width = wall.clientWidth; if (!width) return;
     var shown = tiles.filter(function (t) { return !t.hidden; });
-    var gap = width < 700 ? 8 : 14, max = width < 700 ? 2 : Math.max(3, Math.min(8, Math.round(width / 225))), cols = max;
+    var gap = width < 700 ? 8 : 18, max = width < 700 ? 2 : Math.max(2, Math.min(6, Math.round(width / 340))), cols = max;
     if (wall.classList.contains('is-filtered') && max > 2) {
       // A category has fewer pieces, so use the widest columns that still fit in about one screen.
       var sum = shown.reduce(function (n, t) { return n + 1 / parseFloat(t.style.getPropertyValue('--r')); }, 0);
       cols = Math.min(3, max);
-      while (cols < max && sum * (width / cols) / cols > 560) cols++;
+      while (cols < max && sum * (width / cols) / cols > 800) cols++;
     }
     var w = (width - gap * (cols - 1)) / cols, tops = [];
     for (var i = 0; i < cols; i++) tops.push(0);
