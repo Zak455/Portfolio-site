@@ -25,7 +25,7 @@ export const motionIntro = {
 // A video that isn't listed here counts as new and goes to the very front.
 export const wallOrder = [
   // New and best
-  'ad-phantom', 'ad-lovable', 'ad-flowpay', 'ad-spotify', 'ad-framer', 'family-photo', 'horror-promo',
+  'geo-explainer', 'coach-testimonials', 'ad-phantom', 'ad-lovable', 'ad-flowpay', 'ad-spotify', 'ad-framer', 'family-photo', 'horror-promo',
   // Spintly
   'wrapped-2026', 'dear-santa', 'kreo', 'ble-mesh', 'face-reader', 'floor-key', 'activity-logs', 'goa-liberation', 'mesh-io', 'website-launch', 'christmas', 'scypher', 'year-end', 'why-spintly', 'new-look', 'partner-connect',
   'product-starts', 'diwali-2024', 'dussehra', 'wireless', 'mumbai-recap', 'ifsec-recap', 'annual-gala',
@@ -59,6 +59,7 @@ export const motionGroups = [
       { id: 'saas-motion', title: 'SaaS product promo', client: 'Personal', shape: 'wide', text: 'Glow-style product motion study: kinetic type, device line art and soft 3D shapes.' },
       { id: 'family-photo', title: 'The Family Photo', client: 'Personal · Short film', shape: 'tall', text: 'An illustrated horror short: one family photo a year, and a stranger who stands closer each time. AI-generated scenes, built and finished in After Effects.' },
       { id: 'horror-promo', title: 'Two Sentence Horror Stories promo', client: 'Personal · Promo', shape: 'tall', text: 'Collage-style promo for my horror page: cut-outs, torn paper and kinetic type timed to the voice, animated in After Effects. AI-generated art and narration.' },
+      { id: 'geo-explainer', title: 'GEO: marketing for AI answers', client: 'Personal · Explainer', shape: 'tall', text: 'Motion explainer on Generative Engine Optimization: editorial typography, 3D props, interactive UI and custom sound design, built and animated in After Effects.' },
     ],
   },
   {
@@ -109,6 +110,7 @@ export const motionGroups = [
     label: 'Edits & event films',
     intro: 'Interview, event and culture edits: pacing, captions and music for real footage.',
     items: [
+      { id: 'coach-testimonials', title: 'How video testimonials win clients', client: 'Talking head · Motion edit', shape: 'tall', text: 'High-retention talking-head edit for an online fitness coach: roto cutout, kinetic typography, SaaS UI cards, colour grade and custom sound design in After Effects.' },
       { id: 'mumbai-recap', title: 'Partner Network Meet, Mumbai', client: 'Spintly', shape: 'wide', text: 'Event recap with title design, photo grids and animated captions.' },
       { id: 'wireless', title: 'Why we went wireless', client: 'Spintly', shape: 'wide', text: 'Founder interview edit with animated captions and lower thirds.' },
       { id: 'ifsec-recap', title: 'IFSEC India recap', client: 'Spintly', shape: 'wide', text: 'Event recap: booth turnout, hands-on demos and conversations, cut to music.' },
