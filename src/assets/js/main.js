@@ -359,9 +359,16 @@
   var openers = Array.prototype.slice.call(document.querySelectorAll('[data-mo-open], [data-mo-gallery]'));
   if (!loops.length && !openers.length) return;
   var root = document.documentElement;
-  var visible = new Set();
-  function apply(v) {
-    var on = root.classList.contains('motion') && visible.has(v);
+  var visible = new Set(), hovered = null;
+  // The Motion page shows many loops at once, so only some of them play at a time. The one under the pointer always does.
+  var cap = window.matchMedia('(max-width: 700px)').matches ? 6 : 16;
+  function applyAll() {
+    var n = 0, now = new Set();
+    loops.forEach(function (v) { if (visible.has(v) && (v === hovered || n < cap)) { now.add(v); if (v !== hovered) n++; } });
+    loops.forEach(function (v) { apply(v, now.has(v)); });
+  }
+  function apply(v, allowed) {
+    var on = root.classList.contains('motion') && allowed;
     if (on) {
       if (!v.src) v.src = v.getAttribute('data-src');
       var p = v.play(); if (p && p.catch) p.catch(function () {});
@@ -369,18 +376,24 @@
   }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); apply(en.target); });
-    }, { rootMargin: '120px 0px' });
-    loops.forEach(function (v) { io.observe(v); });
+      entries.forEach(function (en) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }); applyAll();
+    }, { rootMargin: '60px 0px' });
+    loops.forEach(function (v) {
+      io.observe(v);
+      var t = v.closest('button'); if (!t) return;
+      t.addEventListener('pointerenter', function () { hovered = v; applyAll(); });
+      t.addEventListener('pointerleave', function () { if (hovered === v) { hovered = null; applyAll(); } });
+    });
   }
-  new MutationObserver(function () { loops.forEach(apply); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(applyAll).observe(root, { attributes: true, attributeFilter: ['class'] });
 
   if (typeof HTMLDialogElement === 'undefined') return;
   var dlg = document.createElement('dialog');
   dlg.className = 'mo-dialog';
-  dlg.innerHTML = '<div class="mo-dialog-inner"><div class="mo-stage"></div><div class="mo-cap"><b></b><span></span><div class="mo-nav" hidden><button type="button" data-dir="-1" aria-label="Previous slide">‹</button><button type="button" data-dir="1" aria-label="Next slide">›</button></div></div></div><button class="mo-close" type="button" aria-label="Close">×</button>';
+  dlg.innerHTML = '<div class="mo-dialog-inner"><div class="mo-stage"></div><div class="mo-cap"><b></b><span></span><p hidden></p><div class="mo-nav" hidden><button type="button" data-dir="-1" aria-label="Previous slide">‹</button><button type="button" data-dir="1" aria-label="Next slide">›</button></div></div></div><button class="mo-step mo-step--prev" type="button" data-step="-1" aria-label="Previous piece" hidden>‹</button><button class="mo-step mo-step--next" type="button" data-step="1" aria-label="Next piece" hidden>›</button><button class="mo-close" type="button" aria-label="Close">×</button>';
   document.body.appendChild(dlg);
-  var stage = dlg.querySelector('.mo-stage'), capB = dlg.querySelector('.mo-cap b'), capS = dlg.querySelector('.mo-cap span'), nav = dlg.querySelector('.mo-nav');
+  var stage = dlg.querySelector('.mo-stage'), capB = dlg.querySelector('.mo-cap b'), capS = dlg.querySelector('.mo-cap span'), nav = dlg.querySelector('.mo-nav'), capT = dlg.querySelector('.mo-cap p');
+  var steps = Array.prototype.slice.call(dlg.querySelectorAll('[data-step]')), current = null;
   function close() { dlg.close(); }
   dlg.addEventListener('close', function () { stage.innerHTML = ''; });
   dlg.querySelector('.mo-close').addEventListener('click', close);
@@ -392,10 +405,21 @@
     strip.scrollBy({ left: (+b.getAttribute('data-dir')) * ((img ? img.clientWidth : 300) + 16), behavior: 'smooth' });
   });
   dlg.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var b = nav.querySelector('[data-dir="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]'); if (!nav.hidden) b.click(); }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var d = e.key === 'ArrowRight' ? 1 : -1;
+    if (!nav.hidden) nav.querySelector('[data-dir="' + d + '"]').click();
+    else if (!steps[0].hidden && e.target.tagName !== 'VIDEO') step(d); // a focused player keeps the arrows for seeking
   });
-  openers.forEach(function (o) {
-    o.addEventListener('click', function () {
+  // On the Motion page, move through whatever the current filter shows without closing the player.
+  function peers() { return current && current.closest('[data-mw-wall]') ? openers.filter(function (o) { return o.closest('[data-mw-wall]') && !o.hidden; }) : []; }
+  function step(d) { var l = peers(); if (l.length > 1) show(l[(l.indexOf(current) + d + l.length) % l.length]); }
+  steps.forEach(function (b) { b.addEventListener('click', function () { step(+b.getAttribute('data-step')); }); });
+  dlg.addEventListener('close', function () { if (current) { current.focus({ preventScroll: true }); current.scrollIntoView({ block: 'nearest' }); } });
+  function show(o) {
+      current = o; stage.innerHTML = '';
+      var text = o.getAttribute('data-mo-text');
+      capT.textContent = text || ''; capT.hidden = !text;
+      steps.forEach(function (b) { b.hidden = peers().length < 2; });
       capB.textContent = o.getAttribute('data-mo-title');
       capS.textContent = o.getAttribute('data-mo-client');
       var src = o.getAttribute('data-mo-open');
@@ -411,7 +435,40 @@
         files.forEach(function (f, i) { var im = document.createElement('img'); im.src = f; im.alt = o.getAttribute('data-mo-title') + ', slide ' + (i + 1) + ' of ' + files.length; strip.appendChild(im); });
         stage.appendChild(strip); nav.hidden = files.length < 2;
       }
-      dlg.showModal();
+      if (!dlg.open) dlg.showModal();
+  }
+  openers.forEach(function (o) { o.addEventListener('click', function () { show(o); }); });
+})();
+
+/* Motion page filters: show one category in place instead of scrolling to it. The address keeps the
+   choice (/motion/#launch), so a link can open the page already filtered. */
+(function () {
+  var wall = document.querySelector('[data-mw-wall]'); if (!wall) return;
+  var chips = Array.prototype.slice.call(document.querySelectorAll('[data-mw-filter]'));
+  var tiles = Array.prototype.slice.call(wall.children);
+  var note = document.querySelector('[data-mw-note]'), bar = document.querySelector('[data-mw-bar]');
+  function chipFor(id) { return chips.filter(function (c) { return c.getAttribute('data-mw-filter') === id; })[0]; }
+  function set(id) {
+    var chip = chipFor(id) || chips[0]; id = chip.getAttribute('data-mw-filter');
+    chips.forEach(function (c) { if (c === chip) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
+    tiles.forEach(function (t) { var cat = t.getAttribute('data-cat'); t.hidden = id === 'all' ? cat === 'creatives' : cat !== id; });
+    wall.classList.toggle('is-filtered', id !== 'all');
+    note.textContent = chip.getAttribute('data-mw-intro');
+    var row = chip.parentNode; row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  function fromHash() { var id = location.hash.slice(1); return chipFor(id) ? id : 'all'; }
+  // The ids on the tiles are only for visitors without JS; here the hash means a filter, not a scroll position.
+  tiles.forEach(function (t) { t.removeAttribute('id'); });
+  chips.forEach(function (c) {
+    c.addEventListener('click', function (e) {
+      e.preventDefault();
+      var id = c.getAttribute('data-mw-filter');
+      history.replaceState(null, '', id === 'all' ? location.pathname : '#' + id);
+      var top = bar.parentNode.getBoundingClientRect().top + window.scrollY + bar.offsetTop;
+      var go = function () { set(id); if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'instant' }); };
+      if (document.startViewTransition && document.documentElement.classList.contains('motion')) document.startViewTransition(go); else go();
     });
   });
+  window.addEventListener('hashchange', function () { set(fromHash()); });
+  set(fromHash());
 })();

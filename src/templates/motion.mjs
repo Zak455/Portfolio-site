@@ -17,44 +17,63 @@ export function motionTile(m, { eager = false } = {}) {
   </button>`;
 }
 
-function creativeCard(c) {
-  const files = pageFiles(c);
-  return `<button class="mo-card${c.shape === 'wide' ? ' mo-card--wide' : ''}" type="button" data-mo-gallery="${files.map((f) => `${I}${f}.webp`).join(',')}" data-mo-title="${esc(c.title)}" data-mo-client="${esc(c.client)}">
-    <span class="mo-card-img"><img src="${I}${files[0]}-540.webp" alt="${esc(c.title)}: ${esc(c.client)} social creative" loading="lazy" width="540" height="${c.shape === 'wide' ? 382 : 675}">${files.length > 1 ? `<span class="mo-badge">${files.length} slides</span>` : ''}</span>
-    <span class="mo-meta"><span class="mo-title">${esc(c.title)}</span><span class="mo-client">${esc(c.client)}</span>${c.text ? `<span class="mo-text">${esc(c.text)}</span>` : ''}</span>
+const RATIO = { wide: 16 / 9, square: 1, tall: 9 / 16 };
+
+// One tile on the wall. Every tile in a row ends up the same height: width grows with --r (see .mw-wall in main.css).
+function wallTile({ cat, anchor, r, attrs, title, client, text, media, badge }) {
+  return `<button class="mw-tile" type="button"${anchor ? ` id="${anchor}"` : ''} style="--r:${r.toFixed(4)}" data-cat="${cat}" ${attrs} data-mo-title="${esc(title)}" data-mo-client="${esc(client)}"${text ? ` data-mo-text="${esc(text)}"` : ''} title="${esc(`${title} · ${client}`)}">
+    <span class="mw-media">${media}${badge ? `<span class="mo-badge">${esc(badge)}</span>` : ''}<span class="mw-play">${play}</span></span>
+    <span class="mw-title">${esc(title)}</span><span class="mw-client">${esc(client)}</span>
   </button>`;
 }
 
+const videoTile = (m, cat, i) => wallTile({
+  cat, anchor: i ? '' : cat, r: RATIO[m.shape], title: m.title, client: m.client, text: m.text,
+  attrs: `data-mo-open="${V}${m.id}.mp4"`,
+  media: `<video muted loop playsinline preload="none" poster="${V}${m.id}.webp" data-mo-loop data-src="${V}${m.id}-loop.mp4" aria-hidden="true"></video>`,
+});
+
+const creativeTile = (c, i) => {
+  const files = pageFiles(c);
+  return wallTile({
+    cat: 'creatives', anchor: i ? '' : 'creatives', r: c.shape === 'wide' ? 1080 / 764 : 4 / 5, title: c.title, client: c.client, text: c.text,
+    attrs: `data-mo-gallery="${files.map((f) => `${I}${f}.webp`).join(',')}"`,
+    media: `<img src="${I}${files[0]}-540.webp" alt="" loading="lazy" width="540" height="${c.shape === 'wide' ? 382 : 675}">`,
+    badge: files.length > 1 ? `${files.length}` : '',
+  });
+};
+
+// The whole page is one wall of thumbnails with filters. Without JS every tile shows and the filters jump to their group.
 export function motionPage({ site, motionIntro, motionGroups, creatives }) {
   const count = motionGroups.reduce((n, g) => n + g.items.length, 0);
-  const chips = [...motionGroups.map((g) => [g.id, g.label]), ['creatives', 'Social creatives']]
-    .map(([id, label]) => `<a class="mo-chip" href="#${id}">${esc(label)}</a>`).join('');
-  // Sits between sections, never last: the footer is already a contact block.
+  const filters = [
+    { id: 'all', label: 'All videos', n: count, intro: 'Everything in one place. Pick one to play it with sound, then use the arrows to move to the next.' },
+    ...motionGroups.map((g) => ({ id: g.id, label: g.label, n: g.items.length, intro: g.intro })),
+    { id: 'creatives', label: 'Social creatives', n: creatives.length, intro: 'LinkedIn carousels and single posts for Spintly and OptiSpaces.ai. Open one to swipe through every slide.' },
+  ];
   const band = ctaBand(site, { title: 'Need a designer who can also make it move?', text: 'I design the product, then animate it for launches, campaigns and onboarding. Happy to walk you through any of these files.', tone: 'tint' });
-  return `<section class="mo-hero" aria-labelledby="mo-title">
-  <div class="wrap">
-    <h1 class="mo-h1" id="mo-title">${esc(motionIntro.title)}</h1>
-    <p class="sec-intro">${esc(motionIntro.lead)}</p>
-    <ul class="mo-facts" role="list">
-      ${motionIntro.stats.map((s) => `<li><b>${esc(s.n)}</b><span>${esc(s.l)}</span></li>`).join('')}
-    </ul>
-    <p class="mo-tools">A selection of ${count} films and ${creatives.length} creatives is below.</p>
+  return `<section class="mw" aria-labelledby="mo-title">
+  <div class="wrap mw-wide">
+    <header class="mw-head">
+      <div>
+        <h1 class="mw-h1" id="mo-title">${esc(motionIntro.title)}</h1>
+        <p class="mw-lead">${esc(motionIntro.lead)}</p>
+      </div>
+      <ul class="mw-facts" role="list">
+        ${motionIntro.stats.map((s) => `<li><b>${esc(s.n)}</b> <span>${esc(s.l)}</span></li>`).join('')}
+      </ul>
+    </header>
+  </div>
+  <nav class="mw-bar" aria-label="Filter motion work" data-mw-bar>
+    <div class="wrap mw-wide"><div class="mw-filters">${filters.map((f) => `<a class="mo-chip" href="#${f.id === 'all' ? 'wall' : f.id}" data-mw-filter="${f.id}" data-mw-intro="${esc(f.intro)}"${f.id === 'all' ? ' aria-current="true"' : ''}>${esc(f.label)} <span class="mw-n">${f.n}</span></a>`).join('')}</div></div>
+  </nav>
+  <div class="wrap mw-wide" id="wall">
+    <p class="mw-intro" aria-live="polite" data-mw-note>${esc(filters[0].intro)}</p>
+    <div class="mw-wall" data-mw-wall>${motionGroups.map((g) => g.items.map((m, i) => videoTile(m, g.id, i)).join('')).join('')}${creatives.map(creativeTile).join('')}</div>
     <p class="mo-tools"><b>Tools</b> ${esc(motionIntro.tools.join(' · '))}</p>
-    <nav class="mo-chips" aria-label="Motion categories">${chips}</nav>
   </div>
 </section>
-${motionGroups.map((g, gi) => `<section class="section mo-group${gi % 2 ? ' section--soft' : ''}" id="${g.id}" aria-labelledby="${g.id}-t">
-  <div class="wrap">
-    <header class="mo-group-head" data-fade><h2 class="mo-h2" id="${g.id}-t">${esc(g.label)}</h2><p>${esc(g.intro)}</p></header>
-    <div class="mo-grid">${g.items.map((m) => motionTile(m)).join('')}</div>
-  </div>
-</section>${gi === 1 ? `\n${band}` : ''}`).join('\n')}
-<section class="section mo-group" id="creatives" aria-labelledby="creatives-t">
-  <div class="wrap">
-    <header class="mo-group-head" data-fade><h2 class="mo-h2" id="creatives-t">Social creatives &amp; carousels</h2><p>LinkedIn carousels and single posts for Spintly and OptiSpaces.ai. Open one to swipe through every slide.</p></header>
-    <div class="mo-cards">${creatives.map(creativeCard).join('')}</div>
-  </div>
-</section>`;
+${band}`;
 }
 
 // Home teaser: four loops and a link to the full page.
