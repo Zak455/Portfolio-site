@@ -9,7 +9,7 @@
 
 export const motionIntro = {
   title: 'Motion & campaign work',
-  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. Most of it was published on LinkedIn.',
+  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. The company work was mostly published on LinkedIn; the horror reels and explainers are my own.',
   // Counted from Spintly's LinkedIn page, Mar 2023 (when I joined) to Dec 2026.
   // Videos and carousels are complete counts; LinkedIn only lists image posts back
   // to Sep 2024, so the image figure is a floor.
@@ -47,6 +47,35 @@ export const motionGroups = [
       { id: 'new-look', title: 'We locked our own website', client: 'Spintly', shape: 'tall', text: 'Teaser reel for the website relaunch, built around a playful locked-site gag.' },
       { id: 'partner-connect', title: 'Partner Connect, Mumbai', client: 'Spintly', shape: 'tall', text: 'Event promo for the partner meet, mixing city footage with kinetic type.' },
       { id: 'saas-motion', title: 'SaaS product promo', client: 'Personal', shape: 'wide', text: 'Glow-style product motion study: kinetic type, device line art and soft 3D shapes.' },
+    ],
+  },
+  {
+    id: 'horror',
+    label: 'Horror shorts & series',
+    intro: 'Animated reels for my page, Two Sentence Horror Stories. Characters, sets and motion are built in code, finished with Remotion and mixed with layered sound. Narration is AI-generated. Reddit stories are credited to their writers.',
+    items: [
+      { id: 'wolf-series', title: 'The Wolf in Our House', client: 'Personal · 6-part series', shape: 'tall', text: 'An original werewolf mystery, all six parts back to back. Every part hides a clue to who the wolf is.' },
+      { id: 'vourdalak', title: 'The Vourdalak', client: 'Personal · 3-part series', shape: 'tall', text: 'A folk horror series after the 19th-century tale by A. K. Tolstoy, all three parts back to back.' },
+      { id: 'neverending-ball', title: 'The Neverending Ball', client: 'Personal · Reel', shape: 'tall', text: 'A masked ball where nobody stops dancing. Story by u/AuthorAsksQuestions.' },
+      { id: 'fortune-teller', title: 'The Blind Fortune Teller', client: 'Personal · Reel', shape: 'tall', text: 'A night market, a fortune and money handed back. Story by u/Suspicious_Nature520.' },
+      { id: '96-years', title: '96 Years', client: 'Personal · Reel', shape: 'tall', text: 'One broken egg a day, and a reason to keep count. Story by u/LumpyTouch.' },
+      { id: 'boy-in-jar', title: 'The Boy in the Jar', client: 'Personal · Reel', shape: 'tall', text: 'A dark fairy tale in an office library. Story by u/Trash_Tia.' },
+      { id: 'red-hat', title: 'Red Hat', client: 'Personal · Reel', shape: 'tall', text: 'A Christmas reel staged partly in silhouette. Story by u/Naromyx.' },
+      { id: 'hold-her', title: 'Hold Her', client: 'Personal · Reel', shape: 'tall', text: 'A woman in a green sari under the banyan trees asks for a favour. Story by u/GrantGorewood.' },
+      { id: 'loose-hair', title: 'The Loose Hair', client: 'Personal · Reel', shape: 'tall', text: 'Medical horror in cold clinic light. Story by u/MonkeyChoker80.' },
+      { id: 'unplugged', title: 'Unplugged', client: 'Personal · Reel', shape: 'tall', text: 'A child who runs on mains power. Story by u/Extension-Okra5822.' },
+      { id: 'woodcut', title: 'Picked Up, in woodcut', client: 'Personal · Style study', shape: 'tall', text: 'One of my reels recut as black woodcut prints with a single red accent. Story by u/juicylips336.' },
+      { id: 'at-the-latch', title: 'At the Latch', client: 'Personal · Style study', shape: 'tall', text: 'A paper lightbox: layers of cut card, lit from behind, with real depth in Three.js.' },
+    ],
+  },
+  {
+    id: 'explainers',
+    label: 'Explainers & pixel worlds',
+    intro: 'Longer stories told through diagrams, stick figures and 3D sets, all animated in code with AI-generated narration.',
+    items: [
+      { id: 'faces-in-dark', title: 'Why your brain sees faces in the dark', client: 'Personal · Explainer', shape: 'wide', text: 'The science of pareidolia in three and a half minutes, from newborn babies to the Face on Mars.' },
+      { id: 'adrenaline', title: 'What adrenaline does to you in 10 seconds', client: 'Personal · Explainer', shape: 'tall', text: 'A chase, slowed down to show what happens inside the body.' },
+      { id: 'hd2d-forest', title: 'Snow forest, in HD-2D', client: 'Personal · Style study', shape: 'tall', text: 'A pixel-art character in a 3D forest with fog and firelight. Story by u/Crystal_Spammer.' },
     ],
   },
   {
