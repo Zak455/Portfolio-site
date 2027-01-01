@@ -8,7 +8,7 @@
 export const story = [
   { label: 'The maker', period: '2020 - 2023', years: [2020, 2023], glyph: 'pen', title: 'Posters and logos', text: 'Freelance clients on Fiverr, and head of media production for Team Phoenix.' },
   { label: 'The researcher', period: '2023 - 2025', years: [2023, 2025], glyph: 'node', title: 'Questions before pixels', text: 'At Spintly I went from web designer to UI designer, and learned to start with research.' },
-  { label: 'The product designer', period: '2025 - now', years: [2025, null], glyph: 'cursor', title: 'Whole products', text: 'Senior UI/UX Designer on OptiSpaces.ai, Scypher and Spintly V3, across web and mobile.' },
+  { label: 'The product designer', period: '2025 - now', years: [2025, null], glyph: 'cursor', title: 'Whole products', text: 'Senior UI/UX Designer on OptiSpaces.ai, Scypher and the Spintly app redesign, across web and mobile.' },
 ];
 
 // "How I help" - three cards on the home page.

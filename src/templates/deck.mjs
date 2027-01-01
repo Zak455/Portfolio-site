@@ -17,7 +17,7 @@ const SLIDES = [
     theme: 'dark',
     notes: [
       'Open warm, confident, and structured: set expectations for the next 45 minutes.',
-      'Say: "I’ll walk you through two deep dives: unifying 7 enterprise SaaS modules in OptiSpaces.ai, and building our V3 mobile design system with QA, followed by a 3-minute look at how I prototype in code and motion, leaving ~10 minutes for Q&A."',
+      'Say: "I’ll walk you through two deep dives: unifying 7 enterprise SaaS modules in OptiSpaces.ai, and building our mobile design system with QA, followed by a 3-minute look at how I prototype in code and motion, leaving ~10 minutes for Q&A."',
       'Ask upfront: "Would you prefer questions as we go, or at the end of each case study?" (Strong senior signal.)',
     ],
     html: (site) => `
@@ -38,7 +38,7 @@ const SLIDES = [
           </div>
           <div class="sl-agenda-mini">
             <span><b>01</b> OptiSpaces.ai (16m)</span>
-            <span><b>02</b> Spintly V3 &amp; Systems (14m)</span>
+            <span><b>02</b> Spintly App Redesign &amp; Systems (14m)</span>
             <span><b>03</b> Web, Motion &amp; Code (4m)</span>
           </div>
         </div>
@@ -61,13 +61,13 @@ const SLIDES = [
         <div class="sl-kpis">
           <div class="sl-kpi"><b>4 roles</b><span>Internal progression in 3.5 yrs at Spintly</span></div>
           <div class="sl-kpi"><b>7 modules</b><span>Unified into OptiSpaces.ai web &amp; mobile</span></div>
-          <div class="sl-kpi"><b>100K+</b><span>Google Play installs on Spintly V3 app</span></div>
-          <div class="sl-kpi"><b>2 systems</b><span>Company-wide web + dedicated V3 mobile DS</span></div>
+          <div class="sl-kpi"><b>100K+</b><span>Google Play installs on the Spintly app</span></div>
+          <div class="sl-kpi"><b>2 systems</b><span>Company-wide web + dedicated mobile DS</span></div>
         </div>
         <div class="sl-ladder">
           <div class="sl-step"><span>Mar - Aug 2023</span><strong>Web Designer</strong><p>Marketing sites &amp; visual craft foundations</p></div>
-          <div class="sl-step"><span>Aug 2023 - Aug 2025</span><strong>UI / Graphic Designer</strong><p>Product UI, Apple Wallet R&amp;D, mobile V3</p></div>
-          <div class="sl-step"><span>Aug 2025 - Jan 2026</span><strong>Senior UI Designer</strong><p>Dedicated V3 mobile design system &amp; QA loops</p></div>
+          <div class="sl-step"><span>Aug 2023 - Aug 2025</span><strong>UI / Graphic Designer</strong><p>Product UI, Apple Wallet R&amp;D, mobile app redesign</p></div>
+          <div class="sl-step"><span>Aug 2025 - Jan 2026</span><strong>Senior UI Designer</strong><p>Dedicated mobile design system &amp; QA loops</p></div>
           <div class="sl-step sl-step--now"><span>Jan 2026 - Present</span><strong>Senior UI/UX Designer</strong><p>OptiSpaces.ai, company DS, live spintly.com</p></div>
         </div>
         <p class="sl-footnote">B.E. Electronics &amp; Communication Engineering · Published ML/SEO paper · Prototypes directly in HTML/CSS/JS, React &amp; Three.js</p>
@@ -334,18 +334,18 @@ const SLIDES = [
   },
   {
     id: 'v3-title',
-    act: 'Deep Dive 02 · Spintly V3 Mobile',
+    act: 'Deep Dive 02 · Spintly App Redesign',
     time: '18:00 - 19:30',
     theme: 'dark',
     notes: [
-      'Pivot to Deep Dive #2: Spintly V3 Mobile App & Dedicated Mobile Design System (2025).',
+      'Pivot to Deep Dive #2: Spintly App Redesign & Dedicated Mobile Design System (2025).',
       'Set the core design tension immediately: "Over 100K+ Play Store users open this app 4-8 times a day, often one-handed while walking up to a locked door. We had to modernize the entire visual system and add new modules without breaking muscle memory: a new look, same feel."',
     ],
     html: () => `
       <div class="sl-split sl-split--dark">
         <div class="sl-col">
           <p class="sl-eyebrow">Deep Dive 02 · Mobile Product &amp; Design System (2025)</p>
-          <h2 class="sl-h2">Spintly V3: Rebuilding a 100K+ daily-use app and taking months off delivery.</h2>
+          <h2 class="sl-h2">Spintly App Redesign: Rebuilding a 100K+ daily-use app and taking months off delivery.</h2>
           <p class="sl-p">A dedicated mobile design system powering the live OptiSpaces.ai iOS &amp; Android app, iterated directly alongside QA and mobile engineering.</p>
           <ul class="sl-bullets">
             <li><b>Scale:</b> 100K+ Google Play downloads · Live on Apple App Store &amp; Google Play</li>
@@ -354,13 +354,13 @@ const SLIDES = [
           </ul>
         </div>
         <div class="sl-media-box">
-          <img src="/assets/img/work/spintly-v3/rebrand.webp" alt="Spintly V3 mobile app rebrand to OptiSpaces.ai">
+          <img src="/assets/img/work/spintly-v3/rebrand.webp" alt="Spintly mobile app rebrand to OptiSpaces.ai">
         </div>
       </div>`,
   },
   {
     id: 'v3-ux',
-    act: 'Deep Dive 02 · Spintly V3 Mobile',
+    act: 'Deep Dive 02 · Spintly App Redesign',
     time: '19:30 - 22:00',
     theme: 'light',
     notes: [
@@ -377,7 +377,7 @@ const SLIDES = [
         <h2 class="sl-h2">Designed for one-handed speed while walking up to a door.</h2>
         <div class="sl-split-wide">
           <figure class="sl-shot">
-            <img src="/assets/img/work/spintly-v3/key-screens.webp" alt="Spintly V3 key screens">
+            <img src="/assets/img/work/spintly-v3/key-screens.webp" alt="Redesigned Spintly app key screens">
             <figcaption>Shipped iOS &amp; Android flows: GPS remote check-in, My Console, inline visitor approvals &amp; help.</figcaption>
           </figure>
           <ol class="sl-decisions">
@@ -392,7 +392,7 @@ const SLIDES = [
   },
   {
     id: 'v3-foundations',
-    act: 'Deep Dive 02 · Spintly V3 Mobile',
+    act: 'Deep Dive 02 · Spintly App Redesign',
     time: '22:00 - 24:00',
     theme: 'light',
     notes: [
@@ -401,17 +401,17 @@ const SLIDES = [
     ],
     html: () => `
       <div class="sl-pad">
-        <p class="sl-eyebrow">02 · Dedicated V3 Mobile Design System · Foundations</p>
+        <p class="sl-eyebrow">02 · Dedicated Mobile Design System · Foundations</p>
         <h2 class="sl-h2">Purpose-built mobile tokens: colour ramps, type scale &amp; elevation.</h2>
         <figure class="sl-shot sl-shot--hero">
-          <img src="/assets/img/work/spintly-v3/design-system-foundations.webp" alt="Sanitised recreation of V3 mobile design system foundations">
+          <img src="/assets/img/work/spintly-v3/design-system-foundations.webp" alt="Sanitised recreation of the mobile design system foundations">
           <figcaption>Brand &amp; semantic state tokens, Inter type scale, 6-level elevation shadows, and clearspace grid (sanitised UI recreation).</figcaption>
         </figure>
       </div>`,
   },
   {
     id: 'v3-components',
-    act: 'Deep Dive 02 · Spintly V3 Mobile',
+    act: 'Deep Dive 02 · Spintly App Redesign',
     time: '24:00 - 27:00',
     theme: 'light',
     notes: [
@@ -423,7 +423,7 @@ const SLIDES = [
     ],
     html: () => `
       <div class="sl-pad">
-        <p class="sl-eyebrow">02 · Dedicated V3 Mobile Design System · Component Matrices</p>
+        <p class="sl-eyebrow">02 · Dedicated Mobile Design System · Component Matrices</p>
         <h2 class="sl-h2">Exhaustive states upfront so engineers never guess edge cases.</h2>
         <figure class="sl-shot sl-shot--hero">
           <img src="/assets/img/work/spintly-v3/design-system-components.webp" alt="Sanitised recreation of Buttons, Input Fields and Badges component matrices">
@@ -433,7 +433,7 @@ const SLIDES = [
   },
   {
     id: 'v3-qa',
-    act: 'Deep Dive 02 · Spintly V3 Mobile',
+    act: 'Deep Dive 02 · Spintly App Redesign',
     time: '27:00 - 30:30',
     theme: 'light',
     notes: [
@@ -912,8 +912,8 @@ export function deckPage({ site }) {
       <div class="prep-body">
         <div class="prep-panel is-active" data-panel="qa">
           <div class="qa-card"><b>1. “What was strictly YOUR decision vs. your team’s?”</b><p>Be direct: Engineering &amp; R&amp;D built the backend/hardware and leadership set business scope. I owned the legacy UX audit, 7-competitor benchmarking, the middle-ground dashboard direction, both Figma design systems (foundations, component matrices, Lottie handoff specs), and the live spintly.com IA.</p></div>
-          <div class="qa-card"><b>2. “What didn’t work on the first try?”</b><p>Cite the two tabled OptiSpaces directions (heavily graphical vs. instruction-heavy technical) and how V3 mobile components went through multiple iterations directly with QA before holding up across iOS &amp; Android.</p></div>
-          <div class="qa-card"><b>3. “How did you measure success without full analytics?”</b><p>Never invent % metrics. Point to real shipped signals: unifying 7 fragmented modules into one portal, shipping V3 to 100K+ Play Store installs without breaking daily unlock habits, shaving months off delivery via QA-embedded component iteration, and launching spintly.com live on a reusable system.</p></div>
+          <div class="qa-card"><b>2. “What didn’t work on the first try?”</b><p>Cite the two tabled OptiSpaces directions (heavily graphical vs. instruction-heavy technical) and how mobile components went through multiple iterations directly with QA before holding up across iOS &amp; Android.</p></div>
+          <div class="qa-card"><b>3. “How did you measure success without full analytics?”</b><p>Never invent % metrics. Point to real shipped signals: unifying 7 fragmented modules into one portal, shipping the app redesign to 100K+ Play Store installs without breaking daily unlock habits, shaving months off delivery via QA-embedded component iteration, and launching spintly.com live on a reusable system.</p></div>
           <div class="qa-card"><b>4. “When did engineering push back on your design?”</b><p>Use legacy flow / tech-stack constraints on OptiSpaces or Apple Wallet OS limits: explain how you listened first, adapted (or swapped custom coded motion for a ready-to-drop Lottie asset), and protected UX clarity while hitting launch dates.</p></div>
           <div class="qa-card"><b>5. “With 2 more sprints on OptiSpaces.ai, what would you improve?”</b><p>(1) Role-adaptive dashboards (Security Officer alerts vs. HR Attendance exceptions) and (2) keyboard range-selection &amp; bulk shortcuts on the 31-day Shift Roster for 500+ employee buildings.</p></div>
         </div>
@@ -924,11 +924,11 @@ export function deckPage({ site }) {
         </div>
         <div class="prep-panel" data-panel="star">
           <div class="qa-card"><b>1. Handling Ambiguity (0→1):</b><p>Audited Spintly’s primitive “SaaS solutions” dashboard, benchmarked 7 global competitors, and aligned leadership on unifying 7 modules into OptiSpaces.ai.</p></div>
-          <div class="qa-card"><b>2. Cross-Functional Speed:</b><p>Embedded QA directly into Spintly V3 component iterations rather than waiting for final builds, surfacing edge cases early and cutting months off release timelines.</p></div>
+          <div class="qa-card"><b>2. Cross-Functional Speed:</b><p>Embedded QA directly into Spintly app component iterations rather than waiting for final builds, surfacing edge cases early and cutting months off release timelines.</p></div>
           <div class="qa-card"><b>3. Hard Technical Constraints:</b><p>Partnered with R&amp;D on Apple Wallet employee badges in India, translating strict NFC/BLE/OS rules into clear trust UX (Express Mode, 5-hr Power Reserve, Find My).</p></div>
           <div class="qa-card"><b>4. Influencing Leadership:</b><p>Walked leadership through why both graphical and instruction-heavy extremes would fail admins, winning buy-in for an intent-focused middle ground and company-wide design system.</p></div>
           <div class="qa-card"><b>5. Engineering Empathy:</b><p>Added explicit Lottie developer handoff cards inside Figma and built working React/Three.js prototypes so engineers ship exact interaction feel without guesswork.</p></div>
-          <div class="qa-card"><b>6. High-Slope Growth:</b><p>Promoted across 4 roles in 3.5 years (Web Designer → Senior UI/UX Designer) by stepping up to lead flagship bets (V3, Apple Wallet, OptiSpaces.ai, Scypher, spintly.com).</p></div>
+          <div class="qa-card"><b>6. High-Slope Growth:</b><p>Promoted across 4 roles in 3.5 years (Web Designer → Senior UI/UX Designer) by stepping up to lead flagship bets (Spintly app redesign, Apple Wallet, OptiSpaces.ai, Scypher, spintly.com).</p></div>
         </div>
         <div class="prep-panel" data-panel="ctc">
           <div class="qa-card"><span class="hl-pill">Never Anchor at ₹45-50k/mo!</span><b>Exact Recruiter Screen Pivot Script</b><p>“My current CTC is ₹4.2 LPA because I joined out of college in Goa and grew internally across 4 roles to Senior UI/UX Designer, owning a company-wide design system, a 7-module enterprise SaaS portal, a 100K+ mobile app redesign, and an Apple Wallet R&amp;D launch. I’m interviewing strictly for market-band Product Designer roles aligned with your internal band for this level (typically ₹16-26 LPA depending on scope and equity), and I can join on a 1-month notice.”</p></div>

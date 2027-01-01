@@ -24,6 +24,118 @@ const tbd = null; // marks a section waiting for your write-up
 
 export const projects = [
   {
+    slug: 'spintly-global-website',
+    // One line for the home page.
+    short: 'I led the redesign of spintly.com, from research to final UI.',
+    // "At a glance" strip on the case study: real facts only (content, store listings).
+    glance: [{ n: '2', l: 'audiences served by one site' }, { n: '7', l: 'credential types, one section' }, { n: '8', l: 'industries with their own path' }],
+    // Screenshot of the live global site (www.spintly.com), captured Nov 2026 in the browser pane (2x tiles, stitched).
+    shot: { base: '/assets/img/work/spintly-global-website', alt: 'New Spintly website hero: A Global Technology Platform for Access Control', caption: 'Live Spintly global website (spintly.com), 2026' },
+    number: '01',
+    name: 'Spintly Global Website',
+    category: 'Website Design / UX Research',
+    year: '2026',
+    summary:
+      "Leading the redesign of Spintly's website into a modern, global digital experience, grounded in UX research, competitor analysis and scalable UI systems.",
+    role: 'Led the redesign: UX research, information architecture & UI',
+    links: [{ label: 'Visit spintly.com', href: 'https://www.spintly.com/' }],
+    contribution: [
+      'Competitor analysis',
+      'UX research',
+      'Website experience and information architecture',
+      'UI design and scalable UI systems',
+      'Visual presentation and product communication',
+    ],
+    tags: ['Website', 'UX Research', 'Information Architecture'],
+    object: 'globe',
+    theme: { accent: '#d9dee8', layout: 'split' },
+    sections: {
+      introduction: {
+        body: ["I led the redesign of Spintly's website, turning it into a modern, global digital experience for the company and its product range, built on UX research, competitor analysis and scalable UI systems."],
+      },
+      context: {
+        body: [
+          'Spintly is a global technology platform for access control. It serves two very different audiences: teams who run buildings and want smarter, wireless security, and manufacturers who want to license the technology and build their own connected devices.',
+          'The product range is wide: smart readers on a patented BLE mesh, the OptiSpaces.ai software suite, Scypher for credential management, and open APIs and SDKs for integrations.',
+        ],
+      },
+      problem: {
+        body: [
+          'The site had to speak to both audiences without splitting into two websites, and explain hardware, software and platform clearly enough that a facility manager, an IT lead or an OEM could each find their path quickly.',
+        ],
+      },
+      objectives: {
+        list: [
+          'Understand how comparable companies present similar products',
+          'Structure the site so a global audience can find the right product quickly',
+          'Communicate the products clearly and visually',
+          'Build the UI on a scalable system that can grow with the site',
+        ],
+      },
+      role: { useContribution: true },
+      team: {
+        body: [
+          'Shipped live at spintly.com in close weekly collaboration with leadership, product, web development and QA teams.',
+        ],
+      },
+      research: {
+        body: [
+          'I audited the existing Spintly website alongside product and sales conversations to understand where enterprise visitors got lost between hardware readers, cloud software (OptiSpaces.ai), credentialing (Scypher) and OEM technology services.',
+        ],
+        media: [{ placeholder: 'UX research synthesis' }],
+      },
+      competitors: {
+        body: [
+          'I benchmarked Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane and Apple, studying how leading hardware-plus-SaaS companies organise wide product lines, surface enterprise trust signals (certifications and deployments) and turn complex technical stories into scannable interactive moments.',
+        ],
+        media: [{ placeholder: 'Competitor analysis matrix' }],
+      },
+      flows: {
+        body: [
+          'The homepage opens with a choice: Physical Security for teams who run buildings, or Technology Services for companies who build devices. Physical Security breaks down into Hardware, Software and Platform.',
+          'From there the page builds the case in order: wireless readers, the BLE mesh, every credential type, the OptiSpaces.ai solutions, integrations, the partner programme, certifications, industries, customer stories and a demo form.',
+        ],
+        media: [{ placeholder: 'Sitemap / information architecture' }],
+      },
+      explorations: { body: tbd },
+      wireframes: { body: tbd, media: [{ placeholder: 'Key page wireframes' }] },
+      visual: {
+        body: [
+          'Built on Spintly’s new company-wide design system, standardising brand clearspace, typography scales, button sizes, spacing, padding and modular section templates so every hardware, OptiSpaces.ai and Scypher page shares one coherent visual language.',
+        ],
+      },
+      final: {
+        body: [
+          'The product is shown working rather than described. A live feed of access events (meeting room, floor, loading dock, each with the credential used) sits beside the BLE mesh story. A phone mock-up walks through a mobile unlock, from "Tap to unlock" to "Access granted".',
+          'Credentials (mobile, Apple Wallet, QR, card, PIN, face and fingerprint) each get their own tab, and the seven OptiSpaces.ai modules sit in one tabbed section, so a lot of product fits on one page without becoming a wall of text.',
+          'Industry cards cover eight sectors, from co-working and offices to healthcare, hospitality and construction, so each visitor can find their kind of space.',
+        ],
+        media: [
+          { src: '/assets/img/work/spintly-global-website/credentials.webp', alt: 'Credentials section listing mobile, Apple Wallet, QR, card, PIN, face and fingerprint access beside a mobile unlock mock-up', caption: 'One reader, every credential: tabs for each credential type beside a live unlock mock-up', width: 1440, height: 900, wide: true },
+        ],
+      },
+      decisions: {
+        list: [
+          'Split the audience at the top (Physical Security vs Technology Services) instead of building two sites',
+          'Show live product moments (access events, mobile unlock) rather than static feature lists',
+          'Use tabs for credentials, solutions and integrations to keep a broad product range scannable',
+          'Put certifications (SOC 2 Type II, ISO/IEC 27001, ISO 9001, FCC) close to the decision point for enterprise buyers',
+          'Systematise every section on a shared company design system so future pages ship faster without visual drift',
+        ],
+      },
+      implementation: {
+        body: [
+          'Working under tight timelines, tech stack constraints and iterative leadership feedback, I delivered reusable design-system components and ran weekly handoff and QA cycles with developers, using AI-assisted rapid iteration to test copy, layouts and responsive behaviour before going live at www.spintly.com.',
+        ],
+      },
+      learnings: {
+        body: [
+          'A scalable component system turns a complex, multi-audience enterprise website into a platform teams can keep extending cleanly, and weekly QA and engineering reviews keep visual polish intact all the way to launch.',
+        ],
+      },
+    },
+  },
+  {
     slug: 'optispaces',
     // One line for the home page.
     short: 'Spintly’s software suite under one name. I worked on the idea, the brand, the UX and the interface.',
@@ -31,7 +143,7 @@ export const projects = [
     glance: [{ n: '7', l: 'product modules on one platform' }, { n: '3', l: 'surfaces: web portal, iOS & Android' }, { n: '100K+', l: 'Google Play downloads' }],
     // Sanitised NDA-safe UI recreation of the portal dashboard (dummy data, proprietary branding removed).
     shot: { base: '/assets/img/work/optispaces', alt: 'Sanitised UI recreation of the enterprise web dashboard with hourly access analytics, KPI cards and module navigation', caption: 'Enterprise web portal dashboard (sanitised UI recreation with dummy data, proprietary branding removed)' },
-    number: '01',
+    number: '02',
     name: 'OptiSpaces.ai',
     category: 'SaaS Product Design / Rebranding',
     year: '2026',
@@ -165,19 +277,19 @@ export const projects = [
   {
     slug: 'spintly-v3',
     // One line for the home page.
-    short: 'A cleaner, faster mobile app with its own design system. 100K+ downloads.',
+    short: 'The Spintly mobile app, redesigned from the ground up with its own design system. 100K+ downloads.',
     // "At a glance" strip on the case study: real facts only (content, store listings).
     glance: [{ n: '3', l: 'tab navigation: Doors, Consoles, Help' }, { n: '2', l: 'stores: Google Play & App Store' }, { n: '100K+', l: 'Google Play downloads' }],
     // Built from the Google Play listing screenshots (app version 3.0), Nov 2026.
-    shot: { base: '/assets/img/work/spintly-v3', alt: 'Three screens of the redesigned mobile app: access points, door unlocked and My Console', caption: 'V3 app screens from the Google Play listing (OptiSpaces.ai app, v3.0), Nov 2026' },
-    number: '02',
-    name: 'Spintly V3',
+    shot: { base: '/assets/img/work/spintly-v3', alt: 'Three screens of the redesigned mobile app: access points, door unlocked and My Console', caption: 'Redesigned app screens from the Google Play listing (OptiSpaces.ai app, v3.0), Nov 2026' },
+    number: '03',
+    name: 'Spintly App Redesign',
     category: 'Mobile Product Design',
     year: '2025',
-    summary: 'Collaborating on the redesign and dedicated mobile design system for the Spintly V3 app (100K+ downloads), with cleaner layouts, streamlined navigation and faster everyday interactions.',
+    summary: 'Collaborating on the redesign and dedicated mobile design system for the Spintly app (100K+ downloads), with cleaner layouts, streamlined navigation and faster everyday interactions.',
     role: 'Mobile UI/UX & dedicated mobile design system',
-    contribution: ['Mobile UI/UX', 'Dedicated V3 mobile design system', 'Navigation and usability improvements', 'Component iteration with QA and engineering'],
-    teamNote: 'A collaborative redesign: I worked on the mobile UI/UX and V3 design system alongside the product, engineering and QA teams.',
+    contribution: ['Mobile UI/UX', 'Dedicated mobile design system', 'Navigation and usability improvements', 'Component iteration with QA and engineering'],
+    teamNote: 'A collaborative redesign: I worked on the mobile UI/UX and the new design system alongside the product, engineering and QA teams.',
     links: [
       { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.mrinq.smartaccess' },
       { label: 'App Store', href: 'https://apps.apple.com/in/app/optispaces-ai-by-spintly/id1462730510' },
@@ -186,10 +298,10 @@ export const projects = [
     object: 'device',
     theme: { accent: '#e8e8e8', layout: 'split-reverse' },
     sections: {
-      introduction: { body: ['Spintly V3 is the full redesign of Spintly’s mobile application on iOS and Android, backed by a dedicated mobile design system that now powers the live OptiSpaces.ai app across both app stores.'] },
+      introduction: { body: ['This is the full redesign of Spintly’s mobile application on iOS and Android, backed by a dedicated mobile design system that now powers the live OptiSpaces.ai app across both app stores.'] },
       context: {
         body: [
-          'The Spintly app is how employees, residents and admins open doors and manage access every day. With version 3, the app transitioned to the OptiSpaces.ai brand as Spintly’s software platform unified, shipping across Google Play (100K+ downloads) and the Apple App Store.',
+          'The Spintly app is how employees, residents and admins open doors and manage access every day. With the redesign, the app transitioned to the OptiSpaces.ai brand as Spintly’s software platform unified, shipping across Google Play (100K+ downloads) and the Apple App Store.',
         ],
       },
       problem: {
@@ -206,7 +318,7 @@ export const projects = [
         ],
       },
       role: { useContribution: true },
-      team: { body: ['The V3 redesign was a cross-functional effort across product, mobile engineering and QA; I collaborated on the mobile UI/UX and dedicated mobile component system within it.'] },
+      team: { body: ['The redesign was a cross-functional effort across product, mobile engineering and QA; I collaborated on the mobile UI/UX and dedicated mobile component system within it.'] },
       research: {
         body: [
           'We audited everyday usage patterns in the legacy mobile app (focusing on door-unlock latency perception, visitor approval friction and role clutter), while benchmarking consumer-grade mobile clarity from Apple, Swiftlane, Kisi and Verkada.',
@@ -218,22 +330,22 @@ export const projects = [
       wireframes: { body: tbd },
       visual: {
         body: [
-          'Rather than stretching web components onto phones, we designed a dedicated mobile design system for V3, standardising colour tokens, typography, elevation, touch targets, button states, input fields, badges, steppers, navigation bars and Lottie developer handoff specs across iOS and Android. Every component went through multiple functional iterations so it held up under real building-access conditions.',
+          'Rather than stretching web components onto phones, we designed a dedicated mobile design system for the new app, standardising colour tokens, typography, elevation, touch targets, button states, input fields, badges, steppers, navigation bars and Lottie developer handoff specs across iOS and Android. Every component went through multiple functional iterations so it held up under real building-access conditions.',
         ],
         media: [
-          { src: '/assets/img/work/spintly-v3/design-system-foundations.webp', alt: 'Sanitised UI recreation of V3 mobile design system foundations: brand and semantic color ramps, Inter typography scale, elevation shadows and clearspace grid', caption: 'V3 mobile foundations: brand & state colours, Inter typography scale, elevation tokens and clearspace grid (sanitised UI recreation)', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/spintly-v3/design-system-components.webp', alt: 'Sanitised UI recreation of V3 core component matrices: multi-state buttons across semantic variants, input fields including OTP and phone combo, and status badges', caption: 'Core component matrices: multi-state buttons, input fields (OTP, combo, validation) and semantic badges (sanitised UI recreation)', width: 1440, height: 980, wide: true },
-          { src: '/assets/img/work/spintly-v3/design-system-mobile-patterns.webp', alt: 'Sanitised UI recreation of V3 mobile interaction patterns: bottom navigation bar, steppers, switches, top app bar, tabs, loading indicators and Lottie developer handoff card', caption: 'Mobile patterns & developer handoff: Doors/Consoles/Help nav bar, steppers, controls and Lottie handoff notes (sanitised UI recreation)', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/spintly-v3/design-system-foundations.webp', alt: 'Sanitised UI recreation of the mobile design system foundations: brand and semantic color ramps, Inter typography scale, elevation shadows and clearspace grid', caption: 'Mobile foundations: brand & state colours, Inter typography scale, elevation tokens and clearspace grid (sanitised UI recreation)', width: 1440, height: 900, wide: true },
+          { src: '/assets/img/work/spintly-v3/design-system-components.webp', alt: 'Sanitised UI recreation of core component matrices: multi-state buttons across semantic variants, input fields including OTP and phone combo, and status badges', caption: 'Core component matrices: multi-state buttons, input fields (OTP, combo, validation) and semantic badges (sanitised UI recreation)', width: 1440, height: 980, wide: true },
+          { src: '/assets/img/work/spintly-v3/design-system-mobile-patterns.webp', alt: 'Sanitised UI recreation of mobile interaction patterns: bottom navigation bar, steppers, switches, top app bar, tabs, loading indicators and Lottie developer handoff card', caption: 'Mobile patterns & developer handoff: Doors/Consoles/Help nav bar, steppers, controls and Lottie handoff notes (sanitised UI recreation)', width: 1440, height: 900, wide: true },
         ],
       },
       final: {
         body: [
-          'V3 introduces a minimal design built for faster door operations. Access points are listed by site, and a successful unlock takes over the top of the screen with a clear green confirmation.',
-          'Around that core, V3 adds remote check-in with GPS attendance, visitor management with approve and reject actions right in the list, My Console for managing the organisation by role, and in-app help with FAQs and support requests.',
+          'The new app introduces a minimal design built for faster door operations. Access points are listed by site, and a successful unlock takes over the top of the screen with a clear green confirmation.',
+          'Around that core, the redesign adds remote check-in with GPS attendance, visitor management with approve and reject actions right in the list, My Console for managing the organisation by role, and in-app help with FAQs and support requests.',
         ],
         media: [
           { src: '/assets/img/work/spintly-v3/rebrand.webp', alt: 'Launch screens: Spintly app rebranded to OptiSpaces.ai, and "A new look but same feel"', caption: 'Launch: the Spintly app becomes OptiSpaces.ai, a new look with the same feel', width: 1440, height: 900, wide: true },
-          { src: '/assets/img/work/spintly-v3/key-screens.webp', alt: 'Four V3 screens: remote GPS check-in, My Console, visitor management and help and support', caption: 'V3 key screens: remote check-in, My Console, visitor management and quick help (Google Play listing)', width: 1440, height: 820, wide: true },
+          { src: '/assets/img/work/spintly-v3/key-screens.webp', alt: 'Four redesigned screens: remote GPS check-in, My Console, visitor management and help and support', caption: 'Key screens: remote check-in, My Console, visitor management and quick help (Google Play listing)', width: 1440, height: 820, wide: true },
         ],
       },
       decisions: {
@@ -247,7 +359,7 @@ export const projects = [
       },
       implementation: {
         body: [
-          'We treated QA as a design partner rather than a final gate. Iterating directly on individual V3 components alongside the QA team surfaced edge cases, layout states and functional gaps early, taking months off the overall delivery timeline and helping the redesigned app ship cleanly to both the App Store and Google Play.',
+          'We treated QA as a design partner rather than a final gate. Iterating directly on individual app components alongside the QA team surfaced edge cases, layout states and functional gaps early, taking months off the overall delivery timeline and helping the redesigned app ship cleanly to both the App Store and Google Play.',
         ],
       },
       learnings: {
@@ -266,7 +378,7 @@ export const projects = [
     glance: [{ n: '2', l: 'devices, one badge: iPhone & Watch' }, { n: '5', l: 'hours of access with Power Reserve' }, { n: '4', l: 'steps to add a badge' }],
     // Screenshot of the live Spintly site (Scypher · Apple Wallet Access), captured Nov 2026 (2x tiles, stitched).
     shot: { base: '/assets/img/work/apple-wallet-integration', alt: 'Apple Wallet Access page: Your iPhone Is Now Your Employee Badge, with a Spintly badge on iPhone and Apple Watch', caption: 'Scypher · Apple Wallet Access page on the live Spintly website (spintly.com), Nov 2026' },
-    number: '03',
+    number: '04',
     name: 'Apple Wallet Integration',
     category: 'Product Experience / Collaboration',
     year: '2024',
@@ -357,118 +469,6 @@ export const projects = [
       learnings: {
         body: [
           'When designing around hardware and OS-level ecosystems, trust is a UX feature: explaining edge cases like dead batteries and lost devices clearly is what drives real enterprise adoption.',
-        ],
-      },
-    },
-  },
-  {
-    slug: 'spintly-global-website',
-    // One line for the home page.
-    short: 'I led the redesign of spintly.com, from research to final UI.',
-    // "At a glance" strip on the case study: real facts only (content, store listings).
-    glance: [{ n: '2', l: 'audiences served by one site' }, { n: '7', l: 'credential types, one section' }, { n: '8', l: 'industries with their own path' }],
-    // Screenshot of the live global site (www.spintly.com), captured Nov 2026 in the browser pane (2x tiles, stitched).
-    shot: { base: '/assets/img/work/spintly-global-website', alt: 'New Spintly website hero: A Global Technology Platform for Access Control', caption: 'Live Spintly global website (spintly.com), 2026' },
-    number: '04',
-    name: 'Spintly Global Website',
-    category: 'Website Design / UX Research',
-    year: '2026',
-    summary:
-      "Leading the redesign of Spintly's website into a modern, global digital experience, grounded in UX research, competitor analysis and scalable UI systems.",
-    role: 'Led the redesign: UX research, information architecture & UI',
-    links: [{ label: 'Visit spintly.com', href: 'https://www.spintly.com/' }],
-    contribution: [
-      'Competitor analysis',
-      'UX research',
-      'Website experience and information architecture',
-      'UI design and scalable UI systems',
-      'Visual presentation and product communication',
-    ],
-    tags: ['Website', 'UX Research', 'Information Architecture'],
-    object: 'globe',
-    theme: { accent: '#d9dee8', layout: 'split' },
-    sections: {
-      introduction: {
-        body: ["I led the redesign of Spintly's website, turning it into a modern, global digital experience for the company and its product range, built on UX research, competitor analysis and scalable UI systems."],
-      },
-      context: {
-        body: [
-          'Spintly is a global technology platform for access control. It serves two very different audiences: teams who run buildings and want smarter, wireless security, and manufacturers who want to license the technology and build their own connected devices.',
-          'The product range is wide: smart readers on a patented BLE mesh, the OptiSpaces.ai software suite, Scypher for credential management, and open APIs and SDKs for integrations.',
-        ],
-      },
-      problem: {
-        body: [
-          'The site had to speak to both audiences without splitting into two websites, and explain hardware, software and platform clearly enough that a facility manager, an IT lead or an OEM could each find their path quickly.',
-        ],
-      },
-      objectives: {
-        list: [
-          'Understand how comparable companies present similar products',
-          'Structure the site so a global audience can find the right product quickly',
-          'Communicate the products clearly and visually',
-          'Build the UI on a scalable system that can grow with the site',
-        ],
-      },
-      role: { useContribution: true },
-      team: {
-        body: [
-          'Shipped live at spintly.com in close weekly collaboration with leadership, product, web development and QA teams.',
-        ],
-      },
-      research: {
-        body: [
-          'I audited the existing Spintly website alongside product and sales conversations to understand where enterprise visitors got lost between hardware readers, cloud software (OptiSpaces.ai), credentialing (Scypher) and OEM technology services.',
-        ],
-        media: [{ placeholder: 'UX research synthesis' }],
-      },
-      competitors: {
-        body: [
-          'I benchmarked Verkada, Brivo, Kisi, HID, Avigilon, Swiftlane and Apple, studying how leading hardware-plus-SaaS companies organise wide product lines, surface enterprise trust signals (certifications and deployments) and turn complex technical stories into scannable interactive moments.',
-        ],
-        media: [{ placeholder: 'Competitor analysis matrix' }],
-      },
-      flows: {
-        body: [
-          'The homepage opens with a choice: Physical Security for teams who run buildings, or Technology Services for companies who build devices. Physical Security breaks down into Hardware, Software and Platform.',
-          'From there the page builds the case in order: wireless readers, the BLE mesh, every credential type, the OptiSpaces.ai solutions, integrations, the partner programme, certifications, industries, customer stories and a demo form.',
-        ],
-        media: [{ placeholder: 'Sitemap / information architecture' }],
-      },
-      explorations: { body: tbd },
-      wireframes: { body: tbd, media: [{ placeholder: 'Key page wireframes' }] },
-      visual: {
-        body: [
-          'Built on Spintly’s new company-wide design system, standardising brand clearspace, typography scales, button sizes, spacing, padding and modular section templates so every hardware, OptiSpaces.ai and Scypher page shares one coherent visual language.',
-        ],
-      },
-      final: {
-        body: [
-          'The product is shown working rather than described. A live feed of access events (meeting room, floor, loading dock, each with the credential used) sits beside the BLE mesh story. A phone mock-up walks through a mobile unlock, from "Tap to unlock" to "Access granted".',
-          'Credentials (mobile, Apple Wallet, QR, card, PIN, face and fingerprint) each get their own tab, and the seven OptiSpaces.ai modules sit in one tabbed section, so a lot of product fits on one page without becoming a wall of text.',
-          'Industry cards cover eight sectors, from co-working and offices to healthcare, hospitality and construction, so each visitor can find their kind of space.',
-        ],
-        media: [
-          { src: '/assets/img/work/spintly-global-website/credentials.webp', alt: 'Credentials section listing mobile, Apple Wallet, QR, card, PIN, face and fingerprint access beside a mobile unlock mock-up', caption: 'One reader, every credential: tabs for each credential type beside a live unlock mock-up', width: 1440, height: 900, wide: true },
-        ],
-      },
-      decisions: {
-        list: [
-          'Split the audience at the top (Physical Security vs Technology Services) instead of building two sites',
-          'Show live product moments (access events, mobile unlock) rather than static feature lists',
-          'Use tabs for credentials, solutions and integrations to keep a broad product range scannable',
-          'Put certifications (SOC 2 Type II, ISO/IEC 27001, ISO 9001, FCC) close to the decision point for enterprise buyers',
-          'Systematise every section on a shared company design system so future pages ship faster without visual drift',
-        ],
-      },
-      implementation: {
-        body: [
-          'Working under tight timelines, tech stack constraints and iterative leadership feedback, I delivered reusable design-system components and ran weekly handoff and QA cycles with developers, using AI-assisted rapid iteration to test copy, layouts and responsive behaviour before going live at www.spintly.com.',
-        ],
-      },
-      learnings: {
-        body: [
-          'A scalable component system turns a complex, multi-audience enterprise website into a platform teams can keep extending cleanly, and weekly QA and engineering reviews keep visual polish intact all the way to launch.',
         ],
       },
     },
@@ -642,7 +642,7 @@ export const projects = [
         body: [
           'Built directly on the OptiSpaces.ai design system (clearspace rules, component sizing, spacing and interactive product frames) so the marketing experience mirrors the product portal.',
         ],
-        media: [{ src: '/assets/img/work/optispaces-website/hero.webp', alt: 'OptiSpaces.ai v3 website hero with the headline "Securing the built world with AI", a phone unlocking a Spintly reader, certification badges and enterprise customer logos', caption: 'V3 hero: the platform idea, proof points, live product moment and enterprise trust bar in one view', width: 1440, height: 759, wide: true }],
+        media: [{ src: '/assets/img/work/optispaces-website/hero.webp', alt: 'OptiSpaces.ai v3 website hero with the headline "Securing the built world with AI", a phone unlocking a Spintly reader, certification badges and enterprise customer logos', caption: 'Website hero: the platform idea, proof points, live product moment and enterprise trust bar in one view', width: 1440, height: 759, wide: true }],
       },
       final: {
         body: [

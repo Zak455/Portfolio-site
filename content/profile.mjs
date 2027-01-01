@@ -47,7 +47,7 @@ export const experience = [
       'Led the redesign of Spintly’s global website, shipped live at spintly.com',
       'Contributed to the ideation, branding, UX architecture and interface design of OptiSpaces.ai',
       'Rebranded and redesigned the Scypher credential management platform',
-      'Collaborated on the redesign of the Spintly V3 mobile app',
+      'Collaborated on the redesign of the Spintly mobile app',
       'Worked with development and R&D on Apple Wallet integration',
     ],
   },
