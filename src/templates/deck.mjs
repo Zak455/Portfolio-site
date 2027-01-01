@@ -667,7 +667,7 @@ export function deckPage({ site }) {
     .shell.has-notes .stage-grid { grid-template-columns: minmax(0, 1fr) 360px; }
 
     /* Scaled 16:9 canvas (1280x720 coordinate system) */
-    .viewport { position: relative; width: 100%; height: 100%; display: grid; place-items: center; min-width: 0; min-height: 0; }
+    .viewport { position: relative; width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; }
     .slide {
       display: none; width: 1280px; height: 720px; border-radius: 16px; overflow: hidden;
       background: #fff; color: var(--ink); box-shadow: 0 28px 80px rgba(0,0,0,.55);
