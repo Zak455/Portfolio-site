@@ -80,6 +80,17 @@ export function motionPage({ site, motionIntro, motionGroups, creatives, wallOrd
 ${band}`;
 }
 
+// Motion section on /work/: six picks, newest first and then Spintly, with a link to the full wall.
+export function motionWorkSection(motionGroups) {
+  const all = motionGroups.flatMap((g) => g.items);
+  const picks = ['ad-phantom', 'ad-lovable', 'ad-flowpay', 'kreo', 'floor-key', 'mesh-io'].map((id) => all.find((m) => m.id === id)).filter(Boolean);
+  return `<section class="section section--soft" id="motion" aria-labelledby="mw-t"><div class="wrap">
+  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="mw-t">Motion</h2><p>Concept ads, product films and launch videos. Pick one to play it with sound.</p></header>
+  <div class="mo-grid mo-grid--work">${picks.map((m) => motionTile(m)).join('')}</div>
+  <p class="mo-more" data-fade><a class="btn btn-dark" href="/motion/">See all ${all.length} videos <span aria-hidden="true">→</span></a></p>
+</div></section>`;
+}
+
 // Home teaser: four loops and a link to the full page.
 export function motionTeaser(motionGroups) {
   const pick = ['facility-platform', 'christmas', 'mesh-io', 'website-launch'];

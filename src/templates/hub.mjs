@@ -1,5 +1,6 @@
 import { esc, ctaBand, arrowRight } from './components.mjs';
 import { moreCard } from './home.mjs';
+import { motionWorkSection } from './motion.mjs';
 
 // Index pages for /work/ and /play/, so the parent of every case study and game URL works.
 function hubHead({ title, lead, crumb }) {
@@ -12,17 +13,21 @@ function hubHead({ title, lead, crumb }) {
 </section>`;
 }
 
-export function workIndexPage({ site, projects }) {
+export function workIndexPage({ site, projects, motionGroups }) {
+  const videos = motionGroups.reduce((n, g) => n + g.items.length, 0);
   const product = projects.filter((p) => !p.personal);
   const lab = projects.filter((p) => p.personal);
-  return `${hubHead({ title: 'All case studies', lead: `${product.length} product case studies from Spintly and OptiSpaces.ai, plus ${lab.length} playable browser builds I designed and engineered.`, crumb: '<a class="mo-chip" href="#product-work">Product work</a><a class="mo-chip" href="#games">Games &amp; prototypes</a><a class="mo-chip" href="/motion/">Motion work</a>' })}
+  const chip = (href, label, n) => `<a class="mo-chip" href="${href}">${label} <span class="mw-n">${n}</span></a>`;
+  // Order: UI/UX, then motion, then games.
+  return `${hubHead({ title: 'Work', lead: `${product.length} product case studies from Spintly and OptiSpaces.ai, ${videos} motion pieces, and ${lab.length} playable browser games I designed and engineered.`, crumb: chip('#product-work', 'UI/UX', product.length) + chip('#motion', 'Motion', videos) + chip('#games', 'Games', lab.length) })}
 <section class="section" id="product-work" aria-labelledby="pw-t"><div class="wrap">
-  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="pw-t">Product work</h2></header>
+  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="pw-t">UI/UX</h2><p>Product case studies, from research and flows to the shipped interface.</p></header>
   <div class="more-grid">${product.map(moreCard).join('')}</div>
 </div></section>
+${motionWorkSection(motionGroups)}
 ${ctaBand(site, { title: 'Want a walkthrough of any of these?', text: 'Happy to take you through the process, decisions and outcomes of any case study live.', tone: 'tint' })}
 <section class="section section--soft" id="games" aria-labelledby="gw-t"><div class="wrap">
-  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="gw-t">Games &amp; interactive prototypes</h2><p>Browser games I designed and engineered. Each one is fully playable.</p><p><a class="text-link" href="/play/">Play all games ${arrowRight}</a></p></header>
+  <header class="mo-group-head" data-fade><h2 class="mo-h2" id="gw-t">Games</h2><p>Browser games I designed and engineered. Each one is fully playable.</p><p><a class="text-link" href="/play/">Play all games ${arrowRight}</a></p></header>
   <div class="lab-grid">${lab.map(moreCard).join('')}</div>
 </div></section>`;
 }

@@ -1008,6 +1008,13 @@ main > .cta-band:last-child { padding-bottom: clamp(56px, 7vw, 96px); } /* last 
 @media (max-width: 699px) { .foot-meta { padding-right: 72px; } }
 
 /* ── Motion page + home teaser ────────────────────────────────────────────── */
+/* page heading, chips and section heads: used by /work/ and /play/ */
+.mo-hero { padding: clamp(40px, 7vw, 96px) 0 clamp(28px, 4vw, 48px); background: radial-gradient(1100px 520px at 85% -10%, var(--blue-tint), transparent 70%), var(--bg); }
+.mo-h1 { font-size: var(--fs-h1, clamp(2.4rem, 6vw, 4.4rem)); line-height: 1.02; letter-spacing: -.04em; font-weight: 750; max-width: 14ch; }
+.mo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.mo-group-head { display: grid; gap: 10px; max-width: 720px; margin-bottom: clamp(24px, 3vw, 40px); }
+.mo-group-head p { color: var(--ink-2); font-size: 1.05rem; line-height: 1.55; }
+.mo-h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); letter-spacing: -.03em; line-height: 1.1; }
 .mo-chip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: .92rem; transition: border-color .2s, color .2s; }
 .mo-chip:hover { border-color: var(--ink); color: var(--ink); }
 .mo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; grid-auto-flow: dense; }
@@ -1031,6 +1038,10 @@ main > .cta-band:last-child { padding-bottom: clamp(56px, 7vw, 96px); } /* last 
 .mo-title { font-weight: 650; font-size: 1.08rem; letter-spacing: -.01em; }
 .mo-text { color: var(--ink-2); font-size: .94rem; line-height: 1.5; }
 .mo-badge { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(11, 13, 18, .78); color: #fff; font-size: .78rem; font-weight: 600; backdrop-filter: blur(4px); }
+.mo-grid--work { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px) clamp(16px, 2vw, 24px); }
+.mo-grid--work .mo-tile { grid-column: span 1; align-content: start; }
+@media (max-width: 899px) { .mo-grid--work { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .mo-grid--work .mo-text { display: none; } }
 .mo-more { margin-top: clamp(28px, 4vw, 44px); }
 @media (max-width: 860px) {
   .mo-grid { grid-template-columns: repeat(2, 1fr); }

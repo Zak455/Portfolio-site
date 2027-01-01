@@ -45,9 +45,9 @@ await write('/', layout({
 
 await write('/work/', layout({
   site, path: '/work/', home: false, assetVersion, bodyClass: 'page-hub',
-  title: 'All case studies',
-  description: `Product design case studies and playable prototypes by ${site.name}.`,
-  body: workIndexPage({ site, projects }),
+  title: 'Work',
+  description: `UI/UX case studies, motion work and playable browser games by ${site.name}.`,
+  body: workIndexPage({ site, projects, motionGroups }),
 }));
 
 await write('/play/', layout({
