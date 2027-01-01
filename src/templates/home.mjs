@@ -51,13 +51,13 @@ function areas(extra) {
 const REEL = '/assets/video/reel/showreel-2026';
 const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>';
 function showreel() {
-  const open = `data-mo-open="${REEL}-1080.mp4" data-mo-poster="${REEL}-frame0.webp" data-mo-title="Showreel 2026" data-mo-client="Fuzail Khan · 0:36 · sound on"`;
+  const open = `data-mo-open="${REEL}-1080.mp4" data-mo-poster="${REEL}-frame0.webp" data-mo-title="Showreel 2026" data-mo-client="Fuzail Khan · 0:56 · sound on"`;
   return `<section class="section section--dark reel" id="showreel" aria-labelledby="reel-title">
   <div class="reel-dots" aria-hidden="true"></div>
   <div class="wrap reel-grid">
     <div class="reel-copy" data-fade>
-      <h2 class="sec-title reel-title" id="reel-title">36 seconds of <span class="reel-accent">what I make<span class="reel-dot" aria-hidden="true"></span></span></h2>
-      <p class="sec-intro">Logos, product UI, websites and games, cut to one beat.</p>
+      <h2 class="sec-title reel-title" id="reel-title">56 seconds of <span class="reel-accent">what I make<span class="reel-dot" aria-hidden="true"></span></span></h2>
+      <p class="sec-intro">Product systems, identity, motion and playable games, cut to one beat.</p>
       <div class="btn-row">
         <button class="btn btn-primary" type="button" ${open} data-magnetic><span class="reel-btn-icon">${playIcon}</span>Watch with sound</button>
       </div>
