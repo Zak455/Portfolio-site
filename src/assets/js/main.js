@@ -447,12 +447,41 @@
   var chips = Array.prototype.slice.call(document.querySelectorAll('[data-mw-filter]'));
   var tiles = Array.prototype.slice.call(wall.children);
   var note = document.querySelector('[data-mw-note]'), bar = document.querySelector('[data-mw-bar]');
+  /* Pinterest-style columns: every tile is one column wide and drops into the shortest column, in order.
+     Without JS the wall stays in the even rows from main.css. */
+  var width = 0;
+  function layout() {
+    width = wall.clientWidth; if (!width) return;
+    var shown = tiles.filter(function (t) { return !t.hidden; });
+    var gap = width < 700 ? 8 : 14, max = width < 700 ? 2 : Math.max(3, Math.min(8, Math.round(width / 225))), cols = max;
+    if (wall.classList.contains('is-filtered') && max > 2) {
+      // A category has fewer pieces, so use the widest columns that still fit in about one screen.
+      var sum = shown.reduce(function (n, t) { return n + 1 / parseFloat(t.style.getPropertyValue('--r')); }, 0);
+      cols = Math.min(3, max);
+      while (cols < max && sum * (width / cols) / cols > 560) cols++;
+    }
+    var w = (width - gap * (cols - 1)) / cols, tops = [];
+    for (var i = 0; i < cols; i++) tops.push(0);
+    wall.classList.add('is-pins');
+    shown.forEach(function (t) { t.style.width = w + 'px'; });
+    var heights = shown.map(function (t) { return t.offsetHeight; });
+    shown.forEach(function (t, k) {
+      var c = 0;
+      for (var j = 1; j < cols; j++) if (tops[j] < tops[c] - 2) c = j;
+      t.style.left = c * (w + gap) + 'px'; t.style.top = tops[c] + 'px';
+      tops[c] += heights[k] + gap;
+    });
+    wall.style.height = Math.max.apply(null, tops) - gap + 'px';
+  }
+  window.addEventListener('resize', function () { if (wall.clientWidth !== width) layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   function chipFor(id) { return chips.filter(function (c) { return c.getAttribute('data-mw-filter') === id; })[0]; }
   function set(id) {
     var chip = chipFor(id) || chips[0]; id = chip.getAttribute('data-mw-filter');
     chips.forEach(function (c) { if (c === chip) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
     tiles.forEach(function (t) { var cat = t.getAttribute('data-cat'); t.hidden = id === 'all' ? cat === 'creatives' : cat !== id; });
     wall.classList.toggle('is-filtered', id !== 'all');
+    layout();
     note.textContent = chip.getAttribute('data-mw-intro');
     var row = chip.parentNode; row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
   }

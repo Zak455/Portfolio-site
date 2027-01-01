@@ -30,7 +30,8 @@ export const wallOrder = [
   'kreo', 'floor-key', 'mesh-io', 'website-launch', 'christmas', 'scypher', 'year-end', 'why-spintly', 'new-look', 'partner-connect',
   'product-starts', 'diwali-2024', 'dussehra', 'wireless', 'ifsec-recap', 'annual-gala',
   // Everything else
-  'facility-platform', 'saas-motion', 'parallax-forest', 'vfx', 'elevator-locker', 'cafeteria', 'eid', 'dashboard',
+  // (the tall and square ones sit early so the columns end level)
+  'cafeteria', 'facility-platform', 'dashboard', 'saas-motion', 'parallax-forest', 'vfx', 'elevator-locker', 'eid',
 ];
 
 export const motionGroups = [
