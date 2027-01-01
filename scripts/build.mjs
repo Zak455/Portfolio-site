@@ -60,7 +60,7 @@ await write('/play/', layout({
 await write('/motion/', layout({
   site, path: '/motion/', home: false, assetVersion, bodyClass: 'page-motion',
   title: 'Motion & campaign work',
-  description: `Product films, launch videos, festive campaigns, animated horror shorts, UI motion and social creatives by ${site.name}.`,
+  description: `Product films, launch videos, festive campaigns, UI motion and social creatives by ${site.name}.`,
   body: motionPage({ site, motionIntro, motionGroups, creatives }),
 }));
 
