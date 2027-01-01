@@ -15,7 +15,7 @@ import { cvAtsPage } from '../src/templates/cv-ats.mjs';
 import { deckPage } from '../src/templates/deck.mjs';
 import { motionPage } from '../src/templates/motion.mjs';
 import { workIndexPage, playIndexPage } from '../src/templates/hub.mjs';
-import { motionIntro, motionGroups, creatives } from '../content/motion.mjs';
+import { motionIntro, motionGroups, creatives, wallOrder } from '../content/motion.mjs';
 
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
@@ -61,7 +61,7 @@ await write('/motion/', layout({
   site, path: '/motion/', home: false, assetVersion, bodyClass: 'page-motion',
   title: 'Motion & campaign work',
   description: `Product films, launch videos, festive campaigns, UI motion and social creatives by ${site.name}.`,
-  body: motionPage({ site, motionIntro, motionGroups, creatives }),
+  body: motionPage({ site, motionIntro, motionGroups, creatives, wallOrder }),
 }));
 
 for (const [i, project] of projects.entries()) {

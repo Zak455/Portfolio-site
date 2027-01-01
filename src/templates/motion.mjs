@@ -44,7 +44,11 @@ const creativeTile = (c, i) => {
 };
 
 // The whole page is one wall of thumbnails with filters. Without JS every tile shows and the filters jump to their group.
-export function motionPage({ site, motionIntro, motionGroups, creatives }) {
+export function motionPage({ site, motionIntro, motionGroups, creatives, wallOrder = [] }) {
+  const rank = (m) => wallOrder.indexOf(m.id); // -1 (not listed) sorts first
+  const videos = motionGroups.flatMap((g) => g.items.map((m) => ({ ...m, cat: g.id }))).sort((a, b) => rank(a) - rank(b));
+  const firstOf = (v, i) => (videos.findIndex((x) => x.cat === v.cat) === i ? 0 : 1);
+  const posts = [...creatives].sort((a, b) => b.client.startsWith('Spintly') - a.client.startsWith('Spintly'));
   const count = motionGroups.reduce((n, g) => n + g.items.length, 0);
   const filters = [
     { id: 'all', label: 'All videos', n: count, intro: 'Everything in one place. Pick one to play it with sound, then use the arrows to move to the next.' },
@@ -69,7 +73,7 @@ export function motionPage({ site, motionIntro, motionGroups, creatives }) {
   </nav>
   <div class="wrap mw-wide" id="wall">
     <p class="mw-intro" aria-live="polite" data-mw-note>${esc(filters[0].intro)}</p>
-    <div class="mw-wall" data-mw-wall>${motionGroups.map((g) => g.items.map((m, i) => videoTile(m, g.id, i)).join('')).join('')}${creatives.map(creativeTile).join('')}</div>
+    <div class="mw-wall" data-mw-wall>${videos.map((v, i) => videoTile(v, v.cat, firstOf(v, i))).join('')}${posts.map(creativeTile).join('')}</div>
     <p class="mo-tools"><b>Tools</b> ${esc(motionIntro.tools.join(' · '))}</p>
   </div>
 </section>

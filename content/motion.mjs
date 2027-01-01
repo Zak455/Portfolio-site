@@ -21,21 +21,29 @@ export const motionIntro = {
   tools: ['After Effects', 'Premiere Pro', 'Blender', 'Figma', 'Photoshop', 'Illustrator'],
 };
 
+// Order on the Motion page wall, in every filter: newest and best first, then Spintly, then everything else.
+// A video that isn't listed here counts as new and goes to the very front.
+export const wallOrder = [
+  // New and best
+  'ad-phantom', 'ad-lovable', 'ad-flowpay', 'ad-spotify', 'ad-framer', 'family-photo', 'horror-promo',
+  // Spintly
+  'kreo', 'floor-key', 'mesh-io', 'website-launch', 'christmas', 'scypher', 'year-end', 'why-spintly', 'new-look', 'partner-connect',
+  'product-starts', 'diwali-2024', 'dussehra', 'wireless', 'ifsec-recap', 'annual-gala',
+  // Everything else
+  'facility-platform', 'saas-motion', 'parallax-forest', 'vfx', 'elevator-locker', 'cafeteria', 'eid', 'dashboard',
+];
+
 export const motionGroups = [
   {
-    id: 'product',
-    label: 'Product films',
-    intro: 'Explainers that show hardware and software working together, from first prototype to the finished platform.',
+    id: 'concept-ads',
+    label: 'Concept ads',
+    intro: 'Self-initiated product ads, ten seconds or so each. Practice pieces, not commissioned by the brands shown.',
     items: [
-      { id: 'facility-platform', title: 'One platform for the whole facility', client: 'OptiSpaces.ai', shape: 'wide', text: 'Character-led explainer walking through access, visitors, attendance and analytics across a building portfolio.' },
-      { id: 'kreo', title: 'KREO: one reader, more possibilities', client: 'Spintly', shape: 'wide', text: 'Product film for the KREO reader: access methods, keypad options, IP65 build, mesh networking and security, explained scene by scene.' },
-      { id: 'floor-key', title: 'Your face is your floor key', client: 'Spintly', shape: 'wide', text: 'Animated film on face-based lift access: the problem, how the VISIO reader works, and who can reach which floor.' },
-      { id: 'why-spintly', title: 'Why Spintly', client: 'Spintly', shape: 'wide', text: 'Brand explainer contrasting wired access control with Spintly’s wireless, cloud-managed approach.' },
-      { id: 'scypher', title: 'People forget cards. Not phones.', client: 'Spintly · Scypher', shape: 'wide', text: 'Credential management film: cards, QR, phone, NFC wallet and biometrics in one system.' },
-      { id: 'mesh-io', title: 'Introducing Mesh IO', client: 'Spintly', shape: 'wide', text: 'Product launch film for the Mesh IO controller, with 3D renders and animated spec callouts.' },
-      { id: 'product-starts', title: 'Where the product starts', client: 'Spintly', shape: 'wide', text: 'Behind-the-scenes cut of hardware R&D: 3D-printed prototypes, testing and integration.' },
-      { id: 'elevator-locker', title: 'Elevator & locker access', client: 'OptiSpaces.ai', shape: 'wide', text: 'Feature announcement for floor-level elevator control and smart locker access.' },
-      { id: 'cafeteria', title: 'Cafeteria management', client: 'OptiSpaces.ai', shape: 'tall', text: 'Vertical UI walkthrough of zone planning and headcount for workplace cafeterias.' },
+      { id: 'ad-phantom', title: 'Phantom', client: 'Personal · Concept ad', shape: 'wide', text: 'Crypto wallet spot: soft gradients, kinetic type and glassy payment cards, ending on the product page.' },
+      { id: 'ad-spotify', title: 'Spotify', client: 'Personal · Concept ad', shape: 'wide', text: 'From too many songs to one place: playlist and player cards driven by an animated cursor.' },
+      { id: 'ad-flowpay', title: 'FlowPay', client: 'Personal · Concept ad', shape: 'wide', text: 'Offline payments idea, from a failed payment to a successful one, in glowing line work.' },
+      { id: 'ad-framer', title: 'Framer', client: 'Personal · Concept ad', shape: 'wide', text: 'Website builder spot: a prompt box, a description and a site that comes together on screen.' },
+      { id: 'ad-lovable', title: 'Lovable', client: 'Personal · Concept ad', shape: 'wide', text: 'App building with AI: bright colour shapes, project cards and a build timer, ending on the logo.' },
     ],
   },
   {
@@ -52,15 +60,19 @@ export const motionGroups = [
     ],
   },
   {
-    id: 'concept-ads',
-    label: 'Concept ads',
-    intro: 'Self-initiated product ads, ten seconds or so each. Practice pieces, not commissioned by the brands shown.',
+    id: 'product',
+    label: 'Product films',
+    intro: 'Explainers that show hardware and software working together, from first prototype to the finished platform.',
     items: [
-      { id: 'ad-phantom', title: 'Phantom', client: 'Personal · Concept ad', shape: 'wide', text: 'Crypto wallet spot: soft gradients, kinetic type and glassy payment cards, ending on the product page.' },
-      { id: 'ad-spotify', title: 'Spotify', client: 'Personal · Concept ad', shape: 'wide', text: 'From too many songs to one place: playlist and player cards driven by an animated cursor.' },
-      { id: 'ad-flowpay', title: 'FlowPay', client: 'Personal · Concept ad', shape: 'wide', text: 'Offline payments idea, from a failed payment to a successful one, in glowing line work.' },
-      { id: 'ad-framer', title: 'Framer', client: 'Personal · Concept ad', shape: 'wide', text: 'Website builder spot: a prompt box, a description and a site that comes together on screen.' },
-      { id: 'ad-lovable', title: 'Lovable', client: 'Personal · Concept ad', shape: 'wide', text: 'App building with AI: bright colour shapes, project cards and a build timer, ending on the logo.' },
+      { id: 'facility-platform', title: 'One platform for the whole facility', client: 'OptiSpaces.ai', shape: 'wide', text: 'Character-led explainer walking through access, visitors, attendance and analytics across a building portfolio.' },
+      { id: 'kreo', title: 'KREO: one reader, more possibilities', client: 'Spintly', shape: 'wide', text: 'Product film for the KREO reader: access methods, keypad options, IP65 build, mesh networking and security, explained scene by scene.' },
+      { id: 'floor-key', title: 'Your face is your floor key', client: 'Spintly', shape: 'wide', text: 'Animated film on face-based lift access: the problem, how the VISIO reader works, and who can reach which floor.' },
+      { id: 'why-spintly', title: 'Why Spintly', client: 'Spintly', shape: 'wide', text: 'Brand explainer contrasting wired access control with Spintly’s wireless, cloud-managed approach.' },
+      { id: 'scypher', title: 'People forget cards. Not phones.', client: 'Spintly · Scypher', shape: 'wide', text: 'Credential management film: cards, QR, phone, NFC wallet and biometrics in one system.' },
+      { id: 'mesh-io', title: 'Introducing Mesh IO', client: 'Spintly', shape: 'wide', text: 'Product launch film for the Mesh IO controller, with 3D renders and animated spec callouts.' },
+      { id: 'product-starts', title: 'Where the product starts', client: 'Spintly', shape: 'wide', text: 'Behind-the-scenes cut of hardware R&D: 3D-printed prototypes, testing and integration.' },
+      { id: 'elevator-locker', title: 'Elevator & locker access', client: 'OptiSpaces.ai', shape: 'wide', text: 'Feature announcement for floor-level elevator control and smart locker access.' },
+      { id: 'cafeteria', title: 'Cafeteria management', client: 'OptiSpaces.ai', shape: 'tall', text: 'Vertical UI walkthrough of zone planning and headcount for workplace cafeterias.' },
     ],
   },
   {
