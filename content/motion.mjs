@@ -4,12 +4,13 @@
 //  OptiSpaces.ai posts I made in-house. Files live in
 //  src/assets/video/motion/<id>.mp4 (full, with sound), <id>-loop.mp4 (6 s muted
 //  preview) and <id>.webp (poster); creatives in src/assets/img/motion/.
+//  Horror reels are named reel-<name>; add only ones already posted on the page.
 //  shape: 'wide' (16:9), 'square' or 'tall' (9:16) sets the tile shape.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const motionIntro = {
   title: 'Motion & campaign work',
-  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels. Most of it was published on LinkedIn.',
+  lead: 'Product films, launch videos, festive campaigns, UI motion and social creatives, made in-house for Spintly and OptiSpaces.ai and for my own channels, plus animated horror shorts for my Instagram page. Most of it was published on LinkedIn.',
   // Counted from Spintly's LinkedIn page, Mar 2023 (when I joined) to Dec 2026.
   // Videos and carousels are complete counts; LinkedIn only lists image posts back
   // to Sep 2024, so the image figure is a floor.
@@ -47,6 +48,30 @@ export const motionGroups = [
       { id: 'new-look', title: 'We locked our own website', client: 'Spintly', shape: 'tall', text: 'Teaser reel for the website relaunch, built around a playful locked-site gag.' },
       { id: 'partner-connect', title: 'Partner Connect, Mumbai', client: 'Spintly', shape: 'tall', text: 'Event promo for the partner meet, mixing city footage with kinetic type.' },
       { id: 'saas-motion', title: 'SaaS product promo', client: 'Personal', shape: 'wide', text: 'Glow-style product motion study: kinetic type, device line art and soft 3D shapes.' },
+    ],
+  },
+  {
+    id: 'reels',
+    label: 'Animated horror reels',
+    intro: 'Drawn and animated shorts from my page Two Sentence Horror Stories, each built shot by shot: characters, sets, lighting, word-timed captions, scares and sound. The narration is AI-generated. Stories by other writers are credited below their reels.',
+    link: { href: 'https://www.instagram.com/twosentencehorror.reels/', label: 'See the page on Instagram' },
+    items: [
+      { id: 'reel-wolf-1', title: 'Wolf in Our House 1: Five Nights Before', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'One of them is a werewolf, and it does not know it.' },
+      { id: 'reel-wolf-2', title: 'Wolf in Our House 2: The Flour', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'Flour on the floor, to catch its footprints.' },
+      { id: 'reel-wolf-3', title: 'Wolf in Our House 3: The Bell', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'She ties a bell to her husband’s ankle.' },
+      { id: 'reel-wolf-4', title: 'Wolf in Our House 4: The Red Wool', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'It left a piece of red wool behind.' },
+      { id: 'reel-wolf-5', title: 'Wolf in Our House 5: The Cage', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'Her husband is building a cage, and it is for her.' },
+      { id: 'reel-wolf-6', title: 'Wolf in Our House 6: The Full Moon', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'The last night, and the answer.' },
+      { id: 'reel-96-years', title: '96 Years', client: 'Two Sentence Horror', shape: 'tall', text: 'Same store, same eggs, until today. Story by u/LumpyTouch.' },
+      { id: 'reel-boy-in-the-jar', title: 'The Boy in the Jar', client: 'Two Sentence Horror', shape: 'tall', text: 'Never open what your mother keeps sealed. Story by u/Trash_Tia.' },
+      { id: 'reel-vourdalak-1', title: 'Vourdalak 1: The Tenth Day', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'After ten days, do not let him in. After A. K. Tolstoy, 1839.' },
+      { id: 'reel-vourdalak-2', title: 'Vourdalak 2: Let Me In', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'Never answer when family knocks at night. After A. K. Tolstoy.' },
+      { id: 'reel-vourdalak-3', title: 'Vourdalak 3: Sdenka', client: 'Two Sentence Horror · Series', shape: 'tall', text: 'He went back for her. After A. K. Tolstoy.' },
+      { id: 'reel-blind-fortune-teller', title: 'The Blind Fortune Teller', client: 'Two Sentence Horror', shape: 'tall', text: 'He never takes money from the dying. Story by u/Suspicious_Nature520.' },
+      { id: 'reel-santa-tracker', title: 'Santa Tracker', client: 'Two Sentence Horror', shape: 'tall', text: 'He is almost at your block. Story by u/Positive-Speech5228.' },
+      { id: 'reel-forty-years', title: 'Forty Years', client: 'Two Sentence Horror', shape: 'tall', text: 'She knows what you will say. Story by u/Unger_J_R.' },
+      { id: 'reel-andy', title: 'Andy', client: 'Two Sentence Horror', shape: 'tall', text: 'Who is the boy in the photos? Story by u/Special_Donut_1228.' },
+      { id: 'reel-picked-up', title: 'Picked Up', client: 'Two Sentence Horror', shape: 'tall', text: 'Who picked him up? Story by u/juicylips336.' },
     ],
   },
   {

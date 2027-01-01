@@ -45,7 +45,7 @@ export function motionPage({ site, motionIntro, motionGroups, creatives }) {
 </section>
 ${motionGroups.map((g, gi) => `<section class="section mo-group${gi % 2 ? ' section--soft' : ''}" id="${g.id}" aria-labelledby="${g.id}-t">
   <div class="wrap">
-    <header class="mo-group-head" data-fade><h2 class="mo-h2" id="${g.id}-t">${esc(g.label)}</h2><p>${esc(g.intro)}</p></header>
+    <header class="mo-group-head" data-fade><h2 class="mo-h2" id="${g.id}-t">${esc(g.label)}</h2><p>${esc(g.intro)}${g.link ? ` <a href="${esc(g.link.href)}" target="_blank" rel="noopener">${esc(g.link.label)}</a>` : ''}</p></header>
     <div class="mo-grid">${g.items.map((m) => motionTile(m)).join('')}</div>
   </div>
 </section>${gi === 1 ? `\n${band}` : ''}`).join('\n')}
