@@ -60,6 +60,7 @@ export const motionGroups = [
       { id: 'ad-spotify', title: 'Spotify', client: 'Personal · Concept ad', shape: 'wide', text: 'From too many songs to one place: playlist and player cards driven by an animated cursor.' },
       { id: 'ad-flowpay', title: 'FlowPay', client: 'Personal · Concept ad', shape: 'wide', text: 'Offline payments idea, from a failed payment to a successful one, in glowing line work.' },
       { id: 'ad-framer', title: 'Framer', client: 'Personal · Concept ad', shape: 'wide', text: 'Website builder spot: a prompt box, a description and a site that comes together on screen.' },
+      { id: 'ad-lovable', title: 'Lovable', client: 'Personal · Concept ad', shape: 'wide', text: 'App building with AI: bright colour shapes, project cards and a build timer, ending on the logo.' },
     ],
   },
   {
