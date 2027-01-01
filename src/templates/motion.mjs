@@ -91,19 +91,19 @@ export function motionWorkSection(motionGroups) {
 </div></section>`;
 }
 
-// Home teaser: four loops and a link to the full page.
+// Home section: one big lead and five more, newest and best first, then Spintly.
 export function motionTeaser(motionGroups) {
-  const pick = ['facility-platform', 'christmas', 'mesh-io', 'website-launch'];
+  const pick = ['ad-phantom', 'ad-flowpay', 'kreo', 'ad-lovable', 'floor-key', 'christmas'];
   const all = motionGroups.flatMap((g) => g.items);
   const items = pick.map((id) => all.find((m) => m.id === id)).filter(Boolean);
   return `<section class="section section--soft mo-teaser" id="motion" aria-labelledby="motion-title" data-section="motion">
   <div class="wrap">
     <header class="sec-head" data-fade>
-      <h2 class="sec-title" id="motion-title">I animate, too</h2>
-      <p class="sec-intro">Launch films and campaigns for Spintly and OptiSpaces.ai.</p>
+      <h2 class="sec-title" id="motion-title">Motion</h2>
+      <p class="sec-intro">Concept ads, product films and launch videos. Pick one to play it with sound.</p>
     </header>
     <div class="mo-grid mo-grid--teaser">${items.map((m) => motionTile(m)).join('')}</div>
-    <p class="mo-more" data-fade><a class="btn btn-dark" href="/motion/">See all motion work <span aria-hidden="true">→</span></a></p>
+    <p class="mo-more" data-fade><a class="btn btn-dark" href="/motion/">See all ${all.length} videos <span aria-hidden="true">→</span></a></p>
   </div>
 </section>`;
 }

@@ -1022,7 +1022,12 @@ main > .cta-band:last-child { padding-bottom: clamp(56px, 7vw, 96px); } /* last 
 .mo-tile--wide { grid-column: span 2; }
 .mo-tile--square { grid-column: span 1; }
 .mo-tile--tall { grid-column: span 1; grid-row: span 2; }
-.mo-grid--teaser .mo-tile { grid-column: span 1; }
+/* Home: a big lead tile (two columns, two rows) with its description, five smaller ones around it. */
+.mo-grid--teaser { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px) clamp(16px, 2vw, 24px); }
+.mo-grid--teaser .mo-tile { grid-column: span 1; align-content: start; }
+.mo-grid--teaser .mo-tile:first-child { grid-column: span 2; grid-row: span 2; }
+.mo-grid--teaser .mo-tile:first-child .mo-title { font-size: 1.35rem; }
+.mo-grid--teaser .mo-tile:not(:first-child) .mo-text { display: none; }
 .mo-media { position: relative; display: block; overflow: hidden; border-radius: 16px; background: #0b0d12; aspect-ratio: 16 / 9; box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 10px 30px -12px rgba(16, 24, 40, .25); }
 .mo-tile--square .mo-media { aspect-ratio: 1; }
 .mo-tile--tall .mo-media { aspect-ratio: 9 / 16; }
@@ -1046,7 +1051,9 @@ main > .cta-band:last-child { padding-bottom: clamp(56px, 7vw, 96px); } /* last 
 @media (max-width: 860px) {
   .mo-grid { grid-template-columns: repeat(2, 1fr); }
   .mo-tile--wide { grid-column: span 2; }
-  .mo-grid--teaser .mo-tile { grid-column: span 1; }
+  .mo-grid--teaser { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mo-grid--teaser .mo-tile:first-child { grid-row: auto; }
+  .mo-grid--teaser .mo-tile:last-child { grid-column: span 2; }
   .mo-tile--square, .mo-tile--tall { grid-column: span 1; grid-row: auto; }
 }
 @media (max-width: 520px) { .mo-tile--square, .mo-tile--tall { grid-column: span 2; } .mo-tile--tall .mo-media { aspect-ratio: 4 / 5; } }

@@ -118,6 +118,6 @@ export function notFoundPage() {
   return `<section class="nf wrap">
     <h1 class="nf-title">Page not found.</h1>
     <p>This page doesn’t exist, but the work does.</p>
-    <div class="btn-row"><a class="btn btn-primary" href="/">Back to home ${arrowRight}</a><a class="btn btn-secondary" href="/work/">All case studies</a><a class="btn btn-secondary" href="/play/">Games</a><a class="btn btn-secondary" href="/motion/">Motion work</a></div>
+    <div class="btn-row"><a class="btn btn-primary" href="/">Back to home ${arrowRight}</a><a class="btn btn-secondary" href="/work/">All case studies</a><a class="btn btn-secondary" href="/motion/">Motion work</a><a class="btn btn-secondary" href="/play/">Games</a></div>
   </section>`;
 }

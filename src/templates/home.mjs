@@ -81,7 +81,7 @@ const FEATURED = 4;
 export function moreCard(p) {
   return `<article class="more-card" aria-labelledby="m-${esc(p.slug)}" data-fade>
   <a class="more-visual" href="/work/${esc(p.slug)}/" tabindex="-1" aria-hidden="true" data-cursor="View case">${productShot(p, { sizes: '(min-width: 960px) 44vw, 92vw' })}</a>
-  <h4 class="more-name" id="m-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h4>
+  <h3 class="more-name" id="m-${esc(p.slug)}"><a href="/work/${esc(p.slug)}/">${esc(p.name)}</a></h3>
   <p class="more-summary">${esc(p.short || p.summary)}</p>
   <p class="more-links"><a class="text-link" href="/work/${esc(p.slug)}/">Case study ${arrowRight}<span class="sr-only">: ${esc(p.name)}</span></a>${p.play ? `<a class="text-link" href="${esc(p.play)}" target="_blank" rel="noopener">Play ${arrowRight}<span class="sr-only">: ${esc(p.name)} (opens in a new tab)</span></a>` : ''}</p>
 </article>`;
@@ -99,22 +99,27 @@ function workCard(p, i) {
 </article>`;
 }
 
+// Category order everywhere on the site: UI/UX, then motion (motionTeaser), then games.
 function work(projects) {
   const product = projects.filter((p) => !p.personal);
-  const lab = projects.filter((p) => p.personal);
   return `<section class="section" id="work" aria-labelledby="work-title" data-section="work">
   <div class="wrap">
-    ${head({ title: 'Work', id: 'work-title' })}
+    ${head({ title: 'UI/UX', intro: 'Product case studies, from research and flows to the shipped interface.', id: 'work-title' })}
     <div class="work-stack">${product.slice(0, FEATURED).map((p, i) => workCard(p, i)).join('')}</div>
     ${product.length > FEATURED ? `<div class="more-grid more-grid--after">${product.slice(FEATURED).map(moreCard).join('')}</div>` : ''}
-    ${lab.length ? `<div class="lab-block" id="prototypes" data-fade>
-      <div class="lab-head">
-        <h3 class="lab-title">Games I built in code</h3>
-      </div>
-      <div class="lab-grid">${lab.map(moreCard).join('')}</div>
-      <p class="hub-more"><a class="text-link" href="/play/">All playable games ${arrowRight}</a></p>
-    </div>` : ''}
     <p class="hub-more hub-more--center" data-fade><a class="btn btn-dark" href="/work/">See all case studies ${arrowRight}</a></p>
+  </div>
+</section>`;
+}
+
+function games(projects) {
+  const lab = projects.filter((p) => p.personal);
+  if (!lab.length) return '';
+  return `<section class="section" id="games" aria-labelledby="games-title" data-section="games">
+  <div class="wrap">
+    ${head({ title: 'Games', intro: 'Browser games I designed and built in code.', id: 'games-title' })}
+    <div class="lab-grid">${lab.map(moreCard).join('')}</div>
+    <p class="hub-more hub-more--center" data-fade><a class="btn btn-dark" href="/play/">See all playable games ${arrowRight}</a></p>
   </div>
 </section>`;
 }
@@ -275,6 +280,7 @@ export function homePage({ site, projects, additionalWork, about, experience, ed
     showreel(),
     work(projects),
     motionGroups.length ? motionTeaser(motionGroups) : '',
+    games(projects),
     aboutSection(site, about),
     ctaBand(site, { title: 'Liked the work?', text: 'I can walk you through any of it on a call.' }),
     storySection(story, site),

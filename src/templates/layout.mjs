@@ -73,9 +73,9 @@ export function footer(site) {
       </div>
       <div class="foot-col">
         <p class="foot-label">Explore</p>
-        <a href="/work/">All case studies</a>
-        <a href="/play/">Playable games</a>
+        <a href="/work/">UI/UX case studies</a>
         <a href="/motion/">Motion work</a>
+        <a href="/play/">Playable games</a>
       </div>
       <div class="foot-col">
         <p class="foot-label">Elsewhere</p>
