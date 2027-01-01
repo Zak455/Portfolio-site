@@ -36,9 +36,9 @@ const videoTile = (m, cat, i) => wallTile({
 const creativeTile = (c, i) => {
   const files = pageFiles(c);
   return wallTile({
-    cat: 'creatives', anchor: i ? '' : 'creatives', r: c.shape === 'wide' ? 1080 / 764 : 4 / 5, title: c.title, client: c.client, text: c.text,
+    cat: 'creatives', anchor: i ? '' : 'creatives', r: c.shape === 'wide' ? 1080 / 764 : c.shape === 'portrait' ? 3 / 4 : 4 / 5, title: c.title, client: c.client, text: c.text,
     attrs: `data-mo-gallery="${files.map((f) => `${I}${f}.webp`).join(',')}"`,
-    media: `<img src="${I}${files[0]}-540.webp" alt="" loading="lazy" width="540" height="${c.shape === 'wide' ? 382 : 675}">`,
+    media: `<img src="${I}${files[0]}-540.webp" alt="" loading="lazy" width="540" height="${c.shape === 'wide' ? 382 : c.shape === 'portrait' ? 720 : 675}">`,
     badge: files.length > 1 ? `${files.length}` : '',
   });
 };

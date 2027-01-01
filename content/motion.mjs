@@ -27,8 +27,8 @@ export const wallOrder = [
   // New and best
   'ad-phantom', 'ad-lovable', 'ad-flowpay', 'ad-spotify', 'ad-framer', 'family-photo', 'horror-promo',
   // Spintly
-  'kreo', 'floor-key', 'mesh-io', 'website-launch', 'christmas', 'scypher', 'year-end', 'why-spintly', 'new-look', 'partner-connect',
-  'product-starts', 'diwali-2024', 'dussehra', 'wireless', 'ifsec-recap', 'annual-gala',
+  'wrapped-2026', 'dear-santa', 'kreo', 'ble-mesh', 'face-reader', 'floor-key', 'activity-logs', 'goa-liberation', 'mesh-io', 'website-launch', 'christmas', 'scypher', 'year-end', 'why-spintly', 'new-look', 'partner-connect',
+  'product-starts', 'diwali-2024', 'dussehra', 'wireless', 'mumbai-recap', 'ifsec-recap', 'annual-gala',
   // Everything else
   // (the tall and square ones sit early so the columns end level)
   'cafeteria', 'facility-platform', 'dashboard', 'saas-motion', 'parallax-forest', 'vfx', 'elevator-locker', 'eid',
@@ -52,6 +52,7 @@ export const motionGroups = [
     label: 'Launches & brand',
     intro: 'Short, punchy pieces for launches, partner programs and my own motion explorations.',
     items: [
+      { id: 'wrapped-2026', title: 'Spintly Wrapped 2026', client: 'Spintly · Year in review', shape: 'wide', text: 'The year in kinetic type: unlock counters, new products, partnerships and team moments.' },
       { id: 'website-launch', title: 'Our new website is live', client: 'Spintly', shape: 'wide', text: 'Launch film for the redesigned spintly.com, animating real page sections in 3D space.' },
       { id: 'new-look', title: 'We locked our own website', client: 'Spintly', shape: 'tall', text: 'Teaser reel for the website relaunch, built around a playful locked-site gag.' },
       { id: 'partner-connect', title: 'Partner Connect, Mumbai', client: 'Spintly', shape: 'tall', text: 'Event promo for the partner meet, mixing city footage with kinetic type.' },
@@ -65,6 +66,9 @@ export const motionGroups = [
     label: 'Product films',
     intro: 'Explainers that show hardware and software working together, from first prototype to the finished platform.',
     items: [
+      { id: 'ble-mesh', title: 'The door has a network', client: 'Spintly', shape: 'tall', text: 'Illustrated explainer on Bluetooth mesh: wired and wireless floor plans side by side, from the reader to the cloud.' },
+      { id: 'face-reader', title: 'Not the card. The person.', client: 'Spintly', shape: 'tall', text: 'Illustrated film for the Face Recognition reader: a busy office gate, liveness check and access managed from anywhere.' },
+      { id: 'activity-logs', title: 'Who made the change?', client: 'OptiSpaces.ai', shape: 'tall', text: 'Activity Logs explained with animated UI: who changed access, when, and what exactly moved.' },
       { id: 'facility-platform', title: 'One platform for the whole facility', client: 'OptiSpaces.ai', shape: 'wide', text: 'Character-led explainer walking through access, visitors, attendance and analytics across a building portfolio.' },
       { id: 'kreo', title: 'KREO: one reader, more possibilities', client: 'Spintly', shape: 'wide', text: 'Product film for the KREO reader: access methods, keypad options, IP65 build, mesh networking and security, explained scene by scene.' },
       { id: 'floor-key', title: 'Your face is your floor key', client: 'Spintly', shape: 'wide', text: 'Animated film on face-based lift access: the problem, how the VISIO reader works, and who can reach which floor.' },
@@ -81,6 +85,8 @@ export const motionGroups = [
     label: 'Festive & seasonal',
     intro: 'Seasonal campaigns that still sell the product, with the app and hardware written into every greeting.',
     items: [
+      { id: 'dear-santa', title: 'Dear Santa, I want…', client: 'Spintly · Christmas 2026', shape: 'tall', text: 'A Santa hat reveals the reader lineup, one wish at a time.' },
+      { id: 'goa-liberation', title: 'Goa Liberation Day', client: 'Spintly', shape: 'tall', text: 'A line-drawn map turns into a watercolour Goan house and a sunset.' },
       { id: 'christmas', title: 'Unlock doors with your phone', client: 'Spintly · Christmas', shape: 'wide', text: '3D festive set with the mobile app as the hero: digital wallet, profile and access control.' },
       { id: 'year-end', title: 'Seamless beginnings, 2026', client: 'Spintly · New Year', shape: 'wide', text: 'A door opens into the new year, ending on a particle-built 2026 lockup.' },
       { id: 'diwali-2024', title: 'Happy Diwali', client: 'Spintly · Diwali', shape: 'wide', text: 'The app floats in from the dark before fireworks and diyas take over.' },
@@ -103,6 +109,7 @@ export const motionGroups = [
     label: 'Edits & event films',
     intro: 'Interview, event and culture edits: pacing, captions and music for real footage.',
     items: [
+      { id: 'mumbai-recap', title: 'Partner Network Meet, Mumbai', client: 'Spintly', shape: 'wide', text: 'Event recap with title design, photo grids and animated captions.' },
       { id: 'wireless', title: 'Why we went wireless', client: 'Spintly', shape: 'wide', text: 'Founder interview edit with animated captions and lower thirds.' },
       { id: 'ifsec-recap', title: 'IFSEC India recap', client: 'Spintly', shape: 'wide', text: 'Event recap: booth turnout, hands-on demos and conversations, cut to music.' },
       { id: 'annual-gala', title: 'Annual Gala', client: 'Spintly', shape: 'wide', text: 'Long-form culture film of the company gala, awards and celebrations.' },
@@ -112,6 +119,9 @@ export const motionGroups = [
 
 // Social carousels & single creatives (LinkedIn document posts and images).
 export const creatives = [
+  { id: 'new-year-2027', title: 'Happy New Year 2027', client: 'Spintly · New Year', pages: 0, shape: 'portrait' },
+  { id: 'anti-passback', title: 'Anti-Passback for pharma', client: 'Spintly', pages: 6, shape: 'portrait', text: 'Six-slide explainer: what anti-passback is, why pharma sites need it and how the rules work at the door.' },
+  { id: 'cmda-expo', title: 'Meet us at CMDA IT Expo 2027', client: 'Spintly · Event', pages: 0, shape: 'portrait' },
   { id: 'future-buildings', title: 'The future of buildings', client: 'OptiSpaces.ai', pages: 9, text: 'Nine-slide product suite tour: access, attendance, visitors, tenants, elevators, lockers and integrations.' },
   { id: 'visio5', title: 'Which of these can fool Visio 5?', client: 'Spintly', pages: 5, text: 'Launch carousel for the Visio 5 face reader, built around a liveness-detection quiz.' },
   { id: 'old-systems', title: 'Same office, very different experiences', client: 'OptiSpaces.ai', pages: 6, text: 'Before / after stories showing everyday access problems and how the platform fixes them.' },
