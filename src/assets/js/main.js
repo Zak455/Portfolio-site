@@ -390,36 +390,46 @@
   if (typeof HTMLDialogElement === 'undefined') return;
   var dlg = document.createElement('dialog');
   dlg.className = 'mo-dialog';
-  dlg.innerHTML = '<div class="mo-dialog-inner"><div class="mo-stage"></div><div class="mo-cap"><b></b><span></span><p hidden></p><div class="mo-nav" hidden><button type="button" data-dir="-1" aria-label="Previous slide">‹</button><button type="button" data-dir="1" aria-label="Next slide">›</button></div></div></div><button class="mo-step mo-step--prev" type="button" data-step="-1" aria-label="Previous piece" hidden>‹</button><button class="mo-step mo-step--next" type="button" data-step="1" aria-label="Next piece" hidden>›</button><button class="mo-close" type="button" aria-label="Close">×</button>';
+  dlg.innerHTML = '<div class="mo-dialog-inner"><div class="mo-stage"></div><div class="mo-cap"><b></b><span></span><p hidden></p></div></div><button class="mo-step mo-step--prev" type="button" data-step="-1" aria-label="Previous" hidden>‹</button><button class="mo-step mo-step--next" type="button" data-step="1" aria-label="Next" hidden>›</button><button class="mo-close" type="button" aria-label="Close">×</button>';
   document.body.appendChild(dlg);
-  var stage = dlg.querySelector('.mo-stage'), capB = dlg.querySelector('.mo-cap b'), capS = dlg.querySelector('.mo-cap span'), nav = dlg.querySelector('.mo-nav'), capT = dlg.querySelector('.mo-cap p');
+  var stage = dlg.querySelector('.mo-stage'), capB = dlg.querySelector('.mo-cap b'), capS = dlg.querySelector('.mo-cap span'), capT = dlg.querySelector('.mo-cap p');
   var steps = Array.prototype.slice.call(dlg.querySelectorAll('[data-step]')), current = null;
   function close() { dlg.close(); }
-  dlg.addEventListener('close', function () { stage.innerHTML = ''; });
+  dlg.addEventListener('close', function () { if (!dlg.open) stage.innerHTML = ''; }); // the event can arrive after another piece was opened
   dlg.querySelector('.mo-close').addEventListener('click', close);
   dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('mo-dialog-inner') || e.target === stage) close(); });
-  nav.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    var strip = stage.querySelector('.mo-strip'); if (!strip) return;
-    var img = strip.querySelector('img');
-    strip.scrollBy({ left: (+b.getAttribute('data-dir')) * ((img ? img.clientWidth : 300) + 16), behavior: 'smooth' });
-  });
+  /* One pair of arrows: inside a post they move slide by slide, and past the last (or first) slide
+     they go on to the next (or previous) piece. Returns false when there is no slide left that way. */
+  var target = null;
+  function slide(d) {
+    var strip = stage.querySelector('.mo-strip'); if (!strip) return false;
+    var max = strip.scrollWidth - strip.clientWidth; if (max < 4) return false;
+    var from = target === null ? strip.scrollLeft : target, left = strip.getBoundingClientRect().left - strip.scrollLeft;
+    var stops = Array.prototype.map.call(strip.children, function (im) {
+      var b = im.getBoundingClientRect();
+      return Math.max(0, Math.min(max, b.left - left + b.width / 2 - strip.clientWidth / 2));
+    }).filter(function (x) { return d > 0 ? x > from + 4 : x < from - 4; });
+    if (!stops.length) return false;
+    target = d > 0 ? stops[0] : stops[stops.length - 1];
+    strip.scrollTo({ left: target, behavior: root.classList.contains('motion') ? 'smooth' : 'auto' });
+    return true;
+  }
   dlg.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     var d = e.key === 'ArrowRight' ? 1 : -1;
-    if (!nav.hidden) nav.querySelector('[data-dir="' + d + '"]').click();
-    else if (!steps[0].hidden && e.target.tagName !== 'VIDEO') step(d); // a focused player keeps the arrows for seeking
+    if (steps[0].hidden || e.target.tagName === 'VIDEO') return;
+    e.preventDefault(); step(d); // a focused player keeps the arrows for seeking
   });
   // On the Motion page, move through whatever the current filter shows without closing the player.
   function peers() { return current && current.closest('[data-mw-wall]') ? openers.filter(function (o) { return o.closest('[data-mw-wall]') && !o.hidden; }) : []; }
-  function step(d) { var l = peers(); if (l.length > 1) show(l[(l.indexOf(current) + d + l.length) % l.length]); }
+  function step(d) { if (slide(d)) return; var l = peers(); if (l.length > 1) show(l[(l.indexOf(current) + d + l.length) % l.length], d < 0); }
   steps.forEach(function (b) { b.addEventListener('click', function () { step(+b.getAttribute('data-step')); }); });
-  dlg.addEventListener('close', function () { if (current) { current.focus({ preventScroll: true }); current.scrollIntoView({ block: 'nearest' }); } });
-  function show(o) {
-      current = o; stage.innerHTML = '';
+  dlg.addEventListener('close', function () { if (current && !dlg.open) { current.focus({ preventScroll: true }); current.scrollIntoView({ block: 'nearest' }); } });
+  function show(o, atEnd) {
+      current = o; target = null; stage.innerHTML = '';
       var text = o.getAttribute('data-mo-text');
       capT.textContent = text || ''; capT.hidden = !text;
-      steps.forEach(function (b) { b.hidden = peers().length < 2; });
+      steps.forEach(function (b) { b.hidden = peers().length < 2 && (o.getAttribute('data-mo-gallery') || '').indexOf(',') < 0; });
       capB.textContent = o.getAttribute('data-mo-title');
       capS.textContent = o.getAttribute('data-mo-client');
       var src = o.getAttribute('data-mo-open');
@@ -428,14 +438,17 @@
         v.src = src; v.controls = true; v.autoplay = true; v.playsInline = true;
         var poster = o.getAttribute('data-mo-poster') || (o.querySelector('video') && o.querySelector('video').getAttribute('poster'));
         if (poster) v.poster = poster;
-        stage.appendChild(v); nav.hidden = true;
+        stage.appendChild(v);
       } else {
         var files = o.getAttribute('data-mo-gallery').split(',');
         var strip = document.createElement('div'); strip.className = 'mo-strip';
-        files.forEach(function (f, i) { var im = document.createElement('img'); im.src = f; im.alt = o.getAttribute('data-mo-title') + ', slide ' + (i + 1) + ' of ' + files.length; strip.appendChild(im); });
-        stage.appendChild(strip); nav.hidden = files.length < 2;
+        var ratio = o.style.getPropertyValue('--r'); // keeps every slide its full width while the images load
+        files.forEach(function (f, i) { var im = document.createElement('img'); im.src = f; im.alt = o.getAttribute('data-mo-title') + ', slide ' + (i + 1) + ' of ' + files.length; if (ratio) im.style.aspectRatio = ratio; strip.appendChild(im); });
+        ['wheel', 'pointerdown', 'scrollend'].forEach(function (n) { strip.addEventListener(n, function () { target = null; }, { passive: true }); });
+        stage.appendChild(strip);
       }
       if (!dlg.open) dlg.showModal();
+      if (atEnd && strip) strip.scrollLeft = strip.scrollWidth; // going back lands on the last slide
   }
   openers.forEach(function (o) { o.addEventListener('click', function () { show(o); }); });
 })();
